@@ -68,6 +68,8 @@ let package = Package(
             cSettings: [
                 // This package is OpenGL-only, so Apple's OpenGL deprecation warnings are just noise.
                 .define("GL_SILENCE_DEPRECATION"),
+                // Release leaves out asserts, as some use helpers that only Debug has.
+                .define("NDEBUG", .when(configuration: .release)),
             ],
             linkerSettings: [
                 .linkedFramework("OpenGL", .when(platforms: [.macOS])),
