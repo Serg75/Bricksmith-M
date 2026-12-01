@@ -1507,13 +1507,28 @@ struct HighlightBandDraw {
 	uint		baseInstance;
 };
 
-// Starts the band's draw with no tiles.
-kernel void highlightResetKernel(device HighlightBandDraw *draw [[buffer(BufferIndexHighlightDraw)]])
+// The arguments of the search's dispatch, as
+// MTLDispatchThreadgroupsIndirectArguments lays them out: a group for each
+// tile to search.
+struct HighlightSearch {
+	atomic_uint	groups;
+	uint		rows;
+	uint		layers;
+};
+
+// Starts the band's draw and the search with no tiles.
+kernel void highlightResetKernel(
+	device HighlightBandDraw	*draw	[[buffer(BufferIndexHighlightDraw)]],
+	device HighlightSearch		*search	[[buffer(BufferIndexHighlightSearch)]])
 {
 	draw->vertexCount	= 4;
 	draw->vertexStart	= 0;
 	draw->baseInstance	= 0;
 	atomic_store_explicit(&draw->instanceCount, 0, memory_order_relaxed);
+
+	search->rows	= 1;
+	search->layers	= 1;
+	atomic_store_explicit(&search->groups, 0, memory_order_relaxed);
 }
 
 // What a tile of the area holds, one bit each: pixels of the primary part, and
@@ -1563,17 +1578,69 @@ kernel void highlightClassifyKernel(
 	}
 }
 
+// The bands a tile to search can have, one bit each.
+constant uint HIGHLIGHT_LOOK_PRIMARY	= 1;
+constant uint HIGHLIGHT_LOOK_SECONDARY	= 2;
+constant uint HIGHLIGHT_LOOK_TERTIARY	= 4;
+
+// Lists the tiles where a band can be, each with the bands it can have, so
+// only those are searched. A tile can have a part's band when it has pixels
+// outside the part, and it or a tile next to it has pixels of the part. The
+// reach is less than a tile, so no other tile can hold the nearest pixel.
+kernel void highlightSelectKernel(
+	constant HighlightUniform&	uni			[[buffer(BufferIndexHighlightUniforms)]],
+	device const uint			*classes	[[buffer(BufferIndexHighlightClasses)]],
+	device HighlightSearch		*search		[[buffer(BufferIndexHighlightSearch)]],
+	device packed_ushort3		*tiles		[[buffer(BufferIndexHighlightSearchTiles)]],
+	uint2						tile		[[thread_position_in_grid]])
+{
+	uint2 grid = (uint2(uni.size) + HighlightTileSide - 1) / HighlightTileSide;
+
+	// The groups of threads can reach past the last tiles.
+	if (tile.x >= grid.x || tile.y >= grid.y) {
+		return;
+	}
+	uint own	= classes[tile.y * grid.x + tile.x];
+	uint around	= 0;
+	uint look	= 0;
+
+	for (int y = max(int(tile.y) - 1, 0); y <= min(int(tile.y) + 1, int(grid.y) - 1); y++) {
+		for (int x = max(int(tile.x) - 1, 0); x <= min(int(tile.x) + 1, int(grid.x) - 1); x++) {
+			around |= classes[y * grid.x + x];
+		}
+	}
+	if ((own & HIGHLIGHT_PRIMARY_OUT) && (around & HIGHLIGHT_PRIMARY_IN)) {
+		look |= HIGHLIGHT_LOOK_PRIMARY;
+	}
+	if ((own & HIGHLIGHT_PRIMARY_OUT) && (own & HIGHLIGHT_SECONDARY_OUT) && (around & HIGHLIGHT_SECONDARY_IN)) {
+		look |= HIGHLIGHT_LOOK_SECONDARY;
+	}
+	if ((own & HIGHLIGHT_PRIMARY_OUT) && (own & HIGHLIGHT_SECONDARY_OUT) && (own & HIGHLIGHT_TERTIARY_OUT)
+		&& (around & HIGHLIGHT_TERTIARY_IN)) {
+		look |= HIGHLIGHT_LOOK_TERTIARY;
+	}
+	if (look != 0) {
+		uint place = atomic_fetch_add_explicit(&search->groups, 1, memory_order_relaxed);
+
+		tiles[place] = packed_ushort3(ushort3(tile.x, tile.y, look));
+	}
+}
+
 // The side of what a tile reads of the masks: itself and the reach on every side.
 constant int HIGHLIGHT_SPAN = HighlightTileSide + 2 * HighlightReachMost;
 
-// For each pixel of a tile of the area, and each highlight: how far the
-// nearest pixel of the part is, and that pixel's depth. Only a tile with
-// pixels outside a part, next to a tile with pixels of it, can have its band;
-// the others are left. The masks around the tile are read once into the
-// threadgroup. Each row's nearest pixel along it comes first, then the nearest
-// of those over the rows above and below, which gives the exact distance
-// within the reach. A tile with band in it goes on the list the band is drawn
-// from.
+// The step where a row has no pixel of the part within the reach.
+constant char HIGHLIGHT_NO_STEP = 127;
+
+// For each pixel of a tile to search, and each highlight: how far the nearest
+// pixel of the part is, and that pixel's depth. Which pixels around the tile
+// are of a part is read once into the threadgroup. The step to each row's
+// nearest pixel comes first, then the nearest of those over the rows above and
+// below, which gives the exact distance within the reach. A tile with band in
+// it goes on the list the band is drawn from.
+//
+// Depths would take more threadgroup memory than some GPUs have, so only the
+// nearest pixel's is read.
 kernel void highlightNearestKernel(
 	texture2d<float, access::read>	primary		[[texture(0)]],
 	texture2d<float, access::read>	secondary	[[texture(1)]],
@@ -1583,35 +1650,18 @@ kernel void highlightNearestKernel(
 	constant HighlightUniform&		uni			[[buffer(BufferIndexHighlightUniforms)]],
 	device HighlightBandDraw		*draw		[[buffer(BufferIndexHighlightDraw)]],
 	device uint2					*tiles		[[buffer(BufferIndexHighlightTiles)]],
-	device const uint				*classes	[[buffer(BufferIndexHighlightClasses)]],
-	uint2							tile		[[threadgroup_position_in_grid]],
-	uint2							grid		[[threadgroups_per_grid]],
+	device const packed_ushort3		*searched	[[buffer(BufferIndexHighlightSearchTiles)]],
+	uint2							group		[[threadgroup_position_in_grid]],
 	uint2							local		[[thread_position_in_threadgroup]],
 	uint							index		[[thread_index_in_threadgroup]])
 {
-	threadgroup float	masks[3][HIGHLIGHT_SPAN][HIGHLIGHT_SPAN];
-	threadgroup float2	along[3][HIGHLIGHT_SPAN][HighlightTileSide];	// distance along the row, depth
+	threadgroup uchar	parts[HIGHLIGHT_SPAN][HIGHLIGHT_SPAN];			// the HIGHLIGHT_LOOK bits of the parts there
+	threadgroup char	steps[3][HIGHLIGHT_SPAN][HighlightTileSide];	// to each row's nearest pixel
 	threadgroup bool	banded;
 
-	// The reach is less than a tile, so only the tiles next to this one can
-	// hold the nearest pixel. Every thread decides the same.
-	uint own	= classes[tile.y * grid.x + tile.x];
-	uint around	= 0;
-
-	for (int y = max(int(tile.y) - 1, 0); y <= min(int(tile.y) + 1, int(grid.y) - 1); y++) {
-		for (int x = max(int(tile.x) - 1, 0); x <= min(int(tile.x) + 1, int(grid.x) - 1); x++) {
-			around |= classes[y * grid.x + x];
-		}
-	}
-	bool first	= (own & HIGHLIGHT_PRIMARY_OUT) && (around & HIGHLIGHT_PRIMARY_IN);
-	bool second	= (own & HIGHLIGHT_PRIMARY_OUT) && (own & HIGHLIGHT_SECONDARY_OUT)
-				  && (around & HIGHLIGHT_SECONDARY_IN);
-	bool third	= (own & HIGHLIGHT_PRIMARY_OUT) && (own & HIGHLIGHT_SECONDARY_OUT) && (own & HIGHLIGHT_TERTIARY_OUT)
-				  && (around & HIGHLIGHT_TERTIARY_IN);
-
-	if (first == false && second == false && third == false) {
-		return;
-	}
+	uint3	entry	= uint3(ushort3(searched[group.x]));
+	uint2	tile	= entry.xy;
+	uint	look	= entry.z;
 	int		reach	= uni.reach;
 	int		span	= HighlightTileSide + 2 * reach;
 	int2	corner	= int2(tile) * HighlightTileSide - reach;
@@ -1622,90 +1672,84 @@ kernel void highlightNearestKernel(
 	}
 	for (uint cell = index; cell < uint(span * span); cell += threads) {
 		int2	at		= corner + int2(cell % span, cell / span);
-		bool	inArea	= at.x >= 0 && at.y >= 0 && at.x < uni.size.x && at.y < uni.size.y;
+		uint	here	= 0;
 
-		if (first) {
-			masks[0][cell / span][cell % span] = inArea ? primary.read(uint2(at)).r : HIGHLIGHT_NONE;
+		if (at.x >= 0 && at.y >= 0 && at.x < uni.size.x && at.y < uni.size.y) {
+			if ((look & HIGHLIGHT_LOOK_PRIMARY) && primary.read(uint2(at)).r < HIGHLIGHT_NONE) {
+				here |= HIGHLIGHT_LOOK_PRIMARY;
+			}
+			if ((look & HIGHLIGHT_LOOK_SECONDARY) && secondary.read(uint2(at)).r < HIGHLIGHT_NONE) {
+				here |= HIGHLIGHT_LOOK_SECONDARY;
+			}
+			if ((look & HIGHLIGHT_LOOK_TERTIARY) && tertiary.read(uint2(at)).r < HIGHLIGHT_NONE) {
+				here |= HIGHLIGHT_LOOK_TERTIARY;
+			}
 		}
-		if (second) {
-			masks[1][cell / span][cell % span] = inArea ? secondary.read(uint2(at)).r : HIGHLIGHT_NONE;
-		}
-		if (third) {
-			masks[2][cell / span][cell % span] = inArea ? tertiary.read(uint2(at)).r : HIGHLIGHT_NONE;
-		}
+		parts[cell / span][cell % span] = uchar(here);
 	}
 	threadgroup_barrier(mem_flags::mem_threadgroup);
 
+	// A level's HIGHLIGHT_LOOK bit is 1 << level.
 	for (uint cell = index; cell < uint(span * HighlightTileSide); cell += threads) {
-		int		row		= cell / HighlightTileSide;
-		int		column	= cell % HighlightTileSide;
-		float2	one		= float2(HIGHLIGHT_FAR, HIGHLIGHT_NONE);
-		float2	other	= float2(HIGHLIGHT_FAR, HIGHLIGHT_NONE);
-		float2	last	= float2(HIGHLIGHT_FAR, HIGHLIGHT_NONE);
+		int	row		= cell / HighlightTileSide;
+		int	column	= cell % HighlightTileSide;
 
-		for (int step = -reach; step <= reach; step++) {
-			float away = abs(float(step));
+		for (int level = 0; level < 3; level++) {
+			uint	bit		= 1u << level;
+			int		least	= reach + 1;
+			char	nearby	= HIGHLIGHT_NO_STEP;
 
-			if (first) {
-				float depth = masks[0][row][reach + column + step];
-
-				if (depth < HIGHLIGHT_NONE && away < one.x) {
-					one = float2(away, depth);
+			if ((look & bit) == 0) {
+				continue;
+			}
+			for (int step = -reach; step <= reach; step++) {
+				if (abs(step) < least && (parts[row][reach + column + step] & bit)) {
+					least	= abs(step);
+					nearby	= char(step);
 				}
 			}
-			if (second) {
-				float depth = masks[1][row][reach + column + step];
-
-				if (depth < HIGHLIGHT_NONE && away < other.x) {
-					other = float2(away, depth);
-				}
-			}
-			if (third) {
-				float depth = masks[2][row][reach + column + step];
-
-				if (depth < HIGHLIGHT_NONE && away < last.x) {
-					last = float2(away, depth);
-				}
-			}
+			steps[level][row][column] = nearby;
 		}
-		along[0][row][column] = one;
-		along[1][row][column] = other;
-		along[2][row][column] = last;
 	}
 	threadgroup_barrier(mem_flags::mem_threadgroup);
 
+	int2	at		= int2(tile) * HighlightTileSide + int2(local);
 	float3	square	= float3(HIGHLIGHT_FAR * HIGHLIGHT_FAR);
 	float3	depth	= float3(HIGHLIGHT_NONE);
 
-	for (int step = -reach; step <= reach; step++) {
-		float	down	= float(step * step);
-		float2	one		= along[0][reach + int(local.y) + step][local.x];
-		float2	other	= along[1][reach + int(local.y) + step][local.x];
-		float2	last	= along[2][reach + int(local.y) + step][local.x];
+	for (int level = 0; level < 3; level++) {
+		int		least	= INT_MAX;
+		int2	offset	= int2(0);		// to the nearest pixel
 
-		if (one.x < HIGHLIGHT_FAR && one.x * one.x + down < square.x) {
-			square.x	= one.x * one.x + down;
-			depth.x		= one.y;
+		if ((look & (1u << level)) == 0) {
+			continue;
 		}
-		if (other.x < HIGHLIGHT_FAR && other.x * other.x + down < square.y) {
-			square.y	= other.x * other.x + down;
-			depth.y		= other.y;
+		for (int down = -reach; down <= reach; down++) {
+			int step = steps[level][reach + int(local.y) + down][local.x];
+
+			if (step != HIGHLIGHT_NO_STEP && step * step + down * down < least) {
+				least	= step * step + down * down;
+				offset	= int2(step, down);
+			}
 		}
-		if (last.x < HIGHLIGHT_FAR && last.x * last.x + down < square.z) {
-			square.z	= last.x * last.x + down;
-			depth.z		= last.y;
+		if (least < INT_MAX) {
+			uint2 from = uint2(at + offset);
+
+			square[level]	= float(least);
+			depth[level]	= (level == 0) ? primary.read(from).r
+							: (level == 1) ? secondary.read(from).r
+							: tertiary.read(from).r;
 		}
 	}
-	int2	at		= int2(tile) * HighlightTileSide + int2(local);
-	float3	away	= sqrt(square);
+	float3 away = sqrt(square);
 
 	if (at.x < uni.size.x && at.y < uni.size.y) {
 		// Without their bands here, the primary and secondary parts still
 		// keep the bands below theirs off themselves.
-		if (first == false && uni.has[0] && primary.read(uint2(at)).r < HIGHLIGHT_NONE) {
+		if ((look & HIGHLIGHT_LOOK_PRIMARY) == 0 && uni.has[0] && primary.read(uint2(at)).r < HIGHLIGHT_NONE) {
 			away.x = 0.0;
 		}
-		if (second == false && uni.has[1] && secondary.read(uint2(at)).r < HIGHLIGHT_NONE) {
+		if ((look & HIGHLIGHT_LOOK_SECONDARY) == 0 && uni.has[1] && secondary.read(uint2(at)).r < HIGHLIGHT_NONE) {
 			away.y = 0.0;
 		}
 		nearest.write(float4(away.x, depth.x, away.y, depth.y), uint2(at));

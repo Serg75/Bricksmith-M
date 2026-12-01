@@ -108,7 +108,8 @@
 @property (nonatomic, assign) vector_float3			tertiaryHighlightColor;
 
 // What the band is worked out in: a depth mask for each highlight, its depth
-// target, what each tile of the area holds, the distance to the nearest masked
+// target, what each tile of the area holds, the tiles to search and the
+// arguments of the dispatch over those, the distance to the nearest masked
 // pixel, the tiles with band in them and the arguments of the draw over those.
 // They only grow.
 @property (nonatomic, strong) NSArray<id<MTLTexture>>	*highlightMasks;
@@ -116,6 +117,8 @@
 @property (nonatomic, strong) id<MTLTexture>			highlightNearest;
 @property (nonatomic, strong) id<MTLTexture>			highlightNearestMore;	// the tertiary highlight's
 @property (nonatomic, strong) id<MTLBuffer>				highlightClasses;
+@property (nonatomic, strong) id<MTLBuffer>				highlightSearchTiles;
+@property (nonatomic, strong) id<MTLBuffer>				highlightSearch;
 @property (nonatomic, strong) id<MTLBuffer>				highlightTiles;
 @property (nonatomic, strong) id<MTLBuffer>				highlightDraw;
 
@@ -176,6 +179,7 @@ static id<MTLRenderPipelineState>	_transparentResolveFastPipelineState;
 static id<MTLRenderPipelineState>	_highlightMaskPipelineState;
 static id<MTLComputePipelineState>	_highlightResetPipelineState;
 static id<MTLComputePipelineState>	_highlightClassifyPipelineState;
+static id<MTLComputePipelineState>	_highlightSelectPipelineState;
 static id<MTLComputePipelineState>	_highlightNearestPipelineState;
 static id<MTLRenderPipelineState>	_highlightBandPipelineState;
 static id<MTLDepthStencilState>		_highlightMaskDepthState;
@@ -646,7 +650,7 @@ static void setPartBlending(MTLRenderPipelineColorAttachmentDescriptor *colorAtt
 //========== setupHighlights:vertexDescriptor: =================================
 //
 // Purpose:		Makes what draws the band around highlighted parts: a pipeline
-//				that draws a highlight's mask, three that find the nearest pixel
+//				that draws a highlight's mask, four that find the nearest pixel
 //				of each part and the tiles with band in them, and one that
 //				draws the band on those tiles over the finished frame, with the
 //				depth tests for the band in front and behind.
@@ -674,6 +678,9 @@ static void setPartBlending(MTLRenderPipelineColorAttachmentDescriptor *colorAtt
 	id<MTLComputePipelineState> classifyPipeline =
 		[device newComputePipelineStateWithFunction:[library newFunctionWithName:@"highlightClassifyKernel"]
 											  error:&error];
+	id<MTLComputePipelineState> selectPipeline =
+		[device newComputePipelineStateWithFunction:[library newFunctionWithName:@"highlightSelectKernel"]
+											  error:&error];
 	id<MTLComputePipelineState> nearestPipeline =
 		[device newComputePipelineStateWithFunction:[library newFunctionWithName:@"highlightNearestKernel"]
 											  error:&error];
@@ -690,9 +697,10 @@ static void setPartBlending(MTLRenderPipelineColorAttachmentDescriptor *colorAtt
 	id<MTLRenderPipelineState> bandPipeline = [device newRenderPipelineStateWithDescriptor:descriptor error:&error];
 
 	// A whole tile runs in one group of threads.
-	if (maskPipeline == nil || resetPipeline == nil || classifyPipeline == nil || nearestPipeline == nil
-		|| bandPipeline == nil
+	if (maskPipeline == nil || resetPipeline == nil || classifyPipeline == nil || selectPipeline == nil
+		|| nearestPipeline == nil || bandPipeline == nil
 		|| classifyPipeline.maxTotalThreadsPerThreadgroup < HighlightTileSide * HighlightTileSide
+		|| selectPipeline.maxTotalThreadsPerThreadgroup < HighlightSelectSide * HighlightSelectSide
 		|| nearestPipeline.maxTotalThreadsPerThreadgroup < HighlightTileSide * HighlightTileSide) {
 		NSLog(@"Error occurred when creating highlight pipeline states: %@", error);
 		return;
@@ -714,6 +722,7 @@ static void setPartBlending(MTLRenderPipelineColorAttachmentDescriptor *colorAtt
 	_highlightMaskPipelineState = maskPipeline;
 	_highlightResetPipelineState = resetPipeline;
 	_highlightClassifyPipelineState = classifyPipeline;
+	_highlightSelectPipelineState = selectPipeline;
 	_highlightNearestPipelineState = nearestPipeline;
 	_highlightBandPipelineState = bandPipeline;
 
@@ -848,9 +857,14 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 												 options:MTLResourceStorageModePrivate];
 	state.highlightTiles = [device newBufferWithLength:tiles * sizeof(vector_uint2)
 											   options:MTLResourceStorageModePrivate];
+	// A packed_ushort3 for each tile.
+	state.highlightSearchTiles = [device newBufferWithLength:tiles * 3 * sizeof(uint16_t)
+													 options:MTLResourceStorageModePrivate];
 	if (state.highlightDraw == nil) {
 		state.highlightDraw = [device newBufferWithLength:sizeof(MTLDrawPrimitivesIndirectArguments)
 												  options:MTLResourceStorageModePrivate];
+		state.highlightSearch = [device newBufferWithLength:sizeof(MTLDispatchThreadgroupsIndirectArguments)
+													options:MTLResourceStorageModePrivate];
 	}
 
 } // end prepareHighlightTexturesForWidth:height:
@@ -1311,10 +1325,10 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 //
 // Notes:		A command buffer of its own, committed now and so run before
 //				the frame's, draws each highlight's mask on the area around the
-//				parts, finds the nearest pixel of each part and lists the tiles
-//				of the area with band in them. The frame's render pass does not
-//				wait for any of it: the masks come before it, and the rest runs
-//				beside it.
+//				parts, finds the nearest pixel of each part in the tiles where a
+//				band can be and lists those with band in them. The frame's
+//				render pass does not wait for any of it: the masks come before
+//				it, and the rest runs beside it.
 //
 //==============================================================================
 - (void)drawHighlightBands:(struct LDrawDLHighlightList *)highlights
@@ -1428,25 +1442,35 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	MTLSize						grid		= MTLSizeMake((uniform.size.x + HighlightTileSide - 1) / HighlightTileSide,
 														  (uniform.size.y + HighlightTileSide - 1) / HighlightTileSide,
 														  1);
+	MTLSize						selectGrid	= MTLSizeMake((grid.width + HighlightSelectSide - 1) / HighlightSelectSide,
+														  (grid.height + HighlightSelectSide - 1) / HighlightSelectSide,
+														  1);
 	id<MTLComputeCommandEncoder> nearestEncoder = [commandBuffer computeCommandEncoder];
 
 	nearestEncoder.label = @"Highlight Nearest Encoder";
 	[nearestEncoder setBuffer:state.highlightDraw offset:0 atIndex:BufferIndexHighlightDraw];
+	[nearestEncoder setBuffer:state.highlightSearch offset:0 atIndex:BufferIndexHighlightSearch];
 	[nearestEncoder setComputePipelineState:_highlightResetPipelineState];
 	[nearestEncoder dispatchThreadgroups:one threadsPerThreadgroup:one];
 	[nearestEncoder setBytes:&uniform length:sizeof(uniform) atIndex:BufferIndexHighlightUniforms];
 	[nearestEncoder setBuffer:state.highlightClasses offset:0 atIndex:BufferIndexHighlightClasses];
 	[nearestEncoder setBuffer:state.highlightTiles offset:0 atIndex:BufferIndexHighlightTiles];
+	[nearestEncoder setBuffer:state.highlightSearchTiles offset:0 atIndex:BufferIndexHighlightSearchTiles];
 	[nearestEncoder setTexture:primary atIndex:0];
 	[nearestEncoder setTexture:secondary atIndex:1];
 	[nearestEncoder setTexture:tertiary atIndex:2];
 	[nearestEncoder setComputePipelineState:_highlightClassifyPipelineState];
 	[nearestEncoder dispatchThreadgroups:grid threadsPerThreadgroup:tile];
+	[nearestEncoder setComputePipelineState:_highlightSelectPipelineState];
+	[nearestEncoder dispatchThreadgroups:selectGrid
+				   threadsPerThreadgroup:MTLSizeMake(HighlightSelectSide, HighlightSelectSide, 1)];
 	[nearestEncoder setTexture:state.highlightNearest atIndex:2];
 	[nearestEncoder setTexture:tertiary atIndex:3];
 	[nearestEncoder setTexture:state.highlightNearestMore atIndex:4];
 	[nearestEncoder setComputePipelineState:_highlightNearestPipelineState];
-	[nearestEncoder dispatchThreadgroups:grid threadsPerThreadgroup:tile];
+	[nearestEncoder dispatchThreadgroupsWithIndirectBuffer:state.highlightSearch
+									  indirectBufferOffset:0
+									 threadsPerThreadgroup:tile];
 	[nearestEncoder endEncoding];
 	[commandBuffer commit];
 

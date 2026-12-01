@@ -56,12 +56,15 @@ typedef enum BufferIndex {
 	// without the lists draws its faces turned toward the eye, 0 for the rest.
 	BufferIndexTransparentFacing		= 6,
 	// The band around highlighted parts: its uniforms, the arguments of its
-	// draw, the tiles it covers and what each tile of its area holds. Free in
+	// draw, the tiles it covers, what each tile of its area holds, the
+	// arguments of the search's dispatch and the tiles it searches. Free in
 	// every stage.
 	BufferIndexHighlightUniforms		= 7,
 	BufferIndexHighlightDraw			= 8,
 	BufferIndexHighlightTiles			= 9,
-	BufferIndexHighlightClasses			= 10
+	BufferIndexHighlightClasses			= 10,
+	BufferIndexHighlightSearch			= 11,
+	BufferIndexHighlightSearchTiles		= 12
 } BufferIndex;
 
 // Attribute index values shared between shader and CPU code to ensure Metal shader vertex attribute indices
@@ -169,6 +172,9 @@ typedef struct TransparencyUniform {
 // many pixels past its edges at most for the nearest part.
 #define HighlightTileSide	16
 #define HighlightReachMost	10
+
+// The tiles to search are picked by groups of threads this many tiles a side.
+#define HighlightSelectSide	8
 
 // The band around highlighted parts. Index 0 of each array is the primary
 // highlight, 1 the secondary and 2 the tertiary.
