@@ -27,6 +27,7 @@
 #import "LDrawDisplayListMTL.h"
 #import "LDrawRenderMetalResources.h"
 #import <LDrawCore/LDrawColorLibrary.h>
+#import <LDrawCore/MatrixMath.h>
 #import <LDrawRenderMetal/MetalGPU.h>
 #import "MetalUtilities.h"
 #import <LDrawRenderMetal/MetalCommonDefinitions.h>
@@ -64,15 +65,8 @@ static NSUInteger					_dragHandleVertexCount		= 0;
 	memset(transform_now,0,sizeof(transform_now));
 	transform_now[0] = transform_now[5] = transform_now[10] = transform_now[15] = 1.0f;
 
-	// "Rip" the MVP matrix from Metal.  (TODO: does LDraw just have this info?)
 	// We use this for culling.
-	
-	matrix_float4x4 projMatrix = simd_matrix4x4_from_array(proj_matrix);
-	matrix_float4x4 mvMatrix = simd_matrix4x4_from_array(mv_matrix);
-	
-	matrix_float4x4 mvpMatrix = simd_mul(projMatrix, mvMatrix);
-	
-	simd_matrix_to_array(mvpMatrix, mvp);
+	multMatrices(mvp, proj_matrix, mv_matrix);
 	memcpy(cull_now, mvp, sizeof(mvp));
 
 	// Create a DL session to match our lifetime.
@@ -355,6 +349,22 @@ static NSUInteger					_dragHandleVertexCount		= 0;
 	LDrawDLSessionSetWideLines(_renderEncoder, session, lines);
 
 } // end setWideLines:
+
+@end
+
+
+@implementation LDrawShaderRenderer (MetalView)
+
+//========== setViewReach: =======================================================
+//
+// Purpose:	Leaves out the instanced parts with nothing in view.
+//
+//================================================================================
+- (void)setViewReach:(vector_float2)reach
+{
+	LDrawDLSessionSetView(session, mvp, reach);
+
+} // end setViewReach:
 
 @end
 

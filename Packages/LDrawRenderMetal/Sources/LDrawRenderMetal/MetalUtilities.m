@@ -64,35 +64,6 @@ matrix_float3x3 simd_normal_matrix_from_matrix4x4(matrix_float4x4 m) {
 }//end simd_normal_matrix_from_matrix4x4
 
 
-//========== simd_matrix_to_array ==============================================
-//
-// Purpose:   Helper function to convert from matrix_float4x4 to float array.
-//
-//==============================================================================
-void simd_matrix_to_array(matrix_float4x4 matrix, float *result) {
-	result[0] = matrix.columns[0].x;
-	result[4] = matrix.columns[0].y;
-	result[8] = matrix.columns[0].z;
-	result[12] = matrix.columns[0].w;
-
-	result[1] = matrix.columns[1].x;
-	result[5] = matrix.columns[1].y;
-	result[9] = matrix.columns[1].z;
-	result[13] = matrix.columns[1].w;
-
-	result[2] = matrix.columns[2].x;
-	result[6] = matrix.columns[2].y;
-	result[10] = matrix.columns[2].z;
-	result[14] = matrix.columns[2].w;
-
-	result[3] = matrix.columns[3].x;
-	result[7] = matrix.columns[3].y;
-	result[11] = matrix.columns[3].z;
-	result[15] = matrix.columns[3].w;
-
-}//end simd_matrix_to_array
-
-
 //========== copy_matrix_transposed ============================================
 //
 // Purpose:   Copy a float[16] matrix (column-major) directly to a float buffer

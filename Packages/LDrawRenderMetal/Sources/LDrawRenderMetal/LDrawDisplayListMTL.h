@@ -83,6 +83,14 @@ void LDrawDLSessionSetFacingPipelines(struct LDrawDLSession *session,
 void LDrawDLSessionSetOpaquePipeline(struct LDrawDLSession *session,
 									 id<MTLRenderPipelineState> _Nullable opaque);
 
+// Has the instanced parts with nothing in view left out. The column-major
+// view_projection takes where a part is to clip coordinates. reach is how far
+// the view goes each way from its middle, as for aabbIsOutOfView. Without it,
+// all of them are drawn.
+void LDrawDLSessionSetView(struct LDrawDLSession *session,
+						   const float view_projection[_Nonnull 16],
+						   vector_float2 reach);
+
 // Has the ghosts' depth prepass without the lists drawn through these, which
 // draw only depth and stencil. Nil draws it through the face pipeline at an
 // alpha of 0. The renderer keeps them, so the session does not retain them.
@@ -124,6 +132,15 @@ void LDrawDLHighlightListDestroy(struct LDrawDLHighlightList *list);
 
 /// Draws the session's edge and conditional lines as quads of the given width.
 - (void)setWideLines:(const struct LDrawDLWideLines *)lines;
+
+@end
+
+
+@interface LDrawShaderRenderer (MetalView)
+
+/// Leaves out the instanced parts with nothing in view. reach is how far the
+/// view goes each way from its middle, in normalized device coordinates.
+- (void)setViewReach:(vector_float2)reach;
 
 @end
 

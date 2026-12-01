@@ -534,6 +534,53 @@ void aabbToClipbox(
 } // end aabbToClipbox
 
 
+//========== aabbIsOutOfView =======================================================
+//
+// Purpose:	Whether a box is wholly past the left, right, bottom or top side of
+//			the view, so none of it shows.
+//
+//			The box is stored as for aabbToClipbox, and the column-major matrix
+//			takes it to clip coordinates.
+//
+//			The reaches are how far the view goes each way from its middle, in
+//			normalized device coordinates. 1 is its edge. More also counts what
+//			is just past the edge as in view.
+//
+// Notes:	It may say no for a box that does not show, but never yes for one
+//			that does. Nothing is divided by w, so that also holds for a box
+//			that reaches behind the eye.
+//
+//================================================================================
+bool aabbIsOutOfView(const float aabb[6], const float m[16], float reachX, float reachY)
+{
+	int outside	= 15;		// a bit for each side that all the corners so far are past
+	int corner;
+
+	for (corner = 0; corner < 8 && outside != 0; ++corner)
+	{
+		int		past	= 0;
+		float	v[4]	= {
+			aabb[(corner & 1) ? 3 : 0],
+			aabb[(corner & 2) ? 4 : 1],
+			aabb[(corner & 4) ? 5 : 2],
+			1.0f
+		};
+
+		applyMatrixInPlace(v, m);
+
+		if (v[0] < -reachX * v[3])	past |= 1;
+		if (v[0] >  reachX * v[3])	past |= 2;
+		if (v[1] < -reachY * v[3])	past |= 4;
+		if (v[1] >  reachY * v[3])	past |= 8;
+
+		outside &= past;
+	}
+
+	return outside != 0;
+
+} // end aabbIsOutOfView
+
+
 //========== clipTriangle ========================================================
 //
 // Purpose:		Given a triangle in homogeneous clip-space coordinates, this 

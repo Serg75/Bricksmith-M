@@ -1261,6 +1261,7 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	[ren setBoundsOnlyDrawing:boundsOnly];
 	[ren setDrawsPartsPlain:metalDrawState(self).partsPlain];
 	[self applyOutlineToShaderRenderer:ren pixelSize:pixelSize];
+	[self applyViewToShaderRenderer:ren pixelSize:pixelSize];
 	[ren setPrepareTransparentLists:prepareLists];
 	[ren setFacingPipeline:_transparentFacingPipelineState facePipeline:_pipelineState];
 	[ren setOpaquePipeline:_opaquePipelineState];
@@ -1522,6 +1523,32 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	[ren setWideLines:&lines];
 
 } // end applyOutlineToShaderRenderer:pixelSize:
+
+
+//========== applyViewToShaderRenderer:pixelSize: ==============================
+//
+// Purpose:		Has the drawing leave out the instanced parts with nothing in
+//				view, on a surface of this many pixels.
+//
+// Notes:		A line on the edge of a part reaches past the part's box, by
+//				less than its width. Parts that near the view are still drawn.
+//
+//==============================================================================
+- (void)applyViewToShaderRenderer:(LDrawShaderRenderer *)ren pixelSize:(CGSize)pixelSize
+{
+	Size2	surfaceSize	= [self viewport].size;
+	CGFloat	lineWidth	= 1.0;		// in pixels
+
+	if (surfaceSize.width > 0.0) {
+		lineWidth = MAX([self outlineWidth] * pixelSize.width / surfaceSize.width, lineWidth);
+	}
+
+	CGFloat	margin = lineWidth + 1.0;
+
+	[ren setViewReach:simd_make_float2(1.0 + 2.0 * margin / pixelSize.width,
+									   1.0 + 2.0 * margin / pixelSize.height)];
+
+} // end applyViewToShaderRenderer:pixelSize:
 
 
 //========== prepareTransparentLists:pixelSize: =================================

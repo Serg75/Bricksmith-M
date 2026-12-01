@@ -258,6 +258,9 @@ struct LDrawDLSession {
 	float								model_view[16];			// Model-view matrix, used to Z sort translucent objects.
 	unsigned int						inst_ring;				// If using more than one instancing buffer, this tells which one we use.
 
+	float								view_projection[16];	// Takes where a part is to clip coordinates.
+	vector_float2						view_reach;				// How far the view goes each way; 0 leaves nothing out.
+
 	struct LDrawDLWideLines				wide_lines;				// Edge and conditional lines as quads, when asked for.
 
 	struct LDrawDLHighlightLink *		highlight_head;			// What was drawn under a highlight, and where
@@ -1557,13 +1560,39 @@ static void immediateDraw(id<MTLRenderCommandEncoder>	renderEncoder,
 } // end immediateDraw
 
 
+//========== isOutOfView =========================================================
+//
+// Purpose:	Whether a DL drawn at the transform is known to have nothing in the
+//			session's view.
+//
+//================================================================================
+static BOOL isOutOfView(const struct LDrawDLSession *	session,
+						const struct LDrawDL *			dl,
+						const float						transform[16])
+{
+	float to_clip[16];
+
+	if (session->view_reach.x <= 0.0f || dl->bounds[0] > dl->bounds[3])
+		return NO;
+
+	multMatrices(to_clip, session->view_projection, transform);
+
+	return aabbIsOutOfView(dl->bounds, to_clip, session->view_reach.x, session->view_reach.y);
+
+} // end isOutOfView
+
+
 //========== writeHardwareInstanceData ===========================================
 //
 // Purpose:	Write per-instance transform and color data for a DL into the
 //			instance buffer for use with hardware instancing.
 //
+// Notes:	Instances out of view are left out only here. The DLs are already in
+//			order, so faces at the same depth look the same whatever is in view.
+//
 //================================================================================
-static void writeHardwareInstanceData(struct LDrawDLSegment	*	segment,
+static void writeHardwareInstanceData(const struct LDrawDLSession *	session,
+									  struct LDrawDLSegment	*	segment,
 									  struct LDrawDL *			dl,
 									  const float *				inst_base,
 									  float *					inst_data,
@@ -1580,7 +1609,7 @@ static void writeHardwareInstanceData(struct LDrawDLSegment	*	segment,
 
 	for (inst = dl->instance_head; inst != NULL; inst = inst->next)
 	{
-		if (inst->is_wireframe != is_wireframe) {
+		if (inst->is_wireframe != is_wireframe || isOutOfView(session, dl, inst->transform)) {
 			continue;
 		}
 		// Copy on transpose to get matrix into right form!
@@ -2193,6 +2222,7 @@ struct LDrawDLSession * LDrawDLSessionCreate(const float model_view[16])
 	#endif
 	memcpy(session->model_view,model_view,sizeof(float)*16);
 	memset(&session->wide_lines, 0, sizeof(session->wide_lines));
+	session->view_reach = simd_make_float2(0.0f, 0.0f);
 	session->highlight_head = NULL;
 	session->highlight_list = NULL;
 	session->prepare_lists = nil;
@@ -2277,6 +2307,21 @@ void LDrawDLSessionSetOpaquePipeline(struct LDrawDLSession *		session,
 	session->opaque_pipeline = opaque;
 
 } // end LDrawDLSessionSetOpaquePipeline
+
+
+//========== LDrawDLSessionSetView ===============================================
+//
+// Purpose:	Has the instanced parts with nothing in view left out.
+//
+//================================================================================
+void LDrawDLSessionSetView(struct LDrawDLSession *	session,
+						   const float				view_projection[16],
+						   vector_float2			reach)
+{
+	memcpy(session->view_projection, view_projection, sizeof(float) * 16);
+	session->view_reach = reach;
+
+} // end LDrawDLSessionSetView
 
 
 //========== LDrawDLSessionSetGhostDepthPipelines ================================
@@ -2369,17 +2414,18 @@ void LDrawDLSessionDrawAndDestroy(id<MTLRenderCommandEncoder> renderEncoder, str
 					session->stats.num_work_ins += dl->vrt_count;
 				#endif
 
-				writeHardwareInstanceData(cur_segment, dl, inst_base, inst_data, NO);
+				writeHardwareInstanceData(session, cur_segment, dl, inst_base, inst_data, NO);
 				inst_count += cur_segment->inst_count;
-				inst_remain -= cur_segment->inst_count;
 				inst_data += InstanceInputLength * cur_segment->inst_count;
 				if (cur_segment->inst_count > 0) ++cur_segment;
 
-				writeHardwareInstanceData(cur_segment, dl, inst_base, inst_data, YES);
+				writeHardwareInstanceData(session, cur_segment, dl, inst_base, inst_data, YES);
 				inst_count += cur_segment->inst_count;
-				inst_remain -= cur_segment->inst_count;
 				inst_data += InstanceInputLength * cur_segment->inst_count;
 				if (cur_segment->inst_count > 0) ++cur_segment;
+
+				// Those out of view count too, so the same DLs are instanced whatever is in view.
+				inst_remain -= dl->instance_count;
 			}
 			else
 			{

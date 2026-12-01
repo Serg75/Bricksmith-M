@@ -391,6 +391,7 @@ void applyRotationMatrix(float m[16], float angle, float x, float y, float z);
 
 void meshToClipbox(float * vertices, int vcount, const int * lines, const float m[16], float out_aabb_ndc[6]);
 void aabbToClipbox(const float aabb_mv[6], const float m[16], float aabb_ndc[6]);
+bool aabbIsOutOfView(const float aabb[6], const float m[16], float reachX, float reachY);
 
 int clipTriangle(const float in_tri[12], float out_tri[18]);
 
