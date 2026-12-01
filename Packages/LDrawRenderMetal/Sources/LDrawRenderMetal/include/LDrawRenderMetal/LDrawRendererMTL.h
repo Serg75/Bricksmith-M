@@ -40,6 +40,16 @@ typedef NS_ENUM(NSInteger, LDrawTransparencySorting) {
 	LDrawTransparencySortingOff,
 };
 
+/// When the GPU worked on a frame, in seconds. The band's work finds where the
+/// band around highlighted parts goes, and the frame's draws it there. The
+/// two can overlap. Without a band, its times are 0.
+typedef struct LDrawFrameGPUTimes {
+	CFTimeInterval	start;
+	CFTimeInterval	end;
+	CFTimeInterval	bandStart;
+	CFTimeInterval	bandEnd;
+} LDrawFrameGPUTimes;
+
 //------------------------------------------------------------------------------
 ///
 /// @category   LDrawRenderer (Metal)
@@ -66,9 +76,9 @@ typedef NS_ENUM(NSInteger, LDrawTransparencySorting) {
 /// it is set.
 - (void) setTertiaryHighlightColorRed:(float)red green:(float)green blue:(float)blue;
 
-/// Called with how long the GPU took for each frame drawn in a view, on a
-/// Metal completion thread. Nil stops it.
-- (void) setFrameGPUTimeHandler:(nullable void (^)(CFTimeInterval seconds))handler;
+/// Called with when the GPU worked on each frame drawn in a view, on a Metal
+/// completion thread. Nil stops it.
+- (void) setFrameGPUTimesHandler:(nullable void (^)(LDrawFrameGPUTimes times))handler;
 
 /// Draws every part as itself: none faint, banded or marked. For a picture of
 /// a model, which shows the model rather than how a view draws it. Off until

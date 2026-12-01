@@ -100,8 +100,8 @@
 // Every part drawn as itself: none faint, banded or marked.
 @property (nonatomic, assign) BOOL						partsPlain;
 
-// Called with each frame's GPU time, on a Metal completion thread.
-@property (nonatomic, copy) void (^frameGPUTimeHandler)(CFTimeInterval seconds);
+// Called with each frame's GPU times, on a Metal completion thread.
+@property (nonatomic, copy) void (^frameGPUTimesHandler)(LDrawFrameGPUTimes times);
 
 // The color of the band around highlighted parts, and of the tertiary band.
 @property (nonatomic, assign) vector_float3			highlightColor;
@@ -121,6 +121,10 @@
 @property (nonatomic, strong) id<MTLBuffer>				highlightSearch;
 @property (nonatomic, strong) id<MTLBuffer>				highlightTiles;
 @property (nonatomic, strong) id<MTLBuffer>				highlightDraw;
+
+// The command buffer that works out the frame's band, until the frame is
+// committed.
+@property (nonatomic, strong) id<MTLCommandBuffer>		highlightCommands;
 
 // The frame's depth, kept by its render pass for the band's pass. Made once a
 // frame has a highlight, so a view that never has one does not hold it.
@@ -1012,13 +1016,24 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	__weak LDrawRenderer		*weakSelf	= self;
 	id<MTLBuffer>				counters	= lists.frameUsesLists ? lists.counters : nil;
 	struct TransparencyUniform	uniform		= lists.uniform;
-	void						(^timed)(CFTimeInterval) = state.frameGPUTimeHandler;
+	void						(^timed)(LDrawFrameGPUTimes) = state.frameGPUTimesHandler;
+	id<MTLCommandBuffer>		bandCommands = state.highlightCommands;
+
+	state.highlightCommands = nil;
 	[commandBuffer addCompletedHandler:^(id<MTLCommandBuffer> buffer) {
 		if (buffer.status == MTLCommandBufferStatusError) {
 			reportGPUError(buffer.error, NO);
 		}
 		if (timed != nil && buffer.GPUEndTime > buffer.GPUStartTime) {
-			timed(buffer.GPUEndTime - buffer.GPUStartTime);
+			LDrawFrameGPUTimes times = { buffer.GPUStartTime, buffer.GPUEndTime, 0.0, 0.0 };
+
+			// The frame waits for the band's work, so that is done by now
+			// unless it failed.
+			if (bandCommands.status == MTLCommandBufferStatusCompleted) {
+				times.bandStart	= bandCommands.GPUStartTime;
+				times.bandEnd	= bandCommands.GPUEndTime;
+			}
+			timed(times);
 		}
 
 		// A frame that ran out of room for transparent fragments is drawn
@@ -1473,6 +1488,7 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 									 threadsPerThreadgroup:tile];
 	[nearestEncoder endEncoding];
 	[commandBuffer commit];
+	state.highlightCommands = commandBuffer;
 
 	// The bands, the tertiary one first and the primary last so each lies
 	// over the ones below it, each in front of what is drawn and behind it.
@@ -2042,17 +2058,17 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 } // end setTertiaryHighlightColorRed:green:blue:
 
 
-//========== setFrameGPUTimeHandler: ===========================================
+//========== setFrameGPUTimesHandler: ==========================================
 //
-// Purpose:		Has each frame drawn in a view report how long the GPU took for
-//				it. The handler runs on a Metal completion thread.
+// Purpose:		Has each frame drawn in a view report when the GPU worked on it
+//				and on its band. The handler runs on a Metal completion thread.
 //
 //==============================================================================
-- (void)setFrameGPUTimeHandler:(void (^)(CFTimeInterval seconds))handler
+- (void)setFrameGPUTimesHandler:(void (^)(LDrawFrameGPUTimes times))handler
 {
-	metalDrawState(self).frameGPUTimeHandler = handler;
+	metalDrawState(self).frameGPUTimesHandler = handler;
 
-} // end setFrameGPUTimeHandler:
+} // end setFrameGPUTimesHandler:
 
 
 //========== setDrawsPartsPlain: ===============================================
