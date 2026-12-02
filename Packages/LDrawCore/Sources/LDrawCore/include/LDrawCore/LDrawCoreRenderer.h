@@ -175,7 +175,7 @@ typedef NS_ENUM(NSInteger, LDrawRenderHighlight)
 	/// A wide band, for what is picked.
 	LDrawRenderHighlightPrimary		= 1,
 
-	/// A narrower, darker band, for what goes with it.
+	/// A narrower band, for what goes with it: darker, or in a color of its own.
 	LDrawRenderHighlightSecondary	= 2,
 
 	/// A narrow band in a color of its own, for what belongs with it.

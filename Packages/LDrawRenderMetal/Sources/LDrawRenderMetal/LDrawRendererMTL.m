@@ -103,8 +103,11 @@
 // Called with each frame's GPU times, on a Metal completion thread.
 @property (nonatomic, copy) void (^frameGPUTimesHandler)(LDrawFrameGPUTimes times);
 
-// The color of the band around highlighted parts, and of the tertiary band.
+// The color of the band around highlighted parts, and of the secondary band
+// when it has one of its own, and of the tertiary band.
 @property (nonatomic, assign) vector_float3			highlightColor;
+@property (nonatomic, assign) vector_float3			secondaryHighlightColor;
+@property (nonatomic, assign) BOOL					hasSecondaryHighlightColor;
 @property (nonatomic, assign) vector_float3			tertiaryHighlightColor;
 
 // What the band is worked out in: a depth mask for each highlight, its depth
@@ -213,13 +216,14 @@ enum : NSUInteger { PictureListsKeptBytes = 64 * 1024 * 1024 };
 static const NSTimeInterval ListRoomIdleSeconds = 2.0;
 
 // The band around highlighted parts, indexed by highlight minus one: its width
-// in points, how bright its color is, and its alpha where something hides the
-// part. Where the part is in front the band is opaque. The color is the
-// host's, or this orange; the tertiary band has its own, or this teal.
+// in points and its alpha where something hides the part. Where the part is in
+// front the band is opaque. The color is the host's, or this orange. The
+// secondary band has its own, or a darker shade of that, and the tertiary band
+// its own, or this teal.
 enum : int { HighlightLevelCount = 3 };
 static const CGFloat		HighlightWidths[HighlightLevelCount]		= { 3.0, 2.0, 2.0 };
-static const float			HighlightShades[HighlightLevelCount]		= { 1.0f, 0.75f, 1.0f };
 static const float			HighlightHiddenAlphas[HighlightLevelCount]	= { 0.35f, 0.25f, 0.25f };
+static const float			SecondaryHighlightShade						= 0.75f;
 static const vector_float3	HighlightDefaultColor						= { 1.0f, 0.55f, 0.0f };
 static const vector_float3	TertiaryHighlightDefaultColor				= { 0.2f, 0.75f, 0.8f };
 
@@ -1354,9 +1358,9 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	LDrawRendererMetalDrawState	*state			= metalDrawState(self);
 	CGSize						pixelSize		= CGSizeMake(colorTexture.width, colorTexture.height);
 	Size2						surfaceSize		= [self viewport].size;
-	vector_float3				color			= state.highlightColor;
 	simd_float4x4				modelView		= simd_matrix4x4_from_array_transposed([camera modelView]);
 	simd_float4x4				projection		= simd_matrix4x4_from_array_transposed([camera projection]);
+	vector_float3				colors[HighlightLevelCount];
 	BOOL						has[HighlightLevelCount];
 	struct HighlightUniform		uniform;
 	int							index;
@@ -1365,6 +1369,10 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 		return;
 	}
 	memset(&uniform, 0, sizeof(uniform));
+	colors[0] = state.highlightColor;
+	colors[1] = state.hasSecondaryHighlightColor ? state.secondaryHighlightColor
+												 : state.highlightColor * SecondaryHighlightShade;
+	colors[2] = state.tertiaryHighlightColor;
 
 	// A band reaches no farther than the tiles look.
 	for (index = 0; index < HighlightLevelCount; ++index)
@@ -1375,8 +1383,7 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 		uniform.hidden_alpha[index]	= HighlightHiddenAlphas[index];
 		uniform.depth_offset[index]	= [self depthOfFaceAt45DegreesAcross:uniform.radius[index]
 															  pixelWidth:pixelSize.width];
-		uniform.color[index]		= simd_make_float4(((index == 2) ? state.tertiaryHighlightColor : color)
-													   * HighlightShades[index], 1.0f);
+		uniform.color[index]		= simd_make_float4(colors[index], 1.0f);
 		uniform.has[index]			= has[index];
 	}
 	uniform.reach = (int)ceilf(MAX(uniform.radius[0], MAX(uniform.radius[1], uniform.radius[2]))) + 1;
@@ -2041,6 +2048,39 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	[self->delegate LDrawRendererNeedsRedisplay:self];
 
 } // end setHighlightColorRed:green:blue:
+
+
+//========== setSecondaryHighlightColorRed:green:blue: =========================
+//
+// Purpose:		Gives the band around parts with the secondary highlight a color
+//				of its own, used as it is.
+//
+//==============================================================================
+- (void)setSecondaryHighlightColorRed:(float)red green:(float)green blue:(float)blue
+{
+	LDrawRendererMetalDrawState *state = metalDrawState(self);
+
+	state.secondaryHighlightColor		= simd_make_float3(red, green, blue);
+	state.hasSecondaryHighlightColor	= YES;
+
+	[self->delegate LDrawRendererNeedsRedisplay:self];
+
+} // end setSecondaryHighlightColorRed:green:blue:
+
+
+//========== clearSecondaryHighlightColor ======================================
+//
+// Purpose:		Draws the secondary band in a darker shade of the highlight
+//				color again.
+//
+//==============================================================================
+- (void)clearSecondaryHighlightColor
+{
+	metalDrawState(self).hasSecondaryHighlightColor = NO;
+
+	[self->delegate LDrawRendererNeedsRedisplay:self];
+
+} // end clearSecondaryHighlightColor
 
 
 //========== setTertiaryHighlightColorRed:green:blue: ==========================

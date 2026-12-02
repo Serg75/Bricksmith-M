@@ -72,6 +72,12 @@ typedef struct LDrawFrameGPUTimes {
 /// until it is set.
 - (void) setHighlightColorRed:(float)red green:(float)green blue:(float)blue;
 
+/// The color of the band around parts with the secondary highlight, used as it
+/// is. A darker shade of the highlight color until it is set, and after it is
+/// cleared.
+- (void) setSecondaryHighlightColorRed:(float)red green:(float)green blue:(float)blue;
+- (void) clearSecondaryHighlightColor;
+
 /// The color of the band around parts with the tertiary highlight. Teal until
 /// it is set.
 - (void) setTertiaryHighlightColorRed:(float)red green:(float)green blue:(float)blue;
