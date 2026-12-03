@@ -454,20 +454,33 @@ static void set_line_color4fv(float * c, float storage[4])
 } // end highlightNow
 
 
-//========== pushHighlight: ======================================================
+//========== highlightAlertNow ===================================================
+//
+// Purpose: whether the innermost highlight pushed is an alert.
+//
+//================================================================================
+- (BOOL)highlightAlertNow
+{
+	return (highlight_stack_top == 0) ? NO : highlight_alert_stack[highlight_stack_top - 1];
+
+} // end highlightAlertNow
+
+
+//========== pushHighlight:alert: ================================================
 //
 // Purpose: give everything drawn from here down one band, until the matching
 //			pop.
 //
 //================================================================================
-- (void)pushHighlight:(LDrawRenderHighlight)highlight
+- (void)pushHighlight:(LDrawRenderHighlight)highlight alert:(BOOL)alert
 {
 	assert(highlight_stack_top < COLOR_STACK_DEPTH);
 
-	highlight_stack[highlight_stack_top] = partsPlain ? LDrawRenderHighlightNone : highlight;
+	highlight_stack[highlight_stack_top]		= partsPlain ? LDrawRenderHighlightNone : highlight;
+	highlight_alert_stack[highlight_stack_top]	= alert;
 	++highlight_stack_top;
 
-} // end pushHighlight:
+} // end pushHighlight:alert:
 
 
 //========== popHighlight ========================================================
@@ -713,7 +726,8 @@ static void set_line_color4fv(float * c, float storage[4])
 		[self markNow]);
 
 	if ([self highlightNow] != LDrawRenderHighlightNone)
-		LDrawDLHighlight(session, (struct LDrawDL *) dl, transform_now, (int)[self highlightNow]);
+		LDrawDLHighlight(session, (struct LDrawDL *) dl, transform_now, (int)[self highlightNow],
+						 [self highlightAlertNow]);
 
 } // end drawDL:
 

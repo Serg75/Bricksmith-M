@@ -57,14 +57,15 @@ typedef enum BufferIndex {
 	BufferIndexTransparentFacing		= 6,
 	// The band around highlighted parts: its uniforms, the arguments of its
 	// draw, the tiles it covers, what each tile of its area holds, the
-	// arguments of the search's dispatch and the tiles it searches. Free in
-	// every stage.
+	// arguments of the search's dispatch and the tiles it searches, and
+	// whether a part's band is an alert. Free in every stage.
 	BufferIndexHighlightUniforms		= 7,
 	BufferIndexHighlightDraw			= 8,
 	BufferIndexHighlightTiles			= 9,
 	BufferIndexHighlightClasses			= 10,
 	BufferIndexHighlightSearch			= 11,
-	BufferIndexHighlightSearchTiles		= 12
+	BufferIndexHighlightSearchTiles		= 12,
+	BufferIndexHighlightAlert			= 13
 } BufferIndex;
 
 // Attribute index values shared between shader and CPU code to ensure Metal shader vertex attribute indices
@@ -180,6 +181,7 @@ typedef struct TransparencyUniform {
 // highlight, 1 the secondary and 2 the tertiary.
 typedef struct HighlightUniform {
 	vector_float4	color[3];			// of the band where the part is in front
+	vector_float4	alert_color;		// of a band that is an alert, instead
 	float			radius[3];			// of the band, in pixels
 	float			hidden_alpha[3];	// of the band where something hides the part
 	float			depth_offset[3];	// how far the band comes toward the eye, as a depth

@@ -45,6 +45,7 @@ void LDrawDLDraw(LDrawRenderEncoder			renderEncoder,
 void LDrawDLHighlight(struct LDrawDLSession *	session,
 					  struct LDrawDL *			dl,
 					  const float				transform[16],
-					  int						highlight)
+					  int						highlight,
+					  BOOL						alert)
 {
 }

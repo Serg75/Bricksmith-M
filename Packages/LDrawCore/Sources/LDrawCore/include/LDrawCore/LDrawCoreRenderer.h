@@ -236,9 +236,9 @@ typedef NS_ENUM(NSInteger, LDrawRenderHighlight)
 - (void)pushMark:(const float *)mark;
 - (void)popMark;
 
-// Highlight stack. Parts drawn while a highlight is pushed get one band together; the innermost push wins. A
-// renderer without bands draws them as usual.
-- (void)pushHighlight:(LDrawRenderHighlight)highlight;
+// Highlight stack. Parts drawn while a highlight is pushed get one band together; the innermost push wins. An
+// alert band is in the alert color instead of its highlight's. A renderer without bands draws them as usual.
+- (void)pushHighlight:(LDrawRenderHighlight)highlight alert:(BOOL)alert;
 - (void)popHighlight;
 
 // Texture stack - sets up new texturing.  When the stack is totally popped, no texturing is applied.

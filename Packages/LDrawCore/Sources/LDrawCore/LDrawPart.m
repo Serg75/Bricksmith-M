@@ -415,7 +415,7 @@ int floatNearGrid(double v, double grid, double epsi)
 		if(cacheModel)
 		{
 			if(self.highlight != LDrawRenderHighlightNone)
-				[renderer pushHighlight:self.highlight];
+				[renderer pushHighlight:self.highlight alert:self.highlightAlert];
 			if(isMarked)
 				[renderer pushMark:mark];
 			if(isDimmed)

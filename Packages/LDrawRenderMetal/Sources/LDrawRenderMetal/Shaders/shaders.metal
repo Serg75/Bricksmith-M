@@ -1469,7 +1469,8 @@ fragment float4 fragment_shader_2D() {
 
 
 // The mask value where no part is. A mask holds the depth of the nearest
-// highlighted surface at each pixel of the area.
+// highlighted surface at each pixel of the area. Where that part's band is an
+// alert it holds -1 minus the depth instead, below zero, so the band can tell.
 constant float HIGHLIGHT_NONE	= 2.0;
 
 // The distance used past the reach.
@@ -1492,10 +1493,13 @@ vertex HighlightMaskOutput highlightMaskVertexShader(
 	return out;
 }
 
-// The depth of a highlighted surface. The depth test keeps the nearest.
-fragment float highlightMaskFragmentShader(HighlightMaskOutput in [[stage_in]])
+// The depth of a highlighted surface, as the mask holds it. The depth test
+// keeps the nearest.
+fragment float highlightMaskFragmentShader(
+	HighlightMaskOutput	in		[[stage_in]],
+	constant int&		alert	[[buffer(BufferIndexHighlightAlert)]])
 {
-	return in.position.z;
+	return alert ? -1.0 - in.position.z : in.position.z;
 }
 
 // The arguments of the band's draw, as MTLDrawPrimitivesIndirectArguments
@@ -1814,8 +1818,12 @@ fragment HighlightBandOutput highlightBandFragmentShader(
 	}
 	float alpha = saturate(radius + 0.5 - away) * (uni.shown ? 1.0 : uni.hidden_alpha[uni.level]);
 	float depth = (uni.level == 0) ? near.y : (uni.level == 1) ? near.w : more.y;
+	bool  alert = depth < 0.0;
 
-	out.color = float4(uni.color[uni.level].rgb, alpha);
+	if (alert) {
+		depth = -1.0 - depth;
+	}
+	out.color = float4(alert ? uni.alert_color.rgb : uni.color[uni.level].rgb, alpha);
 	out.depth = max(depth - uni.depth_offset[uni.level], 0.0);
 
 	return out;

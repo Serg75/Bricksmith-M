@@ -82,6 +82,10 @@ typedef struct LDrawFrameGPUTimes {
 /// it is set.
 - (void) setTertiaryHighlightColorRed:(float)red green:(float)green blue:(float)blue;
 
+/// The color of the band around parts with an LDrawPart highlight alert, at
+/// any level. Red until it is set.
+- (void) setAlertHighlightColorRed:(float)red green:(float)green blue:(float)blue;
+
 /// Called with when the GPU worked on each frame drawn in a view, on a Metal
 /// completion thread. Nil stops it.
 - (void) setFrameGPUTimesHandler:(nullable void (^)(LDrawFrameGPUTimes times))handler;

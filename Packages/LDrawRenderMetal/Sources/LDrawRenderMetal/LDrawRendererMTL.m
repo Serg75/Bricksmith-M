@@ -104,11 +104,13 @@
 @property (nonatomic, copy) void (^frameGPUTimesHandler)(LDrawFrameGPUTimes times);
 
 // The color of the band around highlighted parts, and of the secondary band
-// when it has one of its own, and of the tertiary band.
+// when it has one of its own, of the tertiary band, and of a band that is an
+// alert.
 @property (nonatomic, assign) vector_float3			highlightColor;
 @property (nonatomic, assign) vector_float3			secondaryHighlightColor;
 @property (nonatomic, assign) BOOL					hasSecondaryHighlightColor;
 @property (nonatomic, assign) vector_float3			tertiaryHighlightColor;
+@property (nonatomic, assign) vector_float3			alertHighlightColor;
 
 // What the band is worked out in: a depth mask for each highlight, its depth
 // target, what each tile of the area holds, the tiles to search and the
@@ -219,13 +221,15 @@ static const NSTimeInterval ListRoomIdleSeconds = 2.0;
 // in points and its alpha where something hides the part. Where the part is in
 // front the band is opaque. The color is the host's, or this orange. The
 // secondary band has its own, or a darker shade of that, and the tertiary band
-// its own, or this teal.
+// its own, or this teal. A band that is an alert has the alert color, the
+// host's or this red, at any level.
 enum : int { HighlightLevelCount = 3 };
 static const CGFloat		HighlightWidths[HighlightLevelCount]		= { 3.0, 2.0, 2.0 };
 static const float			HighlightHiddenAlphas[HighlightLevelCount]	= { 0.35f, 0.25f, 0.25f };
 static const float			SecondaryHighlightShade						= 0.75f;
 static const vector_float3	HighlightDefaultColor						= { 1.0f, 0.55f, 0.0f };
 static const vector_float3	TertiaryHighlightDefaultColor				= { 0.2f, 0.75f, 0.8f };
+static const vector_float3	AlertHighlightDefaultColor					= { 1.0f, 0.2f, 0.2f };
 
 
 
@@ -272,6 +276,7 @@ static LDrawRendererMetalDrawState * metalDrawState(LDrawRenderer * renderer)
 		state = [LDrawRendererMetalDrawState new];
 		state.highlightColor = HighlightDefaultColor;
 		state.tertiaryHighlightColor = TertiaryHighlightDefaultColor;
+		state.alertHighlightColor = AlertHighlightDefaultColor;
 		objc_setAssociatedObject(renderer, kLDrawRendererMetalDrawStateKey, state, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 	}
 	return state;
@@ -1386,7 +1391,8 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 		uniform.color[index]		= simd_make_float4(colors[index], 1.0f);
 		uniform.has[index]			= has[index];
 	}
-	uniform.reach = (int)ceilf(MAX(uniform.radius[0], MAX(uniform.radius[1], uniform.radius[2]))) + 1;
+	uniform.alert_color	= simd_make_float4(state.alertHighlightColor, 1.0f);
+	uniform.reach		= (int)ceilf(MAX(uniform.radius[0], MAX(uniform.radius[1], uniform.radius[2]))) + 1;
 
 	// The parts and the band around them, on the surface.
 	CGRect area = LDrawDLHighlightListBounds(highlights, simd_mul(projection, modelView), pixelSize);
@@ -2096,6 +2102,21 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	[self->delegate LDrawRendererNeedsRedisplay:self];
 
 } // end setTertiaryHighlightColorRed:green:blue:
+
+
+//========== setAlertHighlightColorRed:green:blue: =============================
+//
+// Purpose:		Sets the color of the band around parts whose band is an alert,
+//				at any level.
+//
+//==============================================================================
+- (void)setAlertHighlightColorRed:(float)red green:(float)green blue:(float)blue
+{
+	metalDrawState(self).alertHighlightColor = simd_make_float3(red, green, blue);
+
+	[self->delegate LDrawRendererNeedsRedisplay:self];
+
+} // end setAlertHighlightColorRed:green:blue:
 
 
 //========== setFrameGPUTimesHandler: ==========================================

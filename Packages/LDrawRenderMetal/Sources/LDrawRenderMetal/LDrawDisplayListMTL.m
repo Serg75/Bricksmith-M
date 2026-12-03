@@ -207,6 +207,7 @@ struct LDrawDLHighlightItem {
 	struct LDrawDL *				dl;
 	float							transform[16];
 	int								highlight;			// an LDrawRenderHighlight, not none
+	int								alert;				// 1 for a band in the alert color
 };
 
 // The session's list of them, as it draws.
@@ -2803,7 +2804,8 @@ void LDrawDLDraw(id<MTLRenderCommandEncoder>	renderEncoder,
 void LDrawDLHighlight(struct LDrawDLSession *	session,
 					  struct LDrawDL *			dl,
 					  const float				transform[16],
-					  int						highlight)
+					  int						highlight,
+					  BOOL						alert)
 {
 	if (	session->highlight_list == NULL
 		||	highlight < LDrawRenderHighlightPrimary || highlight > LDrawRenderHighlightTertiary)
@@ -2814,6 +2816,7 @@ void LDrawDLHighlight(struct LDrawDLSession *	session,
 	link->next				= session->highlight_head;
 	link->item.dl			= dl;
 	link->item.highlight	= highlight;
+	link->item.alert		= alert ? 1 : 0;
 	session->highlight_head	= link;
 	++dl->deferred_count;
 	memcpy(link->item.transform, transform, sizeof(float) * 16);
@@ -2886,7 +2889,8 @@ CGRect LDrawDLHighlightListBounds(const struct LDrawDLHighlightList *	list,
 //========== LDrawDLHighlightListDrawTriangles ===================================
 //
 // Purpose:	Draws the triangles of the DLs with this highlight, each where it
-//			was drawn. The caller sets the pipeline and the uniforms.
+//			was drawn, and tells the fragments whether its band is an alert.
+//			The caller sets the pipeline and the uniforms.
 //
 //================================================================================
 void LDrawDLHighlightListDrawTriangles(id<MTLRenderCommandEncoder>			renderEncoder,
@@ -2908,6 +2912,7 @@ void LDrawDLHighlightListDrawTriangles(id<MTLRenderCommandEncoder>			renderEncod
 
 		[renderEncoder setVertexBytes:&instData length:sizeof(instData) atIndex:BufferIndexPerInstanceData];
 		[renderEncoder setVertexBuffer:dl->vertexBuffer offset:0 atIndex:BufferIndexInstanceInvariantData];
+		[renderEncoder setFragmentBytes:&item->alert length:sizeof(int) atIndex:BufferIndexHighlightAlert];
 
 		for (int ti = 0; ti < dl->tex_count; ++ti, ++tptr)
 		{
