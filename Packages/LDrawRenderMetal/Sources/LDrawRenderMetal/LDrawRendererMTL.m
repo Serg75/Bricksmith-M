@@ -30,6 +30,7 @@
 #import <LDrawRenderCore/LDrawDisplayListBuilder.h>	// VERT_STRIDE - our vertex descriptor has to match what the DL builder writes.
 
 #import "LDrawDisplayListMTL.h"
+#import "LDrawReferencePicture+Texture.h"
 #import "LDrawRenderMetalResources.h"
 #import <LDrawRenderMetal/LDrawShaderRendererMTL.h>
 #import "LDrawTransparentListsMTL.h"
@@ -136,6 +137,9 @@
 @property (nonatomic, strong) id<MTLTexture>			highlightFrameDepth;
 @property (nonatomic, assign) BOOL						highlightsDrawn;
 
+// Flat pictures drawn with the model, under or over the parts.
+@property (nonatomic, copy) NSArray<LDrawReferencePicture *>	*referencePictures;
+
 // Frames drawn on screen, and whether a check that the view is idle waits.
 @property (nonatomic, assign) NSUInteger			framesDrawn;
 @property (nonatomic, assign) BOOL					listRoomCheckPending;
@@ -174,6 +178,8 @@ static id<MTLRenderPipelineState>	_ghostDepthWideLinePipelineState;
 static id<MTLRenderPipelineState>	_transparentFacingPipelineState;
 static id<MTLRenderPipelineState>	_wideLinePipelineState;
 static id<MTLRenderPipelineState>	_marqueePipelineState;
+static id<MTLRenderPipelineState>	_referencePipelineState;
+static id<MTLDepthStencilState>		_referenceDepthState;	// tests and writes no depth
 // Empty per-pixel lists, put transparent parts into them, and blend them. Nil
 // on a GPU that cannot keep the lists.
 static id<MTLRenderPipelineState>	_transparentClearPipelineState;
@@ -500,6 +506,7 @@ static void setPartBlending(MTLRenderPipelineColorAttachmentDescriptor *colorAtt
 	metalDrawState(self).fragmentUniformBuffer = [device newBufferWithBytes:&fragmentUniform length:sizeof(fragmentUniform) options:MTLResourceStorageModeShared];
 
 	[self setupMarquee: defaultLibrary];
+	[self setupReferencePictures:defaultLibrary];
 	[self setupTransparency:defaultLibrary vertexDescriptor:vertexDescriptor];
 	[self setupHighlights:defaultLibrary vertexDescriptor:vertexDescriptor];
 
@@ -536,6 +543,40 @@ static void setPartBlending(MTLRenderPipelineColorAttachmentDescriptor *colorAtt
 		NSLog(@"Error occurred when creating render pipeline state: %@", error);
 	}
 } // end setupMarquee:
+
+
+//========== setupReferencePictures: ===========================================
+//
+// Purpose:		Prepares the pipeline that draws reference pictures. It blends
+//				as the marquee does, and depth plays no part.
+//
+//==============================================================================
+- (void)setupReferencePictures:(id<MTLLibrary>)library
+{
+	if (_referencePipelineState) { return; }
+
+	MTLRenderPipelineDescriptor *descriptor = [[MTLRenderPipelineDescriptor alloc] init];
+	descriptor.label = @"Reference pictures";
+	descriptor.vertexFunction = [library newFunctionWithName:@"referencePictureVertexShader"];
+	descriptor.fragmentFunction = [library newFunctionWithName:@"referencePictureFragmentShader"];
+	descriptor.colorAttachments[0].pixelFormat = MTLPixelFormatBGRA8Unorm;
+	descriptor.depthAttachmentPixelFormat = DepthStencilPixelFormat;
+	descriptor.stencilAttachmentPixelFormat = DepthStencilPixelFormat;
+	descriptor.sampleCount = MSAASampleCount;
+	setPartBlending(descriptor.colorAttachments[0]);
+
+	NSError *error = nil;
+	_referencePipelineState = [MetalGPU.device newRenderPipelineStateWithDescriptor:descriptor error:&error];
+	if (!_referencePipelineState) {
+		NSLog(@"Error occurred when creating render pipeline state: %@", error);
+	}
+
+	MTLDepthStencilDescriptor *depth = [[MTLDepthStencilDescriptor alloc] init];
+	depth.depthCompareFunction = MTLCompareFunctionAlways;
+	depth.depthWriteEnabled = NO;
+	_referenceDepthState = [MetalGPU.device newDepthStencilStateWithDescriptor:depth];
+
+} // end setupReferencePictures:
 
 
 //========== setupTransparency:vertexDescriptor: ===============================
@@ -1301,6 +1342,7 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	[self applyOutlineToShaderRenderer:ren pixelSize:pixelSize];
 	[self applyViewToShaderRenderer:ren pixelSize:pixelSize];
 	[ren setPrepareTransparentLists:prepareLists];
+	[self drawReferencePicturesInLayer:LDrawReferenceLayerBehind encoder:renderEncoder];
 	[ren setFacingPipeline:_transparentFacingPipelineState facePipeline:_pipelineState];
 	[ren setOpaquePipeline:_opaquePipelineState];
 	[ren setGhostDepthPipeline:_ghostDepthPipelineState wideLinePipeline:_ghostDepthWideLinePipelineState];
@@ -1311,6 +1353,7 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 
 	[ren finishDraw];
 
+	[self drawReferencePicturesInLayer:LDrawReferenceLayerOver encoder:renderEncoder];
 	[self drawMarqueeWithEncoder:renderEncoder];
 
 	if (frameDepth != nil) {
@@ -2022,6 +2065,71 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 } // end drawMarqueeWithEncoder:
 
 
+//========== drawReferencePicturesInLayer:encoder: =============================
+//
+// Purpose:		Draws the reference pictures of one layer, each as a quad, then
+//				gives the encoder back the parts' pipeline and depth state.
+//
+//==============================================================================
+- (void)drawReferencePicturesInLayer:(LDrawReferenceLayer)layer
+							 encoder:(id<MTLRenderCommandEncoder>)renderEncoder
+{
+	NSArray<LDrawReferencePicture *>	*pictures	= metalDrawState(self).referencePictures;
+	BOOL								drew		= NO;
+
+	if (pictures.count == 0 || _referencePipelineState == nil) {
+		return;
+	}
+	for (LDrawReferencePicture *picture in pictures) {
+		id<MTLTexture>	texture	= (picture.layer == layer && picture.opacity > 0.0f) ? [picture texture] : nil;
+		CGRect			source	= picture.sourceRect;
+
+		if (texture == nil || CGRectIsEmpty(source)) {
+			continue;
+		}
+		Point3	o		= picture.origin;
+		Vector3	across	= picture.across;
+		Vector3	down	= picture.down;
+		double	width	= CGImageGetWidth(picture.image);
+		double	height	= CGImageGetHeight(picture.image);
+		float	u0		= CGRectGetMinX(source) / width;
+		float	u1		= CGRectGetMaxX(source) / width;
+		float	v0		= CGRectGetMinY(source) / height;
+		float	v1		= CGRectGetMaxY(source) / height;
+
+		// Top left, top right, bottom left, bottom right, as a strip.
+		ReferencePictureVertex corners[4] = {
+			{ simd_make_float4(o.x, o.y, o.z, 1.0f), simd_make_float2(u0, v0) },
+			{ simd_make_float4(o.x + across.x, o.y + across.y, o.z + across.z, 1.0f), simd_make_float2(u1, v0) },
+			{ simd_make_float4(o.x + down.x, o.y + down.y, o.z + down.z, 1.0f), simd_make_float2(u0, v1) },
+			{ simd_make_float4(o.x + across.x + down.x, o.y + across.y + down.y, o.z + across.z + down.z, 1.0f),
+			  simd_make_float2(u1, v1) },
+		};
+		ReferencePictureUniform uniform = {
+			.paper_color	= picture.paperColor,
+			.line_color		= picture.lineColor,
+			.opacity		= MIN(MAX(picture.opacity, 0.0f), 1.0f),
+			.lines_only		= picture.linesOnly ? 1u : 0u,
+		};
+
+		if (drew == NO) {
+			[renderEncoder setRenderPipelineState:_referencePipelineState];
+			[renderEncoder setDepthStencilState:_referenceDepthState];
+			drew = YES;
+		}
+		[renderEncoder setVertexBytes:corners length:sizeof(corners) atIndex:BufferIndexReferencePicture];
+		[renderEncoder setFragmentBytes:&uniform length:sizeof(uniform) atIndex:BufferIndexReferencePicture];
+		[renderEncoder setFragmentTexture:texture atIndex:0];
+		[renderEncoder drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4];
+	}
+	if (drew) {
+		[renderEncoder setRenderPipelineState:_pipelineState];
+		[renderEncoder setDepthStencilState:_depthStencilState];
+	}
+
+} // end drawReferencePicturesInLayer:encoder:
+
+
 #pragma mark -
 #pragma mark ACCESSORS
 #pragma mark -
@@ -2143,6 +2251,32 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	metalDrawState(self).partsPlain = plain;
 
 } // end setDrawsPartsPlain:
+
+
+//========== referencePictures =================================================
+//
+// Purpose:		Flat pictures drawn with the model.
+//
+//==============================================================================
+- (NSArray<LDrawReferencePicture *> *)referencePictures
+{
+	return metalDrawState(self).referencePictures;
+
+} // end referencePictures
+
+
+//========== setReferencePictures: =============================================
+//
+// Purpose:		Sets the pictures drawn with the model, and asks for a frame.
+//
+//==============================================================================
+- (void)setReferencePictures:(NSArray<LDrawReferencePicture *> *)pictures
+{
+	metalDrawState(self).referencePictures = pictures;
+
+	[self->delegate LDrawRendererNeedsRedisplay:self];
+
+} // end setReferencePictures:
 
 
 //========== setTransparencySorting: ===========================================

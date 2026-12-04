@@ -12,6 +12,7 @@
 //==============================================================================
 
 #import <LDrawRenderCore/LDrawRenderer.h>
+#import <LDrawRenderMetal/LDrawReferencePicture.h>
 
 @import MetalKit;
 
@@ -98,6 +99,11 @@ typedef struct LDrawFrameGPUTimes {
 /// How frames drawn in a view blend transparent parts. Full until it is set.
 /// Pictures always sort them fully where the GPU can.
 - (void) setTransparencySorting:(LDrawTransparencySorting)sorting;
+
+/// Flat pictures drawn with the model, in its views and its pictures, in the
+/// order given. A frame is asked for when they are set; after changing one of
+/// them, ask for a frame.
+@property (nonatomic, copy, nullable) NSArray<LDrawReferencePicture *> *referencePictures;
 
 /// Called on the main thread when the GPU fails a frame drawn in a view or an
 /// off-screen picture, or a picture cannot be made. `picture` tells which. One

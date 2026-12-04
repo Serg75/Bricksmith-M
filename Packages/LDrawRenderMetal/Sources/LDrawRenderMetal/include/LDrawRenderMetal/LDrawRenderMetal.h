@@ -19,5 +19,6 @@
 #import <LDrawRenderMetal/MetalCommonDefinitions.h>
 #import <LDrawRenderMetal/LDrawShaderRendererMTL.h>
 #import <LDrawRenderMetal/LDrawRendererMTL.h>
+#import <LDrawRenderMetal/LDrawReferencePicture.h>
 #import <LDrawRenderMetal/LDrawTextureMTL.h>
 #import <LDrawRenderMetal/LDrawPartLibraryMTL.h>

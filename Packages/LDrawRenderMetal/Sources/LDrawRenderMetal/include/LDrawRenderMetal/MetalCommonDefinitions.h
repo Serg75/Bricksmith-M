@@ -65,7 +65,10 @@ typedef enum BufferIndex {
 	BufferIndexHighlightClasses			= 10,
 	BufferIndexHighlightSearch			= 11,
 	BufferIndexHighlightSearchTiles		= 12,
-	BufferIndexHighlightAlert			= 13
+	BufferIndexHighlightAlert			= 13,
+	// A reference picture's corners in the vertex stage, and how it is drawn
+	// in the fragment stage.
+	BufferIndexReferencePicture			= 14
 } BufferIndex;
 
 // Attribute index values shared between shader and CPU code to ensure Metal shader vertex attribute indices
@@ -193,6 +196,24 @@ typedef struct HighlightUniform {
 	int				level;				// the highlight a draw is for, 0 to 2
 	int				shown;				// 1 for the band in front, 0 for the one behind
 } HighlightUniform;
+
+
+// MARK: - Reference pictures -
+
+// A corner of a reference picture: where it is in the model, and where in the
+// texture.
+typedef struct ReferencePictureVertex {
+	vector_float4	position;			// w is 1
+	vector_float2	uv;
+} ReferencePictureVertex;
+
+// How a reference picture is drawn.
+typedef struct ReferencePictureUniform {
+	vector_float3	paper_color;
+	vector_float3	line_color;
+	float			opacity;
+	unsigned int	lines_only;			// nonzero: only the lines, in line_color
+} ReferencePictureUniform;
 
 
 #endif /* MetalCommonDefinitions_h */

@@ -1465,6 +1465,49 @@ fragment float4 fragment_shader_2D() {
 }
 
 
+// MARK: - Reference pictures -
+
+
+struct ReferencePictureOut {
+	float4	position [[position]];
+	float2	uv;
+};
+
+// A corner of a reference picture, placed halfway into the depth range so the
+// near and far planes never cut it.
+vertex ReferencePictureOut referencePictureVertexShader(
+	constant ReferencePictureVertex	*corners	[[buffer(BufferIndexReferencePicture)]],
+	constant VertexUniform			&uniform	[[buffer(BufferIndexVertexUniforms)]],
+	uint							vid			[[vertex_id]])
+{
+	ReferencePictureOut out;
+
+	out.position	= uniform.projection_matrix * (uniform.model_view_matrix * corners[vid].position);
+	out.position.z	= 0.5 * out.position.w;
+	out.uv			= corners[vid].uv;
+	return out;
+}
+
+// The picture, or only its lines: as strong as each pixel differs from the
+// paper.
+fragment float4 referencePictureFragmentShader(
+	ReferencePictureOut					in		[[stage_in]],
+	texture2d<float>					picture	[[texture(0)]],
+	constant ReferencePictureUniform	&uniform [[buffer(BufferIndexReferencePicture)]])
+{
+	constexpr sampler smooth(filter::linear, mip_filter::linear, address::clamp_to_edge);
+
+	float4 color = picture.sample(smooth, in.uv);
+
+	if (uniform.lines_only != 0) {
+		float ink = saturate((distance(color.rgb, uniform.paper_color) - 0.16) / 0.47);
+
+		return float4(uniform.line_color, ink * color.a * uniform.opacity);
+	}
+	return float4(color.rgb, color.a * uniform.opacity);
+}
+
+
 // MARK: - Highlights -
 
 
