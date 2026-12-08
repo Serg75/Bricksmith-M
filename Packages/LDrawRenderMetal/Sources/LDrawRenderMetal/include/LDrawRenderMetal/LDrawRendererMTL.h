@@ -100,6 +100,10 @@ typedef struct LDrawFrameGPUTimes {
 /// Pictures always sort them fully where the GPU can.
 - (void) setTransparencySorting:(LDrawTransparencySorting)sorting;
 
+/// How far a faint part's color moves toward light gray, from 0 to 1, so a
+/// dark faint part still looks faint on a dark background. 0 until it is set.
+- (void) setGhostLightening:(float)lightening;
+
 /// Flat pictures drawn with the model, in its views and its pictures, in the
 /// order given. A frame is asked for when they are set; after changing one of
 /// them, ask for a frame.

@@ -101,6 +101,9 @@
 // Every part drawn as itself: none faint, banded or marked.
 @property (nonatomic, assign) BOOL						partsPlain;
 
+// How far a faint part's color moves toward light gray, 0 to 1.
+@property (nonatomic, assign) float						ghostLightening;
+
 // Called with each frame's GPU times, on a Metal completion thread.
 @property (nonatomic, copy) void (^frameGPUTimesHandler)(LDrawFrameGPUTimes times);
 
@@ -1305,6 +1308,7 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	vertexUniform.model_view_matrix	= simd_matrix4x4_from_array_transposed([camera modelView]);
 	vertexUniform.projection_matrix	= simd_matrix4x4_from_array_transposed([camera projection]);
 	vertexUniform.normal_matrix		= simd_normal_matrix_from_matrix4x4(vertexUniform.model_view_matrix);
+	vertexUniform.ghost_lightening	= metalDrawState(self).ghostLightening;
 
 	void *vertexUniformBufferPointer = [vertexUniformBuffer contents];
 	memcpy(vertexUniformBufferPointer, &vertexUniform, sizeof(vertexUniform));
@@ -2251,6 +2255,21 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	metalDrawState(self).partsPlain = plain;
 
 } // end setDrawsPartsPlain:
+
+
+//========== setGhostLightening: ===============================================
+//
+// Purpose:		Sets how far a faint part's color moves toward light gray, from
+//				0 to 1. 0 until it is set.
+//
+//==============================================================================
+- (void)setGhostLightening:(float)lightening
+{
+	metalDrawState(self).ghostLightening = MAX(0.0f, MIN(1.0f, lightening));
+
+	[self->delegate LDrawRendererNeedsRedisplay:self];
+
+} // end setGhostLightening:
 
 
 //========== referencePictures =================================================

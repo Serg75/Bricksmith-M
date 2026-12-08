@@ -87,6 +87,7 @@ typedef struct VertexUniform {
 	matrix_float4x4 model_view_matrix;
 	matrix_float4x4 projection_matrix;
 	matrix_float3x3 normal_matrix;
+	float			ghost_lightening;	// how far a ghost's color moves toward light gray, 0 to 1
 } VertexUniform;
 
 // How a mark draws a part, in the w of InstanceInput.mark. The values match

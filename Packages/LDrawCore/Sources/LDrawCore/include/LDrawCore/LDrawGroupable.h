@@ -49,7 +49,7 @@ static const float LDRAW_DEFAULT_GHOST_ALPHA = 0.4f;
 /// ghost's alpha by it, so 0 would draw nothing at all and 1 would defeat the
 /// point. +[LDrawModel setGhostAlpha:] clamps to this band, so no stored
 /// preference can push a ghost out of sight or make it solid.
-static const float LDRAW_MIN_GHOST_ALPHA = 0.30f;
+static const float LDRAW_MIN_GHOST_ALPHA = 0.20f;
 static const float LDRAW_MAX_GHOST_ALPHA = 0.70f;
 
 

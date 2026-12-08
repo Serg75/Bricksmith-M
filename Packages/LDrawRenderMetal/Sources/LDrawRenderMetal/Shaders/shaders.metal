@@ -198,6 +198,16 @@ static float4 markedEdgeColor(float4 color, float4 mark)
 	return (mark.w > 0.0) ? float4(mark.rgb, color.a) : color;
 }
 
+// The light gray a ghost's color moves toward.
+constant float GHOST_LIGHT_GRAY = 0.85;
+
+// A ghost's color, moved toward light gray so a dark ghost still looks faint
+// on a dark background. Anything that is not a ghost keeps its color.
+static float3 lightenedGhost(float3 rgb, float ghost_alpha, constant VertexUniform& uni)
+{
+	return (ghost_alpha < 1.0) ? mix(rgb, float3(GHOST_LIGHT_GRAY), uni.ghost_lightening) : rgb;
+}
+
 // A vertex of a part's face or thin line, placed and colored.
 static VertexOutput partVertex(VertexInput					in,
 							   device const InstanceInput	*inst,
@@ -261,6 +271,7 @@ static VertexOutput partVertex(VertexInput					in,
 	// The ghost scale goes on here rather than on color_current, so that it
 	// reaches a color baked into the mesh as well as a meta one.
 	col.a *= ghost_alpha;
+	col.rgb = lightenedGhost(col.rgb, ghost_alpha, uni);
 
 	out.color = col;
 	out.mark = inst[iid].mark;
@@ -533,6 +544,7 @@ static LineVertexOutput wideLineVertex(device const PackedVertex	*verts,
 
 	// Only lines in the edge color take the mark; others keep their color.
 	color.a		*= ghost_alpha;
+	color.rgb	 = lightenedGhost(color.rgb, ghost_alpha, uni);
 	out.color	 = isEdge ? markedEdgeColor(color, part.mark) : color;
 
 	float4	clip0	= clipPosition(end0, part, uni);
