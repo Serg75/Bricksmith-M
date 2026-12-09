@@ -83,10 +83,10 @@ void LDrawDLSessionSetFacingPipelines(struct LDrawDLSession *session,
 void LDrawDLSessionSetOpaquePipeline(struct LDrawDLSession *session,
 									 id<MTLRenderPipelineState> _Nullable opaque);
 
-// Has the instanced parts with nothing in view left out. The column-major
-// view_projection takes where a part is to clip coordinates. reach is how far
-// the view goes each way from its middle, as for aabbIsOutOfView. Without it,
-// all of them are drawn.
+// Has the instanced parts and ghosts with nothing in view left out. The
+// column-major view_projection takes where a part is to clip coordinates. reach
+// is how far the view goes each way from its middle, as for aabbIsOutOfView.
+// Without it, all of them are drawn.
 void LDrawDLSessionSetView(struct LDrawDLSession *session,
 						   const float view_projection[_Nonnull 16],
 						   vector_float2 reach);
@@ -138,8 +138,8 @@ void LDrawDLHighlightListDestroy(struct LDrawDLHighlightList *list);
 
 @interface LDrawShaderRenderer (MetalView)
 
-/// Leaves out the instanced parts with nothing in view. reach is how far the
-/// view goes each way from its middle, in normalized device coordinates.
+/// Leaves out the instanced parts and ghosts with nothing in view. reach is how
+/// far the view goes each way from its middle, in normalized device coordinates.
 - (void)setViewReach:(vector_float2)reach;
 
 @end

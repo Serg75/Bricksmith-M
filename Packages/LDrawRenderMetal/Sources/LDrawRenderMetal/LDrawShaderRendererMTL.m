@@ -357,7 +357,7 @@ static NSUInteger					_dragHandleVertexCount		= 0;
 
 //========== setViewReach: =======================================================
 //
-// Purpose:	Leaves out the instanced parts with nothing in view.
+// Purpose:	Leaves out the instanced parts and ghosts with nothing in view.
 //
 //================================================================================
 - (void)setViewReach:(vector_float2)reach

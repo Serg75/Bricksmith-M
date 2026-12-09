@@ -2312,7 +2312,7 @@ void LDrawDLSessionSetOpaquePipeline(struct LDrawDLSession *		session,
 
 //========== LDrawDLSessionSetView ===============================================
 //
-// Purpose:	Has the instanced parts with nothing in view left out.
+// Purpose:	Has the instanced parts and ghosts with nothing in view left out.
 //
 //================================================================================
 void LDrawDLSessionSetView(struct LDrawDLSession *	session,
@@ -2752,6 +2752,11 @@ void LDrawDLDraw(id<MTLRenderCommandEncoder>	renderEncoder,
 	// like a solid part.
 	if (ghost_id != 0 && !is_wire_frame)
 	{
+		// A ghost with nothing in view is left out, as the instanced parts are.
+		// Each ghost is drawn twice, so it costs more than they do.
+		if (isOutOfView(session, dl, transform))
+			return;
+
 		BOOL transparentColor =		(dl->flags & dl_has_meta)
 								&&	(	LDrawRenderColorIsTranslucent(cur_color[3])
 									 ||	LDrawRenderColorIsTranslucent(cmp_color[3]));

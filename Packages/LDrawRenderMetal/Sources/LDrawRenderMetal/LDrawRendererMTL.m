@@ -1627,8 +1627,8 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 
 //========== applyViewToShaderRenderer:pixelSize: ==============================
 //
-// Purpose:		Has the drawing leave out the instanced parts with nothing in
-//				view, on a surface of this many pixels.
+// Purpose:		Has the drawing leave out the instanced parts and ghosts with
+//				nothing in view, on a surface of this many pixels.
 //
 // Notes:		A line on the edge of a part reaches past the part's box, by
 //				less than its width. Parts that near the view are still drawn.
