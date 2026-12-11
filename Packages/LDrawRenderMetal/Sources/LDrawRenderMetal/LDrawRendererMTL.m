@@ -213,6 +213,19 @@ enum : NSUInteger { MaxBuffersInFlight = 3 };					// The maximum number of comma
 static id<MTLBuffer>				_vertexUniformBuffers[MaxBuffersInFlight];
 static NSUInteger					_currentUniformBufferIndex = 0;
 
+// Renderers share the state above, and parts share their meshes, so only one
+// thread at a time sets a renderer up or encodes a drawing.
+static NSRecursiveLock *drawingLock(void)
+{
+	static NSRecursiveLock	*lock	= nil;
+	static dispatch_once_t	once;
+
+	dispatch_once(&once, ^{
+		lock = [[NSRecursiveLock alloc] init];
+	});
+	return lock;
+}
+
 // The widest and tallest texture Metal makes on a Mac.
 enum : NSUInteger { MaxTextureSize = 16384 };
 
@@ -369,6 +382,9 @@ static void setPartBlending(MTLRenderPipelineColorAttachmentDescriptor *colorAtt
 //==============================================================================
 - (void)prepareMetal
 {
+	// The pipelines and uniform buffers made here are shared with every renderer.
+	[drawingLock() lock];
+
 	camera.usesZeroToOneDepth = YES;
 	id<MTLDevice> device = MetalGPU.device;
 	// One queue, and one count of frames in flight, for every renderer: the
@@ -382,6 +398,7 @@ static void setPartBlending(MTLRenderPipelineColorAttachmentDescriptor *colorAtt
 	// Load the shader library from the LDrawRenderMetal package bundle.
 	id<MTLLibrary> defaultLibrary = [LDrawRenderMetalResources defaultLibraryForDevice:device];
 	if (defaultLibrary == nil) {
+		[drawingLock() unlock];
 		return;
 	}
 	
@@ -512,6 +529,8 @@ static void setPartBlending(MTLRenderPipelineColorAttachmentDescriptor *colorAtt
 	[self setupReferencePictures:defaultLibrary];
 	[self setupTransparency:defaultLibrary vertexDescriptor:vertexDescriptor];
 	[self setupHighlights:defaultLibrary vertexDescriptor:vertexDescriptor];
+
+	[drawingLock() unlock];
 
 } // end prepareMetal
 
@@ -1268,6 +1287,11 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	if (renderPassDescriptor == nil) {
 		return NO;
 	}
+
+	// Held until the drawing is encoded: it uses the shared state and builds
+	// and draws the parts' shared meshes.
+	[drawingLock() lock];
+
 	CGSize			pixelSize	= CGSizeMake(multisampleTexture.width, multisampleTexture.height);
 	BOOL			banded		= highlights && _highlightBandPipelineState != nil;
 	id<MTLTexture>	frameDepth	= banded ? [self highlightFrameDepthForSize:pixelSize] : nil;
@@ -1382,6 +1406,8 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 		}
 		LDrawDLHighlightListDestroy(highlightList);
 	}
+
+	[drawingLock() unlock];
 
 	return YES;
 

@@ -122,6 +122,8 @@ typedef struct LDrawFrameGPUTimes {
 /// Draws the directive once, off screen, into a picture of the given size in pixels.
 /// The camera must already be set up for a surface of the same shape. Waits for the GPU.
 /// With transparent, the background is clear instead of the background color.
+/// It may run off the main thread, with a renderer used on that thread only:
+/// renderers take turns encoding, so a view's frame can wait for a picture.
 - (nullable CGImageRef) newImageWithPixelSize:(CGSize)pixelSize transparent:(BOOL)transparent CF_RETURNS_RETAINED;
 
 /// A picture of a directive seen straight on with no perspective, on a clear
