@@ -75,6 +75,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// YES for turntable orbit (constrain yaw to world up). Host sets this from
 /// ROTATE_MODE_KEY; factory default is NO (trackball).
 @property (nonatomic, assign) BOOL useTurntable;
+/// The model axis a turntable orbit spins about: (0, 1, 0), LDraw's up, unless
+/// the host picks another. Either direction of the axis spins the same way.
+@property (nonatomic, assign) Vector3 turntableAxis;
 
 - (void)	setScroller:(nullable id<LDrawCameraScroller>)newScroller;
 

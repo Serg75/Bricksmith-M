@@ -71,6 +71,7 @@
 	projectionMode					= LDrawProjectionModePerspective;
 	locationMode					= LDrawLocationModeModel;
 	modelSize						= InvalidBox;
+	_turntableAxis					= V3Make(0, 1, 0);
 	
 	buildRotationMatrix(orientation,180,1,0,0);
 	buildIdentity(modelView);
@@ -989,13 +990,16 @@
 
 	if (self.useTurntable)
 	{
-		// Spin about the model's up axis. When the view is upside down (the
-		// screen's up is the model's +Y, which is down in LDraw), that spin
-		// runs the other way on screen, so turn the other way to follow the
-		// drag. Euler angles cannot decide this: they jump at 90 degrees.
-		BOOL upsideDown = (transformedVectorY.y > 0.0);
+		// Spin about the turntable axis. When the screen's up points along
+		// the axis (for LDraw's +Y, the view is upside down), that spin runs
+		// the other way on screen, so turn the other way to follow the drag.
+		// Euler angles cannot decide this: they jump at 90 degrees.
+		Vector3	axis		= V3Normalize(self.turntableAxis);
+		BOOL	upsideDown	= (  transformedVectorY.x * axis.x
+							   + transformedVectorY.y * axis.y
+							   + transformedVectorY.z * axis.z > 0.0);
 		rotationAboutY = upsideDown ? rotationAboutY : -rotationAboutY;
-		transformedVectorY = vectorY;
+		transformedVectorY = V4Make(axis.x, axis.y, axis.z, 1);
 	}
 	
 	// Now rotate the model around the visual "up" and "down" directions.
