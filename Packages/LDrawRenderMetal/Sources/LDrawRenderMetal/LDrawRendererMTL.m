@@ -203,6 +203,8 @@ static id<MTLRenderPipelineState>	_highlightBandPipelineState;
 static id<MTLDepthStencilState>		_highlightMaskDepthState;
 static id<MTLDepthStencilState>		_highlightShownDepthState;
 static id<MTLDepthStencilState>		_highlightHiddenDepthState;
+// Set once the band's pipelines were tried, made or not, so a failure is not tried again each frame.
+static BOOL							_highlightSetupTried;
 static id<MTLDepthStencilState>		_depthStencilState;
 static dispatch_semaphore_t			_inFlightSemaphore;
 
@@ -368,6 +370,38 @@ static void setPartBlending(MTLRenderPipelineColorAttachmentDescriptor *colorAtt
 	colorAttachment.destinationAlphaBlendFactor = MTLBlendFactorOneMinusSourceAlpha;
 }
 
+// How a part's vertices are laid out: position, normal and color.
+static MTLVertexDescriptor *newPartVertexDescriptor(void)
+{
+	MTLVertexDescriptor *vertexDescriptor = [MTLVertexDescriptor new];
+
+	vertexDescriptor.attributes[VertexAttributePosition].format = MTLVertexFormatFloat3;
+	vertexDescriptor.attributes[VertexAttributePosition].offset = 0;
+	vertexDescriptor.attributes[VertexAttributePosition].bufferIndex = BufferIndexInstanceInvariantData;
+
+	vertexDescriptor.attributes[VertexAttributeNormal].format = MTLVertexFormatFloat3;
+	vertexDescriptor.attributes[VertexAttributeNormal].offset = sizeof(float) * 3;
+	vertexDescriptor.attributes[VertexAttributeNormal].bufferIndex = BufferIndexInstanceInvariantData;
+
+	vertexDescriptor.attributes[VertexAttributeColor].format = MTLVertexFormatFloat4;
+	vertexDescriptor.attributes[VertexAttributeColor].offset = sizeof(float) * 6;
+	vertexDescriptor.attributes[VertexAttributeColor].bufferIndex = BufferIndexInstanceInvariantData;
+
+	vertexDescriptor.layouts[BufferIndexInstanceInvariantData].stride = VERT_STRIDE * sizeof(float);
+	vertexDescriptor.layouts[BufferIndexInstanceInvariantData].stepRate = 1;
+	vertexDescriptor.layouts[BufferIndexInstanceInvariantData].stepFunction = MTLVertexStepFunctionPerVertex;
+
+	return vertexDescriptor;
+}
+
+// Whether the GPU draws the band around highlighted parts. On an Apple GPU
+// before the A11, making the band's kernels can stall the app until the system
+// ends it. A GPU that is not an Apple one, as in an Intel Mac, draws it.
+static BOOL bandsSupported(id<MTLDevice> device)
+{
+	return [device supportsFamily:MTLGPUFamilyApple4] || [device supportsFamily:MTLGPUFamilyApple1] == NO;
+}
+
 
 @implementation LDrawRenderer (Metal)
 
@@ -407,24 +441,7 @@ static void setPartBlending(MTLRenderPipelineColorAttachmentDescriptor *colorAtt
 	pipelineDescriptor.vertexFunction = [defaultLibrary newFunctionWithName:@"vertexShader"];
 	pipelineDescriptor.fragmentFunction = [defaultLibrary newFunctionWithName:@"fragmentShader"];
 
-	// Set up vertex descriptor
-	MTLVertexDescriptor *vertexDescriptor = [MTLVertexDescriptor new];
-
-	vertexDescriptor.attributes[VertexAttributePosition].format = MTLVertexFormatFloat3;
-	vertexDescriptor.attributes[VertexAttributePosition].offset = 0;
-	vertexDescriptor.attributes[VertexAttributePosition].bufferIndex = BufferIndexInstanceInvariantData;
-
-	vertexDescriptor.attributes[VertexAttributeNormal].format = MTLVertexFormatFloat3;
-	vertexDescriptor.attributes[VertexAttributeNormal].offset = sizeof(float) * 3;
-	vertexDescriptor.attributes[VertexAttributeNormal].bufferIndex = BufferIndexInstanceInvariantData;
-
-	vertexDescriptor.attributes[VertexAttributeColor].format = MTLVertexFormatFloat4;
-	vertexDescriptor.attributes[VertexAttributeColor].offset = sizeof(float) * 6;
-	vertexDescriptor.attributes[VertexAttributeColor].bufferIndex = BufferIndexInstanceInvariantData;
-
-	vertexDescriptor.layouts[BufferIndexInstanceInvariantData].stride = VERT_STRIDE * sizeof(float);
-	vertexDescriptor.layouts[BufferIndexInstanceInvariantData].stepRate = 1;
-	vertexDescriptor.layouts[BufferIndexInstanceInvariantData].stepFunction = MTLVertexStepFunctionPerVertex;
+	MTLVertexDescriptor *vertexDescriptor = newPartVertexDescriptor();
 
 	pipelineDescriptor.vertexDescriptor = vertexDescriptor;
 	pipelineDescriptor.colorAttachments[0].pixelFormat = MTLPixelFormatBGRA8Unorm;
@@ -528,7 +545,6 @@ static void setPartBlending(MTLRenderPipelineColorAttachmentDescriptor *colorAtt
 	[self setupMarquee: defaultLibrary];
 	[self setupReferencePictures:defaultLibrary];
 	[self setupTransparency:defaultLibrary vertexDescriptor:vertexDescriptor];
-	[self setupHighlights:defaultLibrary vertexDescriptor:vertexDescriptor];
 
 	[drawingLock() unlock];
 
@@ -723,7 +739,7 @@ static void setPartBlending(MTLRenderPipelineColorAttachmentDescriptor *colorAtt
 } // end setupTransparency:vertexDescriptor:
 
 
-//========== setupHighlights:vertexDescriptor: =================================
+//========== setupHighlights ===================================================
 //
 // Purpose:		Makes what draws the band around highlighted parts: a pipeline
 //				that draws a highlight's mask, four that find the nearest pixel
@@ -731,14 +747,23 @@ static void setPartBlending(MTLRenderPipelineColorAttachmentDescriptor *colorAtt
 //				draws the band on those tiles over the finished frame, with the
 //				depth tests for the band in front and behind.
 //
+// Notes:		Runs when a frame first has a highlighted part, so a host that
+//				never highlights a part makes none of it. Only the first call
+//				does anything.
+//
 //==============================================================================
-- (void)setupHighlights:(id<MTLLibrary>)library vertexDescriptor:(MTLVertexDescriptor *)vertexDescriptor
+- (void)setupHighlights
 {
-	if (_highlightBandPipelineState) { return; }
+	if (_highlightSetupTried) { return; }
+	_highlightSetupTried = YES;
 
-	id<MTLDevice>				device		= MetalGPU.device;
-	MTLRenderPipelineDescriptor	*descriptor	= [MTLRenderPipelineDescriptor new];
-	NSError						*error		= nil;
+	id<MTLDevice>				device				= MetalGPU.device;
+	if (bandsSupported(device) == NO) { return; }
+
+	id<MTLLibrary>				library				= [LDrawRenderMetalResources defaultLibraryForDevice:device];
+	MTLVertexDescriptor			*vertexDescriptor	= newPartVertexDescriptor();
+	MTLRenderPipelineDescriptor	*descriptor			= [MTLRenderPipelineDescriptor new];
+	NSError						*error				= nil;
 
 	descriptor.colorAttachments[0].pixelFormat = MTLPixelFormatR32Float;
 	descriptor.depthAttachmentPixelFormat = MTLPixelFormatDepth32Float;
@@ -802,7 +827,7 @@ static void setPartBlending(MTLRenderPipelineColorAttachmentDescriptor *colorAtt
 	_highlightNearestPipelineState = nearestPipeline;
 	_highlightBandPipelineState = bandPipeline;
 
-} // end setupHighlights:vertexDescriptor:
+} // end setupHighlights
 
 
 //========== tileStorageMode ===================================================
@@ -1292,8 +1317,9 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	// and draws the parts' shared meshes.
 	[drawingLock() lock];
 
+	// Until the band's pipelines are tried, a frame looks for highlighted parts, so the first one can make them.
 	CGSize			pixelSize	= CGSizeMake(multisampleTexture.width, multisampleTexture.height);
-	BOOL			banded		= highlights && _highlightBandPipelineState != nil;
+	BOOL			banded		= highlights && (_highlightBandPipelineState != nil || _highlightSetupTried == NO);
 	id<MTLTexture>	frameDepth	= banded ? [self highlightFrameDepthForSize:pixelSize] : nil;
 
 	renderPassDescriptor.colorAttachments[0].texture = multisampleTexture;
@@ -1390,8 +1416,9 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	}
 	[renderEncoder endEncoding];
 
-	// The first frame with a highlight has no depth kept for its band, so the
-	// band starts with the next frame.
+	// The first frame with a highlight makes the band's pipelines if they are
+	// not made yet, and has no depth kept for its band, so the band starts with
+	// the next frame.
 	if (highlightList != NULL)
 	{
 		if (frameDepth != nil) {
@@ -1401,8 +1428,11 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 						depthTexture:frameDepth];
 		}
 		else {
-			metalDrawState(self).highlightsDrawn = YES;
-			[self requestRedisplayLater];
+			[self setupHighlights];
+			if (_highlightBandPipelineState != nil) {
+				metalDrawState(self).highlightsDrawn = YES;
+				[self requestRedisplayLater];
+			}
 		}
 		LDrawDLHighlightListDestroy(highlightList);
 	}
