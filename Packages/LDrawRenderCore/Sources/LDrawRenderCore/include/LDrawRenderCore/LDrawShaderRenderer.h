@@ -129,6 +129,11 @@ struct	LDrawDragHandleInstance;
 	BOOL							highlight_alert_stack[COLOR_STACK_DEPTH];
 	int								highlight_stack_top;
 
+	// Marks that stand in for bands: one for each highlight, then one for an
+	// alert. Used only while highlightsTinted is set.
+	float							highlight_tints[4*4];
+	BOOL							highlightsTinted;
+
 	// Metal
 	LDrawRenderEncoder				_Nullable _renderEncoder;
 }
@@ -138,6 +143,11 @@ struct	LDrawDragHandleInstance;
 /// Draws every part as itself: none faint, banded or marked. For a picture of
 /// a model, which shows the model rather than how a view draws it.
 - (void)setDrawsPartsPlain:(BOOL)plain;
+
+/// Draws highlighted parts tinted instead of banded, for a GPU that draws no
+/// bands. The colors are red, green and blue for the primary, secondary and
+/// tertiary highlight and then the alert, 3 floats each. NULL draws bands again.
+- (void)setHighlightTints:(const float * _Nullable)tints;
 
 @end
 

@@ -119,6 +119,26 @@ static void set_line_color4fv(float * c, float storage[4])
 }
 
 
+//========== setHighlightTints: ================================================
+//
+// Purpose:		Draws highlighted parts tinted in these colors, or banded again
+//				when NULL.
+//
+//==============================================================================
+- (void)setHighlightTints:(const float *)tints
+{
+	highlightsTinted = (tints != NULL);
+	if (tints == NULL) {
+		return;
+	}
+	for (int index = 0; index < 4; ++index)
+	{
+		memcpy(highlight_tints + index * 4, tints + index * 3, sizeof(float) * 3);
+		highlight_tints[index * 4 + 3] = LDrawRenderMarkTint;
+	}
+}
+
+
 //========== pushMatrix: =========================================================
 //
 // Purpose: accumulate a transform temporarily.  The transform will be 'grabbed'
@@ -712,6 +732,15 @@ static void set_line_color4fv(float * c, float storage[4])
 	//
 	// It is never baked into the DL either: a DL is cached and shared by every
 	// reference to the same part, so ghosting one would ghost all of them.
+	LDrawRenderHighlight	highlight	= [self highlightNow];
+	const float				*mark		= [self markNow];
+	BOOL					tinted		= highlightsTinted && highlight != LDrawRenderHighlightNone;
+
+	// A tint stands in for the band, and over the part's own mark.
+	if (tinted) {
+		mark = highlight_tints + ([self highlightAlertNow] ? 3 : highlight - LDrawRenderHighlightPrimary) * 4;
+	}
+
 	LDrawDLDraw(
 		_renderEncoder,
 		session,
@@ -723,10 +752,10 @@ static void set_line_color4fv(float * c, float storage[4])
 		wire_frame_count > 0,
 		[self ghostIdNow],
 		[self alphaModulationNow],
-		[self markNow]);
+		mark);
 
-	if ([self highlightNow] != LDrawRenderHighlightNone)
-		LDrawDLHighlight(session, (struct LDrawDL *) dl, transform_now, (int)[self highlightNow],
+	if (highlight != LDrawRenderHighlightNone && tinted == NO)
+		LDrawDLHighlight(session, (struct LDrawDL *) dl, transform_now, (int)highlight,
 						 [self highlightAlertNow]);
 
 } // end drawDL:

@@ -203,7 +203,7 @@ static id<MTLRenderPipelineState>	_highlightBandPipelineState;
 static id<MTLDepthStencilState>		_highlightMaskDepthState;
 static id<MTLDepthStencilState>		_highlightShownDepthState;
 static id<MTLDepthStencilState>		_highlightHiddenDepthState;
-// Set once the band's pipelines were tried, made or not, so a failure is not tried again each frame.
+// Set once making the band's pipelines has started, so it is started only once, made or not.
 static BOOL							_highlightSetupTried;
 static id<MTLDepthStencilState>		_depthStencilState;
 static dispatch_semaphore_t			_inFlightSemaphore;
@@ -396,11 +396,18 @@ static MTLVertexDescriptor *newPartVertexDescriptor(void)
 
 // Whether the GPU draws the band around highlighted parts. On an Apple GPU
 // before the A11, making the band's kernels can stall the app until the system
-// ends it. A GPU that is not an Apple one, as in an Intel Mac, draws it.
+// ends it. A GPU that is not an Apple one, as in an Intel Mac, draws it. So
+// does the simulator, which draws with the Mac's GPU.
 static BOOL bandsSupported(id<MTLDevice> device)
 {
+#if TARGET_OS_SIMULATOR
+	return YES;
+#else
 	return [device supportsFamily:MTLGPUFamilyApple4] || [device supportsFamily:MTLGPUFamilyApple1] == NO;
+#endif
 }
+
+static BOOL makeHighlightStates(void);
 
 
 @implementation LDrawRenderer (Metal)
@@ -741,15 +748,13 @@ static BOOL bandsSupported(id<MTLDevice> device)
 
 //========== setupHighlights ===================================================
 //
-// Purpose:		Makes what draws the band around highlighted parts: a pipeline
-//				that draws a highlight's mask, four that find the nearest pixel
-//				of each part and the tiles with band in them, and one that
-//				draws the band on those tiles over the finished frame, with the
-//				depth tests for the band in front and behind.
+// Purpose:		Starts making what draws the band around highlighted parts, on
+//				another thread, and draws again once it is made.
 //
 // Notes:		Runs when a frame first has a highlighted part, so a host that
 //				never highlights a part makes none of it. Only the first call
-//				does anything.
+//				does anything. Making the band's kernels can take many seconds
+//				on older GPUs, so it must not hold up the drawing thread.
 //
 //==============================================================================
 - (void)setupHighlights
@@ -757,9 +762,35 @@ static BOOL bandsSupported(id<MTLDevice> device)
 	if (_highlightSetupTried) { return; }
 	_highlightSetupTried = YES;
 
-	id<MTLDevice>				device				= MetalGPU.device;
-	if (bandsSupported(device) == NO) { return; }
+	if (bandsSupported(MetalGPU.device) == NO) { return; }
 
+	__weak LDrawRenderer *weakSelf = self;
+
+	dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+		if (makeHighlightStates()) {
+			[weakSelf requestRedisplayLater];
+		}
+	});
+
+} // end setupHighlights
+
+
+//========== makeHighlightStates ===============================================
+//
+// Purpose:		Makes what draws the band around highlighted parts: a pipeline
+//				that draws a highlight's mask, four that find the nearest pixel
+//				of each part and the tiles with band in them, and one that
+//				draws the band on those tiles over the finished frame, with the
+//				depth tests for the band in front and behind. Returns whether
+//				all of it was made.
+//
+// Notes:		Frames read these under the drawing lock, so they are set under
+//				it too, all at once.
+//
+//==============================================================================
+static BOOL makeHighlightStates(void)
+{
+	id<MTLDevice>				device				= MetalGPU.device;
 	id<MTLLibrary>				library				= [LDrawRenderMetalResources defaultLibraryForDevice:device];
 	MTLVertexDescriptor			*vertexDescriptor	= newPartVertexDescriptor();
 	MTLRenderPipelineDescriptor	*descriptor			= [MTLRenderPipelineDescriptor new];
@@ -804,30 +835,37 @@ static BOOL bandsSupported(id<MTLDevice> device)
 		|| selectPipeline.maxTotalThreadsPerThreadgroup < HighlightSelectSide * HighlightSelectSide
 		|| nearestPipeline.maxTotalThreadsPerThreadgroup < HighlightTileSide * HighlightTileSide) {
 		NSLog(@"Error occurred when creating highlight pipeline states: %@", error);
-		return;
+		return NO;
 	}
 
 	MTLDepthStencilDescriptor *depthDescriptor = [MTLDepthStencilDescriptor new];
 
 	depthDescriptor.depthCompareFunction = MTLCompareFunctionLess;
 	depthDescriptor.depthWriteEnabled = YES;
-	_highlightMaskDepthState = [device newDepthStencilStateWithDescriptor:depthDescriptor];
+	id<MTLDepthStencilState> maskDepth = [device newDepthStencilStateWithDescriptor:depthDescriptor];
 
 	depthDescriptor.depthCompareFunction = MTLCompareFunctionLessEqual;
 	depthDescriptor.depthWriteEnabled = NO;
-	_highlightShownDepthState = [device newDepthStencilStateWithDescriptor:depthDescriptor];
+	id<MTLDepthStencilState> shownDepth = [device newDepthStencilStateWithDescriptor:depthDescriptor];
 
 	depthDescriptor.depthCompareFunction = MTLCompareFunctionGreater;
-	_highlightHiddenDepthState = [device newDepthStencilStateWithDescriptor:depthDescriptor];
+	id<MTLDepthStencilState> hiddenDepth = [device newDepthStencilStateWithDescriptor:depthDescriptor];
 
+	[drawingLock() lock];
+	_highlightMaskDepthState = maskDepth;
+	_highlightShownDepthState = shownDepth;
+	_highlightHiddenDepthState = hiddenDepth;
 	_highlightMaskPipelineState = maskPipeline;
 	_highlightResetPipelineState = resetPipeline;
 	_highlightClassifyPipelineState = classifyPipeline;
 	_highlightSelectPipelineState = selectPipeline;
 	_highlightNearestPipelineState = nearestPipeline;
 	_highlightBandPipelineState = bandPipeline;
+	[drawingLock() unlock];
 
-} // end setupHighlights
+	return YES;
+
+} // end makeHighlightStates
 
 
 //========== tileStorageMode ===================================================
@@ -1317,9 +1355,12 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	// and draws the parts' shared meshes.
 	[drawingLock() lock];
 
-	// Until the band's pipelines are tried, a frame looks for highlighted parts, so the first one can make them.
+	// Until making the band's pipelines starts, a frame looks for highlighted parts, so the first one can start it.
+	// A GPU without bands tints highlighted parts instead.
 	CGSize			pixelSize	= CGSizeMake(multisampleTexture.width, multisampleTexture.height);
-	BOOL			banded		= highlights && (_highlightBandPipelineState != nil || _highlightSetupTried == NO);
+	BOOL			tinted		= highlights && bandsSupported(MetalGPU.device) == NO;
+	BOOL			banded		= highlights && tinted == NO
+								  && (_highlightBandPipelineState != nil || _highlightSetupTried == NO);
 	id<MTLTexture>	frameDepth	= banded ? [self highlightFrameDepthForSize:pixelSize] : nil;
 
 	renderPassDescriptor.colorAttachments[0].texture = multisampleTexture;
@@ -1393,6 +1434,7 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 
 	[ren setBoundsOnlyDrawing:boundsOnly];
 	[ren setDrawsPartsPlain:metalDrawState(self).partsPlain];
+	[self applyHighlightTintsToShaderRenderer:ren tinted:tinted];
 	[self applyOutlineToShaderRenderer:ren pixelSize:pixelSize];
 	[self applyViewToShaderRenderer:ren pixelSize:pixelSize];
 	[ren setPrepareTransparentLists:prepareLists];
@@ -1416,9 +1458,9 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	}
 	[renderEncoder endEncoding];
 
-	// The first frame with a highlight makes the band's pipelines if they are
-	// not made yet, and has no depth kept for its band, so the band starts with
-	// the next frame.
+	// The first frame with a highlight starts making the band's pipelines if
+	// they are not made yet, and has no depth kept for its band, so the band
+	// starts with a later frame.
 	if (highlightList != NULL)
 	{
 		if (frameDepth != nil) {
@@ -1648,6 +1690,38 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	[renderEncoder endEncoding];
 
 } // end drawHighlightBands:commandBuffer:colorTexture:depthTexture:
+
+
+//========== applyHighlightTintsToShaderRenderer:tinted: ========================
+//
+// Purpose:		Gives the shader renderer the colors to tint highlighted parts
+//				in, the bands' own, or none when it draws bands.
+//
+//==============================================================================
+- (void)applyHighlightTintsToShaderRenderer:(LDrawShaderRenderer *)ren tinted:(BOOL)tinted
+{
+	LDrawRendererMetalDrawState	*state	= metalDrawState(self);
+	vector_float3				colors[4];
+	float						tints[4 * 3];
+
+	if (tinted == NO) {
+		[ren setHighlightTints:NULL];
+		return;
+	}
+	colors[0] = state.highlightColor;
+	colors[1] = state.hasSecondaryHighlightColor ? state.secondaryHighlightColor
+												 : state.highlightColor * SecondaryHighlightShade;
+	colors[2] = state.tertiaryHighlightColor;
+	colors[3] = state.alertHighlightColor;
+	for (int index = 0; index < 4; ++index)
+	{
+		tints[index * 3 + 0] = colors[index].x;
+		tints[index * 3 + 1] = colors[index].y;
+		tints[index * 3 + 2] = colors[index].z;
+	}
+	[ren setHighlightTints:tints];
+
+} // end applyHighlightTintsToShaderRenderer:tinted:
 
 
 //========== applyOutlineToShaderRenderer:pixelSize: ===========================
