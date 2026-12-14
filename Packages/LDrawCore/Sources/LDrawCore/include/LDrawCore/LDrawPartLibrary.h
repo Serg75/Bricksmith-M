@@ -152,6 +152,10 @@ extern NSString	*Category_Subparts;
 - (void)reloadPartsWithMaxLoadCountHandler:(nullable void (^)(NSUInteger maxPartCount))maxLoadCountHandler
 				  progressIncrementHandler:(nullable void (^)(void))progressIncrementHandler
 						 completionHandler:(nullable void (^)(BOOL success))completionHandler;
+/// Adds the parts in these files to the catalog without a scan of the whole
+/// folder, and saves the catalog where -load reads it. A part the catalog has
+/// already stays as it is. Gives the names of the parts added.
+- (NSArray<NSString *> *)addPartsFromFilesAtPaths:(NSArray<NSString *> *)paths;
 
 // Favorites
 - (void)addPartNameToFavorites:(NSString *)partName;

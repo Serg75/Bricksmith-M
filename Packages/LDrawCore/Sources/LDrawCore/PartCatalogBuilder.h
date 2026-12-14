@@ -35,6 +35,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// file. Nil stamps none.
 - (void)setLibraryRelease:(nullable NSString *)release;
 
+/// The catalog record of one part file, or nil when it is not an LDraw file.
+- (nullable NSMutableDictionary *)catalogInfoForFileAtPath:(NSString *)filepath;
+
 - (void) makePartCatalogWithMaxLoadCountHandler:(void (^)(NSUInteger maxPartCount))maxLoadCountHandler
 					   progressIncrementHandler:(void (^)(void))progressIncrementHandler
 							  completionHandler:(void (^)(NSDictionary<NSString*, id> *newCatalog))completionHandler;

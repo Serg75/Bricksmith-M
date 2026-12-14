@@ -845,6 +845,50 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 } // end reloadParts:
 
 
+//========== addPartsFromFilesAtPaths: =========================================
+//
+// Purpose:		Catalogs a few part files, such as ones just downloaded, in
+//				place of a scan of the whole folder.
+//
+//==============================================================================
+- (NSArray<NSString *> *)addPartsFromFilesAtPaths:(NSArray<NSString *> *)paths
+{
+	PartCatalogBuilder	*builder	= [[PartCatalogBuilder alloc] init];
+	NSMutableDictionary	*catalog	= [self->partCatalog mutableCopy] ?: [NSMutableDictionary dictionary];
+	NSMutableDictionary	*list		= [[catalog objectForKey:PARTS_LIST_KEY] mutableCopy] ?: [NSMutableDictionary dictionary];
+	NSMutableDictionary	*categories	= [[catalog objectForKey:PARTS_CATALOG_KEY] mutableCopy] ?: [NSMutableDictionary dictionary];
+	NSMutableArray		*added		= [NSMutableArray array];
+	NSString			*catalogPath = [[LDrawPaths sharedPaths] partCatalogPath];
+
+	for (NSString *path in paths)
+	{
+		NSMutableDictionary	*record		= [builder catalogInfoForFileAtPath:path];
+		NSString			*partName	= [record objectForKey:PART_NUMBER_KEY];
+		NSString			*category	= [record objectForKey:PART_CATEGORY_KEY];
+
+		if (partName == nil || category == nil || [list objectForKey:partName] != nil)
+			continue;
+
+		NSArray *entries = [categories objectForKey:category] ?: @[];
+
+		[categories setObject:[entries arrayByAddingObject:@{ PART_NUMBER_KEY: partName }] forKey:category];
+		[list setObject:record forKey:partName];
+		[added addObject:partName];
+	}
+	if ([added count] == 0)
+		return added;
+
+	[catalog setObject:list forKey:PARTS_LIST_KEY];
+	[catalog setObject:categories forKey:PARTS_CATALOG_KEY];
+	if (catalogPath != nil)
+		[catalog writeToFile:catalogPath atomically:YES];
+	[self setPartCatalog:catalog];
+
+	return added;
+
+} // end addPartsFromFilesAtPaths:
+
+
 #pragma mark -
 #pragma mark FAVORITES
 #pragma mark -
