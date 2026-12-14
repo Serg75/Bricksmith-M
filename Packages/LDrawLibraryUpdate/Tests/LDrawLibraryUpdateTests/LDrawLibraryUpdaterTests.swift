@@ -13,12 +13,12 @@ import Foundation
 import LDrawLibraryUpdate
 import LDrawTestSupport
 
-/// The stub protocol's answers are process-wide, so these run one at a time.
-@Suite("Updating a folder, stubbed", .serialized)
+@Suite("Updating a folder, stubbed")
 struct LDrawLibraryUpdaterTests {
 
     private typealias Fixtures = LibraryUpdateFixtures
 
+    private let stub = URLStub()
     private let queue = DispatchQueue(label: "LDrawLibraryUpdaterTests")
 
     /// What update 2026-11 holds: a changed part, an unchanged one, new files,
@@ -46,14 +46,14 @@ struct LDrawLibraryUpdaterTests {
 
     private func updater(for folder: URL) -> LDrawLibraryUpdater {
         let updater = LDrawLibraryUpdater(folderURL: folder)
-        updater.sessionConfiguration = StubURLProtocol.configuration()
+        updater.sessionConfiguration = stub.configuration()
         return updater
     }
 
     /// Serves the list and the archives it names.
     private func serve(_ rows: [String], archives: [String: Data]) {
         let list = Data(rows.joined(separator: "\n").utf8)
-        StubURLProtocol.answer { request in
+        stub.answer { request in
             let address = request.url!.absoluteString
             if address == Fixtures.listURL { return .init(status: 200, body: list) }
             guard let body = archives[address] else { return .init(status: 404) }
@@ -123,17 +123,17 @@ struct LDrawLibraryUpdaterTests {
         #expect(error == nil)
         #expect(list?.latestIdentifier == "2026-10")
         #expect(list?.updates.first?.md5 == Fixtures.md5(archive))
-        #expect(StubURLProtocol.requests.map { $0.url?.absoluteString } == [Fixtures.listURL])
+        #expect(stub.requests.map { $0.url?.absoluteString } == [Fixtures.listURL])
     }
 
     @Test("A server error or a page that is no list is an error")
     func fetchFails() async throws {
-        StubURLProtocol.answer { _ in .init(status: 503) }
+        stub.answer { _ in .init(status: 503) }
         let (list, error) = await fetchList(updater(for: Fixtures.temporaryFolder()))
         #expect(list == nil)
         #expect(code(error) == LDrawLibraryUpdateError.badResponse.rawValue)
 
-        StubURLProtocol.answer { _ in .init(status: 200, body: Data("<html>Maintenance</html>".utf8)) }
+        stub.answer { _ in .init(status: 200, body: Data("<html>Maintenance</html>".utf8)) }
         let (page, pageError) = await fetchList(updater(for: Fixtures.temporaryFolder()))
         #expect(page == nil)
         #expect(code(pageError) == LDrawLibraryUpdateError.badResponse.rawValue)
@@ -364,7 +364,7 @@ struct LDrawLibraryUpdaterTests {
         #expect(added.isEmpty)
         #expect(code(error) == LDrawLibraryUpdateError.busy.rawValue)
         #expect(FileManager.default.fileExists(atPath: staging.path))
-        #expect(StubURLProtocol.requests.map { $0.url?.absoluteString } == [Fixtures.listURL])
+        #expect(stub.requests.map { $0.url?.absoluteString } == [Fixtures.listURL])
         #expect(Fixtures.text(at: "parts/3001.dat", in: folder) == "old 3001")
     }
 
@@ -378,7 +378,7 @@ struct LDrawLibraryUpdaterTests {
         let (added, error) = try await installUpdate(archive, into: folder)
         #expect(added.isEmpty)
         #expect(code(error) == LDrawLibraryUpdateError.notWritable.rawValue)
-        #expect(StubURLProtocol.requests.map { $0.url?.absoluteString } == [Fixtures.listURL])
+        #expect(stub.requests.map { $0.url?.absoluteString } == [Fixtures.listURL])
     }
 
     @Test("A cancel during the download stops the update, and the folder is left alone")
@@ -390,7 +390,7 @@ struct LDrawLibraryUpdaterTests {
         let canceled = DispatchSemaphore(value: 0)
 
         // The archive's answer waits until the update is canceled.
-        StubURLProtocol.answer { request in
+        stub.answer { request in
             if request.url!.absoluteString == Fixtures.listURL { return .init(status: 200, body: list) }
             asked.signal()
             canceled.wait()

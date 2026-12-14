@@ -19,7 +19,7 @@ extension LDrawRebrickableNetworkTests {
 
     /// Serves every download from the fixtures.
     private func serveFixtures() {
-        StubURLProtocol.answer { request in
+        stub.answer { request in
             let name = request.url!.lastPathComponent.replacingOccurrences(of: ".csv.gz", with: "")
             guard let body = try? RebrickableFixtures.data(ofDownload: name) else { return .init(status: 404) }
             return .init(status: 200, headers: ["ETag": "\"\(name)\""], body: body)
@@ -29,7 +29,7 @@ extension LDrawRebrickableNetworkTests {
     private func updater() -> LDrawRebrickableUpdater {
         let folder = RebrickableFixtures.temporaryFolder()
         let downloads = LDrawRebrickableDownloads(folderURL: folder.appendingPathComponent("downloads"))
-        downloads.sessionConfiguration = StubURLProtocol.configuration()
+        downloads.sessionConfiguration = stub.configuration()
         return LDrawRebrickableUpdater(downloads: downloads,
                                        store: LDrawInventoryStore(folderURL: folder.appendingPathComponent("store")))
     }
@@ -77,7 +77,7 @@ extension LDrawRebrickableNetworkTests {
         }
         #expect(updater.downloads.hasNewFiles(named: ["themes"]))
 
-        StubURLProtocol.answer { _ in .init(status: 304) }
+        stub.answer { _ in .init(status: 304) }
         let (changed, error): (Bool, Error?) = await withCheckedContinuation { continuation in
             _ = updater.updateCatalog(forcing: true) { continuation.resume(returning: ($0, $1)) }
         }
