@@ -47,6 +47,7 @@ static NSArray<NSNumber *> *SortedCodes(NSSet<NSNumber *> *codes)
 
 	NSArray<LDrawInventoryItem *>	*rows;
 	NSArray<LDrawInventoryItem *>	*unmatched;
+	NSArray<LDrawInventoryItem *>	*listed;			// with assemblies whole
 	NSArray<NSNumber *>				*allowedCodes;		// worked out when first asked
 	NSArray<NSNumber *>				*everyAllowedCode;	// worked out when first asked
 	NSMutableDictionary				*poolsByName;		// part name → pool, or NSNull for none
@@ -69,6 +70,7 @@ static NSArray<NSNumber *> *SortedCodes(NSSet<NSNumber *> *codes)
 		self->identity		= partIdentity;
 		self->rows			= @[];
 		self->unmatched		= @[];
+		self->listed		= @[];
 		self->poolsByName	= [NSMutableDictionary dictionary];
 	}
 	return self;
@@ -216,7 +218,8 @@ static NSArray<NSNumber *> *SortedCodes(NSSet<NSNumber *> *codes)
 //========== fillFromItems: ====================================================
 ///
 /// @abstract	Adds up the inventory by pool and color, and keeps one row for
-/// 			each.
+/// 			each. An assembly adds its pieces, and is listed in a row of its
+/// 			own.
 ///
 //==============================================================================
 - (void) fillFromItems:(NSArray<LDrawInventoryItem *> *)items
@@ -226,116 +229,147 @@ static NSArray<NSNumber *> *SortedCodes(NSSet<NSNumber *> *codes)
 	NSMutableDictionary	*rowsByKey		= [NSMutableDictionary dictionary];
 	NSMutableArray		*rowKeys		= [NSMutableArray array];
 	NSMutableArray		*unmatchedItems	= [NSMutableArray array];
+	NSMutableDictionary	*listedByKey	= [NSMutableDictionary dictionary];
+	NSMutableArray		*listedKeys		= [NSMutableArray array];
+	NSMutableArray		*listedLast		= [NSMutableArray array];
 
-	for (LDrawInventoryItem *item in [self itemsSplittingAssemblies:items])
+	for (LDrawInventoryItem *item in items)
 	{
-		NSString	*partNumber	= item.rebrickablePartNumber;
-		NSInteger	 colorID	= item.rebrickableColorID;
-		NSString	*pool		= nil;
-		NSString	*rowKey		= nil;
-		NSUInteger	 owned		= item.quantity + (limit.includesSpares ? item.spareQuantity : 0);
+		NSString		*shortcut	= [self shortcutOfRebrickablePartNumber:item.rebrickablePartNumber
+																   partName:item.ldrawPartName];
+		NSArray			*pieceItems	= (shortcut != nil) ? [self itemsOfPiecesOfShortcut:shortcut inItem:item] : @[item];
+		NSMutableArray	*pieceKeys	= [NSMutableArray array];
+		NSString		*listedKey	= nil;
 
-		if (partNumber == nil && item.ldrawPartName != nil)
-			partNumber = [self->identity rebrickablePartNumberForPartName:item.ldrawPartName];
-		if (colorID == LDrawRebrickableColorNone && item.ldrawColorCode != LDrawColorBogus)
-			colorID = [self->identity rebrickableColorIDForColorCode:item.ldrawColorCode];
-		if (limit.matchesAnyColor)
-			colorID = LDrawRebrickableColorAny;
-
-		if (partNumber != nil)
-			pool = [self->identity poolKeyForRebrickablePartNumber:partNumber
-											   matchesMoldVariants:limit.matchesMoldVariants
-												   matchesAnyPrint:limit.matchesAnyPrint];
-		else if (item.ldrawPartName != nil)
-			pool = [self poolKeyForFillingPartNamed:item.ldrawPartName];
-
-		if (	pool == nil
-			||	colorID == LDrawRebrickableColorNone
-			||	colorID == LDrawRebrickableColorUnknown )
+		for (LDrawInventoryItem *pieceItem in pieceItems)
 		{
-			[unmatchedItems addObject:item];
+			NSString	*partNumber	= [self partNumberOfItem:pieceItem];
+			NSInteger	 colorID	= [self colorIDOfItem:pieceItem];
+			NSString	*pool		= nil;
+			NSString	*rowKey		= nil;
+			NSUInteger	 owned		= pieceItem.quantity + (limit.includesSpares ? pieceItem.spareQuantity : 0);
+
+			if (partNumber != nil)
+				pool = [self->identity poolKeyForRebrickablePartNumber:partNumber
+												   matchesMoldVariants:limit.matchesMoldVariants
+													   matchesAnyPrint:limit.matchesAnyPrint];
+			else if (pieceItem.ldrawPartName != nil)
+				pool = [self poolKeyForFillingPartNamed:pieceItem.ldrawPartName];
+
+			if (	pool == nil
+				||	colorID == LDrawRebrickableColorNone
+				||	colorID == LDrawRebrickableColorUnknown )
+			{
+				[unmatchedItems addObject:pieceItem];
+				continue;
+			}
+
+			// A spare left out owns nothing, so it must not allow its color.
+			if (owned > 0)
+				[self addCount:owned colorID:colorID pool:pool to:pools];
+
+			rowKey = [NSString stringWithFormat:@"%@\n%ld", pool, (long)colorID];
+			[pieceKeys addObject:rowKey];
+			if (rowsByKey[rowKey] == nil)
+				[rowKeys addObject:rowKey];
+			rowsByKey[rowKey] = [self row:rowsByKey[rowKey] byAddingItem:pieceItem shortcut:nil];
+		}
+
+		if ([pieceKeys count] < [pieceItems count])
+		{
+			[listedLast addObject:(shortcut != nil) ? [self row:nil byAddingItem:item shortcut:shortcut] : item];
 			continue;
 		}
 
-		// A spare left out owns nothing, so it must not allow its color.
-		if (owned > 0)
-			[self addCount:owned colorID:colorID pool:pool to:pools];
-
-		rowKey = [NSString stringWithFormat:@"%@\n%ld", pool, (long)colorID];
-		if (rowsByKey[rowKey] == nil)
-		{
-			[rowKeys addObject:rowKey];
-			rowsByKey[rowKey] = [self rowForItem:item partNumber:partNumber colorID:colorID];
-		}
-		else
-		{
-			rowsByKey[rowKey] = [rowsByKey[rowKey] itemByAddingQuantity:item.quantity
-														  spareQuantity:item.spareQuantity];
-		}
+		listedKey = [[pieceKeys sortedArrayUsingSelector:@selector(compare:)] componentsJoinedByString:@"\n\n"];
+		if (listedByKey[listedKey] == nil)
+			[listedKeys addObject:listedKey];
+		listedByKey[listedKey] = [self row:listedByKey[listedKey] byAddingItem:item shortcut:shortcut];
 	}
 
 	self->colorsByPool	= pools;
 	self->rows			= [rowsByKey objectsForKeys:rowKeys notFoundMarker:[NSNull null]];
 	self->unmatched		= unmatchedItems;
+	self->listed		= [[listedByKey objectsForKeys:listedKeys notFoundMarker:[NSNull null]]
+						   arrayByAddingObjectsFromArray:listedLast];
 
 }//end fillFromItems:
 
 
-//========== itemsSplittingAssemblies: =========================================
+//========== itemsOfPiecesOfShortcut:inItem: ===================================
 ///
-/// @abstract	The items with each assembly replaced by its pieces, in the
+/// @abstract	An assembly's item as an item for each of its pieces, in the
 /// 			same counts.
 ///
 //==============================================================================
-- (NSArray<LDrawInventoryItem *> *) itemsSplittingAssemblies:(NSArray<LDrawInventoryItem *> *)items
+- (NSArray<LDrawInventoryItem *> *) itemsOfPiecesOfShortcut:(NSString *)shortcut inItem:(LDrawInventoryItem *)item
 {
-	NSMutableArray *result = nil;
+	NSMutableArray *result = [NSMutableArray array];
 
-	if (self.shortcuts == nil)
-		return items;
-
-	result = [NSMutableArray arrayWithCapacity:[items count]];
-	for (LDrawInventoryItem *item in items)
+	for (LDrawShortcutPiece *piece in [self.shortcuts piecesOfPartNamed:shortcut])
 	{
-		NSArray *pieces = [self piecesOfRebrickablePartNumber:item.rebrickablePartNumber partName:item.ldrawPartName];
+		BOOL				 takesColor	= (piece.colorCode == LDrawCurrentColor);
+		NSInteger			 colorID	= takesColor ? item.rebrickableColorID : LDrawRebrickableColorNone;
+		LDrawColorT			 colorCode	= takesColor ? item.ldrawColorCode : piece.colorCode;
+		LDrawInventoryItem	*pieceItem	= nil;
 
-		if (pieces == nil)
-		{
-			[result addObject:item];
-			continue;
-		}
-
-		for (LDrawShortcutPiece *piece in pieces)
-		{
-			BOOL				 takesColor	= (piece.colorCode == LDrawCurrentColor);
-			NSInteger			 colorID	= takesColor ? item.rebrickableColorID : LDrawRebrickableColorNone;
-			LDrawColorT			 colorCode	= takesColor ? item.ldrawColorCode : piece.colorCode;
-			LDrawInventoryItem	*pieceItem	= nil;
-
-			pieceItem = [[LDrawInventoryItem alloc] initWithRebrickablePartNumber:nil
-															   rebrickableColorID:colorID
-																	ldrawPartName:piece.partName
-																   ldrawColorCode:colorCode
-																		 quantity:item.quantity
-																	spareQuantity:item.spareQuantity];
-			[result addObject:pieceItem];
-		}
+		pieceItem = [[LDrawInventoryItem alloc] initWithRebrickablePartNumber:nil
+														   rebrickableColorID:colorID
+																ldrawPartName:piece.partName
+															   ldrawColorCode:colorCode
+																	 quantity:item.quantity
+																spareQuantity:item.spareQuantity];
+		[result addObject:pieceItem];
 	}
 	return result;
 
-}//end itemsSplittingAssemblies:
+}//end itemsOfPiecesOfShortcut:inItem:
+
+
+//========== partNumberOfItem: =================================================
+//==============================================================================
+- (NSString *) partNumberOfItem:(LDrawInventoryItem *)item
+{
+	if (item.rebrickablePartNumber != nil || item.ldrawPartName == nil)
+		return item.rebrickablePartNumber;
+	return [self->identity rebrickablePartNumberForPartName:item.ldrawPartName];
+}
+
+
+//========== colorIDOfItem: ====================================================
+///
+/// @abstract	The Rebrickable color the item counts in.
+///
+//==============================================================================
+- (NSInteger) colorIDOfItem:(LDrawInventoryItem *)item
+{
+	if (self.limit.matchesAnyColor)
+		return LDrawRebrickableColorAny;
+	if (item.rebrickableColorID == LDrawRebrickableColorNone && item.ldrawColorCode != LDrawColorBogus)
+		return [self->identity rebrickableColorIDForColorCode:item.ldrawColorCode];
+	return item.rebrickableColorID;
+}
 
 
 //========== piecesOfRebrickablePartNumber:partName: ===========================
-///
-/// @abstract	The pieces of the first of the part's LDraw parts that is a
-/// 			shortcut, or nil. A part the library has under the same number
-/// 			decides alone, so a plain part is not split because a stickered
-/// 			one links to its number.
-///
 //==============================================================================
 - (NSArray<LDrawShortcutPiece *> *) piecesOfRebrickablePartNumber:(NSString *)partNumber
 														 partName:(NSString *)partName
+{
+	NSString *shortcut = [self shortcutOfRebrickablePartNumber:partNumber partName:partName];
+	return (shortcut != nil) ? [self.shortcuts piecesOfPartNamed:shortcut] : nil;
+}
+
+
+//========== shortcutOfRebrickablePartNumber:partName: =========================
+///
+/// @abstract	The first of the part's LDraw parts that is a shortcut, or nil.
+/// 			A part the library has under the same number decides alone, so a
+/// 			plain part is not split because a stickered one links to its
+/// 			number.
+///
+//==============================================================================
+- (NSString *) shortcutOfRebrickablePartNumber:(NSString *)partNumber partName:(NSString *)partName
 {
 	NSMutableArray	*names	= [NSMutableArray array];
 	NSArray			*linked	= nil;
@@ -349,7 +383,7 @@ static NSArray<NSNumber *> *SortedCodes(NSSet<NSNumber *> *codes)
 		linked	= [self->identity partNamesForRebrickablePartNumber:partNumber];
 		same	= [[partNumber lowercaseString] stringByAppendingPathExtension:@"dat"];
 		if ([linked containsObject:same] && [self.shortcuts hasPartNamed:same])
-			return [self.shortcuts piecesOfPartNamed:same];
+			return ([self.shortcuts piecesOfPartNamed:same] != nil) ? same : nil;
 	}
 
 	if (partName != nil)
@@ -358,27 +392,38 @@ static NSArray<NSNumber *> *SortedCodes(NSSet<NSNumber *> *codes)
 
 	for (NSString *name in names)
 	{
-		NSArray *pieces = [self.shortcuts piecesOfPartNamed:name];
-		if (pieces != nil)
-			return pieces;
+		if ([self.shortcuts piecesOfPartNamed:name] != nil)
+			return name;
 	}
 	return nil;
 
-}//end piecesOfRebrickablePartNumber:partName:
+}//end shortcutOfRebrickablePartNumber:partName:
 
 
-//========== rowForItem:partNumber:colorID: ====================================
+//========== row:byAddingItem:shortcut: ========================================
 ///
-/// @abstract	The first item of a row, with both kinds of ids filled in.
+/// @abstract	The row with the item's counts added. No row yet makes one from
+/// 			the item, with both kinds of ids filled in, and named by the
+/// 			shortcut when it is an assembly.
 ///
 //==============================================================================
-- (LDrawInventoryItem *) rowForItem:(LDrawInventoryItem *)item
-						 partNumber:(NSString *)partNumber
-							colorID:(NSInteger)colorID
+- (LDrawInventoryItem *) row:(LDrawInventoryItem *)row
+				byAddingItem:(LDrawInventoryItem *)item
+					shortcut:(NSString *)shortcut
 {
-	NSString	*partName	= item.ldrawPartName ?: [self->identity partNameForRebrickablePartNumber:partNumber];
+	NSString	*partNumber	= [self partNumberOfItem:item];
+	NSInteger	 colorID	= [self colorIDOfItem:item];
+	NSString	*linked		= (partNumber != nil) ? [self->identity partNameForRebrickablePartNumber:partNumber] : nil;
+	NSString	*partName	= item.ldrawPartName ?: linked;
 	LDrawColorT	 colorCode	= item.ldrawColorCode;
 
+	if (row != nil)
+		return [row itemByAddingQuantity:item.quantity spareQuantity:item.spareQuantity];
+
+	// The part linked to the number is the one the library lists. A shortcut
+	// of the number's own name may have moved.
+	if (shortcut != nil)
+		partName = (linked != nil && [self.shortcuts piecesOfPartNamed:linked] != nil) ? linked : shortcut;
 	if (colorCode == LDrawColorBogus)
 		colorCode = [self->identity colorCodeForRebrickableColorID:colorID];
 
@@ -389,7 +434,7 @@ static NSArray<NSNumber *> *SortedCodes(NSSet<NSNumber *> *codes)
 															quantity:item.quantity
 													   spareQuantity:item.spareQuantity];
 
-}//end rowForItem:partNumber:colorID:
+}//end row:byAddingItem:shortcut:
 
 
 // MARK: - LOOKUPS -
@@ -655,6 +700,14 @@ static NSArray<NSNumber *> *SortedCodes(NSSet<NSNumber *> *codes)
 - (NSArray<LDrawInventoryItem *> *) items
 {
 	return self->rows;
+}
+
+
+//========== listedItems =======================================================
+//==============================================================================
+- (NSArray<LDrawInventoryItem *> *) listedItems
+{
+	return self->listed;
 }
 
 

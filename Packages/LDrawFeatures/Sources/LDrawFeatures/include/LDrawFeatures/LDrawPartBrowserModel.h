@@ -35,6 +35,7 @@ extern NSString * const LDrawPartBrowserOwnedKey;			// NSNumber, copies the inve
 extern NSString * const LDrawPartBrowserSparesKey;			// NSNumber, spares among the owned
 extern NSString * const LDrawPartBrowserLeftKey;			// NSNumber, owned less used; below zero when over
 extern NSString * const LDrawPartBrowserCountTextKey;		// NSString, "used / owned"
+extern NSString * const LDrawPartBrowserPiecesKey;			// NSArray of LDrawShortcutPiece, only in an assembly's row
 
 /// How the host draws a row.
 typedef NS_ENUM(NSInteger, LDrawPartBrowserRowState)
@@ -126,6 +127,11 @@ typedef NS_ENUM(NSInteger, LDrawPartBrowserSearchMode)
 /// and with an inventory as the limit, lists the library's parts instead of
 /// the inventory's rows. Default YES.
 @property (nonatomic, assign) BOOL hidesDisallowedParts;
+
+/// Whether an inventory's assembly, such as a hinge, is one row, counted as
+/// many times as the model needs it for its pieces. NO lists its pieces.
+/// Default NO.
+@property (nonatomic, assign) BOOL keepsAssembliesWhole;
 
 /// An LDraw color code. Only parts the limit allows in it are listed, or an
 /// inventory's rows in it. Nil for any color.

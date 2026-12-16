@@ -110,6 +110,19 @@ struct LDrawPartLimitAssemblyTests {
         #expect(table.colorCodes(forPartNamed: "73983.dat") == [4])
     }
 
+    @Test("An inventory lists an assembly whole, the same one once")
+    func listedWhole() {
+        let table = inventoryTable([item("73983", LDrawRebrickableColorUnknown, 1), item("73983", 4, 6),
+                                    item("3001", 4, 2), item("73983", 4, 1, spares: 1), item("970c00", 0, 2)])
+        let listed = table.listedItems()
+        #expect(listed.map { $0.ldrawPartName } == ["73983.dat", "3001.dat", "970c00.dat", "73983.dat"])
+        #expect(listed.map { $0.quantity } == [7, 2, 2, 1])
+        #expect(listed.first?.spareQuantity == 1)
+        #expect(listed.first?.ldrawColorCode == color(Self.red))
+        #expect(listed.first?.rebrickablePartNumber == "73983")
+        #expect(table.unmatchedItems().count == 2)
+    }
+
     @Test("Halves in a set count for a hinge, as many as the scarcer half")
     func halvesInSet() {
         let table = inventoryTable([item("2429", 4, 3), item("2430", 4, 2)])

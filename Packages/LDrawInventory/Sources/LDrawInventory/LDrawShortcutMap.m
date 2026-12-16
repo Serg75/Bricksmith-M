@@ -96,23 +96,51 @@ static BOOL MayHavePieces(NSString *text)
 }
 
 
+//========== PlacementInFields =================================================
+///
+/// @abstract	The placement a part line of at least 15 words gives:
+/// 			1 color x y z a b c d e f g h i file
+///
+//==============================================================================
+static Matrix4 PlacementInFields(NSArray<NSString *> *fields)
+{
+	Matrix4 placement = IdentityMatrix4;
+
+	for (int axis = 0; axis < 3; axis++)
+	{
+		placement.element[3][axis] = [fields[2 + axis] doubleValue];
+
+		// The file gives the matrix by rows for column vectors.
+		for (int row = 0; row < 3; row++)
+			placement.element[row][axis] = [fields[5 + 3 * axis + row] doubleValue];
+	}
+	return placement;
+
+}//end PlacementInFields
+
+
 @interface LDrawShortcutPiece ()
 
-- (instancetype) initWithPartName:(NSString *)partName colorCode:(LDrawColorT)colorCode;
+- (instancetype) initWithPartName:(NSString *)partName
+						colorCode:(LDrawColorT)colorCode
+						placement:(Matrix4)placement;
 
 @end
 
 
 @implementation LDrawShortcutPiece
 
-//========== initWithPartName:colorCode: =======================================
+//========== initWithPartName:colorCode:placement: =============================
 //==============================================================================
-- (instancetype) initWithPartName:(NSString *)partName colorCode:(LDrawColorT)colorCode
+- (instancetype) initWithPartName:(NSString *)partName
+						colorCode:(LDrawColorT)colorCode
+						placement:(Matrix4)placement
 {
 	self = [super init];
 	if (self) {
 		self->_partName		= [partName copy];
 		self->_colorCode	= colorCode;
+		self->_placement	= placement;
 	}
 	return self;
 }
@@ -293,7 +321,6 @@ static BOOL MayHavePieces(NSString *text)
 		}
 		else if ([fields[0] isEqualToString:@"1"] && [fields count] >= 15)
 		{
-			// 1 color x y z a b c d e f g h i file
 			NSScanner	*scanner	= [NSScanner scannerWithString:fields[1]];
 			int			 color		= LDrawCurrentColor;
 			NSArray		*words		= [fields subarrayWithRange:NSMakeRange(14, [fields count] - 14)];
@@ -301,7 +328,9 @@ static BOOL MayHavePieces(NSString *text)
 
 			if ([scanner scanInt:&color] == NO || [scanner isAtEnd] == NO)
 				color = LDrawCurrentColor;
-			[references addObject:@[file, @(color)]];
+			[references addObject:[[LDrawShortcutPiece alloc] initWithPartName:file
+																	 colorCode:(LDrawColorT)color
+																	 placement:PlacementInFields(fields)]];
 		}
 		isFirst = NO;
 	}];
@@ -313,24 +342,29 @@ static BOOL MayHavePieces(NSString *text)
 	if (isMoved && isShortcut == NO && [references count] != 1)
 		return nil;
 
-	for (NSArray *reference in references)
+	for (LDrawShortcutPiece *reference in references)
 	{
-		LDrawColorT	 color	= (LDrawColorT)[reference[1] intValue];
-		NSString	*name	= [LDrawPartIdentity libraryPartName:reference[0]];
-		NSArray		*inner	= [self piecesOfPartNamed:reference[0]];
+		NSString	*name	= [LDrawPartIdentity libraryPartName:reference.partName];
+		NSArray		*inner	= [self piecesOfPartNamed:reference.partName];
 
 		if (inner == nil)
 		{
 			if (isMoved && isShortcut == NO)
 				return nil;
-			[pieces addObject:[[LDrawShortcutPiece alloc] initWithPartName:name colorCode:color]];
+			[pieces addObject:[[LDrawShortcutPiece alloc] initWithPartName:name
+																 colorCode:reference.colorCode
+																 placement:reference.placement]];
 			continue;
 		}
 
 		for (LDrawShortcutPiece *piece in inner)
 		{
-			LDrawColorT innerColor = [piece colorCodeInAssemblyColor:color];
-			[pieces addObject:[[LDrawShortcutPiece alloc] initWithPartName:piece.partName colorCode:innerColor]];
+			LDrawColorT	color		= [piece colorCodeInAssemblyColor:reference.colorCode];
+			Matrix4		placement	= Matrix4Multiply(piece.placement, reference.placement);
+
+			[pieces addObject:[[LDrawShortcutPiece alloc] initWithPartName:piece.partName
+																 colorCode:color
+																 placement:placement]];
 		}
 	}
 

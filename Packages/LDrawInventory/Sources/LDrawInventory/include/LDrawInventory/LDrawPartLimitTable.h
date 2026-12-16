@@ -132,6 +132,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// for other limits.
 - (NSArray<LDrawInventoryItem *> *) items;
 
+/// An inventory's rows as it lists them, an assembly in one row with the name
+/// of its LDraw shortcut. Those that match no part, or no color while colors
+/// count, come last.
+- (NSArray<LDrawInventoryItem *> *) listedItems;
+
 /// An inventory's items that match no part, or no color while colors count.
 - (NSArray<LDrawInventoryItem *> *) unmatchedItems;
 

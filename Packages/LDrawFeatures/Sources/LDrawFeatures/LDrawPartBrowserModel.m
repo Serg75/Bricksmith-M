@@ -20,6 +20,7 @@
 #import <LDrawInventory/LDrawInventoryStore.h>
 #import <LDrawInventory/LDrawPartLimit.h>
 #import <LDrawInventory/LDrawPartLimitTable.h>
+#import <LDrawInventory/LDrawShortcutMap.h>
 
 NSString * const LDrawPartBrowserColorCodeKey	= @"LDrawPartBrowserColorCode";
 NSString * const LDrawPartBrowserLEGONumberKey	= @"LDrawPartBrowserLEGONumber";
@@ -27,6 +28,7 @@ NSString * const LDrawPartBrowserOwnedKey		= @"LDrawPartBrowserOwned";
 NSString * const LDrawPartBrowserSparesKey		= @"LDrawPartBrowserSpares";
 NSString * const LDrawPartBrowserLeftKey		= @"LDrawPartBrowserLeft";
 NSString * const LDrawPartBrowserCountTextKey	= @"LDrawPartBrowserCountText";
+NSString * const LDrawPartBrowserPiecesKey		= @"LDrawPartBrowserPieces";
 
 // A set or inventory under Sets is shown by a category of this prefix and its
 // identifier.
@@ -263,6 +265,8 @@ static NSString * const SetsGroupName			= @"Sets";
 	LDrawPartLimitTable		*table		= self.activeTable;
 	LDrawPartLimitReport	*report		= nil;
 	NSMutableArray			*rows		= [NSMutableArray array];
+	NSArray					*items		= nil;
+	NSArray<NSNumber *>		*usedCounts	= nil;		// with assemblies whole, how many of each item are used
 	BOOL					 spares		= table.limit.includesSpares;
 
 	if (table == nil)
@@ -271,8 +275,17 @@ static NSString * const SetsGroupName			= @"Sets";
 	if (self.partUsage != nil)
 		report = [LDrawPartLimitCheck reportForUsage:self.partUsage table:table];
 
-	for (LDrawInventoryItem *item in [[table items] arrayByAddingObjectsFromArray:[table unmatchedItems]])
+	if (self.keepsAssembliesWhole)
 	{
+		items		= [table listedItems];
+		usedCounts	= (report != nil) ? [self usedCountsOfItems:items inReport:report] : nil;
+	}
+	else
+		items = [[table items] arrayByAddingObjectsFromArray:[table unmatchedItems]];
+
+	for (NSUInteger index = 0; index < [items count]; index++)
+	{
+		LDrawInventoryItem	*item		= items[index];
 		NSString			*partName	= item.ldrawPartName;
 		NSMutableDictionary	*row		= [NSMutableDictionary dictionary];
 		NSDictionary		*record		= (partName != nil) ? [self.partLibrary partCatalogRecordForPartName:partName]
@@ -280,19 +293,27 @@ static NSString * const SetsGroupName			= @"Sets";
 		BOOL				 hasColor	= (item.ldrawColorCode != LDrawColorBogus);
 		NSUInteger			 owned		= item.quantity + (spares ? item.spareQuantity : 0);
 		NSUInteger			 used		= 0;
+		NSArray				*pieces		= nil;
+
+		if (self.keepsAssembliesWhole && record != nil)
+			pieces = [table countedPiecesOfPartNamed:partName];
 
 		if (record != nil)
 			[row addEntriesFromDictionary:record];
 		else
 			row[PART_NAME_KEY] = item.rebrickablePartNumber ?: item.ldrawPartName ?: @"";
 
-		if (record != nil && hasColor && report != nil)
+		if (usedCounts != nil)
+			used = [usedCounts[index] unsignedIntegerValue];
+		else if (record != nil && hasColor && report != nil)
 			used = [report usedCountForPartNamed:partName colorCode:item.ldrawColorCode];
 
 		if (hasColor)
 			row[LDrawPartBrowserColorCodeKey] = @(item.ldrawColorCode);
 		if (item.rebrickablePartNumber != nil)
 			row[LDrawPartBrowserLEGONumberKey] = item.rebrickablePartNumber;
+		if (pieces != nil)
+			row[LDrawPartBrowserPiecesKey] = pieces;
 
 		row[LDrawPartBrowserOwnedKey]		= @(owned);
 		row[LDrawPartBrowserSparesKey]		= @(spares ? item.spareQuantity : 0);
@@ -302,6 +323,125 @@ static NSString * const SetsGroupName			= @"Sets";
 		[rows addObject:row];
 	}
 	return rows;
+}
+
+
+//========== usedCountsOfItems:inReport: =======================================
+//
+// Purpose:		How many of each item the model uses, when an assembly is one
+//				item. An assembly is used as often as the model needs it for any
+//				one of its pieces, so a hinge with one half placed is used.
+//
+// Notes:		A piece the inventory also holds on its own is taken from there
+//				first, unless the assembly is needed for another piece anyway.
+//
+//==============================================================================
+- (NSArray<NSNumber *> *)usedCountsOfItems:(NSArray<LDrawInventoryItem *> *)items
+								  inReport:(LDrawPartLimitReport *)report
+{
+	NSMutableArray<NSCountedSet *>	*needs		= [NSMutableArray array];		// the count keys of each item's pieces
+	NSMutableDictionary				*left		= [NSMutableDictionary dictionary];	// count key → copies not yet taken
+	NSCountedSet					*holders	= [NSCountedSet set];			// how many items hold each key
+	NSMutableArray<NSNumber *>		*used		= [NSMutableArray array];
+	BOOL							 spares		= report.table.limit.includesSpares;
+
+	for (LDrawInventoryItem *item in items)
+	{
+		NSCountedSet *keys = [self countKeysOfItem:item inReport:report left:left];
+
+		[needs addObject:keys];
+		[used addObject:@0];
+		for (NSString *key in keys)
+			[holders addObject:key];
+	}
+
+	// First the pieces no other item holds, then what each item has left, parts
+	// before assemblies, and last the copies the inventory does not hold.
+	for (NSInteger pass = 0; pass < 5; pass++)
+	{
+		for (NSUInteger index = 0; index < [items count]; index++)
+		{
+			LDrawInventoryItem	*item		= items[index];
+			NSCountedSet		*keys		= needs[index];
+			BOOL				 isPart		= ([keys count] == 1 && [keys countForObject:[keys anyObject]] == 1);
+			NSUInteger			 owned		= item.quantity + (spares ? item.spareQuantity : 0);
+			NSUInteger			 taken		= [used[index] unsignedIntegerValue];
+			NSUInteger			 wanted		= 0;
+
+			if ((pass == 1 || pass == 3) && isPart == NO)
+				continue;
+			if ((pass == 2 || pass == 4) && isPart)
+				continue;
+
+			for (NSString *key in keys)
+			{
+				NSUInteger each = [keys countForObject:key];
+
+				if (pass == 0 && [holders countForObject:key] > 1)
+					continue;
+				wanted = MAX(wanted, ([left[key] unsignedIntegerValue] + each - 1) / each);
+			}
+			if (pass == 1 || pass == 2)
+				wanted = MIN(wanted, (owned > taken) ? owned - taken : 0);
+
+			for (NSString *key in keys)
+			{
+				NSUInteger copies = [left[key] unsignedIntegerValue];
+
+				left[key] = @(copies - MIN(copies, wanted * [keys countForObject:key]));
+			}
+			used[index] = @(taken + wanted);
+		}
+	}
+	return used;
+}
+
+
+//========== countKeysOfItem:inReport:left: ====================================
+//
+// Purpose:		What the item's pieces are counted under, once for each copy of
+//				a piece it holds. How many the model uses goes into left.
+//
+// Notes:		Empty for an item with no color or no part in the library.
+//
+//==============================================================================
+- (NSCountedSet *)countKeysOfItem:(LDrawInventoryItem *)item
+						 inReport:(LDrawPartLimitReport *)report
+							 left:(NSMutableDictionary<NSString *, NSNumber *> *)left
+{
+	LDrawPartLimitTable	*table		= report.table;
+	NSString			*partName	= item.ldrawPartName;
+	NSCountedSet		*keys		= [NSCountedSet set];
+	NSMutableArray		*names		= [NSMutableArray array];
+	NSMutableArray		*colors		= [NSMutableArray array];
+
+	if (	partName == nil
+		||	item.ldrawColorCode == LDrawColorBogus
+		||	[self.partLibrary partCatalogRecordForPartName:partName] == nil )
+		return keys;
+
+	for (LDrawShortcutPiece *piece in [table countedPiecesOfPartNamed:partName])
+	{
+		[names addObject:piece.partName];
+		[colors addObject:@([piece colorCodeInAssemblyColor:item.ldrawColorCode])];
+	}
+	if ([names count] == 0)
+	{
+		[names addObject:partName];
+		[colors addObject:@(item.ldrawColorCode)];
+	}
+
+	for (NSUInteger index = 0; index < [names count]; index++)
+	{
+		LDrawColorT	 color	= (LDrawColorT)[colors[index] intValue];
+		NSString	*key	= [table countKeyForPartNamed:names[index] colorCode:color];
+
+		if (key == nil)
+			key = [NSString stringWithFormat:@"?\n%@\n%d", names[index], (int)color];
+		[keys addObject:key];
+		left[key] = @([report usedCountForPartNamed:names[index] colorCode:color]);
+	}
+	return keys;
 }
 
 
@@ -371,12 +511,17 @@ static NSString * const SetsGroupName			= @"Sets";
 
 		NSString *legoNumber = [record objectForKey:LDrawPartBrowserLEGONumberKey];
 
+		// An assembly is found by the numbers of its pieces too.
+		NSArray  *pieceNames   = [[record objectForKey:LDrawPartBrowserPiecesKey] valueForKey:@"partName"];
+		NSString *pieceNumbers = [pieceNames componentsJoinedByString:@" "];
+
 		BOOL matches = YES;
 		for (NSString *word in searchWords)
 		{
 			if (!([partNumber ldraw_containsString:word options:NSCaseInsensitiveSearch] ||
 				 [partSansWhitespace ldraw_containsString:word options:NSCaseInsensitiveSearch] ||
-				 [legoNumber ldraw_containsString:word options:NSCaseInsensitiveSearch]))
+				 [legoNumber ldraw_containsString:word options:NSCaseInsensitiveSearch] ||
+				 [pieceNumbers ldraw_containsString:word options:NSCaseInsensitiveSearch]))
 			{
 				matches = NO;
 				break;

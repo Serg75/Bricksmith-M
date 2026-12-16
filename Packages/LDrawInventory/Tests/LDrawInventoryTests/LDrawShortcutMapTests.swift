@@ -129,6 +129,31 @@ struct LDrawShortcutMapTests {
                                                "3626b.dat/14"])
     }
 
+    @Test("A piece keeps its place, through a shortcut inside a shortcut too")
+    func placements() throws {
+        var files = Self.files
+        files["turned.dat"] = """
+            0 Torso Turned
+            0 !LDRAW_ORG Shortcut
+
+            1 16 5 10 0 0 0 1 0 1 0 -1 0 0 973c01.dat
+            """
+        let (map, _) = map(files)
+        func place(_ piece: LDrawShortcutPiece, _ x: Double, _ y: Double, _ z: Double) -> [Double] {
+            let point = V3MulPointByProjMatrix(V3Make(x, y, z), piece.placement)
+            return [point.x, point.y, point.z].map { ($0 * 1000).rounded() / 1000 }
+        }
+        let arm = try #require(map.pieces(ofPartNamed: "973c01.dat")?[1])
+        #expect(place(arm, 0, 0, 0) == [-15.552, 9, 0])
+        #expect(place(arm, 1, 0, 0) == [-14.567, 9.17, 0])
+        #expect(place(arm, 0, 1, 0) == [-15.722, 9.985, 0])
+
+        // The quarter turn takes X to -Z.
+        let turned = try #require(map.pieces(ofPartNamed: "turned.dat")?[1])
+        #expect(place(turned, 0, 0, 0) == [5, 19, 15.552])
+        #expect(place(turned, 1, 0, 0) == [5, 19.17, 14.567])
+    }
+
     @Test("A moved part follows its new name when that is a shortcut")
     func moved() {
         let (map, _) = map()

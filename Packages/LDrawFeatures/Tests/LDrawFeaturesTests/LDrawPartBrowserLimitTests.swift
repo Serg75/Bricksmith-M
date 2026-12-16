@@ -209,6 +209,122 @@ final class LDrawPartBrowserLimitTests {
         #expect(chips.first?.record != nil)
     }
 
+    /// A hinge 73983 of a top 2429 and a base 2430, and a lever 4592c01 whose
+    /// base 4592 the set also holds on its own.
+    private func assemblyBrowser(_ items: [(String, UInt, UInt)], used: [(String, Int)]) throws -> LDrawPartBrowserModel {
+        let files = [
+            "73983.dat": """
+                0 Hinge Plate  1 x  4 (Complete)
+                0 !LDRAW_ORG Shortcut
+
+                1 16 0 0 0 1 0 0 0 1 0 0 0 1 2429.dat
+                1 16 0 0 0 1 0 0 0 1 0 0 0 1 2430.dat
+                """,
+            "4592c01.dat": """
+                0 Hinge Control Stick and Base
+                0 !LDRAW_ORG Shortcut
+
+                1 16 0 0 0 1 0 0 0 1 0 0 0 1 4592.dat
+                1 16 0 -4 0 1 0 0 0 1 0 0 0 1 4593.dat
+                """,
+        ]
+        let names = ["2429.dat", "2430.dat", "73983.dat", "4592.dat", "4593.dat", "4592c01.dat"]
+        let library = LDrawPartLibrary()
+        library.setPartCatalog([
+            PARTS_CATALOG_KEY: ["Hinge": names.map { [PART_NUMBER_KEY: $0] }],
+            PARTS_LIST_KEY: Dictionary(uniqueKeysWithValues: names.map {
+                ($0, [PART_NUMBER_KEY: $0, PART_NAME_KEY: "Hinge \($0)", PART_CATEGORY_KEY: "Hinge"])
+            }),
+        ])
+
+        let store = LDrawInventoryStore(folderURL: folder)
+        try store.saveRebrickableIdentityData(LDrawPartIdentity.rebrickableData(
+            withPartLinks: nil, colorLinks: [4: 4], relations: nil, knownPartNumbers: nil, rubberPartNumbers: nil))
+        try store.saveSetInventory(LDrawSetInventory(
+            setNumber: "1-1", name: "Hinges", year: 2026, themeName: nil, imageURL: nil,
+            items: items.map {
+                LDrawInventoryItem(rebrickablePartNumber: $0.0, rebrickableColorID: 4, ldrawPartName: nil,
+                                   ldrawColorCode: code(-1), quantity: $0.1, spareQuantity: $0.2)
+            }, fetchDate: nil, source: nil))
+
+        let session = LDrawPartLimitSession(store: store)
+        session.currentYear = 2026
+        session.setValue(LDrawShortcutMap(fileReader: { files[$0] }), forKey: "shortcuts")
+        session.limit = LDrawPartLimit.inventory("1-1")
+
+        let file = LDrawFile()
+        let model = LDrawMPDModel.model() as! LDrawMPDModel
+        let step = model.addStep()
+        for (name, count) in used {
+            for _ in 0..<count {
+                let part = LDrawPart()
+                part.setDisplayName(name, parse: false, in: nil)
+                let red = LDrawColor()
+                red.setColorCode(code(4))
+                part.setLDrawColor(red)
+                step.add(part as LDrawDirective)
+            }
+        }
+        file.addSubmodel(model)
+
+        let browser = LDrawPartBrowserModel(partLibrary: library)
+        browser.limitSession = session
+        browser.keepsAssembliesWhole = true
+        browser.partUsage = LDrawPartUsage(file: file)
+        browser.reloadFilter()
+        return browser
+    }
+
+    private func count(_ model: LDrawPartBrowserModel, _ name: String) throws -> String? {
+        try row(model, name)[LDrawPartBrowserCountTextKey] as? String
+    }
+
+    @Test("An assembly is one row, used as often as any of its pieces needs it")
+    func wholeAssembly() throws {
+        let model = try assemblyBrowser([("73983", 8, 0)], used: [("2429.dat", 3), ("2430.dat", 2), ("73983.dat", 1)])
+        #expect(names(model) == ["73983.dat"])
+        #expect(try count(model, "73983.dat") == "4 / 8")
+
+        let hinge = try row(model, "73983.dat")
+        let pieces = try #require(hinge[LDrawPartBrowserPiecesKey] as? [LDrawShortcutPiece])
+        #expect(pieces.map { $0.partName } == ["2429.dat", "2430.dat"])
+
+        // The number of a piece finds it.
+        model.searchString = "2430"
+        model.reloadFilter()
+        #expect(names(model) == ["73983.dat"])
+
+        // Without the option, the halves are the rows.
+        model.searchString = nil
+        model.keepsAssembliesWhole = false
+        model.reloadFilter()
+        #expect(names(model) == ["2429.dat", "2430.dat"])
+        #expect(try row(model, "2429.dat")[LDrawPartBrowserPiecesKey] == nil)
+    }
+
+    @Test("A piece the set also holds on its own is taken from there first")
+    func loosePieces() throws {
+        let set: [(String, UInt, UInt)] = [("4592c01", 2, 1), ("4592", 2, 0)]
+
+        let few = try assemblyBrowser(set, used: [("4592.dat", 2)])
+        #expect(few.filteredParts.count == 2)
+        #expect(try count(few, "4592.dat") == "2 / 2")
+        #expect(try count(few, "4592c01.dat") == "0 / 3")
+
+        let levers = try assemblyBrowser(set, used: [("4592c01.dat", 2), ("4592.dat", 1)])
+        #expect(try count(levers, "4592.dat") == "1 / 2")
+        #expect(try count(levers, "4592c01.dat") == "2 / 3")
+
+        let all = try assemblyBrowser(set, used: [("4592.dat", 5)])
+        #expect(try count(all, "4592.dat") == "2 / 2")
+        #expect(try count(all, "4592c01.dat") == "3 / 3")
+        #expect(all.state(forRecord: try row(all, "4592c01.dat")) == .allUsed)
+
+        let over = try assemblyBrowser(set, used: [("4592.dat", 6)])
+        #expect(try count(over, "4592.dat") == "3 / 2")
+        #expect(try count(over, "4592c01.dat") == "3 / 3")
+    }
+
     @Test("With an inventory as the limit, Primitives still list the library's primitives")
     func inventoryPrimitives() throws {
         let model = browser(try session(LDrawPartLimit.inventory("42115-1")), category: Category_Primitives)

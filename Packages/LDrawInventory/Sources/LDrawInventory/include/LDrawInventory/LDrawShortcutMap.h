@@ -10,6 +10,7 @@
 #import <Foundation/Foundation.h>
 
 #import <LDrawCore/LDrawColor.h>
+#import <LDrawCore/MatrixMath.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -17,7 +18,7 @@ NS_ASSUME_NONNULL_BEGIN
 ///
 /// @class      LDrawShortcutPiece
 ///
-/// @abstract   One part of an assembly, in its color.
+/// @abstract   One part of an assembly, in its color and place.
 ///
 //------------------------------------------------------------------------------
 @interface LDrawShortcutPiece : NSObject
@@ -27,6 +28,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Its color. 16 takes the color of the assembly.
 @property (nonatomic, readonly) LDrawColorT colorCode;
+
+/// Where it stands in the assembly.
+@property (nonatomic, readonly) Matrix4 placement;
 
 /// Its color in an assembly of this color.
 - (LDrawColorT) colorCodeInAssemblyColor:(LDrawColorT)assemblyColor;
