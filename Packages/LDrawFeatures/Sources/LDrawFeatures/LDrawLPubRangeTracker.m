@@ -136,6 +136,19 @@
 }
 
 
+//========== isOnlyOffList =====================================================
+//==============================================================================
+- (BOOL) isOnlyOffList
+{
+	for (LDrawLPubRange *range in self->pliRanges) {
+		if (range.substitute != nil) {
+			return NO;
+		}
+	}
+	return self->pliRanges.count > 0 && self->partIgnoreDepth == 0;
+}
+
+
 //========== openRanges ========================================================
 //==============================================================================
 - (NSArray<LDrawLPubRange *> *) openRanges

@@ -12,6 +12,7 @@
 #import <LDrawCore/LDrawColor.h>
 
 @class LDrawFile;
+@class LDrawModel;
 @class LDrawPart;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -87,7 +88,9 @@ typedef NS_ENUM(NSInteger, LDrawPartUsageKind)
 ///
 ///             Hidden parts and parts in removed groups count: hiding is a
 ///             view, and a removed group was built in an earlier step. Parts
-///             inside `PLI BEGIN IGN` and `PART BEGIN IGN` do not count, and a
+///             inside `PLI BEGIN IGN` and `PART BEGIN IGN` do not count, but a
+///             submodel inside `PLI BEGIN IGN` does, with its parts: the range
+///             only keeps the submodel's row off the step's list. A
 ///             `PLI BEGIN SUB` counts its substitute instead of what it holds,
 ///             as LPub3D's bill of materials does. Primitives and subparts
 ///             are not parts.
@@ -97,6 +100,10 @@ typedef NS_ENUM(NSInteger, LDrawPartUsageKind)
 
 /// Walks every model of the file.
 + (instancetype) usageOfFile:(LDrawFile *)file NS_SWIFT_NAME(init(file:));
+
+/// Walks one model placed once, with the models it places. Every copy counts,
+/// and parts in the main color keep it.
++ (instancetype) usageOfModel:(LDrawModel *)model NS_SWIFT_NAME(init(model:));
 
 /// The copies in build order, then those of the models nothing places.
 @property (nonatomic, readonly, copy) NSArray<LDrawPartUsageCopy *> *copies;

@@ -101,6 +101,22 @@ struct LDrawPartLimitCheckTests {
         #expect(usage(file) == ["3003.dat/1", "3002.dat/0", "3003.dat/4", "3002.dat/0", "3001.dat/4"])
     }
 
+    @Test("One model is walked as placed once, with what it places, and every copy counts")
+    func oneModel() {
+        let file = LDrawFile()
+        model("main.ldr", in: file, steps: [[part("wheel.ldr", Self.blue), part("wheel.ldr", Self.red)]])
+        let wheel = model("wheel.ldr", in: file, steps: [[part("hub.ldr", Self.red), part("hub.ldr", Self.blue)],
+                                                         [bracket("PART BEGIN IGN"), part("hub.ldr"), bracket("PART END"),
+                                                          part("3002.dat", Self.main)]])
+        model("hub.ldr", in: file, steps: [[part("3003.dat", Self.main)]])
+        let spare = model("spare.ldr", in: file, steps: [[part("3004.dat")]])
+
+        let copies = LDrawPartUsage(model: wheel).copies
+        #expect(copies.map { "\($0.partName)/\($0.colorCode.rawValue)" } == ["3003.dat/4", "3003.dat/1", "3002.dat/16"])
+        #expect(copies.allSatisfy { $0.isCounted })
+        #expect(LDrawPartUsage(model: spare).copies.map { $0.isCounted } == [true])
+    }
+
     @Test("A part in color 16 in the main model keeps color 16")
     func mainColorAtTop() {
         let file = LDrawFile()
@@ -157,6 +173,20 @@ struct LDrawPartLimitCheckTests {
         model("spare.ldr", in: file, steps: [[part("3003.dat")]])
 
         #expect(usage(file) == ["73983.dat/0", "3003.dat/4 not counted"])
+    }
+
+    @Test("A model inside PLI IGN counts with its parts, but not inside PART IGN or SUB as well")
+    func modelOffList() {
+        let file = LDrawFile()
+        model("main.ldr", in: file, steps: [
+            [bracket("PLI BEGIN IGN"), part("wing.ldr", Self.blue), part("3001.dat"), bracket("PLI END")],
+            [bracket("PLI BEGIN IGN"), bracket("PART BEGIN IGN"), part("wing.ldr"), bracket("PART END"), bracket("PLI END")],
+            [bracket("PLI BEGIN SUB 73983.dat 0"), bracket("PLI BEGIN IGN"), part("wing.ldr"), bracket("PLI END"),
+             bracket("PLI END")],
+        ])
+        model("wing.ldr", in: file, steps: [[part("3002.dat", Self.main), part("3003.dat")]])
+
+        #expect(usage(file) == ["3002.dat/1", "3003.dat/4", "73983.dat/0"])
     }
 
     @Test("A model placed only by a model nothing places takes its color from there, in any file order")

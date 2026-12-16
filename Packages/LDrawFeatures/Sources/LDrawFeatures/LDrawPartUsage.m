@@ -93,6 +93,24 @@
 }
 
 
+//---------- emptyUsage ----------------------------------------------[static]--
+///
+/// @abstract	A usage ready to walk.
+///
+//------------------------------------------------------------------------------
++ (instancetype) emptyUsage
+{
+	LDrawPartUsage *usage = [[self alloc] init];
+
+	usage->collected	= [NSMutableArray array];
+	usage->walkPath		= [NSHashTable hashTableWithOptions:NSPointerFunctionsObjectPointerPersonality];
+	usage->walked		= [NSHashTable hashTableWithOptions:NSPointerFunctionsObjectPointerPersonality];
+	usage->library		= [LDrawPartLibrary sharedPartLibraryIfRegistered];
+	return usage;
+
+}//end emptyUsage
+
+
 //---------- usageOfFile: --------------------------------------------[static]--
 ///
 /// @abstract	The first model and what it places, then every model nothing
@@ -101,14 +119,8 @@
 //------------------------------------------------------------------------------
 + (instancetype) usageOfFile:(LDrawFile *)file
 {
-	LDrawPartUsage *usage = [[self alloc] init];
-
-	usage->collected	= [NSMutableArray array];
-	usage->walkPath		= [NSHashTable hashTableWithOptions:NSPointerFunctionsObjectPointerPersonality];
-	usage->walked		= [NSHashTable hashTableWithOptions:NSPointerFunctionsObjectPointerPersonality];
-	usage->library		= [LDrawPartLibrary sharedPartLibraryIfRegistered];
-
-	LDrawModel *first = ([[file submodels] count] > 0) ? [file firstModel] : nil;
+	LDrawPartUsage	*usage	= [self emptyUsage];
+	LDrawModel		*first	= ([[file submodels] count] > 0) ? [file firstModel] : nil;
 
 	if (first != nil)
 		[usage walkModel:first inheritingColor:nil counted:YES];
@@ -132,6 +144,19 @@
 	return usage;
 
 }//end usageOfFile:
+
+
+//---------- usageOfModel: -------------------------------------------[static]--
+//------------------------------------------------------------------------------
++ (instancetype) usageOfModel:(LDrawModel *)model
+{
+	LDrawPartUsage *usage = [self emptyUsage];
+
+	[usage walkModel:model inheritingColor:nil counted:YES];
+	usage.copies = usage->collected;
+	return usage;
+
+}//end usageOfModel:
 
 
 // MARK: - WALKING -
@@ -163,7 +188,8 @@
 //========== walkStep:inheritingColor:counted: =================================
 ///
 /// @abstract	The parts and hoses of one step. A part inside an IGN or SUB
-/// 			range is left out, and a SUB range adds its substitute.
+/// 			range is left out, and a SUB range adds its substitute. A
+/// 			submodel inside a PLI IGN range is still built, so it is walked.
 ///
 //==============================================================================
 - (void) walkStep:(LDrawStep *)step inheritingColor:(LDrawColor *)inheritedColor counted:(BOOL)counted
@@ -187,7 +213,9 @@
 
 		if (ranges.isInsideRange)
 		{
-			if (part != nil)
+			if (part != nil && ranges.isOnlyOffList && [self placesAssembly:part])
+				[self walkPart:part inheritingColor:inheritedColor counted:counted];
+			else if (part != nil)
 				[self skipModelPlacedBy:part];
 			continue;
 		}
@@ -262,9 +290,23 @@
 }//end walkPart:inheritingColor:counted:
 
 
+//========== placesAssembly: ===================================================
+///
+/// @abstract	Whether the part places a model of this file that is not really
+/// 			a part.
+///
+//==============================================================================
+- (BOOL) placesAssembly:(LDrawPart *)part
+{
+	LDrawModel *submodel = [part referencedMPDSubmodel];
+
+	return submodel != nil && [LDrawStepPartList isPartLikeModel:submodel] == NO;
+}
+
+
 //========== skipModelPlacedBy: ================================================
 ///
-/// @abstract	A model placed inside an IGN or SUB range, and the models it
+/// @abstract	A model placed inside a PART IGN or SUB range, and the models it
 /// 			places, are not walked. Noting them as walked keeps the pass
 /// 			over unplaced models from walking them either.
 ///

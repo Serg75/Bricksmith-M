@@ -73,6 +73,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// Whether some range is open, so a part here is not listed for itself.
 @property (nonatomic, readonly) BOOL isInsideRange;
 
+/// Whether only `PLI BEGIN IGN` ranges are open. They keep a submodel's row
+/// off the list, but the submodel is still built.
+@property (nonatomic, readonly) BOOL isOnlyOffList;
+
 /// The ranges still open, oldest first. A range that never closes still
 /// stands in for the rest of the step.
 @property (nonatomic, readonly) NSArray<LDrawLPubRange *> *openRanges;
