@@ -189,6 +189,25 @@ struct LDrawPartLimitCheckTests {
         #expect(usage(file) == ["3002.dat/1", "3003.dat/4", "73983.dat/0"])
     }
 
+    @Test("A SUB that shows a model of assemblies is a picture: the assembly it holds counts and the picture does not")
+    func assemblyPicture() {
+        let file = LDrawFile()
+        model("main.ldr", in: file, steps: [[
+            bracket("PLI BEGIN SUB \"Bumper Alt.ldr\" 8"), part("bumper.ldr", Self.main),
+            bracket("PART BEGIN IGN"), part("bumper alt.ldr", 8), bracket("PART END"), bracket("PLI END"),
+            bracket("PLI BEGIN SUB hinge.ldr 0"), part("2429.dat", Self.black), part("2430.dat", Self.black),
+            bracket("PLI END"),
+        ]])
+        model("bumper.ldr", in: file, steps: [[part("base.ldr", Self.black), part("3001.dat")]])
+        model("bumper alt.ldr", in: file, steps: [[bracket("PART BEGIN IGN"), part("base.ldr", Self.black),
+                                                   part("3001.dat"), bracket("PART END")]])
+        model("base.ldr", in: file, steps: [[part("3002.dat", Self.main)]])
+        model("hinge.ldr", in: file, steps: [[part("2429.dat", Self.main), part("2430.dat", Self.main)]])
+
+        #expect(usage(file) == ["3002.dat/0", "3001.dat/4", "hinge.dat/0",
+                                "2429.dat/16 not counted", "2430.dat/16 not counted"])
+    }
+
     @Test("A model placed only by a model nothing places takes its color from there, in any file order")
     func unplacedChain() {
         let file = LDrawFile()

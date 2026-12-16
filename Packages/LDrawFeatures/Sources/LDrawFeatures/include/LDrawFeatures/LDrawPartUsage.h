@@ -92,8 +92,10 @@ typedef NS_ENUM(NSInteger, LDrawPartUsageKind)
 ///             submodel inside `PLI BEGIN IGN` does, with its parts: the range
 ///             only keeps the submodel's row off the step's list. A
 ///             `PLI BEGIN SUB` counts its substitute instead of what it holds,
-///             as LPub3D's bill of materials does. Primitives and subparts
-///             are not parts.
+///             as LPub3D's bill of materials does. A substitute that is a
+///             model of this file placing assemblies of its own is a picture
+///             of a built assembly, not a part: its range works as a
+///             `PLI BEGIN IGN` range. Primitives and subparts are not parts.
 ///
 //------------------------------------------------------------------------------
 @interface LDrawPartUsage : NSObject

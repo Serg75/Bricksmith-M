@@ -190,6 +190,7 @@
 /// @abstract	The parts and hoses of one step. A part inside an IGN or SUB
 /// 			range is left out, and a SUB range adds its substitute. A
 /// 			submodel inside a PLI IGN range is still built, so it is walked.
+/// 			So is one inside a SUB range that only shows an assembly.
 ///
 //==============================================================================
 - (void) walkStep:(LDrawStep *)step inheritingColor:(LDrawColor *)inheritedColor counted:(BOOL)counted
@@ -205,6 +206,8 @@
 		{
 			if (closed != nil)
 				[self addSubstituteOfRange:closed counted:counted];
+			else if ([directive isKindOfClass:[LPubPliSubstitute class]])
+				[self keepAssemblyPictureOffList:ranges.openRanges.lastObject];
 			continue;
 		}
 
@@ -302,6 +305,48 @@
 
 	return submodel != nil && [LDrawStepPartList isPartLikeModel:submodel] == NO;
 }
+
+
+//========== keepAssemblyPictureOffList: =======================================
+///
+/// @abstract	A SUB range whose substitute is a model of this file that places
+/// 			assemblies shows a built assembly, not a part. Such a range
+/// 			works as a PLI IGN range: it adds no substitute, and the
+/// 			assemblies inside it are walked.
+///
+//==============================================================================
+- (void) keepAssemblyPictureOffList:(LDrawLPubRange *)range
+{
+	NSString	*name		= range.listedPartName;
+	LDrawModel	*pictured	= (name != nil) ? [[range.substitute enclosingFile] modelWithName:name] : nil;
+
+	if (pictured != nil && [self modelPlacesAssembly:pictured])
+		range.substitute = nil;
+
+}//end keepAssemblyPictureOffList:
+
+
+//========== modelPlacesAssembly: ==============================================
+///
+/// @abstract	Whether a model places another model of its file that is not a
+/// 			part. A hinge drawn as a model of its two halves places none.
+///
+//==============================================================================
+- (BOOL) modelPlacesAssembly:(LDrawModel *)model
+{
+	for (LDrawStep *step in [model steps])
+	{
+		for (LDrawDirective *directive in [LDrawStepPartList flattenedDirectives:[step subdirectives]])
+		{
+			LDrawPart *part = [directive isKindOfClass:[LDrawPart class]] ? (LDrawPart *)directive : nil;
+
+			if (part != nil && [part referencedMPDSubmodel] != model && [self placesAssembly:part])
+				return YES;
+		}
+	}
+	return NO;
+
+}//end modelPlacesAssembly:
 
 
 //========== skipModelPlacedBy: ================================================
