@@ -114,6 +114,17 @@ typedef struct LDrawFrameGPUTimes {
 /// handler serves every renderer. Nil stops it.
 + (void) setGPUErrorHandler:(nullable void (^)(NSError *error, BOOL picture))handler;
 
+/// Whether the multisample targets are kept in memory. On Apple GPUs they are
+/// only in tile memory until a frame or picture has too much geometry for that.
+/// That frame fails, and from then on this renderer keeps them in memory too,
+/// until -resetTargetStorage.
+@property (nonatomic, readonly) BOOL keepsTargetsInMemory;
+
+/// Puts the multisample targets back in tile memory only, as in a new
+/// renderer. Call it when another model opens, so a small model does not keep
+/// the memory a big one needed. The next frame makes the targets again.
+- (void) resetTargetStorage;
+
 /// Whether transparent parts are drawn with per-pixel lists on this device.
 /// Without them they are blended one at a time.
 + (BOOL) drawsTransparentPartsWithLists;

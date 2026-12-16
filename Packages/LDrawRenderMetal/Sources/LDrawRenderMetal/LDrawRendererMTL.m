@@ -90,6 +90,11 @@
 @property (nonatomic, strong) id<MTLTexture>    offscreenDepthTexture;
 @property (nonatomic, assign) CGSize            offscreenSize;
 
+// Set once the GPU had too much geometry for targets only in tile memory, on a
+// Metal completion thread, and cleared by -resetTargetStorage. While set, the
+// targets are kept in memory too.
+@property (atomic, assign) BOOL					targetsInMemory;
+
 // Lists for transparent parts, made when a frame finds some.
 @property (nonatomic, strong) LDrawTransparentLists	*transparentLists;
 @property (nonatomic, strong) LDrawTransparentLists	*offscreenTransparentLists;
@@ -871,11 +876,15 @@ static BOOL makeHighlightStates(void)
 //========== tileStorageMode ===================================================
 //
 // Purpose:		The storage for a render target its pass never stores: only in
-//				tile memory on Apple GPUs.
+//				tile memory on Apple GPUs, until the renderer's targets are kept
+//				in memory.
 //
 //==============================================================================
-static MTLStorageMode tileStorageMode(id<MTLDevice> device)
+static MTLStorageMode tileStorageMode(id<MTLDevice> device, LDrawRendererMetalDrawState *state)
 {
+	if (state.targetsInMemory) {
+		return MTLStorageModePrivate;
+	}
 	if (@available(macOS 11.0, *)) {
 		if ([device supportsFamily:MTLGPUFamilyApple1]) {
 			return MTLStorageModeMemoryless;
@@ -885,13 +894,28 @@ static MTLStorageMode tileStorageMode(id<MTLDevice> device)
 }
 
 
-//========== newMultisampleTexture ============================================
+//========== hadTooMuchGeometry ================================================
 //
-// Purpose:		Makes a multisample render target. On Apple GPUs it lives only
-//				in tile memory, since the pass resolves or discards it.
+// Purpose:		Whether a command buffer failed because its geometry did not fit
+//				the GPU's room for targets only in tile memory. With the targets
+//				in memory too, the same drawing works.
 //
 //==============================================================================
-static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, NSString *label)
+static BOOL hadTooMuchGeometry(id<MTLCommandBuffer> buffer)
+{
+	return	buffer.status == MTLCommandBufferStatusError
+		&&	[buffer.error.domain isEqualToString:MTLCommandBufferErrorDomain]
+		&&	buffer.error.code == MTLCommandBufferErrorMemoryless;
+}
+
+
+//========== newMultisampleTexture ============================================
+//
+// Purpose:		Makes a multisample render target in the storage given.
+//
+//==============================================================================
+static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, MTLStorageMode storage,
+											NSString *label)
 {
 	id<MTLDevice>			device		= MetalGPU.device;
 	MTLTextureDescriptor	*descriptor	= nil;
@@ -904,7 +928,7 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	descriptor.sampleCount = MSAASampleCount;
 	descriptor.textureType = MTLTextureType2DMultisample;
 	descriptor.usage = MTLTextureUsageRenderTarget;
-	descriptor.storageMode = tileStorageMode(device);
+	descriptor.storageMode = storage;
 
 	id<MTLTexture> texture = [device newTextureWithDescriptor:descriptor];
 	[texture setLabel:label];
@@ -914,17 +938,21 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 
 //========== createTexturesForSize: ============================================
 //
-// Purpose:		Create or update MSAA color and depth textures for the given size.
+// Purpose:		Create or update MSAA color and depth textures for the given
+//				size, and again once the targets are kept in memory.
 //
 //==============================================================================
 - (void)createTexturesForSize:(CGSize)size
 {
-	LDrawRendererMetalDrawState * state = metalDrawState(self);
+	LDrawRendererMetalDrawState	*state		= metalDrawState(self);
+	MTLStorageMode				storage		= tileStorageMode(MetalGPU.device, state);
 
-	if (CGSizeEqualToSize(size, state.lastDrawableSize)) { return; }
+	if (CGSizeEqualToSize(size, state.lastDrawableSize) && state.msaaColorTexture.storageMode == storage) {
+		return;
+	}
 
-	state.msaaColorTexture = newMultisampleTexture(MTLPixelFormatBGRA8Unorm, size, @"MSAA Color Texture");
-	state.depthTexture = newMultisampleTexture(DepthStencilPixelFormat, size, @"Depth Texture");
+	state.msaaColorTexture = newMultisampleTexture(MTLPixelFormatBGRA8Unorm, size, storage, @"MSAA Color Texture");
+	state.depthTexture = newMultisampleTexture(DepthStencilPixelFormat, size, storage, @"Depth Texture");
 	state.lastDrawableSize = size;
 }
 
@@ -937,13 +965,38 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 //==============================================================================
 - (void)createOffscreenTexturesForSize:(CGSize)size
 {
-	LDrawRendererMetalDrawState * state = metalDrawState(self);
+	LDrawRendererMetalDrawState	*state		= metalDrawState(self);
+	MTLStorageMode				storage		= tileStorageMode(MetalGPU.device, state);
 
-	if (CGSizeEqualToSize(size, state.offscreenSize)) { return; }
+	if (CGSizeEqualToSize(size, state.offscreenSize) && state.offscreenColorTexture.storageMode == storage) {
+		return;
+	}
 
-	state.offscreenColorTexture = newMultisampleTexture(MTLPixelFormatBGRA8Unorm, size, @"Offscreen Color Texture");
-	state.offscreenDepthTexture = newMultisampleTexture(DepthStencilPixelFormat, size, @"Offscreen Depth Texture");
+	state.offscreenColorTexture = newMultisampleTexture(MTLPixelFormatBGRA8Unorm, size, storage,
+														@"Offscreen Color Texture");
+	state.offscreenDepthTexture = newMultisampleTexture(DepthStencilPixelFormat, size, storage,
+														@"Offscreen Depth Texture");
 	state.offscreenSize = size;
+}
+
+
+//========== newMaskDepthTexture ===============================================
+//
+// Purpose:		Makes the depth target of the band's masks.
+//
+//==============================================================================
+static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, MTLStorageMode storage)
+{
+	MTLTextureDescriptor	*descriptor	= nil;
+
+	descriptor = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatDepth32Float
+																	width:width
+																   height:height
+																mipmapped:NO];
+	descriptor.usage		= MTLTextureUsageRenderTarget;
+	descriptor.storageMode	= storage;
+
+	return [MetalGPU.device newTextureWithDescriptor:descriptor];
 }
 
 
@@ -959,9 +1012,13 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	LDrawRendererMetalDrawState	*state		= metalDrawState(self);
 	id<MTLTexture>				nearest		= state.highlightNearest;
 	id<MTLDevice>				device		= MetalGPU.device;
+	MTLStorageMode				storage		= tileStorageMode(device, state);
 	MTLTextureDescriptor		*descriptor	= nil;
 
 	if (nearest != nil && nearest.width >= width && nearest.height >= height) {
+		if (state.highlightMaskDepth.storageMode != storage) {
+			state.highlightMaskDepth = newMaskDepthTexture(nearest.width, nearest.height, storage);
+		}
 		return;
 	}
 	width	= MAX(width, nearest.width) + 64;
@@ -977,10 +1034,7 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 							  [device newTextureWithDescriptor:descriptor],
 							  [device newTextureWithDescriptor:descriptor] ];
 
-	descriptor.pixelFormat = MTLPixelFormatDepth32Float;
-	descriptor.usage = MTLTextureUsageRenderTarget;
-	descriptor.storageMode = tileStorageMode(device);
-	state.highlightMaskDepth = [device newTextureWithDescriptor:descriptor];
+	state.highlightMaskDepth = newMaskDepthTexture(width, height, storage);
 
 	descriptor.pixelFormat = MTLPixelFormatRGBA32Float;
 	descriptor.usage = MTLTextureUsageShaderRead | MTLTextureUsageShaderWrite;
@@ -1156,10 +1210,23 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 
 	state.highlightCommands = nil;
 	[commandBuffer addCompletedHandler:^(id<MTLCommandBuffer> buffer) {
+		// A frame or band with too much geometry for targets only in tile
+		// memory is drawn again with the targets in memory too. Set before
+		// the error goes out, so its handler sees the change.
+		if (	(hadTooMuchGeometry(buffer) || hadTooMuchGeometry(bandCommands))
+			&&	state.targetsInMemory == NO)
+		{
+			state.targetsInMemory = YES;
+			[weakSelf requestRedisplayLater];
+		}
 		if (buffer.status == MTLCommandBufferStatusError) {
 			reportGPUError(buffer.error, NO);
 		}
-		if (timed != nil && buffer.GPUEndTime > buffer.GPUStartTime) {
+		// A failed frame has no real times.
+		if (	timed != nil
+			&&	buffer.status == MTLCommandBufferStatusCompleted
+			&&	buffer.GPUEndTime > buffer.GPUStartTime)
+		{
 			LDrawFrameGPUTimes times = { buffer.GPUStartTime, buffer.GPUEndTime, 0.0, 0.0 };
 
 			// The frame waits for the band's work, so that is done by now
@@ -1944,6 +2011,14 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 		[commandBuffer waitUntilCompleted];
 
 		if (commandBuffer.status != MTLCommandBufferStatusCompleted) {
+			// Drawn again with the targets in memory too, which happens at most once.
+			if (	hadTooMuchGeometry(commandBuffer)
+				&&	state.offscreenColorTexture.storageMode == MTLStorageModeMemoryless)
+			{
+				state.targetsInMemory = YES;
+				[self createOffscreenTexturesForSize:pixelSize];
+				continue;
+			}
 			reportGPUError(commandBuffer.error, YES);
 			return NULL;
 		}
@@ -2448,6 +2523,33 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	[self->delegate LDrawRendererNeedsRedisplay:self];
 
 } // end setTransparencySorting:
+
+
+//========== keepsTargetsInMemory ==============================================
+//
+// Purpose:		Whether the multisample targets are kept in memory, not only in
+//				tile memory.
+//
+//==============================================================================
+- (BOOL)keepsTargetsInMemory
+{
+	return tileStorageMode(MetalGPU.device, metalDrawState(self)) != MTLStorageModeMemoryless;
+
+} // end keepsTargetsInMemory
+
+
+//========== resetTargetStorage ================================================
+//
+// Purpose:		Puts the multisample targets back in tile memory only. The
+//				targets in memory go when the next frame or picture makes new
+//				ones.
+//
+//==============================================================================
+- (void)resetTargetStorage
+{
+	metalDrawState(self).targetsInMemory = NO;
+
+} // end resetTargetStorage
 
 
 
