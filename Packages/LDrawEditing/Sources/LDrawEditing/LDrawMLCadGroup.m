@@ -174,7 +174,7 @@ static BOOL LDrawDirectiveSupportsGroup(id object)
 		id        directive = pair.object;
 		NSString *oldGroup  = [directive valueForKey:@"group"];
 		[inverted addObject:[[LDrawGroupedObject alloc] initWithObject:directive
-																   value:(oldGroup != nil) ? oldGroup : @""]];
+																 value:(oldGroup != nil) ? oldGroup : @""]];
 	}
 	return inverted;
 }

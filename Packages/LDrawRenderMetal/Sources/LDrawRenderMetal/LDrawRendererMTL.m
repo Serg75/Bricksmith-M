@@ -731,7 +731,7 @@ static BOOL makeHighlightStates(void);
 	descriptor.fragmentFunction = [library newFunctionWithName:@"transparencyResolveFastFragmentShader"];
 
 	id<MTLRenderPipelineState> resolveFastPipeline = [device newRenderPipelineStateWithDescriptor:descriptor
-																							 error:&error];
+																							error:&error];
 
 	if (	clearPipeline == nil || listPipeline == nil || wideLinePipeline == nil
 		||	ghostPrepassPipeline == nil || ghostPrepassWideLinePipeline == nil
@@ -1830,7 +1830,7 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	lines.width				= MAX(width * pixelSize.width / surfaceSize.width, 1.0);
 	lines.viewport_size		= simd_make_float2(pixelSize.width, pixelSize.height);
 	lines.face_bias_clamp	= [self depthOfFaceAt45DegreesAcross:lines.width * 0.5f
-												  pixelWidth:pixelSize.width];
+													  pixelWidth:pixelSize.width];
 	lines.edge_colors		= edgeColors;
 
 	[ren setWideLines:&lines];
@@ -1968,7 +1968,7 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	id<MTLTexture>	resolveTexture	= [device newTextureWithDescriptor:descriptor];
 	// A shared buffer can be read on every GPU; a shared texture cannot.
 	id<MTLBuffer>	pixels			= [device newBufferWithLength:bytesPerRow * height
-													   options:MTLResourceStorageModeShared];
+														  options:MTLResourceStorageModeShared];
 	MTLClearColor	clearColor		= transparent ? MTLClearColorMake(0, 0, 0, 0) : [self clearColor];
 
 	if (resolveTexture == nil || pixels == nil) {

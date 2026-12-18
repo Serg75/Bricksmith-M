@@ -38,10 +38,10 @@ static NSString * const ElementsKey			= @"elements";
 //========== initWithBrickLinkParts:... ========================================
 //==============================================================================
 - (instancetype) initWithBrickLinkParts:(NSDictionary<NSString *, NSString *> *)bricklinkParts
-						 bricklinkColors:(NSDictionary<NSNumber *, NSNumber *> *)bricklinkColors
-					 bricklinkColorNames:(NSDictionary<NSNumber *, NSString *> *)bricklinkColorNames
-								elements:(NSDictionary<NSString *, NSDictionary<NSNumber *, NSString *> *> *)elementIDs
-									date:(NSDate *)date
+						bricklinkColors:(NSDictionary<NSNumber *, NSNumber *> *)bricklinkColors
+					bricklinkColorNames:(NSDictionary<NSNumber *, NSString *> *)bricklinkColorNames
+							   elements:(NSDictionary<NSString *, NSDictionary<NSNumber *, NSString *> *> *)elementIDs
+								   date:(NSDate *)date
 {
 	self = [super init];
 	if (self) {

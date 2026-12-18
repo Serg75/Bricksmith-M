@@ -144,13 +144,13 @@ static const NSUInteger OutdatedAlertVisibleLines = 10;
 			[progressPanel setMaxValue:maxPartCount];
 		});
 	}
-											   progressIncrementHandler:
+													progressIncrementHandler:
 	 ^{
 		dispatch_async(dispatch_get_main_queue(), ^{
 			[progressPanel increment];
 		});
 	}
-													  completionHandler:
+														   completionHandler:
 	 ^(BOOL success)
 	 {
 		dispatch_async(dispatch_get_main_queue(), ^{

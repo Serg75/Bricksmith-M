@@ -834,11 +834,11 @@ PreferencesDialogController *preferencesDialog = nil;
 	stepSelectionGoesBackSwitch = [PreferencesForm switchWithTarget:self
 															 action:@selector(stepSelectionGoesBackChanged:)];
 	hideRemovedGroupsInStepsSwitch = [PreferencesForm switchWithTarget:self
-															   action:@selector(hideRemovedGroupsInStepsChanged:)];
+																action:@selector(hideRemovedGroupsInStepsChanged:)];
 	ghostRemovedGroupsSwitch = [PreferencesForm switchWithTarget:self
-														 action:@selector(ghostRemovedGroupsChanged:)];
+														  action:@selector(ghostRemovedGroupsChanged:)];
 	ghostPreviousStepsSwitch = [PreferencesForm switchWithTarget:self
-														 action:@selector(ghostPreviousStepsChanged:)];
+														  action:@selector(ghostPreviousStepsChanged:)];
 
 	ghostTransparencySlider = [PreferencesForm sliderWithMinValue:GhostTransparencyMinPercent()
 														 maxValue:GhostTransparencyMaxPercent()
@@ -851,13 +851,13 @@ PreferencesDialogController *preferencesDialog = nil;
 	transparencyGroup = [PreferencesForm controlGroup:@[ghostTransparencySlider, ghostTransparencyText, percentLabel]];
 
 	stepPartListShowSwitch = [PreferencesForm switchWithTarget:self
-													   action:@selector(stepPartListShowChanged:)];
+														action:@selector(stepPartListShowChanged:)];
 	stepPartListSubmodelsSwitch = [PreferencesForm switchWithTarget:self
-															action:@selector(stepPartListSubmodelsChanged:)];
+															 action:@selector(stepPartListSubmodelsChanged:)];
 	stepPartListFollowsStepSwitch = [PreferencesForm switchWithTarget:self
-															  action:@selector(stepPartListFollowsStepChanged:)];
+															   action:@selector(stepPartListFollowsStepChanged:)];
 	stepPartListLPubScaleSwitch = [PreferencesForm switchWithTarget:self
-															action:@selector(stepPartListLPubScaleChanged:)];
+															 action:@selector(stepPartListLPubScaleChanged:)];
 	stepPageBoldOutlinesSwitch = [PreferencesForm switchWithTarget:self
 															action:@selector(stepPageBoldOutlinesChanged:)];
 	stepCalloutsAutomaticSwitch = [PreferencesForm switchWithTarget:self
@@ -1165,9 +1165,9 @@ PreferencesDialogController *preferencesDialog = nil;
 	configurationGroup	= [PreferencesForm controlGroup:@[lsynthConfigurationPath, chooseConfiguration]];
 
 	lsynthShowBasicPartsList = [PreferencesForm switchWithTarget:self
-														 action:@selector(lsynthShowBasicPartsListChanged:)];
+														  action:@selector(lsynthShowBasicPartsListChanged:)];
 	lsynthSaveSynthesizedParts = [PreferencesForm switchWithTarget:self
-														   action:@selector(lsynthSaveSynthesizedPartsChanged:)];
+															action:@selector(lsynthSaveSynthesizedPartsChanged:)];
 
 	lsynthSelectionModePopUp = [PreferencesForm popUpWithTitles:@[NSLocalizedString(@"Transparency", nil),
 																  NSLocalizedString(@"Custom color", nil),
@@ -1184,8 +1184,8 @@ PreferencesDialogController *preferencesDialog = nil;
 															action:@selector(lsynthTransparencySliderChanged:)];
 	[lsynthTransparencySlider setContinuous:NO];
 	lsynthTransparencyText = [PreferencesForm numberFieldWithWidth:44
-														   target:self
-														   action:@selector(lsynthTransparencyTextChanged:)];
+															target:self
+															action:@selector(lsynthTransparencyTextChanged:)];
 	[lsynthTransparencyText setFormatter:PercentFormatter()];
 	transparencyGroup = [PreferencesForm controlGroup:@[lsynthTransparencySlider,
 														lsynthTransparencyText,

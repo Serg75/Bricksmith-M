@@ -692,8 +692,8 @@ static double PageRatioForPointsPerPageInch(double pointsPerPageInch)
 ///
 //------------------------------------------------------------------------------
 + (nullable __kindof LDrawDirective *) directiveInForceForStep:(nullable LDrawStep *)step
-													excluding:(nullable LDrawDirective *)excluded
-													 matching:(BOOL (NS_NOESCAPE ^)(LDrawDirective *directive))predicate
+													 excluding:(nullable LDrawDirective *)excluded
+													  matching:(BOOL (NS_NOESCAPE ^)(LDrawDirective *directive))predicate
 {
 	LDrawModel		*model		= [step enclosingModel];
 	LDrawDirective	*carried	= nil;

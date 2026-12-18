@@ -39,7 +39,7 @@ static const float TooManyMarkRGB[3]		= { 1.00f, 0.55f, 0.00f };
 //
 //------------------------------------------------------------------------------
 + (void)ensureDefaults:(NSUserDefaults *)userDefaults
- previousPartCategory:(NSString *)previousPartCategory
+  previousPartCategory:(NSString *)previousPartCategory
 {
 	NSMutableDictionary *initialDefaults = [NSMutableDictionary dictionary];
 	NSString            *category        = previousPartCategory;

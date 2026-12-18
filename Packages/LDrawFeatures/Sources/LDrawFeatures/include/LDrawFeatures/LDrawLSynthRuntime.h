@@ -35,7 +35,7 @@ NS_ASSUME_NONNULL_BEGIN
 + (nullable NSString *)bundledExecutablePathInBundle:(NSBundle *)bundle;
 
 - (instancetype)initWithUserDefaults:(NSUserDefaults *)userDefaults
-			 bundledExecutablePath:(nullable NSString *)bundledPath;
+			   bundledExecutablePath:(nullable NSString *)bundledPath;
 
 @end
 

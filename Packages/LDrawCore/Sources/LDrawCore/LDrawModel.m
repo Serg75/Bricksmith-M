@@ -888,8 +888,8 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	for(counter = 0; counter <= maxIndex && counter < [steps count]; counter++)
 	{
 		stepBounds	= [[steps objectAtIndex:counter] projectedBoundingBoxWithModelView:modelView
-																		  projection:projection
-																				view:viewport];
+																			projection:projection
+																				  view:viewport];
 		bounds		= V3UnionBox(bounds, stepBounds);
 	}
 
@@ -916,8 +916,8 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		typeLine = [NSRegularExpression regularExpressionWithPattern:
 					@"^!?(?:LDRAW_ORG\\s+)?UNOFFICIAL[_ ](?:PART|SUBPART|PRIMITIVE|8_PRIMITIVE|48_PRIMITIVE|SHORTCUT)\\b"
 					@"|^!LDCAD\\s+GENERATED\\b"
-														options:NSRegularExpressionCaseInsensitive
-														  error:NULL];
+															 options:NSRegularExpressionCaseInsensitive
+															   error:NULL];
 	});
 
 	LDrawStep *header = [[self steps] firstObject];

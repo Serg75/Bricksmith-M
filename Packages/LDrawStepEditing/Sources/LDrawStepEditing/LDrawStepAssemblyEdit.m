@@ -347,8 +347,8 @@ static LDrawStep *StepWithRotationInForce(NSArray<LDrawStep *> *steps, NSUIntege
 static Matrix4 InheritedCamera(LDrawModel *model, NSUInteger index, NSArray *ownCamera)
 {
 	LPubPliCameraAngles *camera = [LDrawStepPartListPolicy assemblyCameraAnglesForStepAtIndex:index
-																					   inModel:model
-																					 excluding:ownCamera];
+																					  inModel:model
+																					excluding:ownCamera];
 
 	return [LDrawStepPartListPolicy assemblyCameraForAngles:camera];
 

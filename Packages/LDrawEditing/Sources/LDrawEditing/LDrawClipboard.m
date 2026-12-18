@@ -259,7 +259,7 @@
 //
 //------------------------------------------------------------------------------
 + (LDrawViewportDragKind)viewportDragKindFromSource:(id)source
-								destination:(id)destination
+										destination:(id)destination
 {
 	if ([self dragOriginatedLocallyFromSource:source destination:destination])
 		return LDrawViewportDragKindMove;

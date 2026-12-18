@@ -155,7 +155,7 @@ LDrawColorPanelController *sharedColorPanel = nil;
 {
 	NSArray		*selection			= [self->colorListController selectedObjects];
 	LDrawColor	*selectedColor		= [LDrawColorPanelModel colorFromListSelection:selection
-																fallbackColor:[colorBar LDrawColor]];
+																	 fallbackColor:[colorBar LDrawColor]];
 
 	return selectedColor;
 

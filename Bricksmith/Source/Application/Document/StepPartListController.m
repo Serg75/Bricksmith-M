@@ -661,8 +661,8 @@ typedef NS_ENUM(NSInteger, StepPartListSelection) {
 
 	if (self.hasKeptRotation == NO || V3EqualPoints(angle, self.keptRotationAngle) == NO) {
 		self.keptRotation		= [LDrawStepAssemblyEdit rotationForViewingAngle:angle
-															   preferring:self.typedRotation
-																  inModel:self.model];
+																	  preferring:self.typedRotation
+																		 inModel:self.model];
 		self.keptRotationAngle	= angle;
 		self.hasKeptRotation	= YES;
 	}
@@ -1966,7 +1966,7 @@ typedef NS_ENUM(NSInteger, StepPartListSelection) {
 {
 	LDrawStepPartListMoveTracker	*tracker	= self.listMoveTracker;
 	LDrawStepAssemblyEdit			*edit		= [tracker editForDropInModel:self.model
-																 scope:ScopeForModifiers(modifiers)];
+																		scope:ScopeForModifiers(modifiers)];
 
 	[tracker end];
 	self.presenter.hasListPreview = NO;

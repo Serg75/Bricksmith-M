@@ -43,7 +43,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// (unchanged key). Pass a localized category name; nil or empty falls back
 /// to unlocalized @"Brick".
 + (void)ensureDefaults:(NSUserDefaults *)userDefaults
- previousPartCategory:(nullable NSString *)previousPartCategory;
+  previousPartCategory:(nullable NSString *)previousPartCategory;
 
 /// Preference keys for a named LDrawView autosave slot.
 + (NSString *)viewingAnglePreferenceKeyForAutosaveName:(NSString *)autosaveName;

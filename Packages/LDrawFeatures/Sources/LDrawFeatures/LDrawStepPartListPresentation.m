@@ -923,17 +923,17 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 	}
 
 	Point2 origin	= [LDrawStepCalloutBox originForSize:size
-											   position:position
-										  justification:justification
-											   isInside:isInside
-												 anchor:anchor
-												 margin:margin];
+												position:position
+										   justification:justification
+												isInside:isInside
+												  anchor:anchor
+												  margin:margin];
 	Point2 grown	= [LDrawStepCalloutBox originForSize:V2MakeSize(size.width + 1.0, size.height + 1.0)
-											   position:position
-										  justification:justification
-											   isInside:isInside
-												 anchor:anchor
-												 margin:margin];
+												position:position
+										   justification:justification
+												isInside:isInside
+												  anchor:anchor
+												  margin:margin];
 
 	// The edge that stays put as the list grows is the one placed. When that
 	// is the right or bottom edge, the frame grows the other way.
@@ -1108,8 +1108,8 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 	}
 
 	return [LDrawStepPartListPolicy constraint:constraint
-						  clampedToAllowedWidth:allowedWidth
-								  pointsPerInch:pointsPerInch];
+						 clampedToAllowedWidth:allowedWidth
+								 pointsPerInch:pointsPerInch];
 
 }//end constraintForModel:host:allowedWidth:pointsPerInch:
 

@@ -3203,8 +3203,8 @@ typedef NSMapTable<LDrawStepPartListRow *, NSArray<NSNumber *> *> LDrawStepPartL
 ///
 //------------------------------------------------------------------------------
 + (LDrawStepPartListCellShapes *) shapesOfPlacedCell:(LDrawStepPartListPlacedCell *)placed
-									 labelIsInStrip:(BOOL)labelIsInStrip
-											metrics:(LDrawStepPartListMetrics)metrics
+									  labelIsInStrip:(BOOL)labelIsInStrip
+											 metrics:(LDrawStepPartListMetrics)metrics
 {
 	LDrawStepPartListCellShapes *shapes = labelIsInStrip ? placed.stripShapes : placed.besideShapes;
 

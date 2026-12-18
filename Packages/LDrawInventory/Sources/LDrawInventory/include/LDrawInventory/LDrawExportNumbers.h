@@ -43,10 +43,10 @@ extern const NSInteger LDrawExportColorNone;
 /// `bricklinkColorNames`: Rebrickable color id → BrickLink's name for it.
 /// `elements`: Rebrickable part → Rebrickable color id → LEGO element id.
 - (instancetype) initWithBrickLinkParts:(NSDictionary<NSString *, NSString *> *)bricklinkParts
-						 bricklinkColors:(NSDictionary<NSNumber *, NSNumber *> *)bricklinkColors
-					 bricklinkColorNames:(NSDictionary<NSNumber *, NSString *> *)bricklinkColorNames
-								elements:(NSDictionary<NSString *, NSDictionary<NSNumber *, NSString *> *> *)elements
-									date:(nullable NSDate *)date
+						bricklinkColors:(NSDictionary<NSNumber *, NSNumber *> *)bricklinkColors
+					bricklinkColorNames:(NSDictionary<NSNumber *, NSString *> *)bricklinkColorNames
+							   elements:(NSDictionary<NSString *, NSDictionary<NSNumber *, NSString *> *> *)elements
+								   date:(nullable NSDate *)date
 	NS_SWIFT_NAME(init(bricklinkParts:bricklinkColors:bricklinkColorNames:elements:date:)) NS_DESIGNATED_INITIALIZER;
 - (instancetype) init NS_UNAVAILABLE;
 

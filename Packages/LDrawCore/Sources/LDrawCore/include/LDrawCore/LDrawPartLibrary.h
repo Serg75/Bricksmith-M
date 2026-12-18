@@ -206,8 +206,8 @@ extern NSString	*Category_Subparts;
 - (NSString *)descriptionForPart:(LDrawPart *)part;
 - (NSString *)descriptionForPartName:(NSString *)name;
 - (nullable CGImageRef)readImageAtPath:(nullable NSString *)imagePath
-			   asynchronously:(BOOL)asynchronous
-			completionHandler:(nullable void (^)(CGImageRef _Nullable))completionBlock;
+						asynchronously:(BOOL)asynchronous
+					 completionHandler:(nullable void (^)(CGImageRef _Nullable))completionBlock;
 
 @end
 

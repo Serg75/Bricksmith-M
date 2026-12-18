@@ -181,7 +181,7 @@
 		dispatch_async(self->workQueue, ^{
 			NSError						*readError	= nil;
 			LDrawRebrickableMappings	*mappings	= [LDrawRebrickableMappings mappingsFromDownloads:self.downloads
-																							 error:&readError];
+																								error:&readError];
 			dispatch_async(dispatch_get_main_queue(), ^{
 				NSError	*saveError	= nil;
 				BOOL	 saved		= NO;

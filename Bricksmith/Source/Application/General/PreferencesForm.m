@@ -177,8 +177,8 @@ static NSView *InsetView(NSView *view)
 	CGFloat			 lineWidth	= 1 / scale;
 	NSRect			 boxRect	= NSInsetRect([self bounds], lineWidth / 2, lineWidth / 2);
 	NSBezierPath	*box		= [NSBezierPath bezierPathWithRoundedRect:boxRect
-															   xRadius:kBoxRadius
-															   yRadius:kBoxRadius];
+																  xRadius:kBoxRadius
+																  yRadius:kBoxRadius];
 	NSColor			*fill		= dark ? [NSColor colorWithWhite:1 alpha:0.05] : [NSColor colorWithWhite:0 alpha:0.03];
 	NSColor			*border		= dark ? [NSColor colorWithWhite:1 alpha:0.09] : [NSColor colorWithWhite:0 alpha:0.08];
 

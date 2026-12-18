@@ -1120,7 +1120,7 @@ void AppendChoicesToNewItem(
 									   partRelative:(self->gridOrientation == LDrawGridOrientationPart)];
 
 	LDrawRotationMode rotationMode = [LDrawSelection rotationModeForSelectionCount:[selectedObjects count]
-																  aroundOrigin:aroundOrigin];
+																	  aroundOrigin:aroundOrigin];
 	Point3 origin = {0};
 	Point3 *fixedCenter = (rotationMode == LDrawRotateAroundFixedPoint) ? &origin : NULL;
 

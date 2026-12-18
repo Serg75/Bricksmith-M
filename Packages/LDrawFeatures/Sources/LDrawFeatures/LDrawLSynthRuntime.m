@@ -42,7 +42,7 @@
 //
 //==============================================================================
 - (instancetype)initWithUserDefaults:(NSUserDefaults *)defaultsIn
-			 bundledExecutablePath:(NSString *)bundledPath
+			   bundledExecutablePath:(NSString *)bundledPath
 {
 	self = [super init];
 	if (self)

@@ -480,7 +480,7 @@ static LSynthConfiguration* instance = nil;
 //
 //------------------------------------------------------------------------------
 + (LDrawLSynthClass)constraintClassForSynthClass:(LDrawLSynthClass)classTag
-								selectedType:(NSDictionary *)selectedType
+									selectedType:(NSDictionary *)selectedType
 {
 	// For a complete Part the constraints depend on the part class.  Handily
 	// we worked this out when we read in the LSynth config.

@@ -76,7 +76,7 @@ static NSString * const PAGE_SEPARATOR		= @"/";
 
 	self->_file			= file;
 	self->pagesOfSteps	= [NSMapTable mapTableWithKeyOptions:NSMapTableWeakMemory | NSMapTableObjectPointerPersonality
-											valueOptions:NSMapTableStrongMemory];
+												valueOptions:NSMapTableStrongMemory];
 	self->visitedModels	= [NSHashTable hashTableWithOptions:NSHashTableObjectPointerPersonality];
 
 	LDrawMPDModel *main = [file firstModel];

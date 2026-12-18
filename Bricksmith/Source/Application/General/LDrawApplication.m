@@ -410,8 +410,8 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 	// shared LSynthConfiguration and a defaults-backed runtime here.
 	[LDrawLSynth setConfigSource:self->lsynthConfiguration];
 	[LDrawLSynth setRuntimeSource:[[LDrawLSynthRuntime alloc]
-		initWithUserDefaults:userDefaults
-		bundledExecutablePath:[LDrawLSynthRuntime bundledExecutablePathInBundle:bundle]]];
+								   initWithUserDefaults:userDefaults
+								  bundledExecutablePath:[LDrawLSynthRuntime bundledExecutablePathInBundle:bundle]]];
 
 	[self makeSharedContext];
 
@@ -895,8 +895,8 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 {
 	NSMenu		*menu	= [[NSMenu alloc] initWithTitle:NSLocalizedString(@"Resolution", nil)];
 	NSMenuItem	*item	= [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Resolution", nil)
-												   action:NULL
-											keyEquivalent:@""];
+													 action:NULL
+											  keyEquivalent:@""];
 	NSArray		*titles	= @[NSLocalizedString(@"Low", nil), NSLocalizedString(@"Normal", nil),
 							NSLocalizedString(@"High", nil)];
 	NSArray		*values	= @[@(LDrawResolutionLow), @(LDrawResolutionNormal), @(LDrawResolutionHigh)];

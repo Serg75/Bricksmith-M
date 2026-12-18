@@ -380,11 +380,11 @@ NSString * const LDrawPartLimitDidChangeNotification = @"LDrawPartLimitDidChange
 		LDrawPartAvailability	*availability	= (resolved.kind == LDrawPartLimitKindAvailableNow) ? [store availability]
 																									: nil;
 		LDrawPartLimitTable		*table			= [LDrawPartLimitTable tableForLimit:resolved
-																	   availability:availability
-																			  items:items
-																		   identity:identity
-																		  shortcuts:shortcuts
-																			   year:year];
+																		availability:availability
+																			   items:items
+																			identity:identity
+																		   shortcuts:shortcuts
+																				year:year];
 		dispatch_async(dispatch_get_main_queue(), ^{
 			NSArray *waiting = self->tableHandlers[limit];
 

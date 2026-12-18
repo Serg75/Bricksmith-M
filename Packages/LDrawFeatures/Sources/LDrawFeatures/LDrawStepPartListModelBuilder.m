@@ -124,8 +124,8 @@
 		LDrawColorT				 colorCode	= (entry.color != nil) ? [entry.color colorCode] : LDrawColorBogus;
 		BOOL					 isSubmodel	= entry.isSubmodel;
 		Matrix4					 transform	= [self transformForPlacement:placement
-																 layout:layout
-														  viewTransform:viewTransform];
+																   layout:layout
+															viewTransform:viewTransform];
 
 		[key appendData:name];
 		[key appendBytes:"" length:1];

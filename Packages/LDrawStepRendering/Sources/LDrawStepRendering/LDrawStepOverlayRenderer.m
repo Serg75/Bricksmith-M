@@ -665,7 +665,7 @@ typedef struct TurnedViewStripLayout {
 		NSString		*text	= [NSString stringWithFormat:overflowFormat, (unsigned long)layout.overflowCount];
 		LDrawStepFont	 font	= LDrawStepFontCreateSystem(chrome.labelPointSize, LDrawStepFontWeightRegular);
 		Box2			 box	= [LDrawStepPartListPolicy overflowNoticeRectForContentWidth:contentWidth
-																			   chrome:chrome];
+																					  chrome:chrome];
 
 		LDrawStepDrawTextInRect(context, text, LDrawStepRectFromBox(box), font, chrome.labelRGBA);
 		LDrawStepFontRelease(font);
@@ -727,7 +727,7 @@ typedef struct TurnedViewStripLayout {
 
 	CGSize	textSize	= LDrawStepTextSize(text, font);
 	Box2	badgeBox	= [LDrawStepPartListLayout badgeRectForTextSize:V2MakeSize(textSize.width, textSize.height)
-															 inSlot:placement.annotationFrame];
+																 inSlot:placement.annotationFrame];
 
 	DrawBadge(context, LDrawStepRectFromBox(badgeBox), text, font, style);
 
