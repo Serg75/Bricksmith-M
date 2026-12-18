@@ -37,6 +37,10 @@
 static BOOL                 ColumnizesOutput    = NO;
 static NSString				*defaultAuthor		= @"anonymous";
 
+// MLCad's default 3D viewing angle, which is arrived at by applying these
+// rotations in order: z=0, y=45, x=23.
+static Tuple3				Default3DAngle		= {16.707, 42.63, 16.039};
+
 @implementation LDrawUtilities
 
 #pragma mark -
@@ -94,6 +98,18 @@ static NSString				*defaultAuthor		= @"anonymous";
 	{
 		defaultAuthor = nameIn;
 	}
+}
+
+
++ (Tuple3)default3DAngle
+{
+	return Default3DAngle;
+}
+
+
++ (void)setDefault3DAngle:(Tuple3)angle
+{
+	Default3DAngle = angle;
 }
 
 
@@ -700,9 +716,7 @@ static inline BOOL IsWhitespace(unichar character, NSCharacterSet *whitespace)
 			break;
 
 		case LDrawViewOrientation3D:
-			// This is MLCad's default 3-D viewing angle, which is arrived at by
-			// applying these rotations in order: z=0, y=45, x=23.
-			angle = V3Make(16.707, 42.63, 16.039);
+			angle = Default3DAngle;
 			break;
 
 		case LDrawViewOrientationFront:

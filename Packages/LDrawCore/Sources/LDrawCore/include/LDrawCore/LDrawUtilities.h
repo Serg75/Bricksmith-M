@@ -70,6 +70,11 @@ enum {
 + (void)setColumnizesOutput:(BOOL)flag;
 + (void)setDefaultAuthor:(NSString *)nameIn;
 
+/// The angle of the 3D view, as angleForViewOrientation: gives it and as
+/// steps with no ROTSTEP, ROTSTEP END and ROTSTEP REL start from. It starts at
+/// MLCad's default; an app may set its own.
+@property (class, nonatomic) Tuple3 default3DAngle;
+
 // Parsing
 /// Nil when the line's type code is not one the parser knows (anything but
 /// 0-5). Callers must check: messaging the returned Nil yields zeroed structs,
