@@ -55,7 +55,7 @@
 		[currentDirective drawSelf:renderer];
 	}
 	[renderer popTexture];
-	
+
 } // end drawSelf:
 
 

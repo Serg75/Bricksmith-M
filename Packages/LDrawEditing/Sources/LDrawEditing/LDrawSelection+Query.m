@@ -20,7 +20,7 @@
 
 //========== moveSelectionBy: ==================================================
 //
-// Purpose:		Moves all selected (and moveable) directives in the direction 
+// Purpose:		Moves all selected (and moveable) directives in the direction
 //				indicated by movementVector.
 //
 //==============================================================================

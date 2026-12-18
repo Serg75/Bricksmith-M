@@ -450,7 +450,7 @@ static BOOL makeHighlightStates(void);
 		[drawingLock() unlock];
 		return;
 	}
-	
+
 	// Create pipeline state
 	MTLRenderPipelineDescriptor *pipelineDescriptor = [MTLRenderPipelineDescriptor new];
 	pipelineDescriptor.vertexFunction = [defaultLibrary newFunctionWithName:@"vertexShader"];
@@ -1296,7 +1296,7 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 		NSLog(@"fps = %f, period = %f, draw time: %f", framesPerSecond, period, drawTime);
 	}
 #endif //DEBUG_DRAWING
-	
+
 } // end drawInMTKView:
 
 
@@ -2288,7 +2288,7 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 
 		[renderEncoder drawPrimitives:MTLPrimitiveTypeLineStrip vertexStart:0 vertexCount:5];
 	}
-	
+
 } // end drawMarqueeWithEncoder:
 
 
@@ -2372,7 +2372,7 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	backgroundColor[1] = green;
 	backgroundColor[2] = blue;
 	backgroundColor[3] = 1.0;
-				 
+
 	[self->delegate LDrawRendererNeedsRedisplay:self];
 }
 

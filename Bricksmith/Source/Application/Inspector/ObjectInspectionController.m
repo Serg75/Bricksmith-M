@@ -2,9 +2,9 @@
 //
 // File:		ObjectInspectionController.m
 //
-// Purpose:		Base class for all LDraw inspectors. Each inspector subclass 
-//				should load an associated Nib file containing a window with the 
-//				inspection controls for that class, and should implement the 
+// Purpose:		Base class for all LDraw inspectors. Each inspector subclass
+//				should load an associated Nib file containing a window with the
+//				inspection controls for that class, and should implement the
 //				methods -finishedEditing: and -revert:.
 //
 //  Created by Allen Smith on 2/25/05.
@@ -20,24 +20,24 @@
 
 //========== init ==============================================================
 //
-// Purpose:		Subclass implementations should load a Nib file containing their 
+// Purpose:		Subclass implementations should load a Nib file containing their
 //				inspector.
 //
 //==============================================================================
 - (id) init
 {
 	self = [super init];
-	
+
 	//Subclasses need to do something like this:
 //	if(window == nil){
 //		if ([NSBundle loadNibNamed:@"Inspector" owner:self] == NO) {
 //			NSLog(@"Can't load Inspector nib file");
 //		}
-//		
+//
 //	}
-//	
+//
 	return self;
-	
+
 }//end init
 
 
@@ -53,13 +53,13 @@
 - (id) object
 {
 	return editingObject;
-	
+
 }//end object
 
 
 //========== setObject =========================================================
 //
-// Purpose:		Sets up the object to edit. This is called when creating the 
+// Purpose:		Sets up the object to edit. This is called when creating the
 //				class.
 //
 //==============================================================================
@@ -67,18 +67,18 @@
 {
 	if(newObject != editingObject)
 	{
-		//De-register any possible notification observer for the previous editing 
-		// object. In normal circumstances, there never is a previous object, so 
+		//De-register any possible notification observer for the previous editing
+		// object. In normal circumstances, there never is a previous object, so
 		// this method is pointless. It is only here as a safeguard.
 		[[NSNotificationCenter defaultCenter]
 				removeObserver:self
 						  name:LDrawDirectiveDidChangeNotification
 						object:nil ];
-		
+
 		//Update the the object being edited.
 		editingObject = newObject;
 		[self revert:self]; //calling revert should set the values of the palette.
-		
+
 		//We want to know when our object changes out from under us.
 		[[NSNotificationCenter defaultCenter]
 				addObserver:self
@@ -86,22 +86,22 @@
 					   name:LDrawDirectiveDidChangeNotification
 					 object:newObject ];
 	}
-	
+
 }//end setObject:
 
 
 //========== window ============================================================
 //
-// Purpose:		Returns the window in the Nib file that contains the inspection 
-//				palette. Upon instantiation, this window will be eviscerated of 
-//				its inspector palette, which will be transplanted into the 
+// Purpose:		Returns the window in the Nib file that contains the inspection
+//				palette. Upon instantiation, this window will be eviscerated of
+//				its inspector palette, which will be transplanted into the
 //				shared inspector panel.
 //
 //==============================================================================
 - (NSWindow *) window
 {
 	return window;
-	
+
 }//end window
 
 
@@ -111,10 +111,10 @@
 
 //========== commitChanges: ====================================================
 //
-// Purpose:		Implemented by subclasses to apply the attributes in the 
+// Purpose:		Implemented by subclasses to apply the attributes in the
 //				inspector panel to their represented object.
 //
-//				NEVER CALL THIS METHOD DIRECTLY. It is automatically called by 
+//				NEVER CALL THIS METHOD DIRECTLY. It is automatically called by
 //				-finishedEditing:.
 //
 // Parameters:	sender:	the object passed to -finishedEditing:.
@@ -136,24 +136,24 @@
 {
 	LDrawDirective  *representedObject  = [self object];
 	LDrawDocument   *currentDocument    = [[NSDocumentController sharedDocumentController] currentDocument];
-	
-	// Note: This code is tightly coupled to the LDrawDocument to support 
-	//		 registering undo actions and providing a persistent target for 
-	//		 receiving invertible redo actions. 
+
+	// Note: This code is tightly coupled to the LDrawDocument to support
+	//		 registering undo actions and providing a persistent target for
+	//		 receiving invertible redo actions.
 	//
-	//		 Apple's Interface Builder 2.0 palette model (upon which this was 
-	//		 based) had a magic method called 
-	//		 -noteAttributesWillChangeForObject:. Somehow, it just *knew* how to 
-	//		 record state changes for undo. I have absolutely no idea how that 
-	//		 worked. 
-	
+	//		 Apple's Interface Builder 2.0 palette model (upon which this was
+	//		 based) had a magic method called
+	//		 -noteAttributesWillChangeForObject:. Somehow, it just *knew* how to
+	//		 record state changes for undo. I have absolutely no idea how that
+	//		 worked.
+
 	//prepare: do undo stuff and thread safety.
 	[currentDocument preserveDirectiveState:representedObject];
-	
+
 	//let the subclass have a go at it.
 	[self commitChanges:sender];
-	
-	//done editing; clean up	
+
+	//done editing; clean up
 	[representedObject noteNeedsDisplay];
 
     // Someone else might care that the part has changed
@@ -165,15 +165,15 @@
 //========== revert ============================================================
 //
 // Purpose:		Restores the palette to reflect the state of the object.
-//				This method is called automatically when the object to inspect 
-//				is set. Subclasses should override this method to populate 
+//				This method is called automatically when the object to inspect
+//				is set. Subclasses should override this method to populate
 //				the data in their inspector palettes.
 //
 //==============================================================================
 - (IBAction) revert:(id)sender
 {
 	//does nothing, yet.
-	
+
 }//end revert:
 
 
@@ -183,7 +183,7 @@
 
 //========== directiveDidChange: ===============================================
 //
-// Purpose:		Called when the directive we are inspecting is modified by 
+// Purpose:		Called when the directive we are inspecting is modified by
 //				some external action (like undo/redo).
 //
 //==============================================================================
@@ -191,7 +191,7 @@
 {
 	//Update our state so we are not stale.
 	[self revert:self];
-	
+
 }//end directiveDidChange:
 
 
@@ -209,15 +209,15 @@
 	{
 		return ZeroPoint3;
 	}
-	
+
 	Point3 representedPoint	= ZeroPoint3;
-	
+
 	representedPoint.x = [fields[0] floatValue];
 	representedPoint.y = [fields[1] floatValue];
 	representedPoint.z = [fields[2] floatValue];
-	
+
 	return representedPoint;
-	
+
 }//end coordinateValue
 
 
@@ -233,11 +233,11 @@
 	{
 		return;
 	}
-	
+
 	[fields[0] setFloatValue:newPoint.x];
 	[fields[1] setFloatValue:newPoint.y];
 	[fields[2] setFloatValue:newPoint.z];
-	
+
 }//end setCoordinateValue:
 
 
@@ -254,7 +254,7 @@
 {
 	//Cancel notification registration
 	[[NSNotificationCenter defaultCenter] removeObserver:self ];
-	
+
 }//end dealloc
 
 

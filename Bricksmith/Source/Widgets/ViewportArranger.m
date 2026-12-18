@@ -2,9 +2,9 @@
 //
 // File:		ViewportArranger.m
 //
-// Purpose:		Displays a configurable grid of viewports. The user can add or 
-//				remove viewports by clicking buttons embedded in the scrollers 
-//				of each viewport. 
+// Purpose:		Displays a configurable grid of viewports. The user can add or
+//				remove viewports by clicking buttons embedded in the scrollers
+//				of each viewport.
 //
 // Modified:	10/02/2009 Allen Smith. Creation Date.
 //
@@ -39,25 +39,25 @@
 //
 // Purpose:		Raw initialization.
 //
-// Notes:		Due to the way this class is programmed, it makes no sense to 
-//				have a pre-popluated split view in Interface Builder. Just use a 
-//				custom-classed NSView. For that reason, we don't need 
-//				-initWithCoder: 
+// Notes:		Due to the way this class is programmed, it makes no sense to
+//				have a pre-popluated split view in Interface Builder. Just use a
+//				custom-classed NSView. For that reason, we don't need
+//				-initWithCoder:
 //
 //==============================================================================
 - (id) initWithFrame:(NSRect)frame
 {
 	self = [super initWithFrame:frame];
-	
+
 	[self setVertical:YES];
-	
+
 	// The columns report their dividers to us as their delegate. This class
 	// replaces -setDelegate:, so its own dividers need the notification.
 	[[NSNotificationCenter defaultCenter] addObserver:self
 											 selector:@selector(splitViewDidResizeSubviews:)
 												 name:NSSplitViewDidResizeSubviewsNotification
 											   object:self];
-	
+
 	return self;
 
 }//end initWithFrame:
@@ -77,8 +77,8 @@
 
 //========== allViewports ======================================================
 //
-// Purpose:		Returns an array of all the scroll views managed by this 
-//				viewport arranger. 
+// Purpose:		Returns an array of all the scroll views managed by this
+//				viewport arranger.
 //
 //==============================================================================
 - (NSArray<LDrawViewerContainer*> *) allViewports
@@ -100,9 +100,9 @@
 			[viewports addObject:row];
 		}
 	}
-	
+
 	return viewports;
-	
+
 }//end allViewports
 
 
@@ -125,12 +125,12 @@
 
 	// Autosave for column widths
 	[super setAutosaveName:newName];
-	
+
 	// Autosaves for row heights in each column.
 	[self updateAutosaveNames];
-	
+
 	[self doFrameSanityCheck];
-	
+
 }//end setAutosaveName:
 
 
@@ -142,7 +142,7 @@
 - (void) setDelegate:(id<ViewportArrangerDelegate>)delegateIn
 {
 	self->delegate = delegateIn;
-	
+
 }//end setDelegate:
 
 
@@ -152,11 +152,11 @@
 
 //========== splitViewportClicked: =============================================
 //
-// Purpose:		Cleave the viewport in half, and add a new viewport in the new 
-//				half. 
+// Purpose:		Cleave the viewport in half, and add a new viewport in the new
+//				half.
 //
-// Notes:		Option-click the button to split horizontally instead of 
-//				vertically. 
+// Notes:		Option-click the button to split horizontally instead of
+//				vertically.
 //
 //==============================================================================
 - (void) splitViewportClicked:(id)sender
@@ -165,10 +165,10 @@
 	LDrawViewerContainer	*sourceViewport 	= placardView.container;
 	NSSplitView 			*sourceColumn		= (NSSplitView*)[sourceViewport superview];
 	NSSplitView 			*arrangementView	= (NSSplitView*)[sourceColumn superview];
-	
+
 	ExtendedSplitView		*newColumn			= nil;
 	LDrawViewerContainer	*newViewport		= [self newViewport];
-	
+
 	NSRect					sourceViewFrame 	= NSZeroRect;
 	NSRect					newViewFrame		= NSZeroRect;
 	BOOL					makeNewColumn		= (([[NSApp currentEvent] modifierFlags] & NSEventModifierFlagOption) != 0);
@@ -178,20 +178,20 @@
 		sourceViewFrame = [sourceColumn frame];
 		newColumn       = [[ExtendedSplitView alloc] initWithFrame:NSMakeRect(0,0,12,12)];
 		[newColumn setDelegate:self];
-		
-		
+
+
 		// Split the current viewport frame in two.
 		newViewFrame                = sourceViewFrame;
 		newViewFrame.size.width     = [LDrawHostChrome evenSplitPaneSizeFromTotal:NSWidth(sourceViewFrame)
 																 dividerThickness:[arrangementView dividerThickness]];
 		newViewFrame.origin.x       += NSWidth(newViewFrame) + [arrangementView dividerThickness];
 		newViewFrame				= NSIntegralRect(newViewFrame);
-		
+
 		sourceViewFrame.size.width  = NSWidth(newViewFrame);
-		
+
 		[sourceColumn	setFrame:sourceViewFrame];
 		[newColumn		setFrame:newViewFrame];
-		
+
 		// Add Views
 		[newColumn addSubview:newViewport];
 		[arrangementView addSubview:newColumn positioned:NSWindowAbove relativeTo:sourceColumn];
@@ -201,38 +201,38 @@
 	else
 	{
 		sourceViewFrame = [sourceViewport frame];
-		
+
 		// Split the current viewport frame in two.
 		newViewFrame                = sourceViewFrame;
 		newViewFrame.size.height    = [LDrawHostChrome evenSplitPaneSizeFromTotal:NSHeight(sourceViewFrame)
 																 dividerThickness:[sourceColumn dividerThickness]];
 		newViewFrame				= NSIntegralRect(newViewFrame);
-		
+
 		sourceViewFrame.origin.y    += NSHeight(newViewFrame) + [sourceColumn dividerThickness];
 		sourceViewFrame.size.height = NSHeight(newViewFrame);
-		
+
 		[sourceViewport	setFrame:sourceViewFrame];
 		[newViewport	setFrame:newViewFrame];
-		
+
 		// Add the new viewport.
 		// (Note that "Above" ordering means spatially below in a split view.)
 		[sourceColumn addSubview:newViewport positioned:NSWindowAbove relativeTo:sourceViewport];
 		[sourceColumn adjustSubviews];
 	}
-	
+
 	if([self->delegate respondsToSelector:@selector(viewportArranger:didAddViewport:sourceViewport:)])
 		[self->delegate viewportArranger:self didAddViewport:newViewport sourceViewport:sourceViewport];
-		
+
 	[self updatePlacardsForViewports];
 	[self storeViewports];
-	
+
 }//end splitViewportClicked:
 
 
 //========== closeViewportClicked: =============================================
 //
-// Purpose:		Remove the current viewport. If it is the last viewport in its 
-//				column, removes the entire column. 
+// Purpose:		Remove the current viewport. If it is the last viewport in its
+//				column, removes the entire column.
 //
 //==============================================================================
 - (void) closeViewportClicked:(id)sender
@@ -241,47 +241,47 @@
 	LDrawViewerContainer			*sourceViewport 	= placardView.container;
 	ExtendedSplitView				*sourceColumn		= (ExtendedSplitView*)[sourceViewport superview];
 	ExtendedSplitView				*arrangementView	= (ExtendedSplitView*)[sourceColumn superview];
-	
+
 	NSArray<ExtendedSplitView*> 	*columns			= [arrangementView subviews];
 	NSArray<LDrawViewerContainer*>	*rows				= [sourceColumn subviews];
 	NSUInteger						sourceViewIndex 	= 0;
 	NSView							*preceedingColumn	= nil;
 	LDrawViewerContainer			*preceedingRow		= nil;
-	
+
 	NSRect							newViewFrame		= NSZeroRect;
 	BOOL							removingColumn		= [rows count] == 1; // last row in column?
 	BOOL							isFirstResponder	= NO;
 	NSResponder 					*newFirstResponder	= nil;
 	NSSet<LDrawViewerContainer*>	*viewportsToRemove	= nil;
 
-	// If the doomed viewport is the first responder, then the view which 
-	// inherits the source's real estate should also inherit responder status. 
-	// (In Bricksmith, the first responder gl view is observed via KVO, so it is 
-	// doubly important to relinquish responder status before deallocation.) 
+	// If the doomed viewport is the first responder, then the view which
+	// inherits the source's real estate should also inherit responder status.
+	// (In Bricksmith, the first responder gl view is observed via KVO, so it is
+	// doubly important to relinquish responder status before deallocation.)
 	isFirstResponder    = ([[sourceViewport window] firstResponder] == [sourceViewport glView]);
-	
+
 	if(removingColumn == YES)
 	{
 		sourceViewIndex     = [columns indexOfObjectIdenticalTo:sourceColumn];
 		viewportsToRemove   = [NSSet setWithArray:[sourceColumn subviews]];
-		
-		// If removing the first column, the column to the right grows leftward 
-		// to fill the empty space. Otherwise, the column to the left grows 
-		// rightward. 
+
+		// If removing the first column, the column to the right grows leftward
+		// to fill the empty space. Otherwise, the column to the left grows
+		// rightward.
 		preceedingColumn	= [columns objectAtIndex:[LDrawHostChrome inheritIndexWhenRemovingAt:sourceViewIndex]];
 
 		newViewFrame            = [preceedingColumn frame];
 		newViewFrame.size.width += [arrangementView dividerThickness] + NSWidth([sourceColumn frame]);
-		
+
 		if(isFirstResponder == YES)
 		{
-			// Bequeath responder status to the first view in the column which 
+			// Bequeath responder status to the first view in the column which
 			// inherits the real estate.
 			NSArray<LDrawViewerContainer*>* preceedingColumnViewports = [preceedingColumn subviews];
 			newFirstResponder = [[preceedingColumnViewports objectAtIndex:0] glView];
 			[[sourceViewport window] makeFirstResponder:newFirstResponder];
 		}
-		
+
 		// Remove the View
 		if([self->delegate respondsToSelector:@selector(viewportArranger:willRemoveViewports:)])
 		{
@@ -294,22 +294,22 @@
 	{
 		sourceViewIndex     = [rows indexOfObjectIdenticalTo:sourceViewport];
 		viewportsToRemove   = [NSSet setWithObject:sourceViewport];
-		
-		// If removing the first row, the row underneath it grows upward to fill 
-		// the empty space. Otherwise, the row above it grows downward. 
+
+		// If removing the first row, the row underneath it grows upward to fill
+		// the empty space. Otherwise, the row above it grows downward.
 		preceedingRow	= (LDrawViewerContainer*)[rows objectAtIndex:[LDrawHostChrome inheritIndexWhenRemovingAt:sourceViewIndex]];
-				
+
 		newViewFrame                = [preceedingRow frame];
 		newViewFrame.size.height	+= NSHeight([sourceViewport frame]) + [sourceColumn dividerThickness];
-		
+
 		if(isFirstResponder == YES)
 		{
-			// Bequeath responder status to the view which inherits the real 
-			// estate. 
+			// Bequeath responder status to the view which inherits the real
+			// estate.
 			newFirstResponder = [preceedingRow glView];
 			[[sourceViewport window] makeFirstResponder:newFirstResponder];
 		}
-		
+
 		// Remove the View
 		if([self->delegate respondsToSelector:@selector(viewportArranger:willRemoveViewports:)])
 		{
@@ -318,13 +318,13 @@
 		[sourceViewport removeFromSuperview];
 		[preceedingRow setFrame:newViewFrame];
 	}
-	// For some reason, setting the frame isn't enough to retile scrollviews 
-	// contained within, but this is. 
+	// For some reason, setting the frame isn't enough to retile scrollviews
+	// contained within, but this is.
 	[self adjustSubviews];
-	
+
 	if([self->delegate respondsToSelector:@selector(viewportArrangerDidRemoveViewports:)])
 		[self->delegate viewportArrangerDidRemoveViewports:self];
-		
+
 	[self doFrameSanityCheck];
 	[self updatePlacardsForViewports];
 	[self storeViewports];
@@ -345,7 +345,7 @@
 - (BOOL)splitView:(NSSplitView *)sender canCollapseSubview:(NSView *)subview
 {
 	return YES;
-	
+
 }//end splitView:canCollapseSubview:
 
 
@@ -371,14 +371,14 @@
 
 //========== newCloseButton ====================================================
 //
-// Purpose:		Returns a new button for closing the current viewport. The 
-//				caller is responsible for releasing the button. 
+// Purpose:		Returns a new button for closing the current viewport. The
+//				caller is responsible for releasing the button.
 //
 //==============================================================================
 - (NSButton *) newCloseButton
 {
 	NSButton    *closeButton    = [[NSButton alloc] initWithFrame:NSMakeRect(0, 0, 12, 12)];
-	
+
 	[closeButton setBezelStyle:NSBezelStyleRegularSquare];
 	[closeButton setButtonType:NSButtonTypeMomentaryLight];
 	[closeButton setBordered:NO];
@@ -387,22 +387,22 @@
 	[closeButton setToolTip:NSLocalizedString([LDrawHostChrome viewportArrangerCloseButtonTooltipKey], nil)];
 	[closeButton setTarget:self];
 	[closeButton setAction:@selector(closeViewportClicked:)];
-	
+
 	return closeButton;
-	
+
 }//end newCloseButton
 
 
 //========== newSplitButton ====================================================
 //
-// Purpose:		Returns a new button to split the current viewport. The caller 
-//				is responsible for releasing it. 
+// Purpose:		Returns a new button to split the current viewport. The caller
+//				is responsible for releasing it.
 //
 //==============================================================================
 - (NSButton *) newSplitButton
 {
 	NSButton    *splitButton    = [[NSButton alloc] initWithFrame:NSMakeRect(0, 0, 12, 12)];
-	
+
 	[splitButton setBezelStyle:NSBezelStyleRegularSquare];
 	[splitButton setButtonType:NSButtonTypeMomentaryLight];
 	[splitButton setBordered:NO];
@@ -411,9 +411,9 @@
 	[splitButton setToolTip:NSLocalizedString([LDrawHostChrome viewportArrangerSplitButtonTooltipKey], nil)];
 	[splitButton setTarget:self];
 	[splitButton setAction:@selector(splitViewportClicked:)];
-	
+
 	return splitButton;
-	
+
 }//end newSplitButton
 
 
@@ -421,9 +421,9 @@
 //
 // Purpose:		Create a view containing a pane-splitter button.
 //
-// Notes:		We do this programmatically rather than by a prototype from a 
-//				nib file because it's not possible to fully duplicate views by 
-//				archiving/unarchiving--the target and tooltip are getting lost. 
+// Notes:		We do this programmatically rather than by a prototype from a
+//				nib file because it's not possible to fully duplicate views by
+//				archiving/unarchiving--the target and tooltip are getting lost.
 //
 //==============================================================================
 - (ViewportArrangerPlacard *) newSplitPlacard
@@ -432,20 +432,20 @@
 	ViewportArrangerPlacard *placardContainer	= [[ViewportArrangerPlacard alloc] initWithFrame:NSMakeRect(0, 0, 12, 12)];
 
 	[placardContainer addSubview:splitButton];
-	
+
 	return placardContainer;
-	
+
 }//end newSplitPlacard
 
 
 //========== newSplitClosePlacard ==============================================
 //
-// Purpose:		Create a view containing a pane-splitter button and a close 
-//				button. 
+// Purpose:		Create a view containing a pane-splitter button and a close
+//				button.
 //
-// Notes:		We do this programmatically rather than by a prototype from a 
-//				nib file because it's not possible to fully duplicate views by 
-//				archiving/unarchiving--the target and tooltip are getting lost. 
+// Notes:		We do this programmatically rather than by a prototype from a
+//				nib file because it's not possible to fully duplicate views by
+//				archiving/unarchiving--the target and tooltip are getting lost.
 //
 //==============================================================================
 - (ViewportArrangerPlacard *) newSplitClosePlacard
@@ -456,12 +456,12 @@
 
 	[placardContainer addSubview:splitButton];
 	[placardContainer addSubview:closeButton];
-	
+
 	[splitButton setFrameOrigin:NSMakePoint(0, NSMaxY([closeButton frame]))];
 	[closeButton setFrameOrigin:NSMakePoint(0, 0)];
-	
+
 	return placardContainer;
-	
+
 }//end newSplitClosePlacard
 
 
@@ -469,20 +469,20 @@
 //
 // Purpose:		Creates a new 3D viewport nested in a scroll view.
 //
-// Notes:		Per Cocoa naming conventions, the caller is responsible for 
-//				releasing the returned object. 
+// Notes:		Per Cocoa naming conventions, the caller is responsible for
+//				releasing the returned object.
 //
 //==============================================================================
 - (LDrawViewerContainer *) newViewport
 {
 	LDrawViewerContainer  *rowView            = nil;
-	
+
 	// container scrollview
 	rowView = [[LDrawViewerContainer alloc] initWithFrame:NSMakeRect(0, 0, 256, 256)];
 	rowView.showsScrollbars = YES;
 
 	return rowView;
-	
+
 }//end newViewport
 
 
@@ -490,11 +490,11 @@
 
 //========== doFrameSanityCheck ================================================
 //
-// Purpose:		It's possible to have no views visible, and Cocoa will blithely 
+// Purpose:		It's possible to have no views visible, and Cocoa will blithely
 //				restore this bad state across saves. Here's how it happens:
 //				 * Create two rows in a column
-//				 * Collapse a row by dragging the divider to the top or bottom. 
-//				   (Do not double click!) 
+//				 * Collapse a row by dragging the divider to the top or bottom.
+//				   (Do not double click!)
 //				 * Close the remaining visible view.
 //
 //				Poof! Now nothing is visible in the column. Ahh, an Apple bug!
@@ -505,24 +505,24 @@
 	NSArray     *columns        = [self subviews];
 	NSSplitView	*currentColumn	= nil;
 	NSUInteger  columnCounter   = 0;
-	
+
 	// Fix column sanity
 	[self doFrameSanityCheckForSplitView:self];
-	
+
 	// Fix row sanity
 	for(columnCounter = 0; columnCounter < [columns count]; columnCounter++)
 	{
 		currentColumn   = [columns objectAtIndex:columnCounter];
 		[self doFrameSanityCheckForSplitView:currentColumn];
 	}
-	
+
 }//end doFrameSanityCheck
 
 
 //========== doFrameSanityCheckForSplitView: ===================================
 //
-// Purpose:		Ensure there is at least one visible subview in the split view. 
-//				See -doFrameSanityCheck for discussion. 
+// Purpose:		Ensure there is at least one visible subview in the split view.
+//				See -doFrameSanityCheck for discussion.
 //
 //==============================================================================
 - (void) doFrameSanityCheckForSplitView:(NSSplitView *)splitView
@@ -531,7 +531,7 @@
 	BOOL        isSane          = NO;
 	NSSplitView *currentView    = nil;
 	NSUInteger  counter         = 0;
-	
+
 	// Try to find a sane row
 	for(counter = 0; counter < [subviews count] && isSane == NO; counter++)
 	{
@@ -541,11 +541,11 @@
 			isSane = YES;
 		}
 	}
-	
+
 	if(isSane == NO)
 	{
-		// We use an quasi-documented trick, mentioned only in the Leopard 
-		// release notes, that collapsed subviews are merely hidden. 
+		// We use an quasi-documented trick, mentioned only in the Leopard
+		// release notes, that collapsed subviews are merely hidden.
 		[currentView setHidden:NO];
 		[splitView adjustSubviews];
 	}
@@ -554,13 +554,13 @@
 
 //========== restoreViewports ==================================================
 //
-// Purpose:		Restores the number, layout, and sizes of the user-configurable 
-//				LDrawGLViews displayed on the document. 
+// Purpose:		Restores the number, layout, and sizes of the user-configurable
+//				LDrawGLViews displayed on the document.
 //
-// Notes:		The autosave name must be passed to this method because it 
-//				cannot be set in the superclass until AFTER this method has 
-//				completed. Calling -[super setAutosaveName:] instantly restores 
-//				the viewports, but they won't exist until they're created here. 
+// Notes:		The autosave name must be passed to this method because it
+//				cannot be set in the superclass until AFTER this method has
+//				completed. Calling -[super setAutosaveName:] instantly restores
+//				the viewports, but they won't exist until they're created here.
 //
 //==============================================================================
 - (void) restoreViewportsWithAutosaveName:(NSString *)autosaveNameIn
@@ -579,63 +579,63 @@
 	{
 		viewCountPerColumn = [LDrawHostChrome defaultViewsPerColumnCounts];
 	}
-	
+
 	// Remove all existing views
 	while([[self subviews] count] > 0)
 	{
 		[[[self subviews] objectAtIndex:0] removeFromSuperview];
 	}
-	
+
 	// Recreate whatever was in use last
 	for(columnCounter = 0; columnCounter < [viewCountPerColumn count]; columnCounter++)
 	{
 		rows = [[viewCountPerColumn objectAtIndex:columnCounter] integerValue];
-		
-		// The Column. 
+
+		// The Column.
 		columnView = [[ExtendedSplitView alloc] initWithFrame:NSMakeRect(0, 0, 256, 256)];
 		[columnView setDelegate:self];
 		[self addSubview:columnView];
-		
+
 		// The Rows
 		for(rowCounter = 0; rowCounter < rows; rowCounter++)
 		{
 			rowView = [self newViewport];
 			[columnView addSubview:rowView];
-			
+
 			if([self->delegate respondsToSelector:@selector(viewportArranger:didAddViewport:sourceViewport:)])
 				[self->delegate viewportArranger:self didAddViewport:rowView sourceViewport:nil];
 		}
 		[columnView adjustSubviews];
 	}
-	
-	// The default initial view should have one viewport occupying 2/3rds of the 
-	// viewing area. (This code will get overridden if the splitviews have been 
+
+	// The default initial view should have one viewport occupying 2/3rds of the
+	// viewing area. (This code will get overridden if the splitviews have been
 	// autosaved, which is good.)
 	if([[self subviews] count] >= 2)
 	{
 		NSRect  firstColumnFrame    = [[[self subviews] objectAtIndex:0] frame];
 		NSRect  secondColumnFrame   = [[[self subviews] objectAtIndex:1] frame];
-		
+
 		firstColumnFrame.size.width     = NSWidth([self frame]) * [LDrawHostChrome defaultMainViewportColumnWidthFraction];
 		secondColumnFrame.size.width    = NSWidth([self frame]) * [LDrawHostChrome defaultDetailViewportColumnWidthFraction];
-		
+
 		firstColumnFrame    = NSIntegralRect(firstColumnFrame);
 		secondColumnFrame   = NSIntegralRect(secondColumnFrame);
-		
+
 		[[[self subviews] objectAtIndex:0] setFrame:firstColumnFrame];
 		[[[self subviews] objectAtIndex:1] setFrame:secondColumnFrame];
 	}
-	
+
 	[self adjustSubviews];
 	[self updatePlacardsForViewports];
-	
+
 }//end restoreViewports
 
 
 //========== storeViewports ====================================================
 //
-// Purpose:		Stores the layout of the viewports so it can be restored next 
-//				time. 
+// Purpose:		Stores the layout of the viewports so it can be restored next
+//				time.
 //
 //==============================================================================
 - (void) storeViewports
@@ -647,7 +647,7 @@
 	NSSplitView     *currentColumn      = nil;
 	NSUInteger      rowCount            = 0;
 	NSUInteger      counter             = 0;
-	
+
 	// Save rows per column
 	for(counter = 0; counter < [columns count]; counter++)
 	{
@@ -655,18 +655,18 @@
 		rowCount        = [[currentColumn subviews] count];
 		[viewCountPerColumn addObject:[NSNumber numberWithInteger:rowCount]];
 	}
-	
+
 	// Save it
 	preferenceKey = [LDrawHostChrome viewsPerColumnPreferenceKeyForAutosaveName:[self autosaveName]];
 	[userDefaults setObject:viewCountPerColumn forKey:preferenceKey];
-	
+
 }//end storeViewports
 
 
 //========== updateAutosaveNames ===============================================
 //
-// Purpose:		Sets the autosave name for each column in the viewport. (This is 
-//				what saves the size of each row in each column.) 
+// Purpose:		Sets the autosave name for each column in the viewport. (This is
+//				what saves the size of each row in each column.)
 //
 //==============================================================================
 - (void) updateAutosaveNames
@@ -676,22 +676,22 @@
 	ExtendedSplitView   *currentColumn      = nil;
 	NSArray             *columns            = [self subviews];
 	NSUInteger          counter             = 0;
-	
+
 	for(counter = 0; counter < [columns count]; counter++)
 	{
 		currentColumn       = [columns objectAtIndex:counter];
 		columnAutosaveName  = [LDrawHostChrome columnAutosaveNameForBase:baseAutosaveName columnIndex:counter];
-		
+
 		[currentColumn setAutosaveName:columnAutosaveName];
 	}
-	
+
 }//end updateAutosaveNames
 
 
 //========== updatePlacardsForViewports ========================================
 //
-// Purpose:		Sets the appropriate spliting control buttons in the scrollbar 
-//				area for each viewport. 
+// Purpose:		Sets the appropriate spliting control buttons in the scrollbar
+//				area for each viewport.
 //
 //==============================================================================
 - (void) updatePlacardsForViewports
@@ -722,7 +722,7 @@
 			{
 				placard = [self newSplitClosePlacard];
 			}
-			
+
 			placard.container = currentRow;
 			[currentRow setVerticalPlacard:placard];
 		}

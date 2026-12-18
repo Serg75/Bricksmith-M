@@ -43,11 +43,11 @@ static NSString * const		GROUP_NAME_KEY = @"groupName";
 - (id)initWithCoder:(NSCoder *)decoder
 {
 	self = [super initWithCoder:decoder];
-	
+
 	_groupName	= [decoder decodeObjectForKey:GROUP_NAME_KEY];
-	
+
 	return self;
-	
+
 }//end initWithCoder:
 
 
@@ -61,9 +61,9 @@ static NSString * const		GROUP_NAME_KEY = @"groupName";
 - (void) encodeWithCoder:(NSCoder *)encoder
 {
 	[super encodeWithCoder:encoder];
-	
+
 	[encoder encodeObject:_groupName forKey:GROUP_NAME_KEY];
-	
+
 }//end encodeWithCoder:
 
 
@@ -82,16 +82,16 @@ static NSString * const		GROUP_NAME_KEY = @"groupName";
 		&& [parameters[1] isEqualToString:LPUB_REMOVE_GROUP_2]) {
 
 		LPubRemoveGroup *command = [LPubRemoveGroup new];
-		
+
 		// remove quotes around group name
 		NSCharacterSet *quoteCharset = [NSCharacterSet characterSetWithCharactersInString:@"\""];
 		command.groupName = [parameters[2] stringByTrimmingCharactersInSet:quoteCharset];
 		[command adoptCommandString:[parameters componentsJoinedByString:@" "]];
-		
+
 		return command;
 	}
 	return nil;
-	
+
 }//end lpubCommandInstance:
 
 
@@ -107,7 +107,7 @@ static NSString * const		GROUP_NAME_KEY = @"groupName";
 - (NSString *) browsingDescription
 {
 	return [NSString stringWithFormat:@"REMOVE [%@]", self.groupName];
-	
+
 }//end browsingDescription
 
 
@@ -120,7 +120,7 @@ static NSString * const		GROUP_NAME_KEY = @"groupName";
 - (NSString *) iconName
 {
 	return @"RemoveGroup";
-	
+
 }//end iconName
 
 
@@ -138,13 +138,13 @@ static NSString * const		GROUP_NAME_KEY = @"groupName";
 	// No re-parse: the text is built from the property.
 	[self adoptCommandString:[NSString stringWithFormat:@"%@ %@ \"%@\"",
 														LPUB_REMOVE_GROUP_1, LPUB_REMOVE_GROUP_2, newName]];
-	
+
 	// This command is what drops an MLCAD group from the visualization engine,
 	// so retargeting it means the enclosing model has to re-derive which parts
 	// are suppressed. The model is the flag's only consumer, so invalidate it
 	// there rather than routing up through the observers.
 	[[self enclosingModel] invalCache:GroupSuppression];
-	
+
 }//end setGroupName:
 
 

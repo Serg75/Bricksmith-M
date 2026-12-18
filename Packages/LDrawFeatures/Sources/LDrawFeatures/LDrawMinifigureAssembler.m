@@ -47,7 +47,7 @@ static void MoveParts(Vector3 moveVector, LDrawPart *firstPart, ...)
 
 //========== rotateParts:byDegrees: ============================================
 //
-// Purpose:		Rotates the given nil-terminated list of parts around the point 
+// Purpose:		Rotates the given nil-terminated list of parts around the point
 //				(0,0,0).
 //
 // Notes:		This is the first variadic function I ever wrote.

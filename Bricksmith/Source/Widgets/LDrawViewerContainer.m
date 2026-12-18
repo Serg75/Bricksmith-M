@@ -33,11 +33,11 @@
 - (instancetype) initWithFrame:(NSRect)frameRect
 {
 	self = [super initWithFrame:frameRect];
-	
+
 	LDrawView *glView = [[LDrawView alloc] initWithFrame:self.bounds];
 	_glView = glView;
 	[self addSubview:_glView];
-	
+
 	return self;
 }
 
@@ -53,7 +53,7 @@
 	if(showsScrollbars != _showsScrollbars)
 	{
 		_showsScrollbars = showsScrollbars;
-		
+
 		if(showsScrollbars)
 		{
 			NSScroller *scroller = [[NSScroller alloc] initWithFrame:NSMakeRect(0, 0, 50, [NSScroller scrollerWidthForControlSize:NSControlSizeSmall scrollerStyle:NSScrollerStyleLegacy])];
@@ -64,7 +64,7 @@
 			_horizontalScroller.target = self;
 			_horizontalScroller.action = @selector(scrollerDidChange:);
 			[self addSubview:_horizontalScroller];
-			
+
 			scroller = [[NSScroller alloc] initWithFrame:NSMakeRect(0, 0, [NSScroller scrollerWidthForControlSize:NSControlSizeSmall scrollerStyle:NSScrollerStyleLegacy], 50)];
 			_verticalScroller = scroller;
 			_verticalScroller.scrollerStyle = NSScrollerStyleLegacy;
@@ -98,13 +98,13 @@
 - (void) setVerticalPlacard:(NSView *)newPlacard
 {
 	[_verticalPlacard removeFromSuperview];
-	
+
 	_verticalPlacard = newPlacard;
-	
+
 	// Add to view hierarchy and re-layout.
 	[self addSubview:newPlacard];
 	[self setNeedsLayout:YES];
-	
+
 }//end setVerticalPlacard:
 
 
@@ -136,33 +136,33 @@
 - (void) layout
 {
 	[super layout];
-	
+
 	NSRect viewerFrame = self.bounds;
-	
+
 	if(self.showsScrollbars)
 	{
 		NSRect horizontalScrollRect = _horizontalScroller.frame;
 		NSRect verticalScrollRect = _verticalScroller.frame;
-		
+
 		NSDivideRect(viewerFrame, &horizontalScrollRect, &viewerFrame, NSHeight(horizontalScrollRect), NSMinYEdge);
 		horizontalScrollRect.size.width -= NSWidth(verticalScrollRect);
-		
+
 		NSDivideRect(viewerFrame, &verticalScrollRect, &viewerFrame, NSWidth(verticalScrollRect), NSMaxXEdge);
 
 		_horizontalScroller.frame = horizontalScrollRect;
 		_verticalScroller.frame = verticalScrollRect;
 	}
-	
+
 	if(self.verticalPlacard != nil)
 	{
 		NSRect		placardFrame		= [_verticalPlacard frame];
-		
+
 		if(self.showsScrollbars)
 		{
 			NSRect verticalScrollRect = _verticalScroller.frame;
-			
+
 			NSDivideRect(verticalScrollRect, &placardFrame, &verticalScrollRect, NSHeight(placardFrame), NSMaxYEdge);
-			
+
 			_verticalScroller.frame = verticalScrollRect;
 		}
 		else
@@ -186,7 +186,7 @@
 	}
 
 	_glView.frame = [self contentRect];
-	
+
 	[_glView setFocusRingVisible:self.focusRingType != NSFocusRingTypeNone];
 }
 
@@ -238,7 +238,7 @@
 	_horizontalScroller.doubleValue = horizontalKnobPosition;
 	_verticalScroller.knobProportion = verticalKnobProportion;
 	_verticalScroller.doubleValue = verticalKnobPosition;
-	
+
 	self.documentRect = newDocumentRect;
 	self.scrollVisibleRect = visibleRect;
 }
@@ -255,13 +255,13 @@
 {
 	CGFloat horizontalKnobPosition = [_horizontalScroller doubleValue];
 	CGFloat verticalKnobPosition = [_verticalScroller doubleValue];
-	
+
 	Box2 newDocumentRect = self.documentRect;
 	Box2 visibleRect = self.scrollVisibleRect;
 
 	Point2 newOrigin = V2Make(horizontalKnobPosition * (V2BoxWidth(newDocumentRect) -  V2BoxWidth(visibleRect))  + V2BoxMinX(self.documentRect),
 							  verticalKnobPosition   * (V2BoxHeight(newDocumentRect) - V2BoxHeight(visibleRect)) + V2BoxMinY(self.documentRect));
-	
+
 	[self.glView scrollCameraVisibleRectToPoint:newOrigin];
 }
 

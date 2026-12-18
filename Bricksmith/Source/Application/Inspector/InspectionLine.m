@@ -19,7 +19,7 @@
 @interface InspectionLine ()
 
 @property (nonatomic, weak) IBOutlet	LDrawColorWell*	colorWell;
-	
+
 @property (nonatomic, weak) IBOutlet	NSTextField*	startPointXField;
 @property (nonatomic, weak) IBOutlet	NSTextField*	startPointYField;
 @property (nonatomic, weak) IBOutlet	NSTextField*	startPointZField;
@@ -43,7 +43,7 @@
 - (id) init
 {
     self = [super init];
-	
+
     NSArray *nibObjects = nil;
     if ([[NSBundle mainBundle] loadNibNamed:@"InspectorLine" owner:self topLevelObjects:&nibObjects]) {
 		self.topLevelObjects = nibObjects;
@@ -51,7 +51,7 @@
 		NSLog(@"Couldn't load InspectorLine.nib");
     }
     return self;
-	
+
 }//end init
 
 
@@ -89,23 +89,23 @@
 - (void) commitChanges:(id)sender
 {
 	LDrawLine *representedObject = [self object];
-	
+
 	Point3 vertex1 = [self coordinateValueFromFields:[self startPointFields]];
 	Point3 vertex2 = [self coordinateValueFromFields:[self endPointFields]];
-	
+
 	[representedObject setVertex1:vertex1];
 	[representedObject setVertex2:vertex2];
-	
+
 	[super commitChanges:sender];
-	
+
 }//end commitChanges:
 
 
 //========== revert ============================================================
 //
 // Purpose:		Restores the palette to reflect the state of the object.
-//				This method is called automatically when the object to inspect 
-//				is set. Subclasses should override this method to populate 
+//				This method is called automatically when the object to inspect
+//				is set. Subclasses should override this method to populate
 //				the data in their inspector palettes.
 //
 //==============================================================================
@@ -117,12 +117,12 @@
 
 	Point3 vertex1 = [representedObject vertex1];
 	Point3 vertex2 = [representedObject vertex2];
-	
+
 	[self setCoordinateValue:vertex1 onFields:[self startPointFields]];
 	[self setCoordinateValue:vertex2 onFields:[self endPointFields]];
-	
+
 	[super revert:sender];
-	
+
 }//end revert:
 
 
@@ -130,8 +130,8 @@
 
 //========== startPointEndedEditing: ===========================================
 //
-// Purpose:		The user had been editing the coordinate; now he has stopped. 
-//				We need to find out if he actually changed something. If so, 
+// Purpose:		The user had been editing the coordinate; now he has stopped.
+//				We need to find out if he actually changed something. If so,
 //				update the object.
 //
 //==============================================================================
@@ -139,20 +139,20 @@
 {
 	Point3 formContents	= [self coordinateValueFromFields:[self startPointFields]];
 	Point3 vertex1		= [[self object] vertex1];
-	
+
 	//If the values really did change, then update.
 	if([LDrawInspection inspectorPoint:formContents differsFromPoint:vertex1])
 	{
 		[self finishedEditing:sender];
 	}
-		
+
 }//end startPointEndedEditing:
 
 
 //========== endPointEndedEditing: =============================================
 //
-// Purpose:		The user had been editing the coordinate; now he has stopped. 
-//				We need to find out if he actually changed something. If so, 
+// Purpose:		The user had been editing the coordinate; now he has stopped.
+//				We need to find out if he actually changed something. If so,
 //				update the object.
 //
 //==============================================================================
@@ -160,13 +160,13 @@
 {
 	Point3 formContents	= [self coordinateValueFromFields:[self endPointFields]];
 	Point3 vertex2		= [[self object] vertex2];
-	
+
 	//If the values really did change, then update.
 	if([LDrawInspection inspectorPoint:formContents differsFromPoint:vertex2])
 	{
 		[self finishedEditing:sender];
 	}
-		
+
 }//end endPointEndedEditing:
 
 
@@ -182,7 +182,7 @@
 - (void) dealloc
 {
 	self.topLevelObjects = nil;
-	
+
 }//end dealloc
 
 

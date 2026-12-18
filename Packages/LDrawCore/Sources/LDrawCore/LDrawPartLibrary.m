@@ -40,8 +40,8 @@ NSString *LDrawPartLibraryDidChangeNotification = @"LDrawPartLibraryDidChangeNot
 
 
 // The parts list file is stored at LDraw/PARTS_LIST_NAME.
-// It contains a dictionary of parts. Each element in the dictionary 
-// is an array of parts for a category; the key under which the array 
+// It contains a dictionary of parts. Each element in the dictionary
+// is an array of parts for a category; the key under which the array
 // is stored is the category name.
 //
 // The part catalog is a dictionary of parts filed by Category name.
@@ -198,7 +198,7 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 - (id)init
 {
 	self = [super init];
-	
+
 	loadedFiles                 = [NSMutableDictionary dictionaryWithCapacity:400];
 	usedPartNames				= [NSMutableDictionary dictionaryWithCapacity:400];
 	loadedPaths					= [NSMutableDictionary dictionaryWithCapacity:400];
@@ -209,13 +209,13 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 	loadedImages				= [[NSMutableDictionary alloc] init];
 	optimizedRepresentations    = [NSMutableDictionary dictionaryWithCapacity:400];
 	optimizedTextures			= [[NSMutableDictionary alloc] init];
-	
+
 	favorites                   = [[NSMutableArray alloc] init];
-	
+
 	[self setPartCatalog:@{}];
-	
+
 	return self;
-	
+
 } // end init
 
 
@@ -331,13 +331,13 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 	NSMutableArray	*libraryItems		= [NSMutableArray array];
 	NSMutableArray	*categoryItems		= [NSMutableArray array];
 	NSMutableArray	*otherItems			= [NSMutableArray array];
-	
+
 	// Library group
 	[libraryItems addObject:@{
 		CategoryNameKey: Category_All,
 		CategoryDisplayNameKey: [self displayNameForCategory:Category_All],
 	}];
-	
+
 	[libraryItems addObject:@{
 		CategoryNameKey: Category_Favorites,
 		CategoryDisplayNameKey: [self displayNameForCategory:Category_Favorites],
@@ -350,13 +350,13 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 			CategoryDisplayNameKey: [self displayNameForCategory:Category_LastUpdate],
 		}];
 	}
-							 
+
 	[fullCategoryList addObject:@{
 		CategoryNameKey: @"Library",
 		CategoryDisplayNameKey: [LDrawLocalization stringForKey:@"CategoryGroup_Library"],
 		CategoryChildrenKey: libraryItems,
 	}];
-	
+
 	// Main categories
 	NSArray *categories = [[self categories] sortedArrayUsingSelector:@selector(compare:)];
 	for (NSString *name in categories)
@@ -377,37 +377,37 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 		CategoryDisplayNameKey: [LDrawLocalization stringForKey:@"CategoryGroup_PartCategories"],
 		CategoryChildrenKey: categoryItems,
 	}];
-	
+
 	// Other categories
-	
+
 	[otherItems addObject:@{
 		CategoryNameKey: Category_Alias,
 		CategoryDisplayNameKey: [self displayNameForCategory:Category_Alias],
 	}];
-	
+
 	[otherItems addObject:@{
 		CategoryNameKey: Category_Moved,
 		CategoryDisplayNameKey: [self displayNameForCategory:Category_Moved],
 	}];
-	
+
 	[otherItems addObject:@{
 		CategoryNameKey: Category_Primitives,
 		CategoryDisplayNameKey: [self displayNameForCategory:Category_Primitives],
 	}];
-	
+
 	[otherItems addObject:@{
 		CategoryNameKey: Category_Subparts,
 		CategoryDisplayNameKey: [self displayNameForCategory:Category_Subparts],
 	}];
-	
+
 	[fullCategoryList addObject:@{
 		CategoryNameKey: @"Other",
 		CategoryDisplayNameKey: [LDrawLocalization stringForKey:@"CategoryGroup_Other"],
 		CategoryChildrenKey: otherItems,
 	}];
-								 
+
 	return fullCategoryList;
-	
+
 } // end categoryHierarchy
 
 
@@ -421,7 +421,7 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 	NSDictionary	*partList		= [self->partCatalog objectForKey:PARTS_LIST_KEY];
 	NSDictionary	*catalogInfo	= [partList objectForKey:partName];
 	NSString		*category		= [catalogInfo objectForKey:PART_CATEGORY_KEY];
-	
+
 	return category;
 }
 
@@ -439,14 +439,14 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 
 //========== favoritePartNames =================================================
 //
-// Purpose:		Returns all the part names the user has bookmarked as his 
-//				favorites. 
+// Purpose:		Returns all the part names the user has bookmarked as his
+//				favorites.
 //
 //==============================================================================
 - (NSArray *)favoritePartNames
 {
 	return self->favorites;
-	
+
 } // end favoritePartNames
 
 
@@ -458,7 +458,7 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 - (NSString *)displayNameForCategory:(NSString *)categoryName
 {
 	NSString *displayName = nil;
-	
+
 	if ([categoryName isEqualToString:Category_All])
 	{
 		displayName = [LDrawLocalization stringForKey:@"AllCategories"];
@@ -481,8 +481,8 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 
 //========== favoritePartCatalogRecords ========================================
 //
-// Purpose:		Returns all the part info records the user has bookmarked as his 
-//				favorites. 
+// Purpose:		Returns all the part info records the user has bookmarked as his
+//				favorites.
 //
 //==============================================================================
 - (NSArray *)favoritePartCatalogRecords
@@ -490,11 +490,11 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 	NSDictionary	*partList		= [self->partCatalog objectForKey:PARTS_LIST_KEY];
 	NSMutableArray	*parts			= [NSMutableArray array];
 	NSDictionary	*partInfo		= nil;
-	
+
 	for (NSString *partName in self->favorites)
 	{
 		partInfo = [partList objectForKey:partName];
-		
+
 		if (partInfo)
 			[parts addObject:partInfo];
 	}
@@ -506,21 +506,21 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 
 //========== partCatalogRecordsInCategory: =====================================
 //
-// Purpose:		Returns all the parts in the given category. Returns nil if the 
-//				category doesn't exist. 
+// Purpose:		Returns all the parts in the given category. Returns nil if the
+//				category doesn't exist.
 //
 //==============================================================================
 - (NSArray *)partCatalogRecordsInCategory:(NSString *)categoryName
 {
 	NSArray	*parts		= nil;
-	
+
 	if ([categoryName isEqualToString:Category_All])
 	{
-		// Retrieve all parts. We can do this by getting the entire (unsorted) 
-		// contents of PARTS_LIST_KEY in the partCatalog, which is actually 
+		// Retrieve all parts. We can do this by getting the entire (unsorted)
+		// contents of PARTS_LIST_KEY in the partCatalog, which is actually
 		// a dictionary of all parts.
 		parts = [self allPartCatalogRecords];
-		
+
 	}
 	else if ([categoryName isEqualToString:Category_Favorites])
 	{
@@ -545,14 +545,14 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 		{
 			partName = [categoryRecord objectForKey:PART_NUMBER_KEY];
 			partInfo = [partList objectForKey:partName];
-			
+
 			if (partInfo)
 				[partsInCategory addObject:partInfo];
 		}
 
 		parts = [self recordsInUse:partsInCategory];
 	}
-	
+
 	return parts;
 
 } // end partCatalogRecordsInCategory:
@@ -592,8 +592,8 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 
 //========== setDelegate: ======================================================
 //
-// Purpose:		Set the object responsible for receiving important notifications 
-//				from us. 
+// Purpose:		Set the object responsible for receiving important notifications
+//				from us.
 //
 //==============================================================================
 - (void)setDelegate:(id<LDrawPartLibraryDelegate>)delegateIn
@@ -604,9 +604,9 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 
 //========== setFavorites: =====================================================
 //
-// Purpose:		Sets the parts which should appear in the Favorites category. 
-//				This list should have been saved in preferences and loaded by 
-//				the part library controller. 
+// Purpose:		Sets the parts which should appear in the Favorites category.
+//				This list should have been saved in preferences and loaded by
+//				the part library controller.
 //
 //==============================================================================
 - (void)setFavorites:(NSArray *)favoritesIn
@@ -631,8 +631,8 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 
 //========== setPartCatalog ====================================================
 //
-// Purpose:		Saves the local instance of the part catalog, which should be 
-//				the only copy of it in the program. Use +setSharedPartCatalog to 
+// Purpose:		Saves the local instance of the part catalog, which should be
+//				the only copy of it in the program. Use +setSharedPartCatalog to
 //				update it outside this class.
 //
 // Notes:		The Part Catalog is structured as follows:
@@ -654,25 +654,25 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 //							|--> PART_NUMBER_KEY
 //							|--> PART_NAME_KEY
 //
-//				This data structure is PRIVATE. There is no get accessor. Query 
+//				This data structure is PRIVATE. There is no get accessor. Query
 //				this object for its part lists and build your own records.
 //
 //==============================================================================
 - (void)setPartCatalog:(NSDictionary *)newCatalog
 {
 	partCatalog = newCatalog;
-	
+
 	// A part missing from the old catalog's folder may be in this one.
 	@synchronized(self->loadLock)
 	{
 		[self->missingNames removeAllObjects];
 	}
-	
+
 	// Inform any open parts browsers of the change.
-	[[NSNotificationCenter defaultCenter] 
+	[[NSNotificationCenter defaultCenter]
 			postNotificationName: LDrawPartLibraryDidChangeNotification
 						  object: self ];
-	
+
 } // end setPartCatalog
 
 
@@ -735,11 +735,11 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 
 //========== load ==============================================================
 //
-// Purpose:		Loads the catalog from the part list stashed in the LDraw 
-//				folder. 
+// Purpose:		Loads the catalog from the part list stashed in the LDraw
+//				folder.
 //
-// Returns:		NO if no part list exists. (You need to call -reloadParts: in 
-//				PartLibraryController then.) 
+// Returns:		NO if no part list exists. (You need to call -reloadParts: in
+//				PartLibraryController then.)
 //
 //==============================================================================
 - (BOOL)load
@@ -749,20 +749,20 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 	BOOL            partsListExists = NO;
 	NSString		*version		= nil;
 	NSDictionary    *newCatalog     = nil;
-	
+
 	// Do we have an LDraw folder?
 	if (catalogPath != nil)
 	{
 		if ([fileManager fileExistsAtPath:catalogPath])
 			partsListExists = YES;
 	}
-	
-	// Do we have a part list already? 
+
+	// Do we have a part list already?
 	if (partsListExists == YES)
 	{
 		newCatalog	= [NSDictionary dictionaryWithContentsOfFile:catalogPath];
 		version 	= [newCatalog objectForKey:VERSION_KEY];
-		
+
 		if (version == nil)
 		{
 			// Older part catalogs don't have enough info in them
@@ -780,7 +780,7 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 		}
 
 	}
-	
+
 	return partsListExists;
 
 } // end load
@@ -811,7 +811,7 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 
 //========== reloadParts: ======================================================
 //
-// Purpose:		Scans the contents of the LDraw/ folder and produces a 
+// Purpose:		Scans the contents of the LDraw/ folder and produces a
 //				Mac-friendly index of parts.
 //
 //==============================================================================
@@ -822,7 +822,7 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 	PartCatalogBuilder* catalogBuilder = [[PartCatalogBuilder alloc] init];
 	[catalogBuilder setCatalogVersion:self->catalogVersion];
 	[catalogBuilder setLibraryRelease:self->libraryRelease];
-	
+
 	[catalogBuilder makePartCatalogWithMaxLoadCountHandler:maxLoadCountHandler
 								  progressIncrementHandler:progressIncrementHandler
 										 completionHandler:
@@ -833,7 +833,7 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 			// are read, so documents do not read them all on their next draw.
 			if (newPartCatalog)
 				[self setPartCatalog:newPartCatalog];
-			
+
 			if (completionHandler)
 			{
 				completionHandler(newPartCatalog != nil);
@@ -841,7 +841,7 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 		});
 	}
 	 ];
-	
+
 } // end reloadParts:
 
 
@@ -902,12 +902,12 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 {
 	[self->favorites addObject:partName];
 	[self notifyDelegateFavoritesChanged];
-	
+
 	// Inform any open parts browsers of the change.
-	[[NSNotificationCenter defaultCenter] 
+	[[NSNotificationCenter defaultCenter]
 			postNotificationName: LDrawPartLibraryDidChangeNotification
 						  object: self ];
-	
+
 } // end addPartNameToFavorites:
 
 
@@ -920,12 +920,12 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 {
 	[self->favorites removeObject:partName];
 	[self notifyDelegateFavoritesChanged];
-	
+
 	// Inform any open parts browsers of the change.
-	[[NSNotificationCenter defaultCenter] 
+	[[NSNotificationCenter defaultCenter]
 			postNotificationName: LDrawPartLibraryDidChangeNotification
 						  object: self ];
-	
+
 } // end removePartNameFromFavorites:
 
 
@@ -938,7 +938,7 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 - (void)notifyDelegateFavoritesChanged
 {
 	[self->delegate partLibrary:self didChangeFavorites:(self->favorites)];
-	
+
 } // end notifyDelegateFavoritesChanged
 
 
@@ -948,8 +948,8 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 
 //========== loadImageForName:inGroup: =========================================
 //
-// Purpose:		This is a thread-safe method which causes the texture image of 
-//				the given name to be loaded out of the LDraw folder. 
+// Purpose:		This is a thread-safe method which causes the texture image of
+//				the given name to be loaded out of the LDraw folder.
 //
 //==============================================================================
 - (void)loadImageForName:(NSString *)imageName
@@ -966,14 +966,14 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 			[self->loadedImages setObject:(__bridge id)image forKey:imageName];
 		}
 	}
-	
+
 } // end loadImageForName:
 
 
 //========== loadModelForName:inGroup: =========================================
 //
-// Purpose:		This is a thread-safe method which causes the model of the given 
-//				name to be loaded out of the LDraw folder. 
+// Purpose:		This is a thread-safe method which causes the model of the given
+//				name to be loaded out of the LDraw folder.
 //
 // Notes:		A part another thread is reading is waited for, not read again.
 //				One this thread is reading already, as a file that uses itself,
@@ -1045,22 +1045,22 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 {
 	CGImageRef	image		= NULL;
 	NSString	*imagePath	= nil;
-	
+
 	// Has it already been parsed?
 	image = (__bridge CGImageRef)[self->loadedImages objectForKey:imageName];
-	
+
 	if (image == nil)
 	{
 		// Well, this means we have to try getting it off the disk!
 		imagePath	= [[LDrawPaths sharedPaths] pathForTextureName:imageName];
 		image		= [self readImageAtPath:imagePath asynchronously:NO completionHandler:NULL];
-		
+
 		if (image != nil)
 			[self->loadedImages setObject:(__bridge id)image forKey:imageName];
 	}
-	
+
 	return image;
-	
+
 }
 
 
@@ -1073,32 +1073,32 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 {
 	NSString	*imageName	= [texture imageReferenceName];
 	CGImageRef	image		= NULL;
-	
+
 	// Try to get a live link if we have parsed this part off disk already.
 	image = [self imageForTextureName:imageName];
-	
+
 	if (image == nil) {
-		// we're grasping at straws. See if this is a reference to an external 
+		// we're grasping at straws. See if this is a reference to an external
 		// file in the same folder.
 		image = [self imageFromNeighboringFileForTexture:texture];
 	}
-	
+
 	return image;
-	
+
 } // end imageForTexture:
 
 
 //========== imageFromNeighboringFileForTexture: ===============================
 //
-// Purpose:		Attempts to resolve the texture's name reference against a file 
-//				located in the same parent folder as the file in which the part 
+// Purpose:		Attempts to resolve the texture's name reference against a file
+//				located in the same parent folder as the file in which the part
 //				is contained.
 //
-//				This should be a method of last resort, after searching the part 
+//				This should be a method of last resort, after searching the part
 //				library.
 //
-// Note:		This is BAD CODE. It caches things permanently. We need to move 
-//				to the new model manager to track when to get rid of images. 
+// Note:		This is BAD CODE. It caches things permanently. We need to move
+//				to the new model manager to track when to get rid of images.
 //
 //==============================================================================
 - (CGImageRef)imageFromNeighboringFileForTexture:(LDrawTexture *)texture
@@ -1111,13 +1111,13 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 	NSString		*imagePath		= nil;
 	CGImageRef		image			= nil;
 	NSFileManager	*fileManager	= nil;
-	
+
 	if (filePath != nil)
 	{
 		fileManager		= [[NSFileManager alloc] init];
 		fileDirectory	= [filePath stringByDeletingLastPathComponent];
 		imageName		= [texture imageDisplayName]; // handle case-sensitive filesystem
-		
+
 		// look at path = parentFolder/textures/name
 		{
 			testPath = [fileDirectory stringByAppendingPathComponent:TEXTURES_DIRECTORY_NAME];
@@ -1127,7 +1127,7 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 				imagePath = testPath;
 			}
 		}
-		
+
 		// look at path = parentFolder/name
 		if (imagePath == nil)
 		{
@@ -1137,7 +1137,7 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 				imagePath = testPath;
 			}
 		}
-		
+
 		// Load if we found something
 		if (imagePath)
 		{
@@ -1146,9 +1146,9 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 				[self->loadedImages setObject:(__bridge id)image forKey:imageName];
 		}
 	}
-	
+
 	return image;
-	
+
 } // end imageFromNeighboringFileForTexture:
 
 
@@ -1176,34 +1176,34 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 															colorSpace,
 															kCGBitmapByteOrder32Host | kCGImageAlphaPremultipliedFirst
 															);
-	
+
 	// Draw the image into the bitmap context. By doing so, we use the mighty
 	// power of Quartz handle the nasty conversion details necessary to fill up
 	// a pixel buffer in a GPU-friendly storage format and color space.
 	CGContextSetBlendMode(bitmapContext, kCGBlendModeCopy);
 	CGContextDrawImage(bitmapContext, canvasRect, image);
-	
+
 	CFRelease(colorSpace);
 	CFRelease(bitmapContext);
-	
+
 	*outSize = canvasRect.size;
-	
+
 	return imageBuffer;
-	
+
 } // end copyPowerOfTwoPixelsForImage:size:
 
 
 //========== modelForName: =====================================================
 //
 // Purpose:		Attempts to find the part based only on the given name.
-//				This method can only find parts in the LDraw folder; it returns 
+//				This method can only find parts in the LDraw folder; it returns
 //				nil if fed an MPD submodel name.
 //
-// Notes:		The part is looked up by the name specified in the part command. 
-//				For regular parts and primitives, this is simply the filename 
-//				as found in LDraw/parts or LDraw/p. But for subparts found in 
-//				LDraw/parts/s, the filename is "s\partname.dat". (Same goes for 
-//				LDraw/p/48.) This icky inconsistency is handled in 
+// Notes:		The part is looked up by the name specified in the part command.
+//				For regular parts and primitives, this is simply the filename
+//				as found in LDraw/parts or LDraw/p. But for subparts found in
+//				LDraw/parts/s, the filename is "s\partname.dat". (Same goes for
+//				LDraw/p/48.) This icky inconsistency is handled in
 //				-pathForFileName:.
 //
 //==============================================================================
@@ -1231,7 +1231,7 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 		}
 	}
 	return model;
-	
+
 } // end modelForName
 
 
@@ -1242,11 +1242,11 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 //
 //				NOT THREAD SAFE!
 //
-// Notes:		The part is looked up by the name specified in the part command. 
-//				For regular parts and primitives, this is simply the filename 
-//				as found in LDraw/parts or LDraw/p. But for subparts found in 
-//				LDraw/parts/s, the filename is "s\partname.dat". (Same goes for 
-//				LDraw/p/48.) This icky inconsistency is handled in 
+// Notes:		The part is looked up by the name specified in the part command.
+//				For regular parts and primitives, this is simply the filename
+//				as found in LDraw/parts or LDraw/p. But for subparts found in
+//				LDraw/parts/s, the filename is "s\partname.dat". (Same goes for
+//				LDraw/p/48.) This icky inconsistency is handled in
 //				-pathForFileName:.
 //
 //				This has been marked "internal" because the API is now only used
@@ -1257,26 +1257,26 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 {
 	NSString	*imageName	= [part referenceName];
 	LDrawModel	*model		= nil;
-	
+
 	// Try to get a live link if we have parsed this part off disk already.
-	// Ben sez: This routine is currently authorized to load on demand, but 
+	// Ben sez: This routine is currently authorized to load on demand, but
 	// I never see that code run and I don't think it is supposed to.
 	model = [self modelForName:imageName];
-	
+
 	if (model == nil) {
-		// We didn't find it in the LDraw folder. Hopefully this is a reference 
-		// to another model in an MPD file. 
+		// We didn't find it in the LDraw folder. Hopefully this is a reference
+		// to another model in an MPD file.
 		model = [part referencedMPDSubmodel];
 	}
-	
+
 	return model;
-	
+
 } // end modelForPartInternal:
 
 
 //========== modelForNameThreadSafe: ==========================================
 //
-// Purpose:		Returns the model to which this part name refers from the 
+// Purpose:		Returns the model to which this part name refers from the
 //				already-loaded cache. Does not read from disk.
 //
 //==============================================================================
@@ -1478,32 +1478,32 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 	NSDictionary	*partList			= [self->partCatalog	objectForKey:PARTS_LIST_KEY];
 	NSDictionary	*partRecord			= [partList				objectForKey:[part referenceName]];
 	NSString		*partDescription	= [partRecord			objectForKey:PART_NAME_KEY];
-	
+
 	// Maybe it's an MPD reference?
 	if (partDescription == nil)
 	{
 		partDescription = [[part referencedMPDSubmodel] browsingDescription];
 	}
-	
-	// If the part STILL isn't known, all we can really do is just display the 
-	// number. 
+
+	// If the part STILL isn't known, all we can really do is just display the
+	// number.
 	if (partDescription == nil)
 	{
 		partDescription = [part displayName];
 	}
-	
+
 	return partDescription;
-	
+
 } // end descriptionForPart:
 
 
 //========== descriptionForPartName: ===========================================
 //
-// Purpose:		Returns the description associated with the given part name. 
+// Purpose:		Returns the description associated with the given part name.
 //				For example, passing "3001.dat" returns "Brick 2 x 4".
 //				If the name isn't known to the Part Library, we just return name.
 //
-// Note:		If you have a reference to the LDrawPart itself, you should pass 
+// Note:		If you have a reference to the LDrawPart itself, you should pass
 //				it to -descriptionForPart instead.
 //
 //==============================================================================
@@ -1516,20 +1516,20 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 	// If the part isn't known, all we can really do is just display the number.
 	if (partDescription == nil)
 		partDescription = name;
-	
+
 	return partDescription;
-	
+
 } // end descriptionForPartName:
 
 
 //========== readImageAtPath: ==================================================
 //
-// Purpose:		Parses the model found at the given path, adds it to the list of 
+// Purpose:		Parses the model found at the given path, adds it to the list of
 //				loaded parts, and returns the model.
 //
 // Notes:		The model is returned from the method if asynchronous is NO.
-//				Otherwise, returns nil and passes the completed model via the 
-//				block instead. 
+//				Otherwise, returns nil and passes the completed model via the
+//				block instead.
 //
 //==============================================================================
 - (CGImageRef)readImageAtPath:(NSString *)imagePath
@@ -1539,7 +1539,7 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 	(void)asynchronous;
 	(void)completionBlock;
 	return [LDrawUtilities imageAtPath:imagePath];
-	
+
 } // end readImageAtPath:
 
 
@@ -1592,8 +1592,8 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 
 	[parsedFile optimizeStructure];
 	model = [[parsedFile submodels] firstObject];
-	// We are "leaking" the enclosing file, but returning an internal model 
-	// without disconnecting it from its file is pretty dodgy and it would 
+	// We are "leaking" the enclosing file, but returning an internal model
+	// without disconnecting it from its file is pretty dodgy and it would
 	// be easy to code a bug in.
 
 	@synchronized(self->loadLock)

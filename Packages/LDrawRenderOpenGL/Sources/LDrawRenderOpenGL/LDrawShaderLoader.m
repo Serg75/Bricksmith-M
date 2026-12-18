@@ -52,7 +52,7 @@ static NSString * shader_defines(BOOL vertex_shader)
 // Purpose:		Load a single shader object for linking later.
 //
 // Notes:		shader_prefix is a string pre-inserted into the string.
-//				This is how we get VSHADER and FSHADER defined.  
+//				This is how we get VSHADER and FSHADER defined.
 //
 //=======================================================================
 static GLuint	load_shader(NSString * file_path, GLenum shader_type, const char * shader_prefix)
@@ -70,11 +70,11 @@ static GLuint	load_shader(NSString * file_path, GLenum shader_type, const char *
 		glDeleteShader(shader_obj);
 		return 0;
 	}
-	
+
 	const GLchar * shader_text[2] = { shader_prefix, [shader_file_text UTF8String] };
 	glShaderSource(shader_obj,2,shader_text,NULL);
 	glCompileShader(shader_obj);
-	
+
 	GLint result;
 	glGetShaderiv(shader_obj,GL_COMPILE_STATUS,&result);
 	if (!result)
@@ -88,7 +88,7 @@ static GLuint	load_shader(NSString * file_path, GLenum shader_type, const char *
 		glDeleteShader(shader_obj);
 		return 0;
 	}
-	return shader_obj;	
+	return shader_obj;
 } // end load_shader
 
 
@@ -108,12 +108,12 @@ GLuint	LDrawLoadShaderFromFile(NSString * file_path, const char * _Nullable cons
 {
 	GLuint vshader = load_shader(file_path,GL_VERTEX_SHADER,[shader_defines(YES) UTF8String]);
 	GLuint fshader = load_shader(file_path,GL_FRAGMENT_SHADER,[shader_defines(NO) UTF8String]);
-	if (!vshader || !fshader) 
+	if (!vshader || !fshader)
 		return 0;
 	GLuint prog = glCreateProgram();
 	glAttachShader(prog,vshader);
 	glAttachShader(prog,fshader);
-	
+
 	if (attrib_list)
 	{
 		int a = 0;
@@ -123,9 +123,9 @@ GLuint	LDrawLoadShaderFromFile(NSString * file_path, const char * _Nullable cons
 			++a;
 		}
 	}
-	
+
 	glLinkProgram(prog);
-	
+
 	GLint result;
 	glGetProgramiv(prog,GL_LINK_STATUS,&result);
 	if (!result)
@@ -139,7 +139,7 @@ GLuint	LDrawLoadShaderFromFile(NSString * file_path, const char * _Nullable cons
 		glDeleteShader(vshader);
 		glDeleteShader(fshader);
 		glDeleteProgram(prog);
-		return 0;	
+		return 0;
 	}
 	return prog;
 } // end LDrawLoadShaderFromFile

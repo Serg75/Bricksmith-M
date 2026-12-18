@@ -46,21 +46,21 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 
 //========== awakeFromNib ======================================================
 //
-// Purpose:		Readies things that need to be readied. 
+// Purpose:		Readies things that need to be readied.
 //
 //==============================================================================
 - (void) awakeFromNib
 {
 	LDrawColorCell  *colorCell      = [[LDrawColorCell alloc] init];
 	NSTableColumn   *colorColumn    = [_pieceCountTable tableColumnWithIdentifier:PART_REPORT_LDRAW_COLOR];
-	
+
 	[colorColumn setDataCell:colorCell];
-	
+
 	[_partPreview.glView setAcceptsFirstResponder:NO];
-	
-	//Remember, this method is called twice for an LDrawColorPanelController; the first time 
+
+	//Remember, this method is called twice for an LDrawColorPanelController; the first time
 	// is for the File's Owner, which is promptly overwritten.
-	
+
 }//end awakeFromNib
 
 
@@ -70,18 +70,18 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 
 //---------- pieceCountPanelForFile: ---------------------------------[static]--
 //
-// Purpose:		Creates a panel which displays the dimensions for the specified 
-//				file. 
+// Purpose:		Creates a panel which displays the dimensions for the specified
+//				file.
 //
 //------------------------------------------------------------------------------
 + (PieceCountPanel *) pieceCountPanelForFile:(LDrawFile *)fileIn
 {
 	PieceCountPanel *panel = nil;
-	
+
 	panel = [[PieceCountPanel alloc] initWithFile:fileIn];
-	
+
 	return panel;
-	
+
 }//end pieceCountPanelForFile:
 
 
@@ -89,20 +89,20 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 //
 // Purpose:		Make us an object. The superclass loads us our window.
 //
-// Notes:		Memory management is a bit tricky here. The receiver here is a 
-//				throwaway object that exists soley to load a Nib file. We then 
-//				junk the receiver and return a reference to the panel it loaded 
+// Notes:		Memory management is a bit tricky here. The receiver here is a
+//				throwaway object that exists soley to load a Nib file. We then
+//				junk the receiver and return a reference to the panel it loaded
 //				in the Nib. Tricky, huh?
 //
 //==============================================================================
 - (id) initWithFile:(LDrawFile *)fileIn
 {
 	self = [super init];
-	
+
 	[self setFile:fileIn];
-	
+
 	return self;
-	
+
 }//end initWithFile:
 
 
@@ -112,14 +112,14 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 
 //========== activeModel =======================================================
 //
-// Purpose:		Returns the name of the submodel in the file whose dimensions we 
+// Purpose:		Returns the name of the submodel in the file whose dimensions we
 //				are currently analyzing.
 //
 //==============================================================================
 - (LDrawMPDModel *) activeModel
 {
 	return self->activeModel;
-	
+
 }//end activeModel
 
 
@@ -131,7 +131,7 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 - (LDrawFile *) file
 {
 	return self->file;
-	
+
 }//end file
 
 
@@ -144,20 +144,20 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 - (NSString *) panelNibName
 {
 	return @"PieceCountPanel";
-	
+
 }//end panelNibName
 
 
 //========== partReport: =======================================================
 //
-// Purpose:		Sets the name of the submodel in the file whose dimensions we 
+// Purpose:		Sets the name of the submodel in the file whose dimensions we
 //				are currently analyzing and updates the data view.
 //
 //==============================================================================
 - (LDrawPartReport *) partReport
 {
 	return self->partReport;
-	
+
 }//end partReport
 
 
@@ -165,23 +165,23 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 
 //========== setActiveModel: ===================================================
 //
-// Purpose:		Sets the name of the submodel in the file whose dimensions we 
+// Purpose:		Sets the name of the submodel in the file whose dimensions we
 //				are currently analyzing, and also updates the data view.
 //
 //==============================================================================
 - (void) setActiveModel:(LDrawMPDModel *)newModel
 {
 	LDrawPartReport		*modelReport	= nil;
-	
+
 	//Update the model name.
 	self->activeModel = newModel;
-	
+
 	//Get the report for the new model.
 	modelReport = [LDrawPartReport partReportForContainer:self->activeModel];
 	[modelReport getPieceCountReport];
-	
+
 	[self setPartReport:modelReport];
-	
+
 }//end setActiveModel:
 
 
@@ -194,7 +194,7 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 {
 	file = newFile;
 	[self setActiveModel:[newFile activeModel]];
-	
+
 }//end setFile:
 
 
@@ -209,42 +209,42 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 - (void) setPartReport:(LDrawPartReport *)newPartReport
 {
 	NSMutableArray *flattened = nil;
-	
+
 	//Update the part report
 	partReport = newPartReport;
-	
+
 	//Prepare some new data for the table view:
 	flattened = [NSMutableArray arrayWithArray:[partReport flattenedReport]];
 	if(self->limitReport != nil)
 		flattened = [self rowsWithLimit:flattened];
 	[self setTableDataSource:flattened];
-	
+
 	[_pieceCountTable reloadData];
-	
+
 }//end setPartReport:
 
 
 //========== setTableDataSource: ===============================================
 //
 // Purpose:		The table displays a list of the parts in a category. The array
-//				here is an array of part records containg names and 
+//				here is an array of part records containg names and
 //				descriptions.
 //
 //				The new parts are then displayed in the table.
 //
 //==============================================================================
 - (void) setTableDataSource:(NSMutableArray *) newReport
-{	
+{
 	//Sort the parts based on whatever the current sort order is for the table.
 	[newReport sortUsingDescriptors:[_pieceCountTable sortDescriptors]];
-	
+
 	//Swap out the variable
 	flattenedReport = newReport;
-	
+
 	//Update the table
 	[_pieceCountTable reloadData];
 	[self syncSelectionAndPartDisplayed];
-	
+
 }//end setTableDataSource
 
 
@@ -352,21 +352,21 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 	NSString    *exported           = nil;
 	NSArray     *sortDescriptors    = [_pieceCountTable sortDescriptors];
 	NSInteger   result              = 0;
-	
+
 	//set up the save panel
 	[savePanel setAllowedContentTypes:@[UTTypePlainText]];
 	[savePanel setCanSelectHiddenExtension:YES];
 	[savePanel setTitle:NSLocalizedString([LDrawPartReport pieceCountSaveDialogTitleKey], nil)];
 	[savePanel setMessage:NSLocalizedString([LDrawPartReport pieceCountSaveDialogMessageKey], nil)];
 	[savePanel setNameFieldStringValue:NSLocalizedString([LDrawPartReport untitledLocalizationKey], nil)];
-	
+
 	//run it and export the file if needed
 	result = [savePanel runModal];
 	if(result == NSModalResponseOK)
 	{
 		savePath	= [savePanel URL];
 		exported	= [self->partReport textualRepresentationWithSortDescriptors:sortDescriptors];
-		
+
 		[exported writeToURL:savePath
 				  atomically:YES
 					encoding:NSUTF8StringEncoding
@@ -389,7 +389,7 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 - (NSInteger) numberOfRowsInTableView:(NSTableView *)aTableView
 {
 	return [flattenedReport count];
-	
+
 }//end numberOfRowsInTableView:
 
 
@@ -406,24 +406,24 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 	NSString		*identifier	= [tableColumn identifier];
 	NSDictionary	*partRecord	= [flattenedReport objectAtIndex:rowIndex];
 	id				 object		= nil;
-	
+
 	object = [partRecord objectForKey:identifier];
-	
+
 //	if(		[identifier isEqualToString:PART_NUMBER_KEY]
 //		||	[identifier isEqualToString:PART_QUANTITY]
 //		||	[identifier isEqualToString:LDRAW_COLOR] )
 //	{
 //		object = [partRecord objectForKey:identifier];
 //	}
-//	
+//
 //	else if([identifier isEqualToString:PART_NAME_KEY])
 //		object = [[LDrawPartLibrary sharedPartLibrary] descriptionForPartName:[partRecord objectForKey:PART_NUMBER_KEY]];
-//	
+//
 //	else if([identifier isEqualToString:COLOR_NAME])
 //		object = [LDrawColor nameForLDrawColor:[[partRecord objectForKey:LDRAW_COLOR] intValue]];
-	
+
 	return object;
-	
+
 }//end tableView:objectValueForTableColumn:row:
 
 
@@ -436,10 +436,10 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 - (void)tableView:(NSTableView *)tableView sortDescriptorsDidChange:(NSArray *)oldDescriptors
 {
 	NSArray *newDescriptors = [tableView sortDescriptors];
-	
+
 	[flattenedReport sortUsingDescriptors:newDescriptors];
 	[tableView reloadData];
-	
+
 }//end tableView:sortDescriptorsDidChange:
 
 
@@ -452,7 +452,7 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 - (void)tableViewSelectionDidChange:(NSNotification *)aNotification
 {
 	[self syncSelectionAndPartDisplayed];
-	
+
 }//end tableViewSelectionDidChange:
 
 
@@ -462,7 +462,7 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 
 //========== syncSelectionAndPartDisplayed =====================================
 //
-// Purpose:		Makes the current part displayed match the part selected in the 
+// Purpose:		Makes the current part displayed match the part selected in the
 //				table.
 //
 //==============================================================================
@@ -472,7 +472,7 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 	LDrawColor     *partColor     = nil;
 	LDrawPart      *newPart       = nil;
 	NSInteger      rowIndex       = [_pieceCountTable selectedRow];
-	
+
 	if(rowIndex >= 0)
 	{
 		partRecord	= [flattenedReport objectAtIndex:rowIndex];
@@ -484,7 +484,7 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 		[_partPreview.glView setLDrawDirective:newPart];
 		[_partPreview.glView setLDrawColor:partColor];
 	}
-	
+
 }//end syncSelectionAndPartDisplayed
 
 

@@ -128,7 +128,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
         synthesizedParts = [[NSMutableArray alloc] init];
         self->synthType  = [[NSString alloc] init];
         color            = [[LDrawColor alloc] init];
-        
+
         self->cachedBounds = InvalidBox;
         [self invalCache:CacheFlagBounds];
     }
@@ -146,7 +146,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
                                                object:nil];
 
     return self;
-    
+
 } // end init
 
 
@@ -292,13 +292,13 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 			//
 			// 0 MLCAD BTG <GROUP_NAME>
 			//
-			
+
 			else if ([currentLine isMatchedByRegex:GROUP_REGEX_PATTERN]) {
-				
+
 				// Skip group directive because we handle it for header
-				
+
 			}
-			
+
             //
             // Unrecognized or inappropriate directive at this point
             //
@@ -460,7 +460,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 - (void)insertDirective:(LDrawDirective *)directive atIndex:(NSInteger)index
 {
     [self setSelected:NO]; // Explicitly deselect ourselves.  The newly added constraint gets selected.
-    
+
     // Pick a badge icon depending on the LSynth class (band or hose)
     [directive setIconName:[self determineIconName:directive]];
 
@@ -484,7 +484,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
     [self setSubdirectiveSelected:NO];
     [self setSelected:NO]; // remove ourselves from the selection so that we can be selected by the user.
     [self invalCache:ContainerInvalid];
-    
+
     [[NSNotificationCenter defaultCenter]
             postNotificationName:LDrawDirectiveDidChangeNotification
                           object:self];
@@ -708,7 +708,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 
     if (runtime_source != nil)
         saveSynthesized = [runtime_source saveSynthesizedParts];
-    
+
     // Start
 
 	if (self.group.length > 0) {
@@ -773,18 +773,18 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
     id<LDrawLSynthConfigSource>config	= [LDrawLSynth configSource];
 	NSDictionary		*entry			= [config typeForTypeName:self->synthType];
 	NSString			*description	= nil;
-	
+
 	if (entry)
 		description = [entry objectForKey:@"title"];
-	
+
 	if (description == nil)
 		description = self->synthType;
-	
+
     // Show the number of parts
     // TODO: allow for single-piece objects like tubes/string etc.  Meanwhile just show the part type
     // The part type's <fill> param (FIXED or STRETCH( should serve in deciding this.
     // return [NSString stringWithFormat:@"%@ (%i pieces)", self->synthType, [synthesizedParts count]];
-	
+
 	if (self.group.length > 0) {
 		description = [NSString stringWithFormat:@"[%@] %@", self.group, description];
 	}
@@ -1170,7 +1170,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
         [arguments addObjectsFromArray:@[@"-c", configPath]];
     }
     [arguments addObject:@"-"]; // Our built-in LSynth accepts STDIN/STDOUT with this argument
-    
+
     [task setStandardInput:inPipe];
     [task setStandardOutput:outPipe];
     [task setStandardError:errorPipe];
@@ -1438,7 +1438,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
     }
     // NSLog(@"Prepared Data: %@", preparedData);
     return preparedData;
-    
+
 } // end prepareAutoHullData
 
 
@@ -1472,7 +1472,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 
     // Other?
     return @"Brick";
-    
+
 } // end determineIconName:
 
 
@@ -1624,7 +1624,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 - (LDrawLSynthClass)partClass
 {
 	LDrawLSynthClass class = self->lsynthClass;
-	
+
     if (self->lsynthClass == LDrawLSynthClassPart) {
         NSArray *partTypes = [[LDrawLSynth configSource] parts];
 
@@ -1678,7 +1678,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 {
     [self colorSelectedSynthesizedParts:([self isSelected] || self->subdirectiveSelected)];
     [self noteNeedsDisplay];
-    
+
 } // end selectionDisplayOptionsDidChange:
 
 
@@ -1695,7 +1695,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
     [self synthesize];
     [self colorSelectedSynthesizedParts:([self isSelected] || self->subdirectiveSelected)];
     [self noteNeedsDisplay];
-    
+
 } // end requiresResynthesis:
 
 @end

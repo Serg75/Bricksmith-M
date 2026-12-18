@@ -27,7 +27,7 @@
 
 //========== applyMatrix =========================================================
 //
-// Purpose:	Apply a 4x4 matrix to a 4-component vector with copy.  
+// Purpose:	Apply a 4x4 matrix to a 4-component vector with copy.
 //
 // Notes:	This routine takes data in direct "OpenGL" format.
 //
@@ -58,7 +58,7 @@ void applyMatrixInPlace(float dst[4], const float m[16])
 //========== perspectiveDivideInPlace ============================================
 //
 // Purpose: perform a "perspective divide' on a 4-component vector - if the 'w'
-//			is not zero, we convert x,y,z.  This lets us get to clip space 
+//			is not zero, we convert x,y,z.  This lets us get to clip space
 //			coordinates.
 //
 //================================================================================
@@ -78,7 +78,7 @@ void perspectiveDivideInPlace(float p[4])
 //========== perspectiveDivide ===================================================
 //
 // Purpose: perform a "perspective divide' on a 4-component vector - if the 'w'
-//			is not zero, we convert x,y,z.  This lets us get to clip space 
+//			is not zero, we convert x,y,z.  This lets us get to clip space
 //			coordinates.
 //
 //================================================================================
@@ -159,7 +159,7 @@ void buildRotationMatrix(float m[16], float angle, float x, float y, float z)
 	m[1] = y*x*(1-c)+z*s;	m[5] = y*y*(1-c)+c;			m[9 ] = y*z*(1-c)-x*s;		m[13] = 0;
 	m[2] = x*z*(1-c)-y*s;	m[6] = y*z*(1-c)+x*s;		m[10] = z*z*(1-c)+c;		m[14] = 0;
 	m[3] = 0;				m[7] = 0;					m[11] = 0;					m[15] = 1;
-	
+
 }
 
 
@@ -188,7 +188,7 @@ void buildIdentity(float m[16])
 	m[0] = 1;	m[4] = 0;	m[8 ] = 0;	m[12] = 0;
 	m[1] = 0;	m[5] = 1;	m[9 ] = 0;	m[13] = 0;
 	m[2] = 0;	m[6] = 0;	m[10] = 1;	m[14] = 0;
-	m[3] = 0;	m[7] = 0;	m[11] = 0;	m[15] = 1;	
+	m[3] = 0;	m[7] = 0;	m[11] = 0;	m[15] = 1;
 }
 
 
@@ -256,11 +256,11 @@ void applyRotationMatrix(float m[16], float angle, float x, float y, float z)
 static void hintersect(const float a[4], const float b[4], float x[4])
 {
 	float v[4] = { b[0] - a[0], b[1] - a[1], b[2] - a[2], b[3] - a[3] };
-	
+
 	// Math note: the equation for intersecting a plane and a line is exactly
 	// the same in homogeneous coordinates as in cartesian.  So we could
 	// have said T = -PN dot a / PN dot (b - a), where PN is the plane equation
-	// coefficients.  
+	// coefficients.
 	//
 	// Using A=0,B=0,C=1,D=-1 and expanding the dot products would result in
 	// the exact same formula as below.
@@ -277,21 +277,21 @@ static void hintersect(const float a[4], const float b[4], float x[4])
 	// a[2] + a[3] = t -(v[2] + v[3])
 	//
 	// t = -(a[2] + a[3]) / (v[2] + v[3])
-	
+
 	assert((v[2] + v[3]) != 0.0);
-	
+
 	float t = -(a[2] + a[3]) / (v[2] + v[3]);
-	
+
 	assert(t >= 0.0);			// Ben says: we might need to back off this check to account for floating point fuglies; when the
 	assert(t <= 1.0);			// two points are very near each other, the math is going go get inaccurate and our intersection may be on
 								// the wrong side of the segments.  Since we're just using this for bounding volumes, we can live with some
 								// error.  Hurray for IEEE floating point.
-	
+
 	x[0] = a[0] + t * v[0];
 	x[1] = a[1] + t * v[1];
 	x[2] = a[2] + t * v[2];
 	x[3] = a[3] + t * v[3];
-	
+
 } // end hintersect
 
 
@@ -309,7 +309,7 @@ static int hclip(const float a[4], const float b[4], float r[8])
 {
 	int a_clip = a[2] < -a[3];
 	int b_clip = b[2] < -b[3];
-	
+
 	if (a_clip)
 	{
 		if (b_clip)
@@ -324,7 +324,7 @@ static int hclip(const float a[4], const float b[4], float r[8])
 			r[5] = b[1];
 			r[6] = b[2];
 			r[7] = b[3];
-			
+
 			return 2;
 		}
 	}
@@ -365,14 +365,14 @@ static int hclip(const float a[4], const float b[4], float r[8])
 static void accum_bounds(const float a[4], const float b[4], float aabb[6])
 {
 	float p[8];
-	
+
 	if (hclip(a,b,p) == 0)		// Early exit if both points are in front of the
 		return;					// near clip plane.
-	
+
 	// Perspective divide AFTER clipping, ensures we don't get insane results.
 	perspectiveDivideInPlace(p);
 	perspectiveDivideInPlace(p+4);
-	
+
 	aabb[0] = MIN(aabb[0],p[0]);
 	aabb[1] = MIN(aabb[1],p[1]);
 	aabb[2] = MIN(aabb[2],p[2]);
@@ -388,56 +388,56 @@ static void accum_bounds(const float a[4], const float b[4], float aabb[6])
 	aabb[3] = MAX(aabb[3],p[4]);
 	aabb[4] = MAX(aabb[4],p[5]);
 	aabb[5] = MAX(aabb[5],p[6]);
-	
+
 }
 
 
 //========== meshToClipbox =======================================================
 //
-// Purpose:		Take a model-view axis-aligned mesh and calculate a bounding 
+// Purpose:		Take a model-view axis-aligned mesh and calculate a bounding
 //				volume in normalized device coordinates.
 //
 // Arguments:	Oh look, this isn't an argument.
 //				Yes it is!
 //				No it isn't.  It's just contradiction.
 //				No it isn't.
-//				
+//
 //				The input mesh is an array of vertices; each one is a float[4]
 //				storing x, y, z, and w.  This argument is MUTABLe: meshToClipbox
 //				will trash this data.  vcount is the number of vertices passed in.
 //				lines is a -1 terminated list of index pairs - for each 0-based
-//				index pairs, that line segment is clipped to the near clip plane 
-//				and the resulting clipped line segment is accumulated into the 
+//				index pairs, that line segment is clipped to the near clip plane
+//				and the resulting clipped line segment is accumulated into the
 //				AABB.
 //
 //				The output AABB is stored as six floats:
 //
 //					min_x, min_y, min_z, max_x, max_y, max_z.
 //
-//				If a standard GL model-view + projection matrix is used, the 
+//				If a standard GL model-view + projection matrix is used, the
 //				result is a bounding volume in normalized device coordinates.
 //
 //================================================================================
 void meshToClipbox(
-				float *			vertices, 
+				float *			vertices,
 				int				vcount,
 				const int *		lines,
-				const float		m[16], 
+				const float		m[16],
 				float			out_aabb_ndc[6])
 {
-	int i; 
-	
+	int i;
+
 	out_aabb_ndc[0] = out_aabb_ndc[1] = out_aabb_ndc[2] =  INFINITY;
 	out_aabb_ndc[3] = out_aabb_ndc[4] = out_aabb_ndc[5] = -INFINITY;
 
 	for (i = 0; i < 8; ++i)
 		applyMatrixInPlace(vertices + 4 * i, m);
-		
+
 	while (*lines != -1)
 	{
 		accum_bounds(vertices + 4 * lines[0], vertices + 4 * lines[1], out_aabb_ndc);
 		lines += 2;
-	}	
+	}
 } // end meshToClipbox
 
 
@@ -457,14 +457,14 @@ void meshToClipbox(
 //
 // Notes:	In order for this routine to be safe with projections, it has to clip
 //			the bounding box at the near clip plane.  Why?  Because the math of the
-//			3-d projection goes straight to hell when points are closer than the 
-//			near clip plane.  For examlpe, the X and Y coordinate (in normalized 
+//			3-d projection goes straight to hell when points are closer than the
+//			near clip plane.  For examlpe, the X and Y coordinate (in normalized
 //			device coordinates) of geometry behind us are going to be negated!
-//			Accumulating these points into a bounding volume makes for wrong 
+//			Accumulating these points into a bounding volume makes for wrong
 //			results.
 //
-//			So we clip the volume at the near clip plane.  We don't waste effort 
-//			on the other five planes because the other ones won't screw up our 
+//			So we clip the volume at the near clip plane.  We don't waste effort
+//			on the other five planes because the other ones won't screw up our
 //			projection.  (Our Z value will exceed 1.0 out the back of the far clip
 //			plane but we can live with this.)
 //
@@ -486,20 +486,20 @@ void meshToClipbox(
 //                       \     \					//
 //               C'       \     C					//
 //                         \   /
-//                          \ / 
+//                          \ /
 //                 D'        D
 //
 //			In this diagram the AABB ABCD is quite huge - so much so that A and B
 //			are fully to the left of the left clip plane, D and C are fully to the
 //			right, and D and C are also..behind the camera!  The problem is that
-//			if we naively apply a complete tranform and divide, C and D get 
+//			if we naively apply a complete tranform and divide, C and D get
 //			mirrored to C' and D' due to the negative W value in clip coordinates.
 //
 //			This will mean that our entire NDC bounding volume is to the left of
 //			the left clip plane and we fail to draw.
 //
 //			This function fundamentally finds E and F and computes the bounds of
-//			ABEF, which does span our view volume, which is the intuitively 
+//			ABEF, which does span our view volume, which is the intuitively
 //			correct result.
 //
 //================================================================================
@@ -530,7 +530,7 @@ void aabbToClipbox(
 		-1 };
 
 	meshToClipbox(vin,8,line_list, m, aabb_ndc);
-	
+
 } // end aabbToClipbox
 
 
@@ -583,16 +583,16 @@ bool aabbIsOutOfView(const float aabb[6], const float m[16], float reachX, float
 
 //========== clipTriangle ========================================================
 //
-// Purpose:		Given a triangle in homogeneous clip-space coordinates, this 
+// Purpose:		Given a triangle in homogeneous clip-space coordinates, this
 //				routine clips the triangle against the near clip plane (z = -w in
-//				clip coords) and returns zero, one, or two triangles in 
+//				clip coords) and returns zero, one, or two triangles in
 //				normalized-device-coordinates.
 //
 // Arguments:	The input triangle is 12 floats: three consecutive x,y,z,w points
 //				in clip coordinates.
 //
 //				The output triangles are 18 floats: two consecutive triangles,
-//				each containing three consecutive x,y,z coordinates in device 
+//				each containing three consecutive x,y,z coordinates in device
 //				coords.  Only some of these floats are filled out, depending on
 //				the number of triangles post-clipping:
 //
@@ -609,7 +609,7 @@ int clipTriangle(const float in_tri[12], float out_tri[18])
 	// vertices is outside our clip plane.  Then based on the
 	// resulting code, we can know which vertices to output and
 	// which triangle edges need to be 'split'.
-	
+
 	int code = 0;
 	if (in_tri[2 ] < -in_tri[3 ])	code |= 1;		// vert 0 is clipped
 	if (in_tri[6 ] < -in_tri[7 ])	code |= 2;		// vert 1 is clipped
@@ -666,7 +666,7 @@ int clipTriangle(const float in_tri[12], float out_tri[18])
 		perspectiveDivide(out_tri+9 ,r   );
 		perspectiveDivide(out_tri+12,r+8 );
 		perspectiveDivide(out_tri+15,r+12);
-		return 2;	
+		return 2;
 	case 5:
 		// Vertices 0 and 2 are both clipped
 		hclip(in_tri,in_tri+4,r);
@@ -674,7 +674,7 @@ int clipTriangle(const float in_tri[12], float out_tri[18])
 		perspectiveDivide(out_tri+3,in_tri+4);
 		hclip(in_tri+4,in_tri+8,r);
 		perspectiveDivide(out_tri+6,r+4);
-		return 1;			
+		return 1;
 	case 6:
 		// Vertices 1 and 2 are both clipped
 		perspectiveDivide(out_tri,in_tri);
@@ -688,5 +688,5 @@ int clipTriangle(const float in_tri[12], float out_tri[18])
 	default:
 		return 0;
 	}
-	
+
 } // end cliTriangle

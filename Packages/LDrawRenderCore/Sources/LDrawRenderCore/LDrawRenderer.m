@@ -45,11 +45,11 @@
 - (id)initWithBounds:(CGSize)boundsIn
 {
 	self = [super init];
-	
+
 	//---------- Initialize instance variables ---------------------------------
-	
+
 	[self setLDrawColor:[[LDrawColorLibrary sharedColorLibrary] colorForCode:LDrawCurrentColor]];
-	
+
 	camera = [[LDrawCamera alloc] init];
 	camera.graphicsSurfaceSize = V2MakeSize(boundsIn.width, boundsIn.height);
 
@@ -58,11 +58,11 @@
 	detailMode					= LDrawDetailNormal;
 	gridSpacing 				= 20.0;
 	cameraBounds				= InvalidBox;
-		
+
 	[self setViewOrientation:LDrawViewOrientation3D];
-	
+
 	return self;
-	
+
 } // end initWithFrame:
 
 
@@ -72,14 +72,14 @@
 
 //========== getInverseMatrix ==================================================
 //
-// Purpose:		Returns the inverse of the current modelview matrix. You can 
-//				multiply points by this matrix to convert screen locations (or 
+// Purpose:		Returns the inverse of the current modelview matrix. You can
+//				multiply points by this matrix to convert screen locations (or
 //				vectors) to model points.
 //
-// Note:		This function filters out the translation which is caused by 
-//				"moving" the camera with gluLookAt. That allows us to continue 
-//				working with the model as if it's positioned at the origin, 
-//				which means that points we generate with this matrix will 
+// Note:		This function filters out the translation which is caused by
+//				"moving" the camera with gluLookAt. That allows us to continue
+//				working with the model as if it's positioned at the origin,
+//				which means that points we generate with this matrix will
 //				correspond to points in the LDraw model itself.
 //
 //==============================================================================
@@ -87,9 +87,9 @@
 {
 	Matrix4	transformation	= Matrix4CreateFromFloats([camera modelView]);
 	Matrix4	inversed		= Matrix4Invert(transformation);
-	
+
 	return inversed;
-	
+
 } // end getInverseMatrix
 
 
@@ -97,17 +97,17 @@
 //
 // Purpose:		Returns the the current modelview matrix, basically.
 //
-// Note:		This function filters out the translation which is caused by 
-//				"moving" the camera with gluLookAt. That allows us to continue 
-//				working with the model as if it's positioned at the origin, 
-//				which means that points we generate with this matrix will 
-//				correspond to points in the LDraw model itself. 
+// Note:		This function filters out the translation which is caused by
+//				"moving" the camera with gluLookAt. That allows us to continue
+//				working with the model as if it's positioned at the origin,
+//				which means that points we generate with this matrix will
+//				correspond to points in the LDraw model itself.
 //
 //==============================================================================
 - (Matrix4)getMatrix
 {
 	return Matrix4CreateFromFloats([camera modelView]);
-	
+
 } // end getMatrix
 
 
@@ -130,7 +130,7 @@
 - (LDrawColor *)LDrawColor
 {
 	return self->color;
-	
+
 } // end color
 
 
@@ -142,7 +142,7 @@
 - (LDrawDirective *)LDrawDirective
 {
 	return self->fileBeingDrawn;
-	
+
 } // end LDrawDirective
 
 
@@ -155,20 +155,20 @@
 - (LDrawCamera *)camera
 {
 	return camera;
-	
+
 } // end camera
 
 
 //========== projectionMode ====================================================
 //
-// Purpose:		Returns the current projection mode (perspective or 
+// Purpose:		Returns the current projection mode (perspective or
 //				orthographic) used in the view.
 //
 //==============================================================================
 - (LDrawProjectionMode)projectionMode
 {
 	return [camera projectionMode];
-	
+
 } // end projectionMode
 
 
@@ -180,7 +180,7 @@
 - (LDrawLocationMode)locationMode
 {
 	return [camera locationMode];
-	
+
 } // end locationMode
 
 
@@ -196,10 +196,10 @@
 //
 // Purpose:		Returns the modelview rotation, in degrees.
 //
-// Notes:		These numbers do *not* include the fact that LDraw has an 
-//				upside-down coordinate system. So if this method returns 
-//				(0,0,0), that means "Front, looking right-side up." 
-//				
+// Notes:		These numbers do *not* include the fact that LDraw has an
+//				upside-down coordinate system. So if this method returns
+//				(0,0,0), that means "Front, looking right-side up."
+//
 //==============================================================================
 - (Tuple3)viewingAngle
 {
@@ -216,7 +216,7 @@
 - (LDrawViewOrientation)viewOrientation
 {
 	return self->viewOrientation;
-	
+
 } // end viewOrientation
 
 
@@ -235,7 +235,7 @@
 
 //========== zoomPercentage ====================================================
 //
-// Purpose:		Returns the percentage magnification being applied to the 
+// Purpose:		Returns the percentage magnification being applied to the
 //				receiver. (200 means 2x magnification.)  This is the 'nominal'
 //				zoom the user sees - it should be used by UI and tool code.
 //
@@ -243,7 +243,7 @@
 - (CGFloat)zoomPercentage
 {
 	return [camera zoomPercentage];
-	
+
 } // end zoomPercentage
 
 
@@ -251,10 +251,10 @@
 //
 // Purpose:		Returns the percentage magnification being applied to drawing;
 //				this represents the scale from viewport coordinates (which
-//				are always window-manager pixels) to document coordinates 
+//				are always window-manager pixels) to document coordinates
 //				(which DO get scaled).
 //
-//				Use this routine to convert between view and viewport 
+//				Use this routine to convert between view and viewport
 //				coordinates.
 //
 // Notes:		When walk-through is engaged, zoom controls the camera FOV but
@@ -267,7 +267,7 @@
 	if ([self locationMode] == LDrawLocationModeWalkthrough)
 		return 100.0;
 	return [camera zoomPercentage];
-	
+
 } // end zoomPercentageForViewport
 
 
@@ -388,10 +388,10 @@
 
 //========== setDelegate: ======================================================
 //
-// Purpose:		Sets the object that acts as the delegate for the receiver. 
+// Purpose:		Sets the object that acts as the delegate for the receiver.
 //
-//				This object relies on the the delegate to interface with the 
-//				window manager to do things like scrolling. 
+//				This object relies on the the delegate to interface with the
+//				window manager to do things like scrolling.
 //
 //==============================================================================
 - (void)setDelegate:(id<LDrawRendererDelegate>)object withScroller:(id<LDrawCameraScroller>)newScroller
@@ -428,14 +428,14 @@
 
 //========== setLDrawColor: ====================================================
 //
-// Purpose:		Sets the base color for parts drawn by this view which have no 
+// Purpose:		Sets the base color for parts drawn by this view which have no
 //				color themselves.
 //
 //==============================================================================
 - (void)setLDrawColor:(LDrawColor *)newColor
 {
 	self->color = newColor;
-	
+
 	[self->delegate LDrawRendererNeedsRedisplay:self];
 
 } // end setColor
@@ -445,24 +445,24 @@
 //
 // Purpose:		Sets the file being drawn in this view.
 //
-//				We also do other housekeeping here associated with tracking the 
+//				We also do other housekeeping here associated with tracking the
 //				model. We also automatically center the model in the view.
 //
 //==============================================================================
 - (void)setLDrawDirective:(LDrawDirective *)newFile
 {
 	BOOL    virginView  = (self->fileBeingDrawn == nil);
-	
+
 	// Update our variable.
 	self->fileBeingDrawn = newFile;
-	
+
 	if (newFile)
 	{
 		[camera setModelSize:[self boundsForCamera]];
 	}
 
 	[self->delegate LDrawRendererNeedsRedisplay:self];
-	
+
 	if (virginView == YES)
 	{
 		[self scrollModelPoint:ZeroPoint3 toViewportProportionalPoint:V2Make(0.5,0.5)];
@@ -472,30 +472,30 @@
 	[[NSNotificationCenter defaultCenter] removeObserver:self name:LDrawDirectiveDidChangeNotification object:nil];
 	[[NSNotificationCenter defaultCenter] removeObserver:self name:LDrawFileActiveModelDidChangeNotification object:nil];
 	[[NSNotificationCenter defaultCenter] removeObserver:self name:LDrawModelRotationCenterDidChangeNotification object:nil];
-	
+
 	if (self->fileBeingDrawn != nil)
-	{	
+	{
 		[[NSNotificationCenter defaultCenter]
 				addObserver:self
 				   selector:@selector(displayNeedsUpdating:)
 					   name:LDrawDirectiveDidChangeNotification
 					 object:self->fileBeingDrawn ];
-		
+
 		[[NSNotificationCenter defaultCenter]
 				addObserver:self
 				   selector:@selector(activeModelDidChange:)
 					   name:LDrawFileActiveModelDidChangeNotification
 					 object:self->fileBeingDrawn ];
-		
+
 		[[NSNotificationCenter defaultCenter]
 				addObserver:self
 				   selector:@selector(rotationCenterChanged:)
 					   name:LDrawModelRotationCenterDidChangeNotification
 					 object:self->fileBeingDrawn ];
 	}
-	
+
 	[self updateRotationCenter];
-	
+
 } // end setLDrawDirective:
 
 
@@ -618,18 +618,18 @@
 //========== setProjectionMode: ================================================
 //
 // Purpose:		Sets the projection used when drawing the receiver:
-//					- orthographic is like a Mercator map; it distorts deeper 
+//					- orthographic is like a Mercator map; it distorts deeper
 //									objects.
-//					- perspective draws deeper objects toward a vanishing point; 
+//					- perspective draws deeper objects toward a vanishing point;
 //									this is how humans see the world.
 //
 //==============================================================================
 - (void)setProjectionMode:(LDrawProjectionMode)newProjectionMode
 {
 	[camera setProjectionMode:newProjectionMode];
-	
+
 	[self->delegate LDrawRendererNeedsRedisplay:self];
-	
+
 } //end setProjectionMode:
 
 
@@ -643,16 +643,16 @@
 - (void)setLocationMode:(LDrawLocationMode)newLocationMode
 {
 	[camera setLocationMode:newLocationMode];
-	
+
 	[self->delegate LDrawRendererNeedsRedisplay:self];
-	
+
 } //end setLocationMode:
 
 
 //========== setSelectionMarquee: ==============================================
 //
-// Purpose:		The box (in view coordinates) in which to draw the selection 
-//				marquee. 
+// Purpose:		The box (in view coordinates) in which to draw the selection
+//				marquee.
 //
 //==============================================================================
 - (void)setSelectionMarquee:(Box2)newBox_view
@@ -663,25 +663,25 @@
 
 //========== setTarget: ========================================================
 //
-// Purpose:		Sets the object which is the receiver of this view's action 
-//				methods. 
+// Purpose:		Sets the object which is the receiver of this view's action
+//				methods.
 //
 //==============================================================================
 - (void)setTarget:(id)newTarget
 {
 	self->target = newTarget;
-	
+
 } // end setTarget:
 
 
 //========== setViewingAngle: ==================================================
 //
-// Purpose:		Sets the modelview rotation, in degrees. The angle is applied in 
-//				x-y-z order. 
+// Purpose:		Sets the modelview rotation, in degrees. The angle is applied in
+//				x-y-z order.
 //
-// Notes:		These numbers do *not* include the fact that LDraw has an 
-//				upside-down coordinate system. So if this method returns 
-//				(0,0,0), that means "Front, looking right-side up." 
+// Notes:		These numbers do *not* include the fact that LDraw has an
+//				upside-down coordinate system. So if this method returns
+//				(0,0,0), that means "Front, looking right-side up."
 //
 //==============================================================================
 - (void)setViewingAngle:(Tuple3)newAngle
@@ -694,7 +694,7 @@
 
 //========== setViewOrientation: ===============================================
 //
-// Purpose:		Changes the camera position from which we view the model. 
+// Purpose:		Changes the camera position from which we view the model.
 //				i.e., LDrawViewOrientationFront means we see the model head-on.
 //
 //==============================================================================
@@ -703,23 +703,23 @@
 	Tuple3	newAngle	= [LDrawUtilities angleForViewOrientation:newOrientation];
 
 	self->viewOrientation = newOrientation;
-		
+
 	// Apply the angle itself.
 	[self setViewingAngle:newAngle];
 	[self->delegate LDrawRendererNeedsRedisplay:self];
-	
+
 } // end setViewOrientation:
 
 
 //========== setZoomPercentage: ================================================
 //
-// Purpose:		Enlarges (or reduces) the magnification on this view. The center 
-//				point of the original magnification remains the center point of 
-//				the new magnification. Does absolutely nothing if this view 
+// Purpose:		Enlarges (or reduces) the magnification on this view. The center
+//				point of the original magnification remains the center point of
+//				the new magnification. Does absolutely nothing if this view
 //				isn't contained within a scroll view.
 //
-// Parameters:	newPercentage: new zoom; pass 100 for 100%, etc. Automatically 
-//				constrained to a minimum of 1%. 
+// Parameters:	newPercentage: new zoom; pass 100 for 100%, etc. Automatically
+//				constrained to a minimum of 1%.
 //
 //==============================================================================
 - (void)setZoomPercentage:(CGFloat)newPercentage

@@ -106,23 +106,23 @@
 	LDrawPaths		*sharedPaths			= [LDrawPaths sharedPaths];
 	NSString		*ldrawPath				= [sharedPaths preferredLDrawPath];
 	NSMutableArray	*searchPaths			= [NSMutableArray array];
-	
+
 	NSString		*prefix_48				= [NSString stringWithFormat:@"%@\\", PRIMITIVES_48_DIRECTORY_NAME];
 	NSString		*prefix_subparts		= [NSString stringWithFormat:@"%@\\", SUBPARTS_DIRECTORY_NAME];
-	
+
 	//make sure the LDraw folder is still valid; otherwise, why bother doing anything?
 	if([sharedPaths validateLDrawFolder:ldrawPath] == NO)
 	{
 		completionHandler(nil);
 		return;
 	}
-	
+
 	// The scan below runs on a background queue, while the host can change the
 	// paths of +sharedPaths at any time. It works on a copy with the folder just
 	// validated, so a change made meanwhile cannot retarget it.
 	LDrawPaths		*paths					= [sharedPaths copy];
 	[paths setPreferredLDrawPath:ldrawPath];
-	
+
 	dispatch_queue_t catalogAccessQueue = dispatch_queue_create("org.ldraw.LDrawCore.CatalogLoader", NULL);
 	dispatch_async(catalogAccessQueue, ^{
 
@@ -187,7 +187,7 @@
 
 		NSString							*partCatalogPath	= [paths partCatalogPath];
 		NSMutableDictionary<NSString*, id>	*newPartCatalog 	= [NSMutableDictionary dictionary];
-		
+
 		NSUInteger							partCount			= 0;
 
 		// Start the progress bar so that we know what's happening.
@@ -199,11 +199,11 @@
 		{
 			maxLoadCountHandler(partCount);
 		}
-		
+
 		// Create the new part catalog. We will then fill it with folder contents.
 		[newPartCatalog setObject:[NSMutableDictionary dictionary] forKey:PARTS_CATALOG_KEY];
 		[newPartCatalog setObject:[NSMutableDictionary dictionary] forKey:PARTS_LIST_KEY];
-		
+
 		// Scan for each part folder.
 		for(NSDictionary *record in searchPaths)
 		{
@@ -214,7 +214,7 @@
 					 fromOverrides:[[record objectForKey:@"overrides"] boolValue]
 		  progressIncrementHandler:progressIncrementHandler];
 		}
-		
+
 		NSString *version = catalogVersion;
 		if (version == nil)
 			version = @"1.0";
@@ -222,14 +222,14 @@
 		[newPartCatalog setObject:@"1.0"  forKey:COMPATIBILITY_VERSION_KEY];
 		if (libraryRelease != nil)
 			[newPartCatalog setObject:libraryRelease forKey:LIBRARY_RELEASE_KEY];
-		
+
 		//Save the part catalog out for future reference.
 		[newPartCatalog writeToFile:partCatalogPath atomically:YES];
-		
+
 		// We succeeded in loading the parts!
 		completionHandler(newPartCatalog);
 	});
-	
+
 }//end reloadParts:
 
 
@@ -263,31 +263,31 @@
 //	NSArray 			*readableFileTypes = [NSDocument readableTypes];
 //	NSLog(@"readable types: %@", readableFileTypes);
 	NSArray 			*readableFileTypes		= @[@"dat", @"ldr"];
-	
+
 	NSArray 			*partNames				= [fileManager contentsOfDirectoryAtPath:folderPath error:NULL];
 	NSUInteger			numberOfParts			= [partNames count];
 	NSUInteger			counter;
-	
+
 	NSString			*currentPath			= nil;
 	NSMutableDictionary *categoryRecord 		= nil;
-	
+
 	//Get the subreference tables out of the main catalog (they should already exist!).
 	NSMutableDictionary *catalog_partNumbers	= [catalog objectForKey:PARTS_LIST_KEY]; //lookup parts by number
 	NSMutableDictionary *catalog_categories 	= [catalog objectForKey:PARTS_CATALOG_KEY]; //lookup parts by category
 	NSMutableArray		*catalog_category		= nil;
-	
-	
-	
+
+
+
 	//Loop through the entire contents of the directory and extract the
 	// information for every part therein.
 	for(counter = 0; counter < numberOfParts; counter++)
 	{
 		currentPath = [folderPath stringByAppendingPathComponent:[partNames objectAtIndex:counter]];
-		
+
 		if([readableFileTypes containsObject:[currentPath pathExtension]] == YES)
 		{
 			categoryRecord		= [self catalogInfoForFileAtPath:currentPath];
-			
+
 			// Make sure the part file was valid!
 			if(categoryRecord != nil && [categoryRecord count] > 0)
 			{
@@ -298,12 +298,12 @@
 					// Skip this record if it doesn't have a part number
 					continue;
 				}
-				
+
 				//---------- Alter catalog info --------------------------------
-				
+
 				if(categoryOverride)
 					[categoryRecord setObject:categoryOverride forKey:PART_CATEGORY_KEY];
-				
+
 				// Parts in subfolders of LDraw/parts must have a name prefix of
 				// their subpath, e.g., "s\partname.dat" for a part in the
 				// LDraw/parts/s folder.
@@ -312,9 +312,9 @@
 					partNumber	= [namePrefix stringByAppendingString:partNumber];
 					[categoryRecord setObject:partNumber forKey:PART_NUMBER_KEY];
 				}
-				
+
 				//---------- Catalog the part ----------------------------------
-				
+
 				NSString *category = [categoryRecord objectForKey:PART_CATEGORY_KEY];
 				if(category)
 				{
@@ -332,15 +332,15 @@
 							catalog_category = [NSMutableArray array];
 							[catalog_categories setObject:catalog_category forKey:category ];
 						}
-						
+
 						// For some reason, I made each entry in the category a
 						// dictionary with part info. This was a database design
 						// mistake; it should have been an array of part reference
 						// numbers, if not just built up at runtime.
 						NSDictionary *categoryEntry = @{ PART_NUMBER_KEY: partNumber };
-																			  
+
 						[catalog_category addObject:categoryEntry];
-						
+
 						// The library has no part of this name.
 						if(fromOverrides)
 							[categoryRecord setObject:@YES forKey:PART_ONLY_IN_OVERRIDES_KEY];
@@ -354,7 +354,7 @@
 						//NSLog(@"Skipped part %s at path %s - duplicate part ID.\n", [partNumber UTF8String],[currentPath UTF8String]);
 					}
 				}
-										
+
 //				NSLog(@"processed %@", [partNames objectAtIndex:counter]);
 			}
 		}
@@ -362,9 +362,9 @@
 		{
 			progressIncrementHandler();
 		}
-		
+
 	}//end loop through files
-	
+
 }//end addPartsInFolder:toCatalog:underCategory:
 
 
@@ -390,18 +390,18 @@
 - (NSMutableDictionary *) catalogInfoForFileAtPath:(NSString *)filepath
 {
     NSMutableDictionary *catalogInfo        = nil;
-    
+
 	@autoreleasepool {
 
 		NSString			*fileContents		= [LDrawUtilities stringFromFile:filepath];
 		NSCharacterSet		*whitespace 		= [NSCharacterSet whitespaceAndNewlineCharacterSet];
-		
+
 		NSString            *partNumber         = nil;
 		NSString			*partDescription	= nil;
 		NSString			*category			= nil;
 		NSMutableArray		*keywords			= nil;
-		
-		
+
+
 		// Read the first line of the file. Make sure the file is parsable.
 		if(		fileContents != nil
 		   &&	[fileContents length] > 0 )
@@ -415,15 +415,15 @@
 			NSString	*lineCode			= nil;
 			NSString	*lineRemainder		= nil;
 			NSString	*implicitCategory	= nil;
-			
+
 			catalogInfo = [NSMutableDictionary dictionary];
-			
+
 			// Get the name of the part.
 			// We need a standard way to reference it; use lower-case to avoid any
 			// case-sensitivity issues.
 			partNumber = [[filepath lastPathComponent] lowercaseString];
 			[catalogInfo setObject:partNumber forKey:PART_NUMBER_KEY];
-			
+
 			while(nextlineStartIndex < stringLength)
 			{
 				// LDraw uses DOS lineendings
@@ -431,7 +431,7 @@
 									   end: &nextlineStartIndex
 							   contentsEnd: &newlineIndex
 								  forRange: NSMakeRange(nextlineStartIndex,1) ]; //that is, contains the first character.
-				
+
 				lineLength	= newlineIndex - lineStartIndex;
 				line		= [fileContents substringWithRange:NSMakeRange(lineStartIndex, lineLength)];
 				lineCode	= [LDrawUtilities readNextField:line remainder:&lineRemainder ];
@@ -441,7 +441,7 @@
 				{
 					if([lineCode isEqualToString:@"0"] == NO)
 						break;
-						
+
 					partDescription = [lineRemainder stringByTrimmingCharactersInSet:whitespace];
 					implicitCategory = [self categoryForDescription:partDescription];
 					[catalogInfo setObject:partDescription forKey:PART_NAME_KEY];
@@ -450,7 +450,7 @@
 				{
 					// Try to find keywords or category
 					NSString *meta = [LDrawUtilities readNextField:lineRemainder remainder:&lineRemainder];
-					
+
 					if([meta isEqualToString:LDRAW_CATEGORY])
 					{
 						// Turns out !CATEGORY is not as reliable as it ought to be.
@@ -512,7 +512,7 @@
 					break;
 				}
 			}
-			
+
 			// If no !CATEGORY directive, the the category is to be derived from the
 			// first word of the description.
 			if(		[catalogInfo objectForKey:PART_NAME_KEY]
@@ -527,11 +527,11 @@
 		{
 			NSLog(@"%@ is not a valid file", filepath);
 		}
-		
+
 	}
-	
+
 	return catalogInfo;
-	
+
 }//end catalogInfoForFileAtPath
 
 
@@ -550,17 +550,17 @@
 {
 	NSString	*category	= nil;
 	NSRange		 firstSpace;			//range of the category string in the first line.
-	
+
 	//The category name is the first word in the description.
 	firstSpace = [modelDescription rangeOfString:@" "];
 	if(firstSpace.location != NSNotFound)
 		category = [modelDescription substringToIndex:firstSpace.location];
 	else
 		category = [NSString stringWithString:modelDescription];
-	
-	
+
+
 	// Deal with any weird notational marks
-	
+
 	// Physical Color parts begin with an underscore. Then they got obsoleted,
 	// and obsolete parts begin with ~, so now *most* of them begin with ~|. But
 	// not all. These things are so annoying I'm going to dump them in a pseudo
@@ -574,9 +574,9 @@
 	{
 		category = [category substringFromIndex:1];
 	}
-	
+
 	return category;
-	
+
 }//end categoryForDescription:
 
 

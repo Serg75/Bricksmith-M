@@ -2,7 +2,7 @@
 //
 // File:		BricksmithApplication.h
 //
-// Purpose:		Subclass of NSApplication allows us to do tricky things with 
+// Purpose:		Subclass of NSApplication allows us to do tricky things with
 //				events.
 //
 //  Created by Allen Smith on 11/29/05.

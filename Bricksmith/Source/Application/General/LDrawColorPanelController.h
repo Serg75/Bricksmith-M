@@ -24,10 +24,10 @@
 	__weak IBOutlet	NSPopUpButton		*materialPopUpButton;
 	__weak IBOutlet	NSTableView			*colorTable;
 	__weak IBOutlet	NSSearchField		*searchField;
-				
+
 	__weak IBOutlet	NSArrayController	*colorListController;
-	
-				//YES if we are in the middle of updating the color panel to 
+
+				//YES if we are in the middle of updating the color panel to
 				// reflect the current selection, NO any other time.
 				BOOL				 updatingToReflectFile;
 

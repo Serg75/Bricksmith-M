@@ -34,8 +34,8 @@ static void set_complement(const float color[4], float complement[4])
 
 //========== set_color4fv ========================================================
 //
-// Purpose:	Copies an RGBA color, but handles the special ptrs 0L and -1L by 
-//			converting them into the 'magic' colors 0,0,0,0 and 1,1,1,0 that 
+// Purpose:	Copies an RGBA color, but handles the special ptrs 0L and -1L by
+//			converting them into the 'magic' colors 0,0,0,0 and 1,1,1,0 that
 //			the shader wants.
 //
 // Notes:	The shader, when it sees alpha = 0, mixes between the attribute-set
@@ -62,7 +62,7 @@ static void set_color4fv(float * c, float storage[4])
 		storage[2] = 1;
 		storage[3] = 0;
 	}
-	else 
+	else
 	{
 		memcpy(storage,c,sizeof(float)*4);
 	}
@@ -194,12 +194,12 @@ static void set_line_color4fv(float * c, float storage[4])
 	if (minXYZ[0] > maxXYZ[0] ||
 		minXYZ[1] > maxXYZ[1] ||
 		minXYZ[2] > maxXYZ[2])		return cull_skip;
-		
+
 	float aabb_model[6] = { minXYZ[0], minXYZ[1], minXYZ[2], maxXYZ[0], maxXYZ[1], maxXYZ[2] };
 	float aabb_ndc[6];
-	
+
 	aabbToClipbox(aabb_model, cull_now, aabb_ndc);
-	
+
 	if (aabb_ndc[3] < -1.0f ||
 	   aabb_ndc[4] < -1.0f ||
 	   aabb_ndc[0] > 1.0f ||
@@ -212,16 +212,16 @@ static void set_line_color4fv(float * c, float storage[4])
 	{
 		return cull_box;
 	}
-	
+
 	int x_pix = (aabb_ndc[3] - aabb_ndc[0]) * 512.0;
 	int y_pix = (aabb_ndc[4] - aabb_ndc[1]) * 384.0;
 	int dim = MAX(x_pix,y_pix);
-	
+
 	if (dim < 1)
 		return cull_skip;
 	if (dim < 10)
 		return cull_box;
-	
+
 	return cull_draw;
 } // end pushMatrix:to:
 
@@ -258,10 +258,10 @@ static void set_line_color4fv(float * c, float storage[4])
 		float rgt[12] = { RBF,RBR,RTR,RTF };
 		float frt[12] = { LBF,RBF,RTF,LTF };
 		float bak[12] = { RBR,LBR,LTR,RTR };
-		
+
 		float c[4] = { 0 };
 		float n[3] = { 0, 1, 0 };
-		
+
 		LDrawDLBuilderAddQuad(builder,top,n,c);
 		LDrawDLBuilderAddQuad(builder,bot,n,c);
 		LDrawDLBuilderAddQuad(builder,lft,n,c);
@@ -270,9 +270,9 @@ static void set_line_color4fv(float * c, float storage[4])
 		LDrawDLBuilderAddQuad(builder,bak,n,c);
 
 		unit_cube = [self builderFinish:builder];
-		
+
 	}
-	
+
 	float dim[3] = {
 		maxXyz[0] - minXyz[0],
 		maxXyz[1] - minXyz[1],
@@ -286,8 +286,8 @@ static void set_line_color4fv(float * c, float storage[4])
 
 	[self pushMatrix:rescale];
 	[self drawDL:unit_cube];
-	[self popMatrix];	
-				
+	[self popMatrix];
+
 } // end drawBoxFrom:to:
 
 
@@ -303,7 +303,7 @@ static void set_line_color4fv(float * c, float storage[4])
 	// we can re-transform the tex projection.  We simply have 2x the slots
 	// in our stacks.
 	[self popTexture];
-	
+
 	assert(transform_stack_top > 0);
 	--transform_stack_top;
 	memcpy(transform_now, transform_stack + 16 * transform_stack_top, sizeof(transform_now));
@@ -313,7 +313,7 @@ static void set_line_color4fv(float * c, float storage[4])
 
 //========== pushColor: ==========================================================
 //
-// Purpose: push a color change onto the stack.  This sets the RGBA for the 
+// Purpose: push a color change onto the stack.  This sets the RGBA for the
 //			current and complement color for DLs that use the current color.
 //
 //================================================================================
@@ -531,7 +531,7 @@ static void set_line_color4fv(float * c, float storage[4])
 
 	if (dl_stack_top)
 		LDrawDLBuilderSetTex(dl_now,&tex_now);
-		
+
 } // end pushTexture:
 
 
@@ -549,7 +549,7 @@ static void set_line_color4fv(float * c, float storage[4])
 
 	if (dl_stack_top)
 		LDrawDLBuilderSetTex(dl_now,&tex_now);
-		
+
 } // end popTexture:
 
 
@@ -578,7 +578,7 @@ static void set_line_color4fv(float * c, float storage[4])
 //
 // Purpose: Adds one quad to the current display list.
 //
-// Notes:	This should only be called after a dlBegin has been called; client 
+// Notes:	This should only be called after a dlBegin has been called; client
 //			code only gets a protocol interface to this API by calling beginDL
 //			first.
 //
@@ -589,7 +589,7 @@ static void set_line_color4fv(float * c, float storage[4])
 	float c[4];
 
 	set_color4fv(color,c);
-	
+
 	LDrawDLBuilderAddQuad(dl_now,vertices,normal,c);
 
 } // end drawQuad:normal:color:
@@ -607,7 +607,7 @@ static void set_line_color4fv(float * c, float storage[4])
 	float c[4];
 
 	set_color4fv(color,c);
-	
+
 	LDrawDLBuilderAddTri(dl_now,vertices,normal,c);
 
 } // end drawTri:normal:color:
@@ -653,26 +653,26 @@ static void set_line_color4fv(float * c, float storage[4])
 // Purpose:	This draws one drag handle using the current transform.
 //
 // Notes:	We don't draw anything - we just grab a list link and stash the
-//			drag handle in "global model space" - that is, the space that the 
+//			drag handle in "global model space" - that is, the space that the
 //			root of all drawing happens, without the local part transform.
-//			We do that so that when we pop out all local transforms and draw 
-//			later we will be in the right place, but we'll have no local scaling 
+//			We do that so that when we pop out all local transforms and draw
+//			later we will be in the right place, but we'll have no local scaling
 //			that could deform our handle.
 //
 //================================================================================
 - (void)drawDragHandle:(float *)xyz withSize:(float)size
 {
 	struct LDrawDragHandleInstance * dh = (struct LDrawDragHandleInstance *) LDrawPoolAllocate(pool,sizeof(struct LDrawDragHandleInstance));
-	
-	dh->next = drag_handles;	
+
+	dh->next = drag_handles;
 	drag_handles = dh;
 	dh->size = 7.0;
-	
+
 	float handle_local[4] = { xyz[0], xyz[1], xyz[2], 1.0f };
 	float handle_world[4];
-	
+
 	applyMatrix(handle_world,transform_now, handle_local);
-	
+
 	dh->xyz[0] = handle_world[0];
 	dh->xyz[1] = handle_world[1];
 	dh->xyz[2] = handle_world[2];
@@ -689,11 +689,11 @@ static void set_line_color4fv(float * c, float storage[4])
 - (id<LDrawCollector>)beginDL
 {
 	assert(dl_stack_top < DL_STACK_DEPTH);
-	
+
 	dl_stack[dl_stack_top] = dl_now;
 	++dl_stack_top;
 	dl_now = LDrawDLBuilderCreate();
-	
+
 	return self;
 
 } // end beginDL:
@@ -710,7 +710,7 @@ static void set_line_color4fv(float * c, float storage[4])
 	struct LDrawDL * dl = dl_now ? [self builderFinish:dl_now] : NULL;
 	--dl_stack_top;
 	dl_now = dl_stack[dl_stack_top];
-	
+
 	*outHandle = (LDrawMeshHandle)dl;
 	*func =  (LDrawMeshCleanup_f) LDrawDLDestroy;
 
@@ -719,7 +719,7 @@ static void set_line_color4fv(float * c, float storage[4])
 
 //========== drawDL: =============================================================
 //
-// Purpose:	draw a DL using the current state.  We pass this to our DL session 
+// Purpose:	draw a DL using the current state.  We pass this to our DL session
 //			that sorts out how to actually do tihs.
 //
 //================================================================================

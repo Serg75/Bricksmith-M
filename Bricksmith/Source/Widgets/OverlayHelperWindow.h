@@ -2,8 +2,8 @@
 //
 // File:		OverlayHelperWindow.h
 //
-// Purpose:		This child window helps create the illusion that a 
-//				hardware-accelerated surface has a subview. 
+// Purpose:		This child window helps create the illusion that a
+//				hardware-accelerated surface has a subview.
 //
 // Modified:	11/22/2009 Allen Smith. Creation Date.
 //

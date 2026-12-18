@@ -47,16 +47,16 @@ const MTLPixelFormat DepthStencilPixelFormat = MTLPixelFormatDepth32Float_Stenci
 /*
 
 	INSTANCING IMPLEMENTATION NOTES
-	
+
 	Instancing is just fancy talk for drawing one thing many times in some efficient way.  Instancing is a good fit for BrickSmith
 	because we draw the same bricks over and over and over again.
-	
+
 	When we instance, we identify the 'per instance' data - that is, data that is different for every instance.  In the case of
 	BrickSmith, the current/complement color and transform are per instance data; the mesh and non-meta colors of the mesh are invariant.
-	
+
 	(As an example, when drawing the plate with red wheels, the red color of the wheels and the shape of the part are invariant;
 	the current color used for the plate and the location of the whole part are per-instance data.)
-	
+
 	"Immediate" instancing means changing per-instance data on the fly for every instance draw.
 
 	"Hardware" instancing implies using instancing API. In this case, we put our instance attributes into their own buffer
@@ -65,12 +65,12 @@ const MTLPixelFormat DepthStencilPixelFormat = MTLPixelFormatDepth32Float_Stenci
 
 	When hardware instancing works right, it can lead to much higher throughput than immediate mode, which are faster in turn than uniforms.
 	In practice, this is hugely dependent on what driver we're running on.
-	
+
 	DEFERRING DRAWING FOR INSTANCING
-	
+
 	When a DL can be drawn via hardware instancing, it is not drawn - it is saved on the session; when the session is
 	destroyed we draw out every DL we have deferred, in order (e.g. all instances of one DL).
-	
+
 	During that deferred draw-out we either build a hardware instance list or simply draw.
 
 	DEFERRED DRAWING FOR TRANSPARENCY
@@ -157,7 +157,7 @@ struct LDrawDL {
 	int						vrt_count;
 #if WANT_SMOOTH
 	int						idx_count;
-#endif	
+#endif
 	#endif
 	struct LDrawDLPerTex	texes[0];			// Variable size array of textures - DL is allocated larger as needed.
 
@@ -182,9 +182,9 @@ struct LDrawDLSegment {
 	int						inst_count;			// Number of instances starting at that offset.
 	BOOL					is_wireframe;		// Flag whether this segment should be drawn in wireframe mode
 };
-	
 
-// The sorted instance link is a 'full' instance (DL, color/comp, transform and texture) used for drawing DLs that are going to be Z sorted.  
+
+// The sorted instance link is a 'full' instance (DL, color/comp, transform and texture) used for drawing DLs that are going to be Z sorted.
 // Unlike the faster harder instancing, we keep tex state around because we might draw ANY DL (even a multitextured one) to get the Z sort
 // right.
 struct LDrawDLSortedInstanceLink {
@@ -229,7 +229,7 @@ struct LDrawDLSession {
 	#if WANT_STATS
 	struct {
 		int								num_btch_imm;		// Immediate drawing batches and verts
-		int								num_vert_imm;		
+		int								num_vert_imm;
 		int								num_btch_srt;		// Sorted drawin batches and verts.
 		int								num_vert_srt;
 		int								num_btch_att;		// Attribute instancing: batches, verts, instances
@@ -1809,7 +1809,7 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 	id<MTLBuffer> stagingVertexBuffer = [device newBufferWithLength:vertexBufferSize
 															options:MTLResourceStorageModeShared];
 	stagingVertexBuffer.label = @"Staging vertex buffer";
-	
+
 	id<MTLBuffer> stagingIndexBuffer = [device newBufferWithLength:indexBufferSize
 														   options:MTLResourceStorageModeShared];
 	stagingIndexBuffer.label = @"Staging index buffer";
@@ -1820,11 +1820,11 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 	id<MTLBuffer> vertexBuffer = [device newBufferWithLength:vertexBufferSize
 													 options:MTLResourceStorageModePrivate];
 	vertexBuffer.label = @"Vertex buffer";
-	
+
 	id<MTLBuffer> indexBuffer = [device newBufferWithLength:indexBufferSize
 													options:MTLResourceStorageModePrivate];
 	indexBuffer.label = @"Index buffer";
-	
+
 	dl->vertexBuffer = vertexBuffer;
 	dl->indexBuffer = indexBuffer;
 
@@ -1936,13 +1936,13 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 		_blitCommandQueue = [device newCommandQueue];
 		_blitCommandQueue.label = @"Blit Command Queue";
 	}
-	
+
 	id<MTLCommandBuffer> copyCommandBuffer = [_blitCommandQueue commandBuffer];
 	copyCommandBuffer.label = @"DL Buffer Copy";
-	
+
 	id<MTLBlitCommandEncoder> blitEncoder	= [copyCommandBuffer blitCommandEncoder];
 	blitEncoder.label = @"DL Buffer Blit";
-	
+
 	// Copy vertex data from staging to GPU buffer
 	[blitEncoder copyFromBuffer:stagingVertexBuffer
 				   sourceOffset:0
@@ -1967,7 +1967,7 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 	[blitEncoder endEncoding];
 	[copyCommandBuffer commit];
 	[copyCommandBuffer waitUntilCompleted];
-	
+
 	// Staging buffers will be released when they go out of scope
 
 	ti = 0;
@@ -2068,12 +2068,12 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 	id<MTLBuffer> stagingVertexBuffer = [device newBufferWithLength:vertexBufferSize
 															options:MTLResourceStorageModeShared];
 	stagingVertexBuffer.label = @"Staging vertex buffer";
-	
+
 	// Create GPU buffer (private) for optimal GPU access
 	id<MTLBuffer> vertexBuffer = [device newBufferWithLength:vertexBufferSize
 													 options:MTLResourceStorageModePrivate];
 	vertexBuffer.label = @"Vertex buffer";
-	
+
 	dl->vertexBuffer = vertexBuffer;
 
 	// Write data to staging buffer
@@ -2127,24 +2127,24 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 		_blitCommandQueue = [device newCommandQueue];
 		_blitCommandQueue.label = @"Blit Command Queue";
 	}
-	
+
 	id<MTLCommandBuffer> copyCommandBuffer = [_blitCommandQueue commandBuffer];
 	copyCommandBuffer.label = @"DL Buffer Copy";
-	
+
 	id<MTLBlitCommandEncoder> blitEncoder	= [copyCommandBuffer blitCommandEncoder];
 	blitEncoder.label = @"DL Buffer Blit";
-	
+
 	// Copy vertex data from staging to GPU buffer
 	[blitEncoder copyFromBuffer:stagingVertexBuffer
 				   sourceOffset:0
 					   toBuffer:vertexBuffer
 			  destinationOffset:0
 						   size:vertexBufferSize];
-	
+
 	[blitEncoder endEncoding];
 	[copyCommandBuffer commit];
 	[copyCommandBuffer waitUntilCompleted];
-	
+
 	// Staging buffer will be released when it goes out of scope
 
 	// Release the BDP that contains all of the build-related junk.
@@ -2392,7 +2392,7 @@ void LDrawDLSessionDrawAndDestroy(id<MTLRenderCommandEncoder> renderEncoder, str
 		NSUInteger requiredSize = session->total_instance_count * InstanceInputStructSize;
 		id<MTLBuffer> stagingInstanceBuffer = getInstanceBuffer(requiredSize, session->inst_ring);
 		id<MTLBuffer> gpuInstanceBuffer = inst_vbo_ring[session->inst_ring];
-            
+
 		// Map our staging instance buffer so we can write instancing data.
         float * inst_base = (float *) [stagingInstanceBuffer contents];
 		float * inst_data = inst_base;
@@ -2437,7 +2437,7 @@ void LDrawDLSessionDrawAndDestroy(id<MTLRenderCommandEncoder> renderEncoder, str
 					session->stats.num_vert_att += (dl->instance_count * dl->vrt_count);
 					session->stats.num_work_att += dl->vrt_count;
 				#endif
-			
+
 				// Immediate mode instancing - we draw now!  So bind up the mesh of this DL.
 				[renderEncoder setVertexBuffer:dl->vertexBuffer offset:0 atIndex:BufferIndexInstanceInvariantData];
 
@@ -2481,8 +2481,8 @@ void LDrawDLSessionDrawAndDestroy(id<MTLRenderCommandEncoder> renderEncoder, str
 					#endif
 				}
 			}
-			
-			dl->instance_head = dl->instance_tail = NULL;			
+
+			dl->instance_head = dl->instance_tail = NULL;
 			dl->instance_count = 0;
 			// Bug fix: bump the list head FIRST (pop front) before we blow things up, lest we use freed memory.
 			session->dl_head = dl->next_dl;
@@ -2511,13 +2511,13 @@ void LDrawDLSessionDrawAndDestroy(id<MTLRenderCommandEncoder> renderEncoder, str
 				_blitCommandQueue = [MetalGPU.device newCommandQueue];
 				_blitCommandQueue.label = @"Blit Command Queue";
 			}
-			
+
 			id<MTLCommandBuffer> blitCommandBuffer = [_blitCommandQueue commandBuffer];
 			blitCommandBuffer.label = @"Instance Buffer Copy";
-			
+
 			id<MTLBlitCommandEncoder> blitEncoder = [blitCommandBuffer blitCommandEncoder];
 			blitEncoder.label = @"Instance Buffer Blit";
-			
+
 			[blitEncoder copyFromBuffer:stagingInstanceBuffer
 						   sourceOffset:0
 							   toBuffer:gpuInstanceBuffer
@@ -2546,7 +2546,7 @@ void LDrawDLSessionDrawAndDestroy(id<MTLRenderCommandEncoder> renderEncoder, str
 				[renderEncoder setVertexBuffer:s->vertexBuffer offset:0 atIndex:BufferIndexInstanceInvariantData];
 				[renderEncoder setVertexBufferOffset:(NSUInteger)s->inst_base atIndex:BufferIndexPerInstanceData];
 
-				#if WANT_SMOOTH	
+				#if WANT_SMOOTH
 				// Wide lines are drawn after every segment's faces, below.
 				if (s->dl->line_count && (s->is_wireframe || session->wide_lines.line_pipeline == nil))
 					[renderEncoder drawIndexedPrimitives:MTLPrimitiveTypeLine
@@ -2693,9 +2693,9 @@ void LDrawDLSessionDrawAndDestroy(id<MTLRenderCommandEncoder> renderEncoder, str
 		printf("Sorted drawing: %d batches, %d vertices.\n",session->stats.num_btch_srt, session->stats.num_vert_srt);
 		printf("Attribute instancing: %d batches, %d instances, %d (%d) vertices.\n", session->stats.num_btch_att, session->stats.num_inst_att, session->stats.num_work_att, session->stats.num_vert_att);
 		printf("Hardware instancing: %d batches, %d instances, %d (%d) vertices.\n", session->stats.num_btch_ins, session->stats.num_inst_ins, session->stats.num_work_ins, session->stats.num_vert_ins);
-		printf("Working set estimate (MB): %zd\n", 
-					(session->stats.num_vert_srt + 
-					 session->stats.num_vert_imm + 
+		printf("Working set estimate (MB): %zd\n",
+					(session->stats.num_vert_srt +
+					 session->stats.num_vert_imm +
 					 session->stats.num_work_ins +
 					 session->stats.num_work_att) * VERT_STRIDE * sizeof(float) / (1024 * 1024));
 	#endif
@@ -2708,7 +2708,7 @@ void LDrawDLSessionDrawAndDestroy(id<MTLRenderCommandEncoder> renderEncoder, str
 	// Instance buffer remains to be reused.
 	// DLs themselves live on beyond session.
 	LDrawPoolDestroy(session->alloc);
-	
+
 } // end LDrawDLSessionDrawAndDestroy
 
 

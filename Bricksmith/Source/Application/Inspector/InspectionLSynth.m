@@ -33,7 +33,7 @@
 - (id) init
 {
     self = [super init];
-	
+
     NSArray *nibObjects = nil;
     if ([[NSBundle mainBundle] loadNibNamed:@"InspectorLSynth" owner:self topLevelObjects:&nibObjects]) {
 		topLevelObjects = nibObjects;
@@ -42,7 +42,7 @@
     }
 
     return self;
-	
+
 }//end init
 
 
@@ -103,13 +103,13 @@
 - (IBAction) revert:(id)sender
 {
     LDrawLSynth *representedObject = [self object];
-    
+
     // Set the part label
     [lsynthPartLabel setStringValue:[representedObject browsingDescription]];
-    
+
     // Set the synthesized part count
     [synthesizedPartCount setStringValue:[NSString stringWithFormat:NSLocalizedString([LDrawLSynthPanelModel approximatePieceCountFormatKey], nil), [representedObject synthesizedPartsCount]]];
-    
+
     // Set the Type label
     [self updateSynthTypeLabel:[representedObject lsynthClass]];
 
@@ -235,7 +235,7 @@
 
     // Check that we're actually selecting a different class of synthesized part
     if ([[sender selectedCell] tag] != [representedObject lsynthClass]) {
-        
+
         [self updateSynthTypeLabel:(LDrawLSynthClass)[[sender selectedCell] tag]];
 
         // Populate the types dropdown correctly

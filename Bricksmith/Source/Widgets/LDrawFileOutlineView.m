@@ -28,7 +28,7 @@
 
 //========== selectObjects: ====================================================
 //
-// Purpose:		Conveniently selects all the the objects in the array which are 
+// Purpose:		Conveniently selects all the the objects in the array which are
 //				visible. Returns the indexes of the selected objects.
 //
 //==============================================================================
@@ -39,7 +39,7 @@
 	NSUInteger          indexOfObject       = 0;
 	NSMutableIndexSet   *indexesToSelect    = [NSMutableIndexSet indexSet];
 	NSInteger           counter             = 0;
-	
+
 	//Gather up the indices of the pasted objects.
 	for(counter = 0; counter < [objects count]; counter++)
 	{
@@ -50,7 +50,7 @@
 	[self selectRowIndexes:indexesToSelect byExtendingSelection:NO];
 
 	return indexesToSelect;
-	
+
 }//end selectObjects:
 
 
@@ -64,13 +64,13 @@
 {
 	NSMutableArray *rowIndexes = [NSMutableArray arrayWithCapacity:[items count]];
 	id              item       = nil;
-	
+
 	for(item in items)
 	{
 		[rowIndexes addObject:@([self rowForItem:item])];
 	}
 	return rowIndexes;
-	
+
 }//end rowIndexesForItems:
 
 
@@ -83,14 +83,14 @@
 - (NSArray *)itemsAtRowIndexes:(NSIndexSet *)indexes
 {
 	NSMutableArray *items = [NSMutableArray arrayWithCapacity:[indexes count]];
-	
+
 	[indexes enumerateIndexesUsingBlock:^(NSUInteger idx, BOOL *stop) {
 		id object = [self itemAtRow:(NSInteger)idx];
 		if(object != nil)
 			[items addObject:object];
 	}];
 	return items;
-	
+
 }//end itemsAtRowIndexes:
 
 

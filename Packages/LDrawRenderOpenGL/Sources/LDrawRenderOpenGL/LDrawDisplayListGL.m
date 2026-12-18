@@ -31,37 +31,37 @@ static const GLuint * idx_null = NULL;
 /*
 
 	INSTANCING IMPLEMENTATION NOTES
-	
+
 	Instancing is just fancy talk for drawing one thing many times in some efficient way.  Instancing is a good fit for BrickSmith
 	because we draw the same bricks over and over and over again.
-	
+
 	When we instance, we identify the 'per instance' data - that is, data that is different for every instance.  In the case of
 	BrickSmith, the current/complement color and transform are per instance data; the mesh and non-meta colors of the mesh are invariant.
-	
+
 	(As an example, when drawing the plate with red wheels, the red color of the wheels and the shape of the part are invariant;
 	the current color used for the plate and the location of the whole part are per-instance data.)
-	
+
 	"Attribute" instancing means changing the instance data by changing GL attributes.  The theory is that the GL can change attribute
 	data faster than uniform data, so changing the current location and color via attributes should be quite cheap.
-	
+
 	"Hardware" instancing implies using one of the native GL instancing APIs like GL_ARB_instanced_arrays.  In this case, we put our instance
 	attributes into their own VBO (of consecutive interleaved "instances"), give the GL the base pointer and tell it to draw N copies of
 	our mesh, using the instanced data from the VBO.
-	
+
 	When hardware instancing works right, it can lead to much higher throughput than attributes, which are faster in turn than uniforms.
 	In practice, this is hugely dependent on what driver we're running on.
-	
+
 	DEFERRING DRAWING FOR INSTANCING
-	
+
 	When a DL can be drawn via instancing (either attribute or hw) it is not drawn - it is saved on the session; when the session is
 	destroyed we draw out every DL we have deferred, in order (e.g. all instances of one DL) to avoid swapping VBOs.
-	
+
 	During that deferred draw-out we either build a hw instance list or simply draw.
-	
+
 	DEFERRED DARWING FOR Z SORTING
-	
+
 	When a DL does not have to be drawn immediately and has translucency, we always try to save it to the sorted list.
-	
+
 	Then when the session is destroyed, we sort all of these "sort-deferred" DLs by their local origin and draw back to front.
 	This helps keep translucency looking good.
 
@@ -152,7 +152,7 @@ struct LDrawDL {
 	int						vrt_count;
 #if WANT_SMOOTH
 	int						idx_count;
-#endif	
+#endif
 	#endif
 	struct LDrawDLPerTex	texes[0];				// Variable size array of textures - DL is allocated larger as needed.
 
@@ -174,9 +174,9 @@ struct LDrawDLSegment {
 	float *					inst_base;			// VBO-relative ptr to the instance data base in the instance VBO.
 	int						inst_count;			// Number of instances startingat that offset.
 };
-	
 
-// The sorted instance link is a 'full' instance (DL, color/comp, transform and texture) used for drawing DLs that are going to be Z sorted.  
+
+// The sorted instance link is a 'full' instance (DL, color/comp, transform and texture) used for drawing DLs that are going to be Z sorted.
 // Unlike the faster harder instancing, we keep tex state around because we might draw ANY DL (even a multitextured one) to get the Z sort
 // right.
 struct LDrawDLSortedInstanceLink {
@@ -200,7 +200,7 @@ struct LDrawDLSession {
 	#if WANT_STATS
 	struct {
 		int								num_btch_imm;		// Immediate drawing batches and verts
-		int								num_vert_imm;		
+		int								num_vert_imm;
 		int								num_btch_srt;		// Sorted drawin batches and verts.
 		int								num_vert_srt;
 		int								num_btch_att;		// Attribute instancing: batches, verts, instances
@@ -216,7 +216,7 @@ struct LDrawDLSession {
 	struct LDrawPool *					alloc;					// Pool allocator for the session to rapidly save linked lists of 'stuff'.
 	struct LDrawDL *					dl_head;				// Linked list of all DLs that will be instance-drawn, with count.
 	int									dl_count;
-	
+
 	struct LDrawDLSortedInstanceLink *	ghost_head;				// Linked list + count for ghosted DLs, drawn dead last with a
 	int									ghost_count;			// depth prepass so their interiors do not show through.
 
@@ -277,7 +277,7 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 
 	struct LDrawDLBuilderVertexLink * l;
 	struct LDrawDLBuilderPerTex * s;
-	
+
 	// Count up the total vertices we will need, for VBO space, as well
 	// as the total distinct non-empty textures.
 	for (s = ctx->head; s; s = s->next)
@@ -298,28 +298,28 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 			total_lines++;
 		}
 	}
-	
+
 	// No non-empty textures?  Bail out early - nuke our
-	// context and get out.  Client code knows we get NO DL, rather than 
+	// context and get out.  Client code knows we get NO DL, rather than
 	// an empty one.
 	if (total_texes == 0)
 	{
 		LDrawPoolDestroy(ctx->alloc);
 		return NULL;
 	}
-	
+
 	// Malloc DL structure with extra storage for variable-sized tex array.
 	struct LDrawDL * dl = (struct LDrawDL *) malloc(sizeof(struct LDrawDL) + sizeof(struct LDrawDLPerTex) * total_texes);
-	
+
 	// All per-session linked list ptrs start null.
 	dl->next_dl = NULL;
 	dl->instance_head = NULL;
 	dl->instance_tail = NULL;
 	dl->instance_count = 0;
-	
+
 	dl->tex_count = total_texes;
 
-	struct LDrawDLPerTex * cur_tex = dl->texes;	
+	struct LDrawDLPerTex * cur_tex = dl->texes;
 	dl->flags = ctx->flags;
 
 	// We use one mesh for the entire DL, even if it has multiple textures.  We have to
@@ -372,7 +372,7 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 		{
 			add_face(M,l->data,l->data+10,NULL,NULL,l->data+6,ti);
 		}
-		
+
 		++ti;
 	}
 
@@ -383,7 +383,7 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 	finish_creases_and_join(M);
 	smooth_vertices(M);
 	merge_vertices(M);
-	
+
 	int total_vertices, total_indices;
 	get_final_mesh_counts(M,&total_vertices,&total_indices);
 
@@ -397,10 +397,10 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, total_indices * sizeof(GLuint), NULL, GL_STATIC_DRAW);
 	volatile GLuint * index_ptr = (volatile GLuint *) glMapBuffer(GL_ELEMENT_ARRAY_BUFFER, GL_WRITE_ONLY);
-	
+
 	// Grab variable size arrays for the start/offsets of each sub-part of our big pile-o-mesh...
 	// the mesher will give us back our tris sorted by texture.
-	
+
 	int * line_start	= (int *) LDrawPoolAllocate(ctx->alloc, sizeof(int) * total_texes);
 	int * line_count	= (int *) LDrawPoolAllocate(ctx->alloc, sizeof(int) * total_texes);
 	int * cond_line_start = (int *) LDrawPoolAllocate(ctx->alloc, sizeof(int) * total_texes);
@@ -427,21 +427,21 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 		quad_count);
 
 	ti = 0;
-	
+
 	for (s = ctx->head; s; s = s->next)
 	{
 		if (s->tri_head == NULL && s->line_head == NULL && s->quad_head == NULL)
 			continue;
 
 		memcpy(&cur_tex->spec, &s->spec, sizeof(struct LDrawTextureSpec));
-		
+
 		cur_tex->quad_off = quad_start[ti];
 		cur_tex->line_off = line_start[ti];
 		cur_tex->tri_off = tri_start[ti];
 		cur_tex->quad_count = quad_count[ti];
 		cur_tex->line_count = line_count[ti];
 		cur_tex->tri_count = tri_count[ti];
-		
+
 		++ti;
 		++cur_tex;
 	}
@@ -451,8 +451,8 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 	#if WANT_STATS
 	dl->vrt_count = total_vertices;
 	dl->idx_count = total_indices;
-	#endif	
-	
+	#endif
+
 	glUnmapBuffer(GL_ARRAY_BUFFER);
 	glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
 	glBindBuffer(GL_ARRAY_BUFFER,0);
@@ -462,22 +462,22 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 	LDrawPoolDestroy(ctx->alloc);
 
 	#if TIME_SMOOTHING
-	NSTimeInterval endTime = [NSDate timeIntervalSinceReferenceDate];			
+	NSTimeInterval endTime = [NSDate timeIntervalSinceReferenceDate];
 	#if WANT_STATS
 	printf("Optimize took %f seconds for %d indices, %d vertices.\n",  endTime - startTime, dl->idx_count, dl->vrt_count);
 	#else
 	printf("Optimize took %f seconds.\n",  endTime - startTime);
 	#endif
 	#endif
-	
+
 	return dl;
 #else
 	int total_texes = 0;
 	int total_vertices = 0;
-	
+
 	struct LDrawDLBuilderVertexLink * l;
 	struct LDrawDLBuilderPerTex * s;
-	
+
 	// Count up the total vertices we will need, for VBO space, as well
 	// as the total distinct non-empty textures.
 	for (s = ctx->head; s; s = s->next)
@@ -491,40 +491,40 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 		for (l = s->line_head; l; l = l->next)
 			total_vertices += l->vcount;
 	}
-	
+
 	// No non-empty textures?  Bail out early - nuke our
-	// context and get out.  Client code knows we get NO DL, rather than 
+	// context and get out.  Client code knows we get NO DL, rather than
 	// an empty one.
 	if (total_texes == 0)
 	{
 		LDrawPoolDestroy(ctx->alloc);
 		return NULL;
 	}
-	
+
 	// Malloc DL structure with extra storage for variable-sized tex array.
 	struct LDrawDL * dl = (struct LDrawDL *) malloc(sizeof(struct LDrawDL) + sizeof(struct LDrawDLPerTex) * total_texes);
-	
+
 	// All per-session linked list ptrs start null.
 	dl->next_dl = NULL;
 	dl->instance_head = NULL;
 	dl->instance_tail = NULL;
 	dl->instance_count = 0;
-	
+
 	dl->tex_count = total_texes;
-	
+
 	#if WANT_STATS
 	dl->vrt_count = total_vertices;
-	#endif	
-	
+	#endif
+
 	// Generate and map a VBO for our mesh data.
 	glGenBuffers(1,&dl->geo_vbo);
 	glBindBuffer(GL_ARRAY_BUFFER, dl->geo_vbo);
 	glBufferData(GL_ARRAY_BUFFER, total_vertices * sizeof(GLfloat) * VERT_STRIDE, NULL, GL_STATIC_DRAW);
 	GLfloat * buf_ptr = (GLfloat *) glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
 	int cur_v = 0;
-	struct LDrawDLPerTex * cur_tex = dl->texes;	
+	struct LDrawDLPerTex * cur_tex = dl->texes;
 	dl->flags = ctx->flags;
-	
+
 	// Now: walk our building textures - for each non-empty one, we will copy it into
 	// the tex array and push its vertices.
 	for (s = ctx->head; s; s = s->next)
@@ -572,16 +572,16 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 
 		++cur_tex;
 	}
-	
+
 	glUnmapBuffer(GL_ARRAY_BUFFER);
 	glBindBuffer(GL_ARRAY_BUFFER,0);
 
 	// Release the BDP that contains all of the build-related junk.
 	LDrawPoolDestroy(ctx->alloc);
-	
+
 	return dl;
 
-#endif	
+#endif
 } // end LDrawDLBuilderFinish
 
 
@@ -604,7 +604,7 @@ static void setup_tex_spec(struct LDrawTextureSpec * spec)
 		glVertexAttrib1f(attr_texture_mix,1.0f);
 		glBindTexture(GL_TEXTURE_2D, (GLuint)(uintptr_t)spec->tex_obj);
 		glTexGenfv(GL_S, GL_OBJECT_PLANE, spec->plane_s);
-		glTexGenfv(GL_T, GL_OBJECT_PLANE, spec->plane_t);				
+		glTexGenfv(GL_T, GL_OBJECT_PLANE, spec->plane_t);
 	}
 	else
 	{
@@ -612,7 +612,7 @@ static void setup_tex_spec(struct LDrawTextureSpec * spec)
 		// TODO: what texture IS bound when "untextured"?  We should
 		// set up a 'white' texture 1x1 pixel so that (1) our texture state
 		// is not illegal and (2) we waste NO bandwidth on texturing.
-//		glBindTexture(GL_TEXTURE_2D, 0);		
+//		glBindTexture(GL_TEXTURE_2D, 0);
 	}
 } // end setup_tex_spec
 
@@ -823,8 +823,8 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 		// If we do not yet have a VBO for instancing, build one now.
 		if (inst_vbo_ring[session->inst_ring] == 0)
 			glGenBuffers(1,&inst_vbo_ring[session->inst_ring]);
-			
-			
+
+
 		// Map our instance buffer so we can write instancing data.
 		glBindBuffer(GL_ARRAY_BUFFER, inst_vbo_ring[session->inst_ring]);
 		glBufferData(GL_ARRAY_BUFFER,INST_MAX_COUNT * sizeof(GLfloat)*INST_STRIDE, NULL, GL_DYNAMIC_DRAW);
@@ -846,21 +846,21 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 				cur_segment->idx_vbo = dl->idx_vbo;
 				#endif
 				cur_segment->dl = &dl->texes[0];
-				cur_segment->inst_base = NULL; 
+				cur_segment->inst_base = NULL;
 				cur_segment->inst_base += (inst_data - inst_base);
 				cur_segment->inst_count = dl->instance_count;
-				
+
 				#if WANT_STATS
 					session->stats.num_btch_ins++;
 					session->stats.num_inst_ins += (dl->instance_count);
 					session->stats.num_vert_ins += (dl->instance_count * dl->vrt_count);
 					session->stats.num_work_ins += dl->vrt_count;
 				#endif
-			
+
 				// Now walk the instance list, copying the instances into the instance VBO one by one.
-			
+
 				for (inst = dl->instance_head; inst; inst = inst->next)
-				{			
+				{
 					copy_vec4(inst_data,inst->color);
 					copy_vec4(inst_data+4,inst->comp);
 					inst_data[8] = inst->transform[0];		// Note: copy on transpose to get matrix into right form!
@@ -893,7 +893,7 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 					session->stats.num_vert_att += (dl->instance_count * dl->vrt_count);
 					session->stats.num_work_att += dl->vrt_count;
 				#endif
-			
+
 				// Immediate mode instancing - we draw now!  So bind up the mesh of this DL.
 				glBindBuffer(GL_ARRAY_BUFFER,dl->geo_vbo);
 				#if WANT_SMOOTH
@@ -907,16 +907,16 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 				// Now walk the instance list...push instance data into attributes in immediate mode and draw.
 				for (inst = dl->instance_head; inst; inst = inst->next)
 				{
-				
+
 					int i;
 					for (i = 0; i < 4; ++i)
 						glVertexAttrib4f(attr_transform_x+i,inst->transform[i],inst->transform[4+i],inst->transform[8+i],inst->transform[12+i]);
 					glVertexAttrib4fv(attr_color_current, inst->color);
 					glVertexAttrib4fv(attr_color_complement, inst->comp);
 					glVertexAttrib4fv(attr_mark, inst->mark);
-			
+
 					struct LDrawDLPerTex * tptr = dl->texes;
-					
+
 					#if WANT_SMOOTH
 					if (tptr->line_count)
 						glDrawElements(GL_LINES,tptr->line_count,GL_UNSIGNED_INT,idx_null+tptr->line_off);
@@ -931,11 +931,11 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 						glDrawArrays(GL_TRIANGLES,tptr->tri_off,tptr->tri_count);
 					if (tptr->quad_count)
 						glDrawArrays(GL_QUADS,tptr->quad_off,tptr->quad_count);
-					#endif					
+					#endif
 				}
 			}
-			
-			dl->instance_head = dl->instance_tail = NULL;			
+
+			dl->instance_head = dl->instance_tail = NULL;
 			dl->instance_count = 0;
 			// Bug fix: bump the list head FIRST (pop front) before we blow things up, lest we use freed memory.
 			session->dl_head = dl->next_dl;
@@ -948,7 +948,7 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 				dl->next_dl = NULL;
 			}
 		}
-		
+
 		// Hardware instancing: unmap our hardware instance buffer and if we got data,
 		// set up the GPU for hardware instancing.
 
@@ -999,8 +999,8 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 				glVertexAttribPointer(attr_transform_z, 4, GL_FLOAT, GL_FALSE, INST_STRIDE * sizeof(GLfloat), p+16);
 				glVertexAttribPointer(attr_transform_w, 4, GL_FLOAT, GL_FALSE, INST_STRIDE * sizeof(GLfloat), p+20);
 				glVertexAttribPointer(attr_mark, 4, GL_FLOAT, GL_FALSE, INST_STRIDE * sizeof(GLfloat), p+24);
-				
-				#if WANT_SMOOTH	
+
+				#if WANT_SMOOTH
 				if (s->dl->line_count)
 					glDrawElementsInstancedARB(GL_LINES,s->dl->line_count,GL_UNSIGNED_INT,idx_null+s->dl->line_off, s->inst_count);
 				if (s->dl->tri_count)
@@ -1043,13 +1043,13 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 	{
 		// If we have any sorting to do, allocate an array of the size of all sorted geometry for sorting purposes.
 		struct LDrawDLSortedInstanceLink * arr = (struct LDrawDLSortedInstanceLink *) LDrawPoolAllocate(session->alloc,sizeof(struct LDrawDLSortedInstanceLink) * session->sort_count);
-		struct LDrawDLSortedInstanceLink * p = arr;		
-		
+		struct LDrawDLSortedInstanceLink * p = arr;
+
 		// Copy each sorted instance into our array.  "Eval" is the measurement of distance - calculate eye-space Z and use that.
 		for (l = session->sorted_head; l; l = l->next)
 		{
-			float v[4] = { 
-				l->transform[12], 
+			float v[4] = {
+				l->transform[12],
 				l->transform[13],
 				l->transform[14], 1.0f };
 			memcpy(p,l,sizeof(struct LDrawDLSortedInstanceLink));
@@ -1058,10 +1058,10 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 			p->eval = v_eye[2];
 			++p;
 		}
-		
+
 		// Now: sort our array ascending to get far to near in eye space.
 		qsort(arr,session->sort_count,sizeof(struct LDrawDLSortedInstanceLink),compare_sorted_link);
-		
+
 		// NOW we can walk our sorted array and draw each brick, 1x1.
 		int lc;
 		for (lc = 0; lc < session->sort_count; ++lc)
@@ -1167,18 +1167,18 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 		printf("Sorted drawing: %d batches, %d vertices.\n",session->stats.num_btch_srt, session->stats.num_vert_srt);
 		printf("Attribute instancing: %d batches, %d instances, %d (%d) vertices.\n", session->stats.num_btch_att, session->stats.num_inst_att, session->stats.num_work_att, session->stats.num_vert_att);
 		printf("Hardware instancing: %d batches, %d instances, %d (%d) vertices.\n", session->stats.num_btch_ins, session->stats.num_inst_ins, session->stats.num_work_ins, session->stats.num_vert_ins);
-		printf("Working set estimate (MB): %zd\n", 
-					(session->stats.num_vert_srt + 
-					 session->stats.num_vert_imm + 
+		printf("Working set estimate (MB): %zd\n",
+					(session->stats.num_vert_srt +
+					 session->stats.num_vert_imm +
 					 session->stats.num_work_ins +
 					 session->stats.num_work_att) * VERT_STRIDE * sizeof(GLfloat) / (1024 * 1024));
 	#endif
-	
-	// Finally done - all allocations for session (including our own obj) come from a BDP, so cleanup is quick.  
+
+	// Finally done - all allocations for session (including our own obj) come from a BDP, so cleanup is quick.
 	// Instance VBO remains to be reused.
 	// DLs themselves live on beyond session.
 	LDrawPoolDestroy(session->alloc);
-	
+
 } // end LDrawDLSessionDrawAndDestroy
 
 
@@ -1189,8 +1189,8 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 // Notes:	This routine takes all of the current 'state' and draws or records
 //			an instance.
 //
-//			Pass draw_now as true to FORCE immediate drawing and disable all of 
-//			the instancing/sorting stuff.  This is needed if there is extra GL 
+//			Pass draw_now as true to FORCE immediate drawing and disable all of
+//			the instancing/sorting stuff.  This is needed if there is extra GL
 //			state like polygon offset that must be used now that isn't recorded
 //			by this API.
 //
@@ -1206,7 +1206,7 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 void LDrawDLDraw(
 									LDrawRenderEncoder				renderEncoder,
 									struct LDrawDLSession *			session,
-									struct LDrawDL *				dl, 
+									struct LDrawDL *				dl,
 									struct LDrawTextureSpec *		spec,
 									const float 					cur_color[4],
 									const float 					cmp_color[4],
@@ -1230,7 +1230,7 @@ void LDrawDLDraw(
 		// Sort case.  We want sort if:
 		// 1. There is alpha baked into our meshes permanently or
 		// 2. Our mesh uses meta colors and the current meta colors have alpha.
-	
+
 		int meta_alpha = LDrawRenderColorIsTranslucent(cur_color[3]) || LDrawRenderColorIsTranslucent(cmp_color[3]);
 		int want_sort = (dl->flags & dl_has_alpha) || ((dl->flags & dl_has_meta) && meta_alpha);
 		if (want_sort)
@@ -1245,7 +1245,7 @@ void LDrawDLDraw(
 		if ((spec == NULL || spec->tex_obj == 0) && (dl->flags & dl_has_tex) == 0)
 		{
 			// assert(dl->next_dl == NULL || session->dl_head != NULL);
-			
+
 			// This is the first deferred instance for this DL - link this DL into our session so that we can find it later.
 			if (dl->instance_head == NULL)
 			{
@@ -1259,7 +1259,7 @@ void LDrawDLDraw(
 				if (dl->instance_head == NULL)
 				{
 					dl->instance_head = inst;
-					dl->instance_tail = inst;				
+					dl->instance_tail = inst;
 				}
 				else
 				{
@@ -1277,25 +1277,25 @@ void LDrawDLDraw(
 			return;
 		}
 	}
-	
+
 	// IMMEDIATE MODE DRAW CASE!  If we get here, we are going to draw this DL right now at this
 	// position.
 	#if WANT_STATS
 		session->stats.num_btch_imm++;
 		session->stats.num_vert_imm += dl->vrt_count;
 	#endif
-	
+
 	// Push current transform & color into attribute state.
 	int i;
 	for (i = 0; i < 4; ++i)
 		glVertexAttrib4f(attr_transform_x+i,transform[i],transform[4+i],transform[8+i],transform[12+i]);
-		
+
 	glVertexAttrib4fv(attr_color_current, cur_color);
 	glVertexAttrib4fv(attr_color_complement, cmp_color);
 	glVertexAttrib4fv(attr_mark, mark);
-	
+
 	assert(dl->tex_count > 0);
-	
+
 	// Bind our DL VBO and set up ptrs.
 	glBindBuffer(GL_ARRAY_BUFFER,dl->geo_vbo);
 	#if WANT_SMOOTH
@@ -1305,9 +1305,9 @@ void LDrawDLDraw(
 	glVertexAttribPointer(attr_position, 3, GL_FLOAT, GL_FALSE, VERT_STRIDE * sizeof(GLfloat), p);
 	glVertexAttribPointer(attr_normal, 3, GL_FLOAT, GL_FALSE, VERT_STRIDE * sizeof(GLfloat), p+3);
 	glVertexAttribPointer(attr_color, 4, GL_FLOAT, GL_FALSE, VERT_STRIDE * sizeof(GLfloat), p+6);
-	
+
 	struct LDrawDLPerTex * tptr = dl->texes;
-	
+
 	if (dl->tex_count == 1 && tptr->spec.tex_obj == 0 && (spec == NULL || spec->tex_obj == 0))
 	{
 		// Special case: one untextured mesh - just draw.
@@ -1325,11 +1325,11 @@ void LDrawDLDraw(
 			glDrawArrays(GL_TRIANGLES,tptr->tri_off,tptr->tri_count);
 		if (tptr->quad_count)
 			glDrawArrays(GL_QUADS,tptr->quad_off,tptr->quad_count);
-		#endif		
+		#endif
 	}
 	else
 	{
-		// Textured case - for each texture set up the DL texture (or current 
+		// Textured case - for each texture set up the DL texture (or current
 		// texture if none), then draw.
 		int t;
 		for (t = 0; t < dl->tex_count; ++t, ++tptr)
@@ -1338,10 +1338,10 @@ void LDrawDLDraw(
 			{
 				setup_tex_spec(&tptr->spec);
 			}
-			else 
+			else
 				setup_tex_spec(spec);
 
-			#if WANT_SMOOTH			
+			#if WANT_SMOOTH
 			if (tptr->line_count)
 				glDrawElements(GL_LINES,tptr->line_count,GL_UNSIGNED_INT,idx_null+tptr->line_off);
 			if (tptr->tri_count)
@@ -1355,12 +1355,12 @@ void LDrawDLDraw(
 				glDrawArrays(GL_TRIANGLES,tptr->tri_off,tptr->tri_count);
 			if (tptr->quad_count)
 				glDrawArrays(GL_QUADS,tptr->quad_off,tptr->quad_count);
-			#endif		
+			#endif
 		}
 
 		setup_tex_spec(spec);
 	}
-	
+
 } // end LDrawDLDraw
 
 
@@ -1383,7 +1383,7 @@ void LDrawDLHighlight(struct LDrawDLSession *	session,
 //
 // Purpose: free a display list - release GL and system memory.
 //
-//================================================================================	
+//================================================================================
 void LDrawDLDestroy(struct LDrawDL * dl)
 {
 	if (dl->instance_head != NULL)
@@ -1391,14 +1391,14 @@ void LDrawDLDestroy(struct LDrawDL * dl)
 		// Special case: if our DL is destroyed WHILE a session is using it for
 		// deferred drawing, we do NOT destroy it - we mark it for destruction
 		// later and the session nukes it.  This is needed for the case where
-		// client code creates a DL, draws it, and immediately destroys it, as 
+		// client code creates a DL, draws it, and immediately destroys it, as
 		// a silly way to get 'immediate' drawing.  In this case, the session
 		// may have intentionally deferred the DL.
 		dl->flags |= dl_needs_destroy;
 		return;
 	}
 	// Make sure that no instances from a session are queued to this list; if we
-	// are in Q and run now, we'll cause seg faults later.  This assert hits 
+	// are in Q and run now, we'll cause seg faults later.  This assert hits
 	// when: (1) we build a temp DL and don't mark it as temp or (2) we for some
 	// reason inval a DL mid-draw, which is usually a sign of coding error.
 	assert(dl->instance_head == NULL);

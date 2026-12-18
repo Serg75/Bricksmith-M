@@ -44,7 +44,7 @@
 // performance we don't want small bricks to get lost...if we do, the exact
 // window size is going to change the rendering load, making it difficult to
 // get good metrics on laptops with small screens.
-// (If we zoom in to avoid culling by size, the large model will be offscreen 
+// (If we zoom in to avoid culling by size, the large model will be offscreen
 // and the off-screen bricks are culled!
 
 #define NO_CULL_SMALL_BRICKS 1
@@ -246,18 +246,18 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 + (id) model
 {
 	LDrawModel *newModel = [[[self class] alloc] init];
-	
+
 	//Then fill it up with useful initial attributes
 	[newModel setModelDescription:[LDrawLocalization stringForKey:@"UntitledModel"]];
 	[newModel setFileName:@""];
-	
+
 	[newModel setAuthor:[LDrawUtilities defaultAuthor]];
-	
+
 	//Need to create a blank step.
 	[newModel addStep];
 
 	return newModel;
-	
+
 }//end model
 
 
@@ -269,37 +269,37 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 - (id) init
 {
 	self = [super init];
-	
+
 	self->colorLibrary  = [[LDrawColorLibrary alloc] init];
 	self->cachedBounds = InvalidBox;
 	[self setModelDescription:@""];
 	[self setFileName:@""];
 	[self setAuthor:@""];
-	
+
 	[self setStepDisplay:NO];
-	
+
 	return self;
-	
+
 }//end init
 
 
 //========== initWithLines:inRange:parentGroup: ================================
 //
 // Purpose:		Creates a new model file based on the lines from a file.
-//				These lines of strings should only describe one model, not 
+//				These lines of strings should only describe one model, not
 //				multiple ones.
 //
-//				This method divides the model into steps. A step may be ended 
-//				by: 
+//				This method divides the model into steps. A step may be ended
+//				by:
 //					* a 0 STEP line
 //					* a 0 ROTSTEP line
 //					* the end of the file
 //
-//				A STEP or ROTSTEP command is part of the step they end, so they 
-//				are the last line IN the step. 
+//				A STEP or ROTSTEP command is part of the step they end, so they
+//				are the last line IN the step.
 //
-//				The final step marker is optional. Thus a file that has no step 
-//				markers still has one step. 
+//				The final step marker is optional. Thus a file that has no step
+//				markers still has one step.
 //
 //==============================================================================
 - (id) initWithLines:(NSArray *)lines
@@ -311,7 +311,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	NSUInteger			maxLineIndex		= 0;
 	NSUInteger			insertIndex			= 0;
 	__strong LDrawStep	**substeps			= NULL;
-	
+
 	//Start with a nice blank model.
 	self = [super initWithLines:lines inRange:range parentGroup:parentGroup];
 	self->cachedBounds = InvalidBox;
@@ -319,14 +319,14 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	// Creation a C array of retained pointers under ARC
 	// (see Transitioning to ARC Release Notes for details)
 	substeps = (__strong LDrawStep **)calloc(range.length, sizeof(LDrawStep *));
-	
-	//Try and get the header out of the file. If it's there, the lines returned 
+
+	//Try and get the header out of the file. If it's there, the lines returned
 	// will not contain it.
 	contentStartIndex   = [self parseHeaderFromLines:lines beginningAtIndex:range.location];
 	maxLineIndex        = NSMaxRange(range) - 1;
 
-	// Parse out steps. Each time we run into a new 0 STEP command, we finish 
-	// the current step. 
+	// Parse out steps. Each time we run into a new 0 STEP command, we finish
+	// the current step.
 	do
 	{
 		stepRange   = [LDrawStep rangeOfDirectiveBeginningAtIndex:contentStartIndex inLines:lines maxIndex:maxLineIndex];
@@ -335,38 +335,38 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		++insertIndex;
 
 		contentStartIndex = NSMaxRange(stepRange);
-		
+
 	}
 	while(contentStartIndex < NSMaxRange(range));
-		
+
 	NSUInteger      counter				= 0;
 	for(counter = 0; counter < insertIndex; counter++)
 	{
 		LDrawStep * step = substeps[counter];
-		
+
 		[self addStep:step];
-		
+
 		// Tell ARC to release the object
 		substeps[counter] = nil;
 	}
 
 	free(substeps);
-		
-	// Degenerate case: utterly empty file. Create one empty step, because it is 
-	// illegal to have a 0-step model here. 
+
+	// Degenerate case: utterly empty file. Create one empty step, because it is
+	// illegal to have a 0-step model here.
 	if([[self steps] count] == 0)
 	{
 		[self addStep];
 	}
 	return self;
-	
+
 }//end initWithLines:inRange:
 
 
 //========== initWithCoder: ====================================================
 //
 // Purpose:		Reads a representation of this object from the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
@@ -374,32 +374,32 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 {
 	self = [super initWithCoder:decoder];
 	self->cachedBounds = InvalidBox;
-	[self invalCache:CacheFlagBounds];	
-	
+	[self invalCache:CacheFlagBounds];
+
 	modelDescription	= [decoder decodeObjectForKey:@"modelDescription"];
 	fileName			= [decoder decodeObjectForKey:@"fileName"];
 	author				= [decoder decodeObjectForKey:@"author"];
-	
+
 	return self;
-	
+
 }//end initWithCoder:
 
 
 //========== encodeWithCoder: ==================================================
 //
 // Purpose:		Writes a representation of this object to the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (void)encodeWithCoder:(NSCoder *)encoder
 {
 	[super encodeWithCoder:encoder];
-	
+
 	[encoder encodeObject:modelDescription	forKey:@"modelDescription"];
 	[encoder encodeObject:fileName			forKey:@"fileName"];
 	[encoder encodeObject:author			forKey:@"author"];
-	
+
 }//end encodeWithCoder:
 
 
@@ -412,18 +412,18 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 {
 	LDrawModel *copied = (LDrawModel *)[super copyWithZone:zone];
 	copied->cachedBounds = cachedBounds;
-	
+
 	[copied setModelDescription:[self modelDescription]];
 	[copied setFileName:[self fileName]];
 	[copied setAuthor:[self author]];
-	
+
 	[copied setStepDisplay:[self stepDisplay]];
 	[copied setMaximumStepIndexForStepDisplay:[self maximumStepIndexForStepDisplay]];
-	
+
 	//I don't think we care about the cached bounds.
-	
+
 	return copied;
-	
+
 }//end copyWithZone:
 
 
@@ -433,17 +433,17 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 //========== drawSelf: ===========================================================
 //
-// Purpose:		Draw this directive and its subdirectives by calling APIs on 
+// Purpose:		Draw this directive and its subdirectives by calling APIs on
 //				the passed in renderer, then calling drawSelf on children.
 //
-// Notes:		The LDrawModel serves as the display-list holder for all 
+// Notes:		The LDrawModel serves as the display-list holder for all
 //				primitives directly "underneath" it.  Thus when we hit drawSelf
 //				We revalidate our DL and then just draw it.
 //
 //				"Our" DL is a DL containing only the mesh primtiives DIRECTLY
-//				underneath us.  Triangles that are part of a model that is 
+//				underneath us.  Triangles that are part of a model that is
 //				referenced by a PART underneath us are not collected - that is,
-//				collection is not recursive.  We count on the library being 
+//				collection is not recursive.  We count on the library being
 //				flattened to ensure one VBO per library part.
 //
 //================================================================================
@@ -457,19 +457,19 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	// First: cull check!  In my last perf look, draw time was bottlenecked
 	// on the GPU not eating data fast enough, _not_ on CPU.  So burning a
 	// tiny bit of CPU time per part to cull draw calls is a win!
-	
+
 	#if !NO_CULL_SMALL_BRICKS
-	
+
 	Box3	my_bounds = [self boundingBox3];
-	
+
 	float	minxyz[3] = { my_bounds.min.x, my_bounds.min.y, my_bounds.min.z };
 	float	maxxyz[3] = { my_bounds.max.x, my_bounds.max.y, my_bounds.max.z };
-	
+
 	int cull_result = [renderer checkCull:minxyz to:maxxyz];
 
 	if(cull_result == cull_skip)
 		return;
-		
+
 	if(cull_result == cull_box)
 	{
 		[renderer drawBoxFrom:minxyz to:maxxyz];
@@ -491,7 +491,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		}
 	} else
 		[self revalCache:DisplayList];
-		
+
 	// Now: if we do not have a DL (no DL or we threw it out because it
 	// was invalid) build one now: get a collector and call "collect" on
 	// ourselves, which will walk our tree picking up primitives.
@@ -501,21 +501,21 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		[self collectSelf:collector];
 		[renderer endDL:&dl cleanupFunc:&dl_dtor];
 	}
-	
+
 	// Finally: if we have a DL (cached or brand new, draw it!!)
 	if(dl)
-		[renderer drawDL:dl];	
+		[renderer drawDL:dl];
 
 	if (!isOptimized)
 	{
 		// Slow stuff part 1, skipped on library parts for speed.
-		
+
 		// First: recurse the 'drawSelf message.  This is needed for:
 		// - Parts, which draw, not collect and
 		// - Drag handles for selected primitives.
 		// Library parts are guaranteed to be only steps of primitives,
 		// so there is no need for this.
-		
+
 		NSArray     *steps              = [self subdirectives];
 		NSUInteger  maxIndex            = [self maxStepIndexToOutput];
 		LDrawStep   *currentDirective   = nil;
@@ -549,15 +549,15 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 			[currentDirective drawSelf:renderer];
 		}
 
-		// And: if we are currently dragging directives, those 
+		// And: if we are currently dragging directives, those
 		// directives were skipped in the cases above.  So we
 		// do something a little scary.  We build a temporary
 		// DL for those directives, draw the DL and nuke them.
 		// We ALSO pass drawSelf message.
 		//
-		// This isn't terrible unless we are dragging a huge 
+		// This isn't terrible unless we are dragging a huge
 		// number of raw primitives.
-		
+
 		if(self->draggingDirectives != nil)
 		{
 			LDrawMeshHandle			drag_dl = NULL;
@@ -572,11 +572,11 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 				[renderer drawDL:drag_dl];
 				drag_dl_dtor(drag_dl);
 			}
-			
+
 			[self->draggingDirectives drawSelf:renderer];
 		}
-		
-	}	
+
+	}
 }//drawSelf:
 
 
@@ -584,13 +584,13 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 //
 // Purpose:		Collect self is called on each directive by its parents to
 //				accumulate _mesh_ data into a display list for later drawing.
-//				The collector protocol passed in is some object capable of 
+//				The collector protocol passed in is some object capable of
 //				remembering the collectable data.
 //
 //				Models simply recurse to their steps.
 //
 // Notes:		We do NOT revalidate our display list, because we do not expect
-//				to hit this case from a 'parent'.  Rather, we expect a part to 
+//				to hit this case from a 'parent'.  Rather, we expect a part to
 //				call "draw" on us (a model) and then we bulid our OWN DL.
 //
 //				See drawSelf: implementation above for cached DL handling!
@@ -604,7 +604,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	NSUInteger  maxIndex            = [self maxStepIndexToOutput];
 	LDrawStep   *currentDirective   = nil;
 	NSUInteger  counter             = 0;
-	
+
 	// Draw all the steps in the model
 	for(counter = 0; counter <= maxIndex; counter++)
 	{
@@ -628,14 +628,14 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	NSUInteger  maxIndex            = [self maxStepIndexToOutput];
 	LDrawStep   *currentDirective   = nil;
 	NSUInteger  counter             = 0;
-	
+
 	// Draw all the steps in the model
 	for(counter = 0; counter <= maxIndex; counter++)
 	{
 		currentDirective = [steps objectAtIndex:counter];
 		[currentDirective debugDrawBoundingBox];
 	}
-	
+
 	[super debugDrawBoundingBox];
 }//end debugDrawBoundingBox
 
@@ -658,7 +658,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	NSUInteger  maxIndex            = [self maxStepIndexToOutput];
 	LDrawStep   *currentDirective   = nil;
 	NSUInteger  counter             = 0;
-	
+
 	// Draw all the steps in the model
 	for(counter = 0; counter <= maxIndex; counter++)
 	{
@@ -674,9 +674,9 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 //
 //==============================================================================
 - (BOOL)    boxTest:(Box2)bounds
-		  transform:(Matrix4)transform 
-		 boundsOnly:(BOOL)boundsOnly 
-	   creditObject:(id)creditObject 
+		  transform:(Matrix4)transform
+		 boundsOnly:(BOOL)boundsOnly
+	   creditObject:(id)creditObject
 	           hits:(NSMutableSet *)hits
 {
 	[self updateGroupSuppressionIfNeeded];
@@ -708,16 +708,16 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 //========== depthTest:inBox:transform:creditObject:bestObject:bestDepth:=======
 //
-// Purpose:		depthTest finds the closest primitive (in screen space) 
+// Purpose:		depthTest finds the closest primitive (in screen space)
 //				overlapping a given point, as well as its device coordinate
 //				depth.
 //
 //==============================================================================
-- (void)	depthTest:(Point2) pt 
-				inBox:(Box2)bounds 
-			transform:(Matrix4)transform 
-		 creditObject:(id)creditObject 
-		   bestObject:(id *)bestObject 
+- (void)	depthTest:(Point2) pt
+				inBox:(Box2)bounds
+			transform:(Matrix4)transform
+		 creditObject:(id)creditObject
+		   bestObject:(id *)bestObject
 			bestDepth:(float *)bestDepth
 {
 	[self updateGroupSuppressionIfNeeded];
@@ -747,7 +747,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 //==============================================================================
 - (NSString *) write
 {
-	NSString        *CRLF           = [NSString CRLF]; //we need a DOS line-end marker, because 
+	NSString        *CRLF           = [NSString CRLF]; //we need a DOS line-end marker, because
 														//LDraw is predominantly DOS-based.
 	NSMutableString *written        = [NSMutableString string];
 	NSArray         *steps          = [self subdirectives];
@@ -755,30 +755,30 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	LDrawStep       *currentStep    = nil;
 	NSString        *stepOutput     = nil;
 	NSUInteger      counter         = 0;
-	
+
 	//Write out the file header in all of its irritating glory.
 	[written appendFormat:@"0 %@%@", [self modelDescription], CRLF];
 	[written appendFormat:@"0 %@ %@%@", LDRAW_HEADER_NAME, [self fileName], CRLF];
-	[written appendFormat:@"0 %@ %@%@", LDRAW_HEADER_AUTHOR, [self author], CRLF];		
-	
+	[written appendFormat:@"0 %@ %@%@", LDRAW_HEADER_AUTHOR, [self author], CRLF];
+
 	//Write out all the steps in the file.
 	for(counter = 0; counter < numberSteps; counter++)
 	{
 		currentStep = [steps objectAtIndex:counter];
-		
-		// Omit the 0 STEP command for 1-step models, which probably aren't 
-		// being built with steps in mind anyway. 
+
+		// Omit the 0 STEP command for 1-step models, which probably aren't
+		// being built with steps in mind anyway.
 		if(numberSteps == 1)
 			stepOutput = [currentStep writeWithStepCommand:NO];
 		else
 			stepOutput = [currentStep write];
-		
+
 		[written appendFormat:@"%@%@", stepOutput, CRLF];
 	}
-	
+
 	//Now remove that last CRLF.
 	[written deleteCharactersInRange:NSMakeRange([written length] - [CRLF length], [CRLF length])];
-	
+
 	return written;
 
 }//end write
@@ -790,27 +790,27 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 //========== browsingDescription ===============================================
 //
-// Purpose:		Returns a representation of the directive as a short string 
+// Purpose:		Returns a representation of the directive as a short string
 //				which can be presented to the user.
 //
 //==============================================================================
 - (NSString *) browsingDescription
 {
 	return [self modelDescription];
-	
+
 }//end browsingDescription
 
 
 //========== iconName ==========================================================
 //
-// Purpose:		Returns the name of image file used to display this kind of 
+// Purpose:		Returns the name of image file used to display this kind of
 //				object, or nil if there is no icon.
 //
 //==============================================================================
 - (NSString *) iconName
 {
 	return @"Document";
-	
+
 }//end iconName
 
 
@@ -820,10 +820,10 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 //========== boundingBox3 ======================================================
 //
-// Purpose:		Returns the minimum and maximum points of the box which 
+// Purpose:		Returns the minimum and maximum points of the box which
 //				perfectly contains this object.
 //
-//				We optimize this calculation on models whose dimensions are 
+//				We optimize this calculation on models whose dimensions are
 //				known to be constant--parts from the library, for instance.
 //
 //==============================================================================
@@ -839,7 +839,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	if([self revalCache:CacheFlagBounds] == CacheFlagBounds)
 	{
 		cachedBounds = InvalidBox;
-		
+
 		NSArray     *steps              = [self subdirectives];
 		NSUInteger  maxIndex            = [self maxStepIndexToOutput];
 		LDrawStep   *currentDirective   = nil;
@@ -859,9 +859,9 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		draggingBounds	= [LDrawUtilities boundingBox3ForDirectives:[self->draggingDirectives subdirectives]];
 		totalBounds		= V3UnionBox(draggingBounds, totalBounds);
 	}
-	
+
 	return totalBounds;
-		
+
 }//end boundingBox3
 
 
@@ -945,13 +945,13 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 //========== category ==========================================================
 //
-// Purpose:		Returns the category to which this model belongs. This is 
-//				determined from the description field, which is the first line 
+// Purpose:		Returns the category to which this model belongs. This is
+//				determined from the description field, which is the first line
 //				of the file for non-MPD documents. For instance:
 //
 //				0 Brick  2 x  4
 //
-//				This part would be in the category "Brick", and has the 
+//				This part would be in the category "Brick", and has the
 //				description "Brick  2 x  4".
 //
 //==============================================================================
@@ -959,54 +959,54 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 {
 	NSString	*category	= nil;
 	NSRange		 firstSpace;	//range of the category string in the first line.
-	
+
 	//The category name is the first word in the description.
 	firstSpace = [(self->modelDescription) rangeOfString:@" "];
 	if(firstSpace.location != NSNotFound)
 		category = [modelDescription substringToIndex:firstSpace.location];
 	else
 		category = [NSString stringWithString:modelDescription];
-	
+
 	//Clean category name of any weird notational marks
 	if([category hasPrefix:@"_"] || [category hasPrefix:@"~"])
 		category = [category substringFromIndex:1];
-		
+
 	return category;
-	
+
 }//end category
 
 
 //========== colorLibrary ======================================================
 //
-// Purpose:		Returns the color library object which accumulates the !COLOURS 
-//				defined locally within the model. 
+// Purpose:		Returns the color library object which accumulates the !COLOURS
+//				defined locally within the model.
 //
-// Notes:		According to the LDraw color spec, local colors having scoping: 
-//				they become active at the point of definition and fall out of 
-//				scope at the end of the model. As a convenience, 
-//				the color library will still contain all the local model colors 
-//				after a draw is complete--the library will not be purged just 
-//				for scoping's sake. It may be purged at the beginning of 
-//				drawing, however. 
+// Notes:		According to the LDraw color spec, local colors having scoping:
+//				they become active at the point of definition and fall out of
+//				scope at the end of the model. As a convenience,
+//				the color library will still contain all the local model colors
+//				after a draw is complete--the library will not be purged just
+//				for scoping's sake. It may be purged at the beginning of
+//				drawing, however.
 //
 //==============================================================================
 - (LDrawColorLibrary *) colorLibrary
 {
 	return self->colorLibrary;
-	
+
 }//end colorLibrary
 
 
 //========== draggingDirectives ================================================
 //
-// Purpose:		Returns the objects that are currently being displayed as part 
-//			    of drag-and-drop. 
+// Purpose:		Returns the objects that are currently being displayed as part
+//			    of drag-and-drop.
 //
 //==============================================================================
 - (NSArray *) draggingDirectives
 {
 	return [self->draggingDirectives subdirectives];
-	
+
 }//end draggingDirectives
 
 
@@ -1018,33 +1018,33 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 - (LDrawFile *) enclosingFile
 {
 	return (LDrawFile *)[self enclosingDirective];
-	
+
 }//end enclosingFile
 
 
 //========== modelDescription ==================================================
 //
-// Purpose:		Returns the model description, which is the first line of the 
+// Purpose:		Returns the model description, which is the first line of the
 //				model. (i.e., Brick 2 x 4)
 //
 //==============================================================================
 - (NSString *)modelDescription
 {
 	return modelDescription;
-	
+
 }//end modelDescription
 
 
 //========== fileName ==========================================================
 //
-// Purpose:		Returns the name the model is ostensibly saved under in the 
+// Purpose:		Returns the name the model is ostensibly saved under in the
 //				file system.
 //
 //==============================================================================
 - (NSString *)fileName
 {
 	return fileName;
-	
+
 }//end fileName
 
 
@@ -1056,42 +1056,42 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 - (NSString *)author
 {
 	return author;
-	
+
 }//end author
 
 
 //========== maximumStepIndexDisplayed =========================================
 //
-// Purpose:		Returns the index of the last step which will be drawn. The 
-//				value only has meaning if the model is in step-display mode. 
+// Purpose:		Returns the index of the last step which will be drawn. The
+//				value only has meaning if the model is in step-display mode.
 //
 //==============================================================================
 - (NSUInteger) maximumStepIndexForStepDisplay
 {
 	return self->currentStepDisplayed;
-	
+
 }//end maximumStepIndexDisplayed
 
 
 //========== rotationAngleForStepAtIndex: ======================================
 //
-// Purpose:		Returns the viewing angle which should be used when displaying 
-//				the given step in Step Display mode. 
+// Purpose:		Returns the viewing angle which should be used when displaying
+//				the given step in Step Display mode.
 //
-// Notes:		Rotations are NOT built up in a stack. One would think End 
-//				Rotation removes an item from the stack, but actually it 
-//				restores the default view. Each step rotation completely 
-//				replaces the previous rotation, although computing the new value 
-//				may require consulting the value about to be replaced. 
+// Notes:		Rotations are NOT built up in a stack. One would think End
+//				Rotation removes an item from the stack, but actually it
+//				restores the default view. Each step rotation completely
+//				replaces the previous rotation, although computing the new value
+//				may require consulting the value about to be replaced.
 //
-//				The actual rotation to use is whatever we get by calculating all 
-//				the rotations up to and including the specified step. 
+//				The actual rotation to use is whatever we get by calculating all
+//				the rotations up to and including the specified step.
 //
-//				Neither the step, the model, nor any other data-level class is 
-//				responsible for enforcing this angle when drawing. It is up to 
+//				Neither the step, the model, nor any other data-level class is
+//				responsible for enforcing this angle when drawing. It is up to
 //				the document to enforce or ignore the step rotation angle. The
-//				host document typically sets it only when in 
-//				Step Display mode, when the step being viewed is changed. 
+//				host document typically sets it only when in
+//				Step Display mode, when the step being viewed is changed.
 //
 //==============================================================================
 - (Tuple3) rotationAngleForStepAtIndex:(NSUInteger)stepNumber
@@ -1105,29 +1105,29 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	Tuple3              totalRotation       = ZeroPoint3;
 	Matrix4             rotationMatrix      = IdentityMatrix4;
 	NSUInteger          counter             = 0;
-	
-	// Start with the default 3D angle onto the stack. If no rotation is ever 
-	// specified, that is the one we use. 
+
+	// Start with the default 3D angle onto the stack. If no rotation is ever
+	// specified, that is the one we use.
 	newRotation		= [LDrawUtilities angleForViewOrientation:LDrawViewOrientation3D];
 	totalRotation	= newRotation;
-	
+
 	// Build the rotation stack
 	for(counter = 0; counter <= stepNumber && counter < [steps count]; counter++)
 	{
 		currentStep			= [steps objectAtIndex:counter];
 		rotationType		= [currentStep stepRotationType];
 		stepRotationAngle	= [currentStep rotationAngle];
-		
+
 		switch(rotationType)
 		{
 			case LDrawStepRotationNone:
-				// Nothing to do here. This means "use whatever was on the stack 
-				// last." 
+				// Nothing to do here. This means "use whatever was on the stack
+				// last."
 				newRotation = totalRotation;
 				break;
-		
+
 			case LDrawStepRotationRelative:
-				
+
 				// Start with the default 3D rotation
 				previousRotation	= [LDrawUtilities angleForViewOrientation:LDrawViewOrientation3D];
 
@@ -1135,50 +1135,50 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 				rotationMatrix	= Matrix4Rotate(IdentityMatrix4, stepRotationAngle);
 				rotationMatrix	= Matrix4Rotate(rotationMatrix,  previousRotation);
 				newRotation		= Matrix4DecomposeXZYRotation(rotationMatrix);
-				
+
 				// convert from radians to degrees
 				newRotation.x	= degrees(newRotation.x);
 				newRotation.y	= degrees(newRotation.y);
 				newRotation.z	= degrees(newRotation.z);
 				break;
-				
+
 			case LDrawStepRotationAbsolute:
-				
+
 				// Use the step's angle directly
 				newRotation		= stepRotationAngle;
 				break;
-				
+
 			case LDrawStepRotationAdditive:
-				
+
 				// Peek at the previous rotation on the stack
 				previousRotation = totalRotation;
-				
+
 				// Add the new value to it.
 				rotationMatrix	= Matrix4Rotate(IdentityMatrix4, stepRotationAngle);
 				rotationMatrix	= Matrix4Rotate(rotationMatrix,  previousRotation);
 				newRotation		= Matrix4DecomposeXZYRotation(rotationMatrix);
-				
+
 				// convert from radians to degrees
 				newRotation.x	= degrees(newRotation.x);
 				newRotation.y	= degrees(newRotation.y);
 				newRotation.z	= degrees(newRotation.z);
 				break;
-				
+
 			case LDrawStepRotationEnd:
-			
-				// This means end all rotations and restore the default angle. 
-				// It's not a stack. Bizarre. 
+
+				// This means end all rotations and restore the default angle.
+				// It's not a stack. Bizarre.
 				newRotation		= [LDrawUtilities angleForViewOrientation:LDrawViewOrientation3D];
 				break;
 		}
-		
+
 		// Replace the cumulative rotation with the newly-computed one
 		totalRotation	= newRotation;
 	}
-	
-	// Return the final calculated angle. This is the absolute rotation to which 
-	// we are to set the view. 
-	
+
+	// Return the final calculated angle. This is the absolute rotation to which
+	// we are to set the view.
+
 	return totalRotation;
 
 }//end rotationAngleForStepAtIndex:
@@ -1194,14 +1194,14 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 //========== stepDisplay =======================================================
 //
-// Purpose:		Returns YES if the receiver only displays the steps through 
+// Purpose:		Returns YES if the receiver only displays the steps through
 //				the index of the currentStepDisplayed instance variable.
 //
 //==============================================================================
 - (BOOL) stepDisplay
 {
 	return self->stepDisplayActive;
-	
+
 }//end stepDisplay
 
 
@@ -1213,13 +1213,13 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 - (NSArray *) steps
 {
 	return [self subdirectives];
-	
+
 }//end steps
 
 
 //========== visibleStep =======================================================
 //
-// Purpose:		Returns the last step which would be drawn if this model were 
+// Purpose:		Returns the last step which would be drawn if this model were
 //				drawn right now.
 //
 //==============================================================================
@@ -1227,14 +1227,14 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 {
 	NSArray		*steps		= [self steps];
 	LDrawStep	*lastStep	= nil;
-	
+
 	if([self stepDisplay] == YES)
 		lastStep = [steps objectAtIndex:[self maxStepIndexToOutput]];
 	else
 		lastStep = [steps lastObject];
-	
+
 	return lastStep;
-	
+
 }//end visibleStep
 
 
@@ -1242,8 +1242,8 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 //========== setDraggingDirectives: ============================================
 //
-// Purpose:		Sets the parts which are being manipulated in the model via 
-//			    drag-and-drop. 
+// Purpose:		Sets the parts which are being manipulated in the model via
+//			    drag-and-drop.
 //
 //==============================================================================
 - (void) setDraggingDirectives:(NSArray *)directives
@@ -1251,16 +1251,16 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	LDrawStep       *dragStep           = nil;
 	LDrawDirective  *currentDirective   = nil;
 	NSUInteger      counter             = 0;
-	
-	// Remove primitives from the previous dragging directives from the 
-	// optimized vertexes 
+
+	// Remove primitives from the previous dragging directives from the
+	// optimized vertexes
 	if(self->draggingDirectives)
 	{
 		NSMutableArray  *lines              = [NSMutableArray array];
 		NSMutableArray  *conditionalLines   = [NSMutableArray array];
 		NSMutableArray  *triangles          = [NSMutableArray array];
 		NSMutableArray  *quadrilaterals     = [NSMutableArray array];
-		
+
 		[self->draggingDirectives flattenIntoLines:lines
 								  conditionalLines:conditionalLines
 										 triangles:triangles
@@ -1271,34 +1271,34 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 								   normalTransform:IdentityMatrix3
 										 recursive:NO];
 	}
-	
+
 	// When we get sent nil directives, nil out the drag step.
 	if(directives != nil)
 	{
 		dragStep	= [LDrawStep emptyStep];
-		
-		// The rule here is that all parts in a model must be enclosed in a 
+
+		// The rule here is that all parts in a model must be enclosed in a
 		// step. Resistance is futile.
 		for(counter = 0; counter < [directives count]; counter++)
 		{
 			currentDirective = [directives objectAtIndex:counter];
 			[dragStep addDirective:currentDirective];
 		}
-		
-		// Tell the element that it lives in us now. This is important for 
-		// submodel references being dragged; without it, they have no way of 
-		// resolving their part reference, and thus can't draw during their 
-		// drag. 
+
+		// Tell the element that it lives in us now. This is important for
+		// submodel references being dragged; without it, they have no way of
+		// resolving their part reference, and thus can't draw during their
+		// drag.
 		[dragStep setEnclosingDirective:self];
-		
-		
+
+
 		//---------- Optimize primitives ---------------------------------------
-		
+
 		NSMutableArray  *lines              = [NSMutableArray array];
 		NSMutableArray  *conditionalLines   = [NSMutableArray array];
 		NSMutableArray  *triangles          = [NSMutableArray array];
 		NSMutableArray  *quadrilaterals     = [NSMutableArray array];
-		
+
 		[dragStep flattenIntoLines:lines
 				  conditionalLines:conditionalLines
 						 triangles:triangles
@@ -1309,9 +1309,9 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 				   normalTransform:IdentityMatrix3
 						 recursive:NO];
 	}
-	
+
 	self->draggingDirectives = dragStep;
-	
+
 }//end setDraggingDirectives:
 
 
@@ -1323,22 +1323,22 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 - (void) setModelDescription:(NSString *)newDescription
 {
 	modelDescription = newDescription;
-	
+
 }//end setModelDescription:
 
 
 //========== setFileName: ======================================================
 //
-// Purpose:		Sets the name the model is ostensibly saved under in the 
-//				file system. This may take on a rather different meaning in 
-//				multi-part documents. It also has no real connection with the 
+// Purpose:		Sets the name the model is ostensibly saved under in the
+//				file system. This may take on a rather different meaning in
+//				multi-part documents. It also has no real connection with the
 //				actual filesystem name.
 //
 //==============================================================================
 - (void) setFileName:(NSString *)newName
 {
 	fileName = newName;
-	
+
 }//end setFileName:
 
 
@@ -1353,24 +1353,24 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
     // behavior in the inspector
     if (newAuthor == nil)
         newAuthor = @"";
-	
+
 	author = newAuthor;
-	
+
 }//end setAuthor:
 
 
 //========== setMaximumStepIndexForStepDisplay: ================================
 //
-// Purpose:		Sets the index of the last step drawn. If the model is not 
-//				currently in step-display mode, this call will NOT cause it to 
-//				enter step display. 
+// Purpose:		Sets the index of the last step drawn. If the model is not
+//				currently in step-display mode, this call will NOT cause it to
+//				enter step display.
 //
 //==============================================================================
 - (void) setMaximumStepIndexForStepDisplay:(NSUInteger)stepIndex
 {
 	//Need to check and make sure this step number is not overflowing the bounds.
 	NSInteger maximumIndex = [[self steps] count]-1;
-	
+
 	if(stepIndex > maximumIndex)
 		[NSException raise:NSRangeException format:@"index (%ld) beyond maximum step index %ld", (long)stepIndex, (long)maximumIndex];
 	else
@@ -1380,22 +1380,22 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		[self invalCache:CacheFlagBounds|DisplayList|GroupSuppression];
 		self->currentStepDisplayed = stepIndex;
 	}
-	
+
 }//end setMaximumStepIndexForStepDisplay:
 
 
 //========== setRotationCenter: ================================================
 //
-// Purpose:		Returns the point around which the model should be spun while 
-//				being viewed. 
+// Purpose:		Returns the point around which the model should be spun while
+//				being viewed.
 //
 //==============================================================================
 - (void) setRotationCenter:(Point3)newPoint
 {
 	Point3 oldPoint = self->rotationCenter;
-	
+
 	self->rotationCenter = newPoint;
-	
+
 	NSDictionary *info = @{ @"oldRotationCenter": [NSValue valueWithBytes:&oldPoint objCType:@encode(Point3)] };
 	[[NSNotificationCenter defaultCenter] postNotificationName:LDrawModelRotationCenterDidChangeNotification object:[self enclosingFile] userInfo:info];
 }
@@ -1403,7 +1403,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 //========== setStepDisplay ====================================================
 //
-// Purpose:		Sets whether the receiver only displays the steps through 
+// Purpose:		Sets whether the receiver only displays the steps through
 //				the index of the currentStepDisplayed instance variable.
 //
 //==============================================================================
@@ -1413,7 +1413,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	// in the model into scope; entering it narrows scope to the current step.
 	[self invalCache:CacheFlagBounds|DisplayList|GroupSuppression];
 	self->stepDisplayActive = flag;
-	
+
 }//end setStepDisplay:
 
 
@@ -1423,18 +1423,18 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 //========== addStep ===========================================================
 //
-// Purpose:		Creates a new blank step at the end of the model. Returns the 
+// Purpose:		Creates a new blank step at the end of the model. Returns the
 //				new step created.
 //
 //==============================================================================
 - (LDrawStep *) addStep
 {
 	LDrawStep *newStep = [LDrawStep emptyStep];
-	
+
 	[self addDirective:newStep]; //adds the step and tells it who it belongs to.
-	
+
 	return newStep;
-	
+
 }//end addStep
 
 
@@ -1446,7 +1446,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 - (void) addStep:(LDrawStep *)newStep
 {
 	[self addDirective:newStep];
-	
+
 }//end addStep:
 
 
@@ -1458,7 +1458,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 - (void) makeStepVisible:(LDrawStep *)step
 {
 	NSUInteger stepIndex = [self indexOfDirective:step];
-	
+
 	// If we're in step display, but below this step, make it visible.
 	if(		stepIndex != NSNotFound
 		&&	stepIndex > [self maxStepIndexToOutput])
@@ -1466,7 +1466,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		[self setMaximumStepIndexForStepDisplay:stepIndex];
 	}
 	// Otherwise, we see everything, so by definition this step is visible.
-	
+
 }//end makeStepVisible
 
 
@@ -1484,7 +1484,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	[self invalCache:CacheFlagBounds|DisplayList|GroupSuppression];
 	if(idx <= currentStepDisplayed && currentStepDisplayed > 0)
 		--currentStepDisplayed;
-	
+
 	[super removeDirectiveAtIndex:idx];
 }
 
@@ -1501,7 +1501,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 {
 	[self invalCache:CacheFlagBounds|DisplayList|GroupSuppression];
 	[super insertDirective:directive atIndex:index];
-}	
+}
 
 #pragma mark -
 #pragma mark UTILITIES
@@ -1520,7 +1520,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
     if ([directive isKindOfClass:[LDrawLSynthDirective class]]) {
         return NO;
     }
-    
+
     // explicitly disregard self-references if the dropped directive is a model "part"
     else if ([directive isKindOfClass:[LDrawPart class]]) {
         NSString *referenceName = [((LDrawPart *)directive) referenceName];
@@ -1528,12 +1528,12 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
         if ([[self enclosingModel] respondsToSelector:@selector(modelName)]) {
             enclosingModelName = [[self enclosingModel] performSelector:@selector(modelName)];
         }
-        
+
         if ([enclosingModelName isEqualToString:referenceName]) {
             return NO;
         }
     }
-    
+
     return YES;
 }
 
@@ -1542,18 +1542,18 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 //
 // Purpose:		Returns the index of the last step which should be displayed.
 //
-// Notes:		This is always supposed to return an index >= 0, simply because 
-//				it is illegal for a model to have no steps. 
+// Notes:		This is always supposed to return an index >= 0, simply because
+//				it is illegal for a model to have no steps.
 //
 //==============================================================================
 - (NSUInteger) maxStepIndexToOutput
 {
 	NSArray     *steps  = [self subdirectives];
 	NSUInteger  maxStep = 0;
-	
-	// If step display is active, we want to display only as far as the 
-	// specified step, or the maximum step if the one specified exceeds the 
-	// number of steps. 
+
+	// If step display is active, we want to display only as far as the
+	// specified step, or the maximum step if the one specified exceeds the
+	// number of steps.
 	if(self->stepDisplayActive == YES)
 	{
 		maxStep = MIN( [steps count] -1 , //subtract one to get last step index in model.
@@ -1563,9 +1563,9 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	{
 		maxStep = [steps count] - 1;
 	}
-	
+
 	return maxStep;
-	
+
 }//end maxStepIndexToOutput
 
 
@@ -1707,8 +1707,8 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 //========== numberElements ====================================================
 //
-// Purpose:		Returns the number of elements found in this model. Currently 
-//				this does not recurse into MPD submodels which have been 
+// Purpose:		Returns the number of elements found in this model. Currently
+//				this does not recurse into MPD submodels which have been
 //				included.
 //
 //==============================================================================
@@ -1718,33 +1718,33 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	LDrawStep   *currentStep    = nil;
 	NSUInteger  numberElements  = 0;
 	NSUInteger  counter         = 0;
-	
+
 	for(counter = 0; counter < [steps count]; counter++)
 	{
 		currentStep     = [steps objectAtIndex:counter];
 		numberElements  += [[currentStep subdirectives] count];
 	}
-	
+
 	return numberElements;
-	
+
 }//end numberElements
 
 
 //========== optimizeStructure =================================================
 //
-// Purpose:		Arranges the directives in such a way that the file will be 
-//				drawn faster. This method should *never* be called on files 
-//				which the user has created himself, since it reorganizes the 
-//				file contents. It is intended only for parts read from the part  
+// Purpose:		Arranges the directives in such a way that the file will be
+//				drawn faster. This method should *never* be called on files
+//				which the user has created himself, since it reorganizes the
+//				file contents. It is intended only for parts read from the part
 //				library.
 //
-//				To optimize, we flatten all the primitives referenced by a part 
-//				into a non-nested structure, then separate all the directives 
-//				out by the type: all triangles go in a step, all quadrilaterals 
-//				go in their own step, etc. 
+//				To optimize, we flatten all the primitives referenced by a part
+//				into a non-nested structure, then separate all the directives
+//				out by the type: all triangles go in a step, all quadrilaterals
+//				go in their own step, etc.
 //
-//				Then when drawing, we need not call glBegin() each time. The 
-//				result is a speed increase of over 1000%. 
+//				Then when drawing, we need not call glBegin() each time. The
+//				result is a speed increase of over 1000%.
 //
 //				1000%. That is not a typo.
 //
@@ -1752,26 +1752,26 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 - (void) optimizeStructure
 {
 	NSArray         *steps              = [self subdirectives];
-	
+
 	NSMutableArray  *lines              = [NSMutableArray array];
 	NSMutableArray  *conditionalLines   = [NSMutableArray array];
 	NSMutableArray  *triangles          = [NSMutableArray array];
 	NSMutableArray  *quadrilaterals     = [NSMutableArray array];
 	NSMutableArray  *everythingElse     = [NSMutableArray array];
-	
+
 	LDrawStep       *linesStep          = [LDrawStep emptyStepWithFlavor:LDrawStepLines];
 	LDrawStep       *trianglesStep      = [LDrawStep emptyStepWithFlavor:LDrawStepTriangles];
 	LDrawStep       *quadrilateralsStep = [LDrawStep emptyStepWithFlavor:LDrawStepQuadrilaterals];
 	LDrawStep       *everythingElseStep = [LDrawStep emptyStepWithFlavor:LDrawStepAnyDirectives];
-	
+
 	NSUInteger      directiveCount      = 0;
 	NSInteger       counter             = 0;
-	
-	// Traverse the entire hiearchy of part references and sort out each 
-	// primitive type into a flat list. This allows staggering speed increases. 
+
+	// Traverse the entire hiearchy of part references and sort out each
+	// primitive type into a flat list. This allows staggering speed increases.
 	//
-	// If we were to only sort without flattening, we would get a 100% speed 
-	// increase. But flattening and sorting yields over 1000%. 
+	// If we were to only sort without flattening, we would get a 100% speed
+	// increase. But flattening and sorting yields over 1000%.
 	[self flattenIntoLines:lines
 		  conditionalLines:conditionalLines
 				 triangles:triangles
@@ -1781,16 +1781,16 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		  currentTransform:IdentityMatrix4
 		   normalTransform:IdentityMatrix3
 				 recursive:YES];
-		  
-	// Now that we have everything separated, remove the main step (it's the one 
-	// that has the entire model in it) and . 
+
+	// Now that we have everything separated, remove the main step (it's the one
+	// that has the entire model in it) and .
 	directiveCount = [steps count];
 	for(counter = (directiveCount - 1); counter >= 0; counter--)
 	{
 		[self removeDirectiveAtIndex:counter];
 	}
-	
-	// Replace the original directives with the categorized steps we've created 
+
+	// Replace the original directives with the categorized steps we've created
 	if([lines count] > 0 || [conditionalLines count] > 0)
 	{
 		for(id directive in lines)
@@ -1830,13 +1830,13 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	}
 
 	isOptimized = TRUE;
-		
+
 }//end optimizeStructure
 
 
 //========== parseHeaderFromLines:beginningAtIndex: ============================
 //
-// Purpose:		Given lines from an LDraw document, fill in the model header 
+// Purpose:		Given lines from an LDraw document, fill in the model header
 //				info. It should be of the following format:
 //
 //				0 7140 X-Wing Fighter
@@ -1845,7 +1845,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 //				0 LDraw.org Official Model Repository
 //				0 http://www.ldraw.org/repository/official/
 //
-//				Note, however, that this information is *not* required, so it 
+//				Note, however, that this information is *not* required, so it
 //				may not be there. Consequently, the code below is a nightmarish
 //				unmaintainable mess.
 //
@@ -1860,7 +1860,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	BOOL		lineValidForHeader	= NO;
 	NSUInteger	firstNonHeaderIndex = index;
 	NSString	*payload			= nil;
-	
+
 	@try
 	{
 		//First line. Should be a description of the model.
@@ -1870,9 +1870,9 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 			[self setModelDescription:payload];
 			firstNonHeaderIndex++;
 		}
-		
+
 		//There are at least three more lines in a valid header.
-		// Read the first four lines, and try to get the model info out of 
+		// Read the first four lines, and try to get the model info out of
 		// them.
 		lineValidForHeader	= YES;
 		for(counter = firstNonHeaderIndex; counter < firstNonHeaderIndex + 3 && lineValidForHeader == YES; counter++)
@@ -1880,7 +1880,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 			currentLine         = [lines objectAtIndex:counter];
 			lineValidForHeader  = NO; // assume not, then disprove
 			payload				= nil;
-			
+
 			//Second line. Should be file name.
 			if([self line:currentLine isValidForHeader:LDRAW_HEADER_NAME info:&payload])
 			{
@@ -1893,39 +1893,39 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 				[self setAuthor:payload];
 				lineValidForHeader = YES;
 			}
-			//Fourth line. MLCad used it as a nonstandard way of indicating 
-			//official status. Since it was nonstandard, nobody used it. 
+			//Fourth line. MLCad used it as a nonstandard way of indicating
+			//official status. Since it was nonstandard, nobody used it.
 			else if([self line:currentLine isValidForHeader:@"" info:&payload])
 			{
 				if(		[payload isEqualToString:@"LDraw.org Official Model Repository"]
 				   ||	[payload isEqualToString:@"Unofficial Model"] )
 				{
-					// Older releases followed MLCad in spewing out this garbage for 
-					// years. It is unnecessary. Now I am just stripping it out 
-					// of any file I encounter. 
+					// Older releases followed MLCad in spewing out this garbage for
+					// years. It is unnecessary. Now I am just stripping it out
+					// of any file I encounter.
 					lineValidForHeader = YES;
 				}
 			}
-			
+
 			if(lineValidForHeader == YES)
 			{
 				firstNonHeaderIndex++;
 			}
 		}
-	}	
+	}
 	@catch(NSException *exception)
 	{
 		//Ran out of lines in the file. Oh well. We got what we got.
 	}
-		
+
 	return firstNonHeaderIndex;
-	
+
 }//end parseHeaderFromLines
 
 
 //========== line:isValidForHeader: ============================================
 //
-// Purpose:		Determines if the given line of LDraw is formatted to be the 
+// Purpose:		Determines if the given line of LDraw is formatted to be the
 //				the specified field in a model header.
 //
 //==============================================================================
@@ -1936,7 +1936,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	NSString	*parsedField	= nil;
 	NSString	*workingLine	= line;
 	BOOL		isValid	= NO;
-	
+
 	parsedField = [LDrawUtilities readNextField:  line
 									  remainder: &workingLine ];
 	if([parsedField isEqualToString:@"0"])
@@ -1951,35 +1951,35 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 			isValid = YES;
 		}
 
-		
+
 		if(isValid)
 		{
 			if(infoPtr)
 				*infoPtr = [workingLine stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
 		}
 	}
-	
+
 	return isValid;
-	
+
 }//end line:isValidForHeader:
 
 
 //========== registerUndoActions ===============================================
 //
-// Purpose:		Registers the undo actions that are unique to this subclass, 
+// Purpose:		Registers the undo actions that are unique to this subclass,
 //				not to any superclass.
 //
 //==============================================================================
 - (void) registerUndoActions:(NSUndoManager *)undoManager
 {
 	[super registerUndoActions:undoManager];
-	
+
 	[[undoManager prepareWithInvocationTarget:self] setAuthor:[self author]];
 	[[undoManager prepareWithInvocationTarget:self] setFileName:[self fileName]];
 	[[undoManager prepareWithInvocationTarget:self] setModelDescription:[self modelDescription]];
-	
+
 	[undoManager setActionName:[LDrawLocalization stringForKey:@"UndoAttributesModel"]];
-	
+
 }//end registerUndoActions:
 
 

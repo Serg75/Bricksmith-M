@@ -28,10 +28,10 @@ static NSString * const quoteMark = @"\"";
 - (NSArray<NSString *> *)scanSubstringsWithQuotations
 {
 	NSCharacterSet *spaceSet = NSCharacterSet.whitespaceCharacterSet;
-	
+
 	NSCharacterSet *initialSkippedChars = self.charactersToBeSkipped;
 	self.charactersToBeSkipped = NSCharacterSet.whitespaceCharacterSet;
-	
+
 	NSMutableArray<NSString *> *result = [NSMutableArray array];
 	NSString *buffer = @"";
 	while ([self scanUpToCharactersFromSet:spaceSet intoString:&buffer]) {
@@ -51,9 +51,9 @@ static NSString * const quoteMark = @"\"";
 		[result addObject:[buffer stringByAppendingString:remainder]];
 	}
 	self.charactersToBeSkipped = initialSkippedChars;
-	
+
 	return result;
-	
+
 }//end scanSubstringsWithQuotations
 
 @end

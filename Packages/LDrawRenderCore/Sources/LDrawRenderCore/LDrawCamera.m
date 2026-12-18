@@ -25,7 +25,7 @@
 @interface LDrawCamera ()
 {
 	__weak id<LDrawCameraScroller>	scroller;
-	
+
 	float				projection[16];
 	float				modelView[16];
 	float				orientation[16];
@@ -65,19 +65,19 @@
 - (id)init
 {
 	self = [super init];
-	
+
 	zoomFactor						= 100; // percent
 	cameraDistance					= -10000;
 	projectionMode					= LDrawProjectionModePerspective;
 	locationMode					= LDrawLocationModeModel;
 	modelSize						= InvalidBox;
 	_turntableAxis					= V3Make(0, 1, 0);
-	
+
 	buildRotationMatrix(orientation,180,1,0,0);
 	buildIdentity(modelView);
 	buildIdentity(projection);
-	
-	return self;	
+
+	return self;
 } // end init
 
 
@@ -123,7 +123,7 @@
 - (float*)projection
 {
 	return projection;
-	
+
 } // end projection
 
 
@@ -137,7 +137,7 @@
 - (float*)modelView
 {
 	return modelView;
-	
+
 } // end modelView
 
 
@@ -149,7 +149,7 @@
 - (CGFloat)zoomPercentage
 {
 	return self->zoomFactor;
-	
+
 } // end zoomPercentage
 
 
@@ -161,7 +161,7 @@
 - (LDrawProjectionMode)projectionMode
 {
 	return self->projectionMode;
-	
+
 } // end projectionMode
 
 
@@ -173,7 +173,7 @@
 - (LDrawLocationMode)locationMode
 {
 	return self->locationMode;
-	
+
 } // end locationMode
 
 
@@ -187,18 +187,18 @@
 	Matrix4              transformation		= IdentityMatrix4;
 	TransformComponents  components			= IdentityComponents;
 	Tuple3				 degrees			= ZeroPoint3;
-	
+
 	transformation = Matrix4CreateFromFloats([self modelView]);
 	transformation = Matrix4Rotate(transformation, V3Make(180, 0, 0)); // LDraw is upside-down
 	Matrix4DecomposeTransformation(transformation, &components);
 	degrees = components.rotate;
-	
+
 	degrees.x = degrees(degrees.x);
 	degrees.y = degrees(degrees.y);
 	degrees.z = degrees(degrees.z);
-	
+
 	return degrees;
-	
+
 } // end viewingAngle
 
 
@@ -221,26 +221,26 @@
 - (void)setGraphicsSurfaceSize:(Size2)newViewportSize
 {
 	Size2 oldViewportSize = _graphicsSurfaceSize;
-	
+
 	_graphicsSurfaceSize = newViewportSize;
-	
+
 	Box2 oldViewport = V2MakeBox(0, 0, oldViewportSize.width, oldViewportSize.height);
 	Box2 newViewport = V2MakeBox(0, 0, newViewportSize.width, newViewportSize.height);
-	
+
 	Point2 oldViewportCenter = V2BoxMid(oldViewport);
 	Point2 newViewportCenter = V2BoxMid(newViewport);
 	Vector2 offset = V2Sub(newViewportCenter, oldViewportCenter);
-	
+
 	// needs to be the new *scaled* visible size centered over the old rect
 	Size2 visibleSize = newViewportSize;
 	visibleSize.width /= (self.zoomPercentage / 100.0);
 	visibleSize.height /= (self.zoomPercentage / 100.0);
-	
+
 	Box2 newVisibleRect = V2SizeCenteredOnPoint(visibleSize, V2BoxMid(self.visibleRect));
 	newVisibleRect.origin = V2Add(newVisibleRect.origin, offset);
-	
+
 	self.visibleRect = newVisibleRect;
-	
+
 	[self tickle];
 }
 
@@ -259,13 +259,13 @@
 - (float)fieldDepth
 {
 	float	fieldDepth		= 0;
-	
+
 	// This is effectively equivalent to infinite field depth
 	fieldDepth = MAX(snugFrameSize.height, snugFrameSize.width);
 	fieldDepth *= 2;
-	
+
 	return fieldDepth;
-	
+
 } // end fieldDepth
 
 
@@ -284,15 +284,15 @@
 	// unflip coordinates (for a system with the origin in the lower-left,
 	// you would do y = V2BoxMinY(visibleRectIn)
 	CGFloat y = _graphicsSurfaceSize.height - V2BoxMaxY(visibleRectIn);
-	
+
 	// The projection plane is stated in model coordinates.
 	visibilityPlane.origin.x	= V2BoxMinX(visibleRectIn) - _graphicsSurfaceSize.width/2;
 	visibilityPlane.origin.y	= y - _graphicsSurfaceSize.height/2;
 	visibilityPlane.size.width	= V2BoxWidth(visibleRectIn);
 	visibilityPlane.size.height	= V2BoxHeight(visibleRectIn);
-	
+
 	return visibilityPlane;
-	
+
 } // end nearOrthoClippingRectFromVisibleRect:
 
 
@@ -319,21 +319,21 @@
 	Box2  orthoVisibilityPlane    = [self nearOrthoClippingRectFromVisibleRect:visibleRectIn];
 	Box2  visibilityPlane         = orthoVisibilityPlane;
 	float   fieldDepth              = [self fieldDepth];
-	
-	// Find the scaling percentage betwen the frustum slice through 
-	// (0,0,0) and the slice that defines the near clipping plane. 
+
+	// Find the scaling percentage betwen the frustum slice through
+	// (0,0,0) and the slice that defines the near clipping plane.
 	float visibleProportion = (fabs(self->cameraDistance) - fieldDepth/2)
 												/
 									fabs(self->cameraDistance);
-	
+
 	// scale down the visibility plane, centering it in the full-size one.
 	visibilityPlane.origin.x    = V2BoxMinX(orthoVisibilityPlane) + V2BoxWidth(orthoVisibilityPlane)  * (1 - visibleProportion) / 2;
 	visibilityPlane.origin.y    = V2BoxMinY(orthoVisibilityPlane) + V2BoxHeight(orthoVisibilityPlane) * (1 - visibleProportion) / 2;
 	visibilityPlane.size.width  = V2BoxWidth(orthoVisibilityPlane)  * visibleProportion;
 	visibilityPlane.size.height = V2BoxHeight(orthoVisibilityPlane) * visibleProportion;
-	
+
 	return visibilityPlane;
-	
+
 } // end nearFrustumClippingRectFromVisibleRect:
 
 
@@ -348,23 +348,23 @@
 {
 	Box2    orthoVisibilityPlane    = ZeroBox2;
 	float   fieldDepth              = [self fieldDepth];
-	
-	// Find the scaling percentage betwen the frustum slice through 
-	// (0,0,0) and the slice that defines the near clipping plane. 
+
+	// Find the scaling percentage betwen the frustum slice through
+	// (0,0,0) and the slice that defines the near clipping plane.
 	float visibleProportion = (fabs(self->cameraDistance) - fieldDepth/2)
 												/
 									fabs(self->cameraDistance);
-	
-	// Enlarge the ortho plane 
+
+	// Enlarge the ortho plane
 	orthoVisibilityPlane.size.width     = visibilityPlane.size.width  / visibleProportion;
 	orthoVisibilityPlane.size.height    = visibilityPlane.size.height / visibleProportion;
-	
+
 	// Move origin according to enlargement
 	orthoVisibilityPlane.origin.x       = V2BoxMinX(visibilityPlane) - V2BoxWidth(orthoVisibilityPlane)  * (1 - visibleProportion) / 2;
 	orthoVisibilityPlane.origin.y       = V2BoxMinY(visibilityPlane) - V2BoxHeight(orthoVisibilityPlane) * (1 - visibleProportion) / 2;
 
 	return orthoVisibilityPlane;
-	
+
 } // end nearOrthoClippingRectFromNearFrustumClippingRect:
 
 
@@ -377,20 +377,20 @@
 - (Box2)visibleRectFromNearOrthoClippingRect:(Box2)visibilityPlane
 {
 	Box2  newVisibleRect  = ZeroBox2;
-	
+
 	// Convert from model coordinates back to Cocoa view coordinates.
-	
+
 	newVisibleRect.origin.x    = visibilityPlane.origin.x + _graphicsSurfaceSize.width/2;
 	newVisibleRect.origin.y    = visibilityPlane.origin.y + _graphicsSurfaceSize.height/2;
 	newVisibleRect.size        = visibilityPlane.size;
-	
+
 	if (1)//[self isFlipped] == YES)
 	{
 		newVisibleRect.origin.y = _graphicsSurfaceSize.height - V2BoxHeight(visibilityPlane) - V2BoxMinY(newVisibleRect);
 	}
-	
+
 	return newVisibleRect;
-	
+
 } // end visibleRectFromNearOrthoClippingRect:
 
 
@@ -404,12 +404,12 @@
 {
 	Box2  orthoClippingRect   = ZeroBox2;
 	Box2  newVisibleRect      = ZeroBox2;
-	
+
 	orthoClippingRect   = [self nearOrthoClippingRectFromNearFrustumClippingRect:visibilityPlane];
 	newVisibleRect      = [self visibleRectFromNearOrthoClippingRect:orthoClippingRect];
-	
+
 	return newVisibleRect;
-	
+
 } // end visibleRectFromNearFrustumClippingRect:
 
 
@@ -423,16 +423,16 @@
 {
 	float	fieldDepth		= [self fieldDepth];
 	Box2	visibilityPlane	= ZeroBox2;
-	
-	// ULTRA-IMPORTANT NOTE: this method assumes that you have already made our 
+
+	// ULTRA-IMPORTANT NOTE: this method assumes that you have already made our
 	// openGLContext the current context
-	
+
 	// Start from scratch
 	if (self->locationMode == LDrawLocationModeWalkthrough)
 	{
 		Size2	viewportSize = self.visibleRect.size;
 		float aspect_ratio = viewportSize.width / viewportSize.height;
-		
+
 		buildFrustumMatrix(projection,
 					-WALKTHROUGH_NEAR / (self->zoomFactor / 100.0),
 					+WALKTHROUGH_NEAR / (self->zoomFactor / 100.0),
@@ -448,13 +448,13 @@
 		if (self->projectionMode == LDrawProjectionModePerspective)
 		{
 			visibilityPlane = [self nearFrustumClippingRectFromVisibleRect:visibleRect];
-			
+
 			// A view with no size yet has nothing to project, so keep the old matrix.
 			if (visibilityPlane.size.width <= 0.0 || visibilityPlane.size.height <= 0.0)
 			{
 				return;
 			}
-			
+
 			buildFrustumMatrix(projection,
 							   V2BoxMinX(visibilityPlane),	// left
 							   V2BoxMaxX(visibilityPlane),	// right
@@ -467,13 +467,13 @@
 		else
 		{
 			visibilityPlane = [self nearOrthoClippingRectFromVisibleRect:visibleRect];
-			
+
 			// A view with no size yet has nothing to project, so keep the old matrix.
 			if (visibilityPlane.size.width <= 0.0 || visibilityPlane.size.height <= 0.0)
 			{
 				return;
 			}
-			
+
 			buildOrthoMatrix(projection,
 							 V2BoxMinX(visibilityPlane),	// left
 							 V2BoxMaxX(visibilityPlane),	// right
@@ -511,14 +511,14 @@
 - (void)makeModelView
 {
 	float cam_trans[16], center_trans[16], flip[16], temp1[16], temp2[16];
-	
+
 	buildRotationMatrix(flip,0,1,0,0);
 	buildTranslationMatrix(cam_trans, 0, 0, self->cameraDistance);
 	buildTranslationMatrix(center_trans,-rotationCenter.x, -rotationCenter.y, -rotationCenter.z);
 
 	if (locationMode == LDrawLocationModeModel)
 	{
-		buildIdentity(temp1);	
+		buildIdentity(temp1);
 		multMatrices(temp2,temp1,cam_trans);
 		multMatrices(temp1,temp2,orientation);
 		multMatrices(temp2,temp1,center_trans);
@@ -526,12 +526,12 @@
 	}
 	else
 	{
-		buildIdentity(temp1);	
+		buildIdentity(temp1);
 		multMatrices(temp2,temp1,orientation);
 		multMatrices(temp1,temp2,center_trans);
-		multMatrices(modelView,temp1,flip);		
+		multMatrices(modelView,temp1,flip);
 	}
-	
+
 } // end makeModelView
 
 
@@ -546,7 +546,7 @@
 //==============================================================================
 - (void)tickle
 {
-	if (mute) 
+	if (mute)
 		return;
 	// At init we get tickled before we are wired - avoid seg fault or NaNs.
 	if (scroller)
@@ -558,24 +558,24 @@
 
 		Point3	origin			= {0,0,0};
 		Box3	newBounds		= modelSize;
-		
-		if (V3EqualBoxes(newBounds, InvalidBox) == YES ||	
+
+		if (V3EqualBoxes(newBounds, InvalidBox) == YES ||
 			newBounds.min.x >= newBounds.max.x ||
 			newBounds.min.y >= newBounds.max.y ||
-			newBounds.min.z >= newBounds.max.z)			
+			newBounds.min.z >= newBounds.max.z)
 		{
 			newBounds = V3BoundsFromPoints(V3Make(-1, -1, -1), V3Make(1, 1, 1));
 		}
-		
+
 		//
 		// Find bounds size, based on model dimensions.
 		//
-		
+
 		float	distance1		= V3DistanceBetween2Points(origin, newBounds.min );
 		float	distance2		= V3DistanceBetween2Points(origin, newBounds.max );
 		float	newSize			= MAX(distance1, distance2) + 40; //40 is just to provide a margin.
-		
-		
+
+
 		Box2	viewportRect			= V2MakeBox(0, 0, _graphicsSurfaceSize.width, _graphicsSurfaceSize.height);
 		Size2	snugDocumentSize		= V2MakeSize( newSize*2, newSize*2 );
 		Size2	expandedViewportSize	= V2MakeSize(MAX(fabs(V2BoxMinX(self.visibleRect) - V2BoxMidX(viewportRect)), fabs(V2BoxMaxX(self.visibleRect) - V2BoxMidX(viewportRect))) * 2,
@@ -584,20 +584,20 @@
 		self->snugFrameSize	= snugDocumentSize;
 
 		[self makeModelView];		// New camera distance means rebuild Mv.
-		
+
 		//
 		// Second, resize the document based on the model size and the parent window size.
 		// We will restore scrolling, which can get borked when the document size changes.
 		//
-		
+
 		Box2 newDocumentRect = ZeroBox2;
 		newDocumentRect.size.width = MAX(_graphicsSurfaceSize.width, MAX(snugDocumentSize.width, expandedViewportSize.width));
 		newDocumentRect.size.height = MAX(_graphicsSurfaceSize.height, MAX(snugDocumentSize.height, expandedViewportSize.height));
 		newDocumentRect = V2SizeCenteredOnPoint(newDocumentRect.size, V2BoxMid(viewportRect));
-		
+
 		if (locationMode == LDrawLocationModeModel)
 		{
-			// I have only seen this on Lion and later: when we set the document size the scroll point is set to something totally 
+			// I have only seen this on Lion and later: when we set the document size the scroll point is set to something totally
 			// silly.  Because of this, the visible rect is empty, and the entire camera calculation NaNs out.
 			// To 'work around' this, we ignore the tickle that comes back from the reshape that is a result of the doc frame size
 			// changing; we don't need it since we're going to re-scroll and redo the MV projection in the next few lines.
@@ -609,14 +609,14 @@
 		{
 			++self->mute;
 			[scroller reflectLogicalDocumentRect:newDocumentRect visibleRect:self.visibleRect];
-			--self->mute;			
+			--self->mute;
 		}
 
 		// Rebuild projection based on latest scroll data from AppKit.
 		[self makeProjection];
 
 	}
-	
+
 } // end tickle
 
 
@@ -709,11 +709,11 @@
 
 	if (newPercentage < 1.0f)		// Hard clamp against crazy-small zoom-out.
 		newPercentage = 1.0f;
-	
+
 	CGFloat currentZoomPercentage   = self->zoomFactor;
-	
-	// Don't zoom if the zoom level isn't actually changing (to avoid 
-	// unnecessary re-draw) 
+
+	// Don't zoom if the zoom level isn't actually changing (to avoid
+	// unnecessary re-draw)
 	if (currentZoomPercentage == newPercentage)
 		return;
 
@@ -726,15 +726,15 @@
 	self->zoomFactor = newPercentage;
 
 	// Tell NS that sizes have changed - once we do this, we can request a re-scroll.
-	
+
 	self->mute++;
-	
+
 	if (locationMode == LDrawLocationModeWalkthrough)
 		[scroller reflectScaleFactor:1.0];
 	else
 		[scroller reflectScaleFactor:self->zoomFactor/100.0];
-		
-	self->mute--;	
+
+	self->mute--;
 	[self tickle];								// Rebuild ourselves based on the new zoom, scroll, etc.
 } // end setZoomPercentage:
 
@@ -752,7 +752,7 @@
 - (void)setZoomPercentage:(CGFloat)newPercentage preservePoint:(Point3)modelPoint
 {
 	Box2 viewport = V2MakeBox(0,0,1,1);		// Fake view-port - this gets us our scaled point in viewport-proportional units.
-	
+
 	// - Near clipping plane unprojection
 	Point3 nearModelPoint = V3Project(modelPoint,
 								 Matrix4CreateFromFloats(modelView),
@@ -760,7 +760,7 @@
 								 viewport);
 
 	Point2 viewportProportion  = V2Make(nearModelPoint.x,nearModelPoint.y);
-	
+
 	[self setZoomPercentage:newPercentage];
 	[self scrollModelPoint:modelPoint toViewportProportionalPoint:viewportProportion]; //(tickles itself, public API)
 } // end setZoomPercentage:preservePoint:
@@ -781,10 +781,10 @@
 - (void)scrollBy:(Vector2)scrollDelta_viewport
 {
 	Vector2 scrollDelta_visibleRect = V2MulScalar(scrollDelta_viewport, 1./(self->zoomFactor/100.0));
-	
+
 	Box2 newVisibleRect = self.visibleRect;
 	newVisibleRect.origin = V2Add(newVisibleRect.origin, scrollDelta_visibleRect);
-	
+
 	self.visibleRect = newVisibleRect;
 	[self tickle];
 }
@@ -800,10 +800,10 @@
 - (void)scrollToPoint:(Point2)visibleRectOrigin
 {
 	Box2 newVisibleRect = self.visibleRect;
-	
+
 	newVisibleRect.origin = visibleRectOrigin;
 	self.visibleRect = newVisibleRect;
-	
+
 	[self tickle];
 }
 
@@ -828,26 +828,26 @@
 	Box2    newVisibleRect      = ZeroBox2;
 	Box2    currentClippingRect = ZeroBox2;
 	Box2    newClippingRect     = ZeroBox2;
-	
-	// For the camera calculation, we need effective world coordinates, not 
-	// model coordinates. 
+
+	// For the camera calculation, we need effective world coordinates, not
+	// model coordinates.
 	transformedPoint = V4MulPointByMatrix(V4FromPoint3(modelPoint), modelViewMatrix);
-	
-	// Perspective distortion makes this more complicated. The camera is in a 
-	// fixed position, but the frustum changes with the scrollbars. We need to 
-	// calculate the world point we just clicked on, then derive a new frustum 
-	// projection centered on that point. 
+
+	// Perspective distortion makes this more complicated. The camera is in a
+	// fixed position, but the frustum changes with the scrollbars. We need to
+	// calculate the world point we just clicked on, then derive a new frustum
+	// projection centered on that point.
 	if (self->projectionMode == LDrawProjectionModePerspective)
 	{
 		currentClippingRect = [self nearFrustumClippingRectFromVisibleRect:self.visibleRect];
-		
-		// Consider how perspective projection works: you can think of the frustum as having two 
+
+		// Consider how perspective projection works: you can think of the frustum as having two
 		// effects on X and Y coordinates:
 		//
 		// (1) it makes them get closer together as they get farther from the camera.  Think of train
 		//	   tracks converging on the horizon.
 		//
-		// (2) it rescales the entire mess of coordinates from an arbitrary range of camera X and Y 
+		// (2) it rescales the entire mess of coordinates from an arbitrary range of camera X and Y
 		//	   to -1..1 (after perspective divide) which then go to the viewport.
 		//
 		// You can think of part 2 as happening via the left/right/top/bottom inputs to the frustum.
@@ -855,26 +855,26 @@
 		// step 2 unmodified.  Anything farther than the near clip plane becomes smaller.
 		//
 		// (The far clip plane never actually shows up in the final computation of clip-space x or y.)
-		// 
-		// So...transformedPoint is a point in eye space and we want to know where in our NS document 
+		//
+		// So...transformedPoint is a point in eye space and we want to know where in our NS document
 		// it is - but our viewport is in model coordinates.  IF the point were on the near clip plane,
-		// this would be no problem; the eye coordinates are what we want. 
-		// 
+		// this would be no problem; the eye coordinates are what we want.
+		//
 		// So what we do is calculate that 'foreshortening ratio' - that is, the fraction that makes
 		// the tracks closer to the origin at farther distances.  We apply that to our point, finding
 		// where it 'looks' to the user (farther away is closer to the camera origin) and we pass that
 		// without ever using step (2) to go from model units to -1..1.
-		
-		
+
+
 		// We need the near clip plane - note that it will have a negative value - since +Z looks at
 		// us EVERYTHING you ever see in GL (in eye coordinates) has negative Z.
 		zNear = (cameraDistance + [self fieldDepth]/2);
-		
+
 		// The ratio of 'far away' is given by near/z.  Both zNear and our point's Z are negative, so
 		// the ratio is positive, as expected.  At the near clip plane the ratio is 1.  Note that IF
 		// we could draw in front of the near clip plane without, y'know, clipping, then zEval would
 		// become larger than 1 and rapidly head off to infinity as our transformed point approached
-		// zero.  In other words, things heading at us through the near clip plane would get 
+		// zero.  In other words, things heading at us through the near clip plane would get
 		// infinitely big just as they crash into our eyeballs.
 		zEval = zNear / transformedPoint.z;
 
@@ -882,35 +882,35 @@
 		newCenter.x     = zEval * transformedPoint.x;
 		newCenter.y     = zEval * transformedPoint.y;
 
-		// Calculate a NEW frustum clipping rect centered on the clicked point's 
-		// projection onto the near clipping plane. 
+		// Calculate a NEW frustum clipping rect centered on the clicked point's
+		// projection onto the near clipping plane.
 		newClippingRect.size        = currentClippingRect.size;
 		newClippingRect.origin.x    = newCenter.x - V2BoxWidth(currentClippingRect) * viewportPoint.x;
 		newClippingRect.origin.y    = newCenter.y - V2BoxHeight(currentClippingRect) * viewportPoint.y;
-		
-		// Reverse-derive the correct Cocoa view visible rect which will result 
-		// in the desired clipping rect to be used. 
+
+		// Reverse-derive the correct Cocoa view visible rect which will result
+		// in the desired clipping rect to be used.
 		newVisibleRect = [self visibleRectFromNearFrustumClippingRect:newClippingRect];
 	}
 	else
 	{
 		currentClippingRect = [self nearOrthoClippingRectFromVisibleRect:self.visibleRect];
-		
+
 		// Ortho centers are trivial.
 		newCenter.x = transformedPoint.x;
 		newCenter.y = transformedPoint.y;
-		
-		// Calculate a clipping rect centered on the clicked point's projection. 
+
+		// Calculate a clipping rect centered on the clicked point's projection.
 		newClippingRect.size        = currentClippingRect.size;
 		newClippingRect.origin.x    = newCenter.x - V2BoxWidth(currentClippingRect) * viewportPoint.x;
 		newClippingRect.origin.y    = newCenter.y - V2BoxHeight(currentClippingRect) * viewportPoint.y;
-		
-		// Reverse-derive the correct Cocoa view visible rect which will result 
-		// in the desired clipping rect to be used. 
+
+		// Reverse-derive the correct Cocoa view visible rect which will result
+		// in the desired clipping rect to be used.
 		newVisibleRect = [self visibleRectFromNearOrthoClippingRect:newClippingRect];
 	}
 
-	// Scroll to it. -makeProjection will now derive the exact frustum or ortho 
+	// Scroll to it. -makeProjection will now derive the exact frustum or ortho
 	// projection which will make the clicked point appear in the center.
 	self.visibleRect = newVisibleRect;
 	[self tickle];		// Tickle to rebuild all matrices based on external change.
@@ -931,7 +931,7 @@
 	Matrix4GetFloats(angle, angleFloats);
 	buildRotationMatrix(flipFloats, 180, 1, 0, 0);
 	multMatrices(orientation, flipFloats, angleFloats);
-	
+
 	[self makeModelView];
 
 } // end setViewingAngle:
@@ -950,7 +950,7 @@
 {
 	self->projectionMode = newProjectionMode;
 	[self makeProjection];		// This doesn't need a full tickle because proj mode doesn't change the doc size.
-	
+
 } // end setProjectionMode:
 
 
@@ -964,16 +964,16 @@
 	if (self->locationMode != newLocationMode)
 	{
 		self->locationMode = newLocationMode;
-		
+
 		// Tell NS that sizes have changed - once we do this, we can request a re-scroll.
 		if (locationMode == LDrawLocationModeWalkthrough)
 			[scroller reflectScaleFactor:1.0];
 		else
 			[scroller reflectScaleFactor:self->zoomFactor/100.0];
-		
+
 		[self tickle];
 	}
-	
+
 } // end setProjectionMode:
 
 
@@ -986,40 +986,40 @@
 {
 	CGFloat	deltaX			=   viewDirection.x;
 	CGFloat	deltaY			= - viewDirection.y; //Apple's delta is backwards, for some reason.
-	
-	// Get the percentage of the window we have swept over. Since half the 
-	// window represents 180 degrees of rotation, we will eventually 
-	// multiply this percentage by 180 to figure out how much to rotate. 
+
+	// Get the percentage of the window we have swept over. Since half the
+	// window represents 180 degrees of rotation, we will eventually
+	// multiply this percentage by 180 to figure out how much to rotate.
 	CGFloat	percentDragX	= deltaX / _graphicsSurfaceSize.width;
 	CGFloat	percentDragY	= deltaY / _graphicsSurfaceSize.height;
-	
+
 	// Remember, dragging on y means rotating about x.
 	CGFloat	rotationAboutY	= + ( percentDragX * 180 );
 	CGFloat	rotationAboutX	= - ( percentDragY * 180 ); //multiply by -1,
-				// as we need to convert our drag into a proper rotation 
+				// as we need to convert our drag into a proper rotation
 				// direction. See notes in function header.
 
-	// Get the current transformation matrix. By using its inverse, we can 
-	// convert projection-coordinates back to the model coordinates they 
+	// Get the current transformation matrix. By using its inverse, we can
+	// convert projection-coordinates back to the model coordinates they
 	// are displaying.
 	Matrix4 inversed = Matrix4Invert(Matrix4CreateFromFloats([self modelView]));
-	
+
 	// clear any translation resulting from a rotation center
 	inversed.element[3][0] = 0;
 	inversed.element[3][1] = 0;
 	inversed.element[3][2] = 0;
-	
-	// Now we will convert what appears to be the vertical and horizontal 
-	// axes into the actual model vectors they represent. 
+
+	// Now we will convert what appears to be the vertical and horizontal
+	// axes into the actual model vectors they represent.
 	Vector4 vectorX             = {1,0,0,1}; //unit vector i along x-axis.
 	Vector4 vectorY             = {0,1,0,1}; //unit vector j along y-axis.
 	Vector4 transformedVectorX;
 	Vector4 transformedVectorY;
-	
-	// We do this conversion from screen to model coordinates by multiplying 
-	// our screen points by the modelview matrix inverse. That has the 
-	// effect of "undoing" the model matrix on the screen point, leaving us 
-	// a model point. 
+
+	// We do this conversion from screen to model coordinates by multiplying
+	// our screen points by the modelview matrix inverse. That has the
+	// effect of "undoing" the model matrix on the screen point, leaving us
+	// a model point.
 	transformedVectorX = V4MulPointByMatrix(vectorX, inversed);
 	transformedVectorY = V4MulPointByMatrix(vectorY, inversed);
 
@@ -1036,14 +1036,14 @@
 		rotationAboutY = upsideDown ? rotationAboutY : -rotationAboutY;
 		transformedVectorY = V4Make(axis.x, axis.y, axis.z, 1);
 	}
-	
+
 	// Now rotate the model around the visual "up" and "down" directions.
 
 	applyRotationMatrix(orientation, rotationAboutX, transformedVectorX.x, transformedVectorX.y, transformedVectorX.z);
 	applyRotationMatrix(orientation, rotationAboutY, transformedVectorY.x, transformedVectorY.y, transformedVectorY.z);
 	[self makeModelView];
 
-	
+
 } // end rotationDragged
 
 

@@ -2,7 +2,7 @@
 //
 // File:		DonationDialogController.m
 //
-// Purpose:		Shamelessly plead for money. You can make it go away for a 
+// Purpose:		Shamelessly plead for money. You can make it go away for a
 //				while, but not forever. Mwuhahahaha.
 //
 // Modified:	07/23/2009 Allen Smith. Creation Date.
@@ -41,17 +41,17 @@
 
 	[self->mainBackground	setBackgroundColor:[NSColor controlBackgroundColor]];
 	[self->bottomBar		setBackgroundColor:[NSColor windowBackgroundColor]];
-	
+
 	// Display an LDraw model of a beggar, just to set the tone.
 	modelPath  = [[NSBundle mainBundle] pathForResource:@"Bum" ofType:@"ldr"];
 	bumModel   = [LDrawFile fileFromContentsAtPath:modelPath];
-	
+
 	[_bumViewer.glView		setLDrawDirective:bumModel];
 	[_bumViewer.glView		setAcceptsFirstResponder:NO];
 	[_bumViewer.glView		setBackgroundColor:[NSColor controlBackgroundColor]];
-	
+
 	[_bumViewer.glView		zoomToFit:nil];
-	
+
 }//end awakeFromNib
 
 
@@ -67,10 +67,10 @@
 - (id) init
 {
 	self = [super initWithWindowNibName:@"Donation"];
-	
+
 	// Load the window. This ensures nib outlets are accessible.
 	[self window];
-	
+
 	return self;
 
 }//end init
@@ -89,19 +89,19 @@
 {
 	CFBundleRef     mainBundle      = CFBundleGetMainBundle();
 	UInt32          bundleVersion   = CFBundleGetVersionNumber(mainBundle);
-	
+
 	// Set dialog values
 	[self->suppressionCheckbox setState:NSControlStateValueOff];
-	
+
 
 	// Show window
 	[[self window] center];
 	[[self window] makeKeyAndOrderFront:self];
 	[NSApp runModalForWindow:[self window]];
-	
+
 	// Record for next time
 	[LDrawHostChrome recordDonationDialogShownForBundleVersion:bundleVersion];
-	
+
 }//end runModal
 
 
@@ -116,7 +116,7 @@
 	UInt32          bundleVersion               = CFBundleGetVersionNumber(mainBundle);
 
 	return [LDrawHostChrome shouldShowDonationDialogForBundleVersion:bundleVersion];
-	
+
 }//end shouldShowDialog
 
 
@@ -132,9 +132,9 @@
 - (IBAction) donateButtonClicked:(id)sender
 {
 	LDrawApplication	*appDelegate = [LDrawApplication shared];
-	
+
 	[appDelegate doDonate:sender];
-	
+
 }//end donateButtonClicked:
 
 
@@ -147,7 +147,7 @@
 {
 	[NSApp stopModalWithCode:NSModalResponseOK];
 	[self close];
-	
+
 }//end laterButtonClicked
 
 
@@ -161,7 +161,7 @@
 	BOOL userRequestedSuppression = [self->suppressionCheckbox state];
 
 	[LDrawHostChrome setDonationSuppressedThisVersion:userRequestedSuppression];
-	
+
 }//end suppressionCheckboxClicked:
 
 

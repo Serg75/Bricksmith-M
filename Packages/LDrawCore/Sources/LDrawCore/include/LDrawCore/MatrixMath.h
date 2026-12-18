@@ -189,7 +189,7 @@ extern const Point4					ZeroPoint4;
 
 /* find maximum of a and b */
 #if !defined(MAX)
-#define MAX(a,b)	(((a)>(b))?(a):(b))	
+#define MAX(a,b)	(((a)>(b))?(a):(b))
 #endif
 
 /* swap a and b (see Gem by Wyvill) */

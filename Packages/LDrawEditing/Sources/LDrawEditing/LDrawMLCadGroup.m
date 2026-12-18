@@ -35,12 +35,12 @@ static BOOL LDrawDirectiveSupportsGroup(id object)
 {
 	NSMutableSet<NSString *>	*groups	= [NSMutableSet set];
 	LDrawModel					*model 	= step.enclosingModel;
-	
+
 	for (LDrawStep *currentStep in model.steps) {
 		if (currentStep == step) {
 			break;
 		}
-		
+
 		for (id object in currentStep.subdirectives) {
 			if ([object respondsToSelector:@selector(group)]) {
 				NSString *group = [object group];
@@ -50,9 +50,9 @@ static BOOL LDrawDirectiveSupportsGroup(id object)
 			}
 		}
 	}
-	
+
 	return groups;
-	
+
 } // end groupsBeforeStep
 
 

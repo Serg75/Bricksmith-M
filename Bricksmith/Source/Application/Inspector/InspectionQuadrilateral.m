@@ -27,17 +27,17 @@
 {
 	NSBezierPath	*trianglePath	= [NSBezierPath bezierPath];
 	NSRect			frame			= NSInsetRect([self bounds], 2, 2);
-	
+
 	[trianglePath moveToPoint:NSMakePoint( NSMinX(frame), NSMinY(frame) )];
 	[trianglePath lineToPoint:NSMakePoint( NSMaxX(frame), NSMinY(frame) )];
 	[trianglePath lineToPoint:NSMakePoint( NSMaxX(frame), NSMaxY(frame) )];
 	[trianglePath lineToPoint:NSMakePoint( NSMinX(frame), NSMaxY(frame) )];
 	[trianglePath closePath];
-	
+
 	[[NSColor grayColor] set];
 	[trianglePath setLineWidth:1.5];
 	[trianglePath stroke];
-	
+
 }//end drawRect:
 
 
@@ -81,16 +81,16 @@
 - (id) init
 {
     self = [super init];
-	
+
     NSArray *nibObjects = nil;
     if ([[NSBundle mainBundle] loadNibNamed:@"InspectorQuadrilateral" owner:self topLevelObjects:&nibObjects]) {
 		self.topLevelObjects = nibObjects;
     } else {
 		NSLog(@"Couldn't load InspectorQuadrilateral.nib");
     }
-	
+
     return self;
-	
+
 }//end init
 
 
@@ -136,7 +136,7 @@
 - (void) commitChanges:(id)sender
 {
 	LDrawQuadrilateral *representedObject = [self object];
-	
+
 	Point3	vertex1 = [self coordinateValueFromFields:[self vertex1Fields]];
 	Point3	vertex2 = [self coordinateValueFromFields:[self vertex2Fields]];
 	Point3	vertex3 = [self coordinateValueFromFields:[self vertex3Fields]];
@@ -146,17 +146,17 @@
 	[representedObject setVertex2:vertex2];
 	[representedObject setVertex3:vertex3];
 	[representedObject setVertex4:vertex4];
-	
+
 	[super commitChanges:sender];
-	
+
 }//end commitChanges:
 
 
 //========== revert ============================================================
 //
 // Purpose:		Restores the palette to reflect the state of the object.
-//				This method is called automatically when the object to inspect 
-//				is set. Subclasses should override this method to populate 
+//				This method is called automatically when the object to inspect
+//				is set. Subclasses should override this method to populate
 //				the data in their inspector palettes.
 //
 //==============================================================================
@@ -170,14 +170,14 @@
 	Point3 vertex2 = [representedObject vertex2];
 	Point3 vertex3 = [representedObject vertex3];
 	Point3 vertex4 = [representedObject vertex4];
-	
+
 	[self setCoordinateValue:vertex1 onFields:[self vertex1Fields]];
 	[self setCoordinateValue:vertex2 onFields:[self vertex2Fields]];
 	[self setCoordinateValue:vertex3 onFields:[self vertex3Fields]];
 	[self setCoordinateValue:vertex4 onFields:[self vertex4Fields]];
 
 	[super revert:sender];
-	
+
 }//end revert:
 
 
@@ -185,8 +185,8 @@
 
 //========== vertex1EndedEditing: ==============================================
 //
-// Purpose:		The user had been editing the coordinate; now he has stopped. 
-//				We need to find out if he actually changed something. If so, 
+// Purpose:		The user had been editing the coordinate; now he has stopped.
+//				We need to find out if he actually changed something. If so,
 //				update the object.
 //
 //==============================================================================
@@ -194,20 +194,20 @@
 {
 	Point3 formContents	= [self coordinateValueFromFields:[self vertex1Fields]];
 	Point3 vertex1		= [[self object] vertex1];
-	
+
 	//If the values really did change, then update.
 	if([LDrawInspection inspectorPoint:formContents differsFromPoint:vertex1])
 	{
 		[self finishedEditing:sender];
 	}
-		
+
 }//end vertex1EndedEditing:
 
 
 //========== vertex2EndedEditing: ==============================================
 //
-// Purpose:		The user had been editing the coordinate; now he has stopped. 
-//				We need to find out if he actually changed something. If so, 
+// Purpose:		The user had been editing the coordinate; now he has stopped.
+//				We need to find out if he actually changed something. If so,
 //				update the object.
 //
 //==============================================================================
@@ -215,20 +215,20 @@
 {
 	Point3 formContents	= [self coordinateValueFromFields:[self vertex2Fields]];
 	Point3 vertex2		= [[self object] vertex2];
-	
+
 	//If the values really did change, then update.
 	if([LDrawInspection inspectorPoint:formContents differsFromPoint:vertex2])
 	{
 		[self finishedEditing:sender];
 	}
-		
+
 }//end vertex2EndedEditing:
 
 
 //========== vertex3EndedEditing: ==============================================
 //
-// Purpose:		The user had been editing the coordinate; now he has stopped. 
-//				We need to find out if he actually changed something. If so, 
+// Purpose:		The user had been editing the coordinate; now he has stopped.
+//				We need to find out if he actually changed something. If so,
 //				update the object.
 //
 //==============================================================================
@@ -236,20 +236,20 @@
 {
 	Point3 formContents	= [self coordinateValueFromFields:[self vertex3Fields]];
 	Point3 vertex3		= [[self object] vertex3];
-	
+
 	//If the values really did change, then update.
 	if([LDrawInspection inspectorPoint:formContents differsFromPoint:vertex3])
 	{
 		[self finishedEditing:sender];
 	}
-		
+
 }//end vertex3EndedEditing:
 
 
 //========== vertex4EndedEditing: ==============================================
 //
-// Purpose:		The user had been editing the coordinate; now he has stopped. 
-//				We need to find out if he actually changed something. If so, 
+// Purpose:		The user had been editing the coordinate; now he has stopped.
+//				We need to find out if he actually changed something. If so,
 //				update the object.
 //
 //==============================================================================
@@ -257,13 +257,13 @@
 {
 	Point3 formContents	= [self coordinateValueFromFields:[self vertex4Fields]];
 	Point3 vertex4		= [[self object] vertex4];
-	
+
 	//If the values really did change, then update.
 	if([LDrawInspection inspectorPoint:formContents differsFromPoint:vertex4])
 	{
 		[self finishedEditing:sender];
 	}
-		
+
 }//end vertex4EndedEditing:
 
 
@@ -279,7 +279,7 @@
 - (void) dealloc
 {
 	self.topLevelObjects = nil;
-	
+
 }//end dealloc
 
 

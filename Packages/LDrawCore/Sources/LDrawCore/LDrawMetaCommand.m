@@ -62,23 +62,23 @@ static NSArray<Class>	*subclasses;
 		[self setCommandString:@""];
 	}
 	return self;
-	
+
 }//end init
 
 
 //========== initWithLines:inRange:parentGroup: ================================
 //
-// Purpose:		Returns the LDraw directive based on lineFromFile, a single line 
+// Purpose:		Returns the LDraw directive based on lineFromFile, a single line
 //				of LDraw code from a file.
 //
 //				directive should have the format:
 //
-//				0 command... 
+//				0 command...
 //
-//				This method determines and returns a subclass instance for known 
-//				meta-commands. As such, the instance returned will always be of 
-//				a different class, and thus will always be a different instance 
-//				than the receiver. 
+//				This method determines and returns a subclass instance for known
+//				meta-commands. As such, the instance returned will always be of
+//				a different class, and thus will always be a different instance
+//				than the receiver.
 //
 //==============================================================================
 - (id) initWithLines:(NSArray *)lines
@@ -95,35 +95,35 @@ static NSArray<Class>	*subclasses;
 	BOOL				gotLineCode 	= 0;
 	NSUInteger			metaLineStart	= 0;
 	NSUInteger			remainderStart	= 0;
-	
+
 	[scanner setCharactersToBeSkipped:nil];
-	
-	//A malformed part could easily cause a string indexing error, which would 
+
+	//A malformed part could easily cause a string indexing error, which would
 	// raise an exception. We don't want this to happen here.
 	@try
 	{
 		// skip leading whitespace
 		[scanner scanCharactersFromSet:[NSCharacterSet whitespaceCharacterSet] intoString:nil];
-		
+
 		//Read in the line code and advance past it.
 		gotLineCode = [scanner scanInt:&lineCode];
-		
+
 		if(gotLineCode == YES && lineCode == 0)
 		{
-			// The first word of a meta-command should indicate the command 
-			// itself, and thus the syntax of the rest of the line. However, the 
-			// first word might not be a recognized command. It might not even 
+			// The first word of a meta-command should indicate the command
+			// itself, and thus the syntax of the rest of the line. However, the
+			// first word might not be a recognized command. It might not even
 			// be anything. "0\n" is perfectly valid LDraw.
 			[scanner scanCharactersFromSet:[NSCharacterSet whitespaceCharacterSet] intoString:nil];
 			metaLineStart = scanner.scanLocation;
-			
+
 			[scanner scanUpToCharactersFromSet:[NSCharacterSet whitespaceCharacterSet] intoString:&parsedField];
 
 			// skip whitespace
 			[scanner scanCharactersFromSet:[NSCharacterSet whitespaceCharacterSet] intoString:nil];
 
 			remainderStart = scanner.scanLocation;
-		
+
 			for (Class subclass in subclasses) {
 				directive = [subclass metaCommandInstanceByMarker:parsedField scanner:scanner];
 				scanner.scanLocation = remainderStart;
@@ -131,30 +131,30 @@ static NSArray<Class>	*subclasses;
 					break;
 				}
 			}
-			
-			// If we recognized the metacommand, use the subclass to finish 
-			// parsing. 
+
+			// If we recognized the metacommand, use the subclass to finish
+			// parsing.
 			if(directive != nil)
 			{
 				[directive finishParsing:scanner]; // throws exceptions on error
 			}
 			else
 			{
-				// Didn't specifically recognize this metacommand. Create a 
-				// non-functional generic command to record its existence. 
+				// Didn't specifically recognize this metacommand. Create a
+				// non-functional generic command to record its existence.
 				directive = self;
 				NSString *command = [[scanner string] substringFromIndex:metaLineStart];
-		
+
 				directive.commandString = command;
 			}
 		}
 		else if(gotLineCode == NO)
 		{
-			// This is presumably an empty line, and the following will 
-			// incorrectly add a 0 linetype to it. 
+			// This is presumably an empty line, and the following will
+			// incorrectly add a 0 linetype to it.
 			directive = self;
 			NSString *command = [scanner string];
-	
+
 			directive.commandString = command;
 		}
 		else
@@ -162,52 +162,52 @@ static NSArray<Class>	*subclasses;
 			// nonzero linetype!
 			@throw [NSException exceptionWithName:@"LDrawParseException" reason:@"Bad metacommand syntax" userInfo:nil];
 		}
-	}		
+	}
 	@catch(NSException *exception)
 	{
 		NSLog(@"the meta-command %@ was fatally invalid", [lines objectAtIndex:range.location]);
 		NSLog(@" raised exception %@", [exception name]);
 	}
-	
+
 	// The new directive should replace the receiver!
 	self = nil;
-	
+
 	return directive;
-	
+
 }//end initWithLines:inRange:
 
 
 //========== initWithCoder: ====================================================
 //
 // Purpose:		Reads a representation of this object from the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (id)initWithCoder:(NSCoder *)decoder
 {
 	self = [super initWithCoder:decoder];
-	
+
 	_commandString	= [decoder decodeObjectForKey:@"commandString"];
-	
+
 	return self;
-	
+
 }//end initWithCoder:
 
 
 //========== encodeWithCoder: ==================================================
 //
 // Purpose:		Writes a representation of this object to the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (void) encodeWithCoder:(NSCoder *)encoder
 {
 	[super encodeWithCoder:encoder];
-	
+
 	[encoder encodeObject:_commandString forKey:@"commandString"];
-	
+
 }//end encodeWithCoder:
 
 
@@ -219,11 +219,11 @@ static NSArray<Class>	*subclasses;
 - (id) copyWithZone:(NSZone *)zone
 {
 	LDrawMetaCommand *copied = (LDrawMetaCommand *)[super copyWithZone:zone];
-	
+
 	copied.commandString = self.commandString;
-	
+
 	return copied;
-	
+
 }//end copyWithZone:
 
 
@@ -240,19 +240,19 @@ static NSArray<Class>	*subclasses;
 
 //========== finishParsing: ====================================================
 //
-// Purpose:		Subclasses override this method to finish parsing their specific 
-//				syntax once -[LDrawMetaCommand initWithLines:inRange:] 
-//				has determined which subclass to instantiate. 
+// Purpose:		Subclasses override this method to finish parsing their specific
+//				syntax once -[LDrawMetaCommand initWithLines:inRange:]
+//				has determined which subclass to instantiate.
 //
 // Returns:		YES on success; NO on a syntax error.
 //
 //==============================================================================
 - (BOOL) finishParsing:(NSScanner *)scanner
 {
-	// LDrawMetaCommand itself doesn't have any special syntax, so we shouldn't 
-	// be getting any in this method. 
+	// LDrawMetaCommand itself doesn't have any special syntax, so we shouldn't
+	// be getting any in this method.
 	return NO;
-	
+
 }//end finishParsing:
 
 
@@ -264,13 +264,13 @@ static NSArray<Class>	*subclasses;
 //
 // Purpose:		Returns a line that can be written out to a file.
 //				Line format:
-//				0 command... 
+//				0 command...
 //
 //==============================================================================
 - (NSString *) write
 {
 	return [NSString stringWithFormat: @"0 %@", self.commandString];
-	
+
 }//end write
 
 #pragma mark -
@@ -279,27 +279,27 @@ static NSArray<Class>	*subclasses;
 
 //========== browsingDescription ===============================================
 //
-// Purpose:		Returns a representation of the directive as a short string 
+// Purpose:		Returns a representation of the directive as a short string
 //				which can be presented to the user.
 //
 //==============================================================================
 - (NSString *) browsingDescription
 {
 	return _commandString;
-	
+
 }//end browsingDescription
 
 
 //========== iconName ==========================================================
 //
-// Purpose:		Returns the name of image file used to display this kind of 
+// Purpose:		Returns the name of image file used to display this kind of
 //				object, or nil if there is no icon.
 //
 //==============================================================================
 - (NSString *) iconName
 {
 	return @"Unknown";
-	
+
 }//end iconName
 
 
@@ -318,7 +318,7 @@ static NSArray<Class>	*subclasses;
 			[result addObject:NSStringFromClass(obj)];
 	}];
 	return result;
-	
+
 }//end subclassNames
 
 
@@ -328,19 +328,19 @@ static NSArray<Class>	*subclasses;
 
 //========== registerUndoActions ===============================================
 //
-// Purpose:		Registers the undo actions that are unique to this subclass, 
+// Purpose:		Registers the undo actions that are unique to this subclass,
 //				not to any superclass.
 //
 //==============================================================================
 - (void) registerUndoActions:(NSUndoManager *)undoManager
 {
 	[super registerUndoActions:undoManager];
-	
+
 	[[undoManager prepareWithInvocationTarget:self] setCommandString:[self commandString]];
-	
+
 	//[undoManager setActionName:NSLocalizedString(@"UndoAttributesLine", nil)];
 	// (unused for this class; a plain "Undo" will probably be less confusing.)
-	
+
 }//end registerUndoActions:
 
 

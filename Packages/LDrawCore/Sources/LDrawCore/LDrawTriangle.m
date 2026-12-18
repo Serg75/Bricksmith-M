@@ -41,12 +41,12 @@
 
 //========== initWithLines:inRange:parentGroup: ================================
 //
-// Purpose:		Returns a triangle initialized from line of LDraw code beginning 
-//				at the given range. 
+// Purpose:		Returns a triangle initialized from line of LDraw code beginning
+//				at the given range.
 //
 //				directive should have the format:
 //
-//				3 colour x1 y1 z1 x2 y2 z2 x3 y3 z3 
+//				3 colour x1 y1 z1 x2 y2 z2 x3 y3 z3
 //
 //==============================================================================
 - (id) initWithLines:(NSArray *)lines
@@ -57,10 +57,10 @@
 	NSString    *parsedField    = nil;
 	Point3      workingVertex   = ZeroPoint3;
 	LDrawColor  *parsedColor    = nil;
-	
+
 	self = [super initWithLines:lines inRange:range parentGroup:parentGroup];
-	
-	//A malformed part could easily cause a string indexing error, which would 
+
+	//A malformed part could easily cause a string indexing error, which would
 	// raise an exception. We don't want this to happen here.
 	@try
 	{
@@ -76,7 +76,7 @@
 											  remainder: &workingLine ];
 			parsedColor = [LDrawUtilities parseColorFromField:parsedField];
 			[self setLDrawColor:parsedColor];
-			
+
 			//Read Vertex 1.
 			// (x1)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -87,9 +87,9 @@
 			// (z1)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			workingVertex.z = [parsedField doubleValue];
-			
+
 			[self setVertex1:workingVertex];
-				
+
 			//Read Vertex 2.
 			// (x2)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -100,9 +100,9 @@
 			// (z2)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			workingVertex.z = [parsedField doubleValue];
-			
+
 			[self setVertex2:workingVertex];
-			
+
 			//Read Vertex 3.
 			// (x3)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -113,7 +113,7 @@
 			// (z3)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			workingVertex.z = [parsedField doubleValue];
-			
+
 			[self setVertex3:workingVertex];
 		}
 		else
@@ -125,59 +125,59 @@
 		NSLog(@" raised exception %@", [exception name]);
 		self = nil;
 	}
-	
+
 	return self;
-	
+
 }//end initWithLines:inRange:
 
 
 //========== initWithCoder: ====================================================
 //
 // Purpose:		Reads a representation of this object from the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (id) initWithCoder:(NSCoder *)decoder
 {
 	const uint8_t *temporary = NULL; //pointer to a temporary buffer returned by the decoder.
-	
+
 	self = [super initWithCoder:decoder];
-	
+
 	//Decoding structures is a bit messy.
 	temporary = [decoder decodeBytesForKey:@"vertex1" returnedLength:NULL];
 	memcpy(&vertex1, temporary, sizeof(Point3));
-	
+
 	temporary = [decoder decodeBytesForKey:@"vertex2" returnedLength:NULL];
 	memcpy(&vertex2, temporary, sizeof(Point3));
-	
+
 	temporary = [decoder decodeBytesForKey:@"vertex3" returnedLength:NULL];
 	memcpy(&vertex3, temporary, sizeof(Point3));
-	
+
 	temporary = [decoder decodeBytesForKey:@"normal" returnedLength:NULL];
 	memcpy(&normal, temporary, sizeof(Vector3));
-	
+
 	return self;
-	
+
 }//end initWithCoder:
 
 
 //========== encodeWithCoder: ==================================================
 //
 // Purpose:		Writes a representation of this object to the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (void) encodeWithCoder:(NSCoder *)encoder
 {
 	[super encodeWithCoder:encoder];
-	
+
 	[encoder encodeBytes:(void *)&vertex1 length:sizeof(Point3) forKey:@"vertex1"];
 	[encoder encodeBytes:(void *)&vertex2 length:sizeof(Point3) forKey:@"vertex2"];
 	[encoder encodeBytes:(void *)&vertex3 length:sizeof(Point3) forKey:@"vertex3"];
 	[encoder encodeBytes:(void *)&normal  length:sizeof(Vector3) forKey:@"normal"];
-	
+
 }//end encodeWithCoder:
 
 
@@ -189,13 +189,13 @@
 - (id) copyWithZone:(NSZone *)zone
 {
 	LDrawTriangle *copied = (LDrawTriangle *)[super copyWithZone:zone];
-	
+
 	[copied setVertex1:[self vertex1]];
 	[copied setVertex2:[self vertex2]];
 	[copied setVertex3:[self vertex3]];
-	
+
 	return copied;
-	
+
 }//end copyWithZone:
 
 
@@ -205,12 +205,12 @@
 
 //========== drawSelf: ===========================================================
 //
-// Purpose:		Draw this directive and its subdirectives by calling APIs on 
+// Purpose:		Draw this directive and its subdirectives by calling APIs on
 //				the passed in renderer, then calling drawSelf on children.
 //
 // Notes:		Triangles use this message to get their drag handles drawn if
 //				needed.  They do not draw their actual GL primitive because that
-//				has already been "collected" by some parent capable of 
+//				has already been "collected" by some parent capable of
 //				accumulating a mesh.
 //
 //================================================================================
@@ -221,7 +221,7 @@
 		if(self->dragHandles)
 		{
 			for(LDrawDragHandle *handle in self->dragHandles)
-			{				
+			{
 				[handle drawSelf:renderer];
 			}
 		}
@@ -233,7 +233,7 @@
 //
 // Purpose:		Collect self is called on each directive by its parents to
 //				accumulate _mesh_ data into a display list for later drawing.
-//				The collector protocol passed in is some object capable of 
+//				The collector protocol passed in is some object capable of
 //				remembering the collectable data.
 //
 //				Real GL primitives participate by passing their color and
@@ -247,7 +247,7 @@
 	// to our parents that our DL is invalid.  This passing the invalid DL up
 	// is what PRIMES our parent model to rebuild DLs as needed.
 	[self revalCache:DisplayList];
-	
+
 	if(self->hidden == NO)
 	{
 		float v[9] = {
@@ -257,9 +257,9 @@
 
 		float n[3] = { normal.x, normal.y, normal.z };
 
-		if([self->color colorCode] == LDrawCurrentColor)	
+		if([self->color colorCode] == LDrawCurrentColor)
 			[renderer drawTri:v normal:n color:LDrawRenderCurrentColor];
-		else if([self->color colorCode] == LDrawEdgeColor)	
+		else if([self->color colorCode] == LDrawEdgeColor)
 			[renderer drawTri:v normal:n color:LDrawRenderComplementColor];
 		else
 		{
@@ -273,8 +273,8 @@
 
 //========== hitTest:transform:viewScale:boundsOnly:creditObject:hits: =======
 //
-// Purpose:		Tests the directive and any of its children for intersections 
-//				between the pickRay and the directive's drawn content. 
+// Purpose:		Tests the directive and any of its children for intersections
+//				between the pickRay and the directive's drawn content.
 //
 //==============================================================================
 - (void) hitTest:(Ray3)pickRay
@@ -291,7 +291,7 @@
 		Vector3 worldVertex3    = V3MulPointByProjMatrix(self->vertex3, transform);
 		double  intersectDepth  = 0;
 		bool    intersects      = false;
-		
+
 		intersects = V3RayIntersectsTriangle(pickRay,
 											 worldVertex1, worldVertex2, worldVertex3,
 											 &intersectDepth, NULL);
@@ -317,9 +317,9 @@
 //
 //==============================================================================
 - (BOOL)    boxTest:(Box2)bounds
-		  transform:(Matrix4)transform 
-		 boundsOnly:(BOOL)boundsOnly 
-	   creditObject:(id)creditObject 
+		  transform:(Matrix4)transform
+		 boundsOnly:(BOOL)boundsOnly
+	   creditObject:(id)creditObject
 	           hits:(NSMutableSet *)hits
 {
 	if(self->hidden == NO)
@@ -328,17 +328,17 @@
 		Point4 clipVertex2    = V4MulPointByMatrix(V4FromPoint3(self->vertex2), transform);
 		Point4 clipVertex3    = V4MulPointByMatrix(V4FromPoint3(self->vertex3), transform);
 
-		float h_tri[12] = { 
+		float h_tri[12] = {
 						clipVertex1.x, clipVertex1.y, clipVertex1.z, clipVertex1.w,
 						clipVertex2.x, clipVertex2.y, clipVertex2.z, clipVertex2.w,
 						clipVertex3.x, clipVertex3.y, clipVertex3.z, clipVertex3.w };
-						
-		float ndc_tris[18];			
+
+		float ndc_tris[18];
 		int triCount = clipTriangle(h_tri,ndc_tris);
 		int i;
 		for(i = 0; i < triCount; ++i)
 		{
-			Point2	tri[3] = { 
+			Point2	tri[3] = {
 				V2Make(ndc_tris[i*9+0],ndc_tris[i*9+1]),
 				V2Make(ndc_tris[i*9+3],ndc_tris[i*9+4]),
 				V2Make(ndc_tris[i*9+6],ndc_tris[i*9+7])
@@ -347,7 +347,7 @@
 			if(V2BoxIntersectsPolygon(bounds, tri, 3))
 			{
 				[LDrawUtilities registerHitForObject:self creditObject:creditObject hits:hits];
-				if(creditObject) 
+				if(creditObject)
 					return TRUE;
 			}
 		}
@@ -358,16 +358,16 @@
 
 //========== depthTest:inBox:transform:creditObject:bestObject:bestDepth:=======
 //
-// Purpose:		depthTest finds the closest primitive (in screen space) 
+// Purpose:		depthTest finds the closest primitive (in screen space)
 //				overlapping a given point, as well as its device coordinate
 //				depth.
 //
 //==============================================================================
-- (void)	depthTest:(Point2) pt 
-				inBox:(Box2)bounds 
-			transform:(Matrix4)transform 
-		 creditObject:(id)creditObject 
-		   bestObject:(id *)bestObject 
+- (void)	depthTest:(Point2) pt
+				inBox:(Box2)bounds
+			transform:(Matrix4)transform
+		 creditObject:(id)creditObject
+		   bestObject:(id *)bestObject
 			bestDepth:(float *)bestDepth
 {
 	if(self->hidden == NO)
@@ -377,13 +377,13 @@
 		Point4 clipVertex3    = V4MulPointByMatrix(V4FromPoint3(self->vertex3), transform);
 
 		Point3 probe = { pt.x, pt.y, *bestDepth };
-		
-		float h_tri[12] = { 
+
+		float h_tri[12] = {
 						clipVertex1.x, clipVertex1.y, clipVertex1.z, clipVertex1.w,
 						clipVertex2.x, clipVertex2.y, clipVertex2.z, clipVertex2.w,
 						clipVertex3.x, clipVertex3.y, clipVertex3.z, clipVertex3.w };
-						
-		float ndc_tris[18];			
+
+		float ndc_tris[18];
 		int triCount = clipTriangle(h_tri,ndc_tris);
 		int i;
 		for(i = 0; i < triCount; ++i)
@@ -399,9 +399,9 @@
 					*bestDepth = probe.z;
 					*bestObject = creditObject ? creditObject : self;
 				}
-			}			
-		}			
-		
+			}
+		}
+
 		if(self->dragHandles)
 		{
 			for(LDrawDragHandle *handle in self->dragHandles)
@@ -409,7 +409,7 @@
 				[handle depthTest:pt inBox:bounds transform:transform creditObject:creditObject bestObject:bestObject bestDepth:bestDepth];
 			}
 		}
-		
+
 	}
 }//end depthTest:inBox:transform:creditObject:bestObject:bestDepth:
 
@@ -418,7 +418,7 @@
 //
 // Purpose:		Returns a line that can be written out to a file.
 //				Line format:
-//				3 colour x1 y1 z1 x2 y2 z2 x3 y3 z3 
+//				3 colour x1 y1 z1 x2 y2 z2 x3 y3 z3
 //
 //==============================================================================
 - (NSString *) write
@@ -426,19 +426,19 @@
 	return [NSString stringWithFormat:
 				@"3 %@ %@ %@ %@ %@ %@ %@ %@ %@ %@",
 				[LDrawUtilities outputStringForColor:self->color],
-				
+
 				[LDrawUtilities outputStringForFloat:vertex1.x],
 				[LDrawUtilities outputStringForFloat:vertex1.y],
 				[LDrawUtilities outputStringForFloat:vertex1.z],
-				
+
 				[LDrawUtilities outputStringForFloat:vertex2.x],
 				[LDrawUtilities outputStringForFloat:vertex2.y],
 				[LDrawUtilities outputStringForFloat:vertex2.z],
-				
+
 				[LDrawUtilities outputStringForFloat:vertex3.x],
 				[LDrawUtilities outputStringForFloat:vertex3.y],
 				[LDrawUtilities outputStringForFloat:vertex3.z]
-		
+
 			];
 }//end write
 
@@ -449,27 +449,27 @@
 
 //========== browsingDescription ===============================================
 //
-// Purpose:		Returns a representation of the directive as a short string 
+// Purpose:		Returns a representation of the directive as a short string
 //				which can be presented to the user.
 //
 //==============================================================================
 - (NSString *) browsingDescription
 {
 	return [LDrawLocalization stringForKey:@"Triangle"];
-	
+
 }//end browsingDescription
 
 
 //========== iconName ==========================================================
 //
-// Purpose:		Returns the name of image file used to display this kind of 
+// Purpose:		Returns the name of image file used to display this kind of
 //				object, or nil if there is no icon.
 //
 //==============================================================================
 - (NSString *) iconName
 {
 	return @"TrianglePrimitive";
-	
+
 }//end iconName
 
 
@@ -479,7 +479,7 @@
 
 //========== boundingBox3 ======================================================
 //
-// Purpose:		Returns the minimum and maximum points of the box which 
+// Purpose:		Returns the minimum and maximum points of the box which
 //				perfectly contains this object.
 //
 //==============================================================================
@@ -488,33 +488,33 @@
 	// Raw directive doesn't cache - we just compute our bbox on the fly.  But
 	// keep our parents "in sync".
 	[self revalCache:CacheFlagBounds];
-	
+
 	if (self->hidden == YES)
 		return InvalidBox;
-	
+
 	Box3 bounds;
-	
+
 	//Compare first two points.
 	bounds = V3BoundsFromPoints(vertex1, vertex2);
 
 	//Now toss the third vertex into the mix.
 	bounds = V3UnionBoxAndPoint(bounds, vertex3);
-	
+
 	return bounds;
-	
+
 }//end boundingBox3
 
 
 //========== position ==========================================================
 //
-// Purpose:		Returns some position for the element. This is used by 
+// Purpose:		Returns some position for the element. This is used by
 //				drag-and-drop. This is not necessarily human-usable information.
 //
 //==============================================================================
 - (Point3) position
 {
 	return self->vertex1;
-	
+
 }//end position
 
 
@@ -523,7 +523,7 @@
 - (Point3) vertex1
 {
 	return self->vertex1;
-	
+
 }//end vertex1
 
 
@@ -532,7 +532,7 @@
 - (Point3) vertex2
 {
 	return self->vertex2;
-	
+
 }//end vertex2
 
 
@@ -541,7 +541,7 @@
 - (Point3) vertex3
 {
 	return self->vertex3;
-	
+
 }//end vertex3
 
 
@@ -555,13 +555,13 @@
 - (void) setSelected:(BOOL)flag
 {
 	[super setSelected:flag];
-	
+
 	if(flag == YES)
 	{
 		LDrawDragHandle *handle1 = [[LDrawDragHandle alloc] initWithTag:1 position:self->vertex1];
 		LDrawDragHandle *handle2 = [[LDrawDragHandle alloc] initWithTag:2 position:self->vertex2];
 		LDrawDragHandle *handle3 = [[LDrawDragHandle alloc] initWithTag:3 position:self->vertex3];
-		
+
 		[handle1 setTarget:self];
 		[handle2 setTarget:self];
 		[handle3 setTarget:self];
@@ -569,7 +569,7 @@
 		[handle1 setAction:@selector(dragHandleChanged:)];
 		[handle2 setAction:@selector(dragHandleChanged:)];
 		[handle3 setAction:@selector(dragHandleChanged:)];
-		
+
 		self->dragHandles = [[NSArray alloc] initWithObjects:handle1, handle2, handle3, nil];
 	}
 	else
@@ -595,7 +595,7 @@
 	{
 		[[self->dragHandles objectAtIndex:0] setPosition:newVertex updateTarget:NO];
 	}
-	
+
 }//end setVertex1:
 
 
@@ -609,12 +609,12 @@
 	self->vertex2 = newVertex;
 	[self recomputeNormal];
 	[self invalCache:(CacheFlagBounds|DisplayList)];
-	
+
 	if(dragHandles)
 	{
 		[[self->dragHandles objectAtIndex:1] setPosition:newVertex updateTarget:NO];
 	}
-	
+
 }//end setVertex2:
 
 
@@ -628,12 +628,12 @@
 	self->vertex3 = newVertex;
 	[self recomputeNormal];
 	[self invalCache:(CacheFlagBounds|DisplayList)];
-	
+
 	if(dragHandles)
 	{
 		[[self->dragHandles objectAtIndex:2] setPosition:newVertex updateTarget:NO];
 	}
-	
+
 }//end setVertex3:
 
 
@@ -651,7 +651,7 @@
 	LDrawDragHandle *handle         = (LDrawDragHandle *)sender;
 	Point3          newPosition     = [handle position];
 	NSInteger       vertexNumber    = [handle tag];
-	
+
 	switch(vertexNumber)
 	{
 		case 1: [self setVertex1:newPosition]; break;
@@ -671,11 +671,11 @@
 	Point3 newVertex1 = V3Add(self->vertex1, moveVector);
 	Point3 newVertex2 = V3Add(self->vertex2, moveVector);
 	Point3 newVertex3 = V3Add(self->vertex3, moveVector);
-	
+
 	[self setVertex1:newVertex1];
 	[self setVertex2:newVertex2];
 	[self setVertex3:newVertex3];
-	
+
 }//end moveBy:
 
 
@@ -685,7 +685,7 @@
 
 //==== flattenIntoLines:conditionalLines:triangles:quadrilaterals:other:... ====
 //
-// Purpose:		Appends the directive into the appropriate container. 
+// Purpose:		Appends the directive into the appropriate container.
 //
 //==============================================================================
 - (void) flattenIntoLines:(NSMutableArray *)lines
@@ -707,15 +707,15 @@
 		   currentTransform:transform
 			normalTransform:normalTransform
 				  recursive:recursive];
-	
+
 	self->vertex1   = V3MulPointByProjMatrix(self->vertex1, transform);
 	self->vertex2   = V3MulPointByProjMatrix(self->vertex2, transform);
 	self->vertex3   = V3MulPointByProjMatrix(self->vertex3, transform);
-	
+
 	self->normal    = V3MulPointByMatrix(self->normal, normalTransform);
-	
+
 	[triangles addObject:self];
-	
+
 }//end flattenIntoLines:conditionalLines:triangles:quadrilaterals:other:...
 
 
@@ -727,31 +727,31 @@
 - (void) recomputeNormal
 {
 	Vector3 vector1, vector2;
-	
+
 	vector1 = V3Sub(self->vertex2, self->vertex1);
 	vector2 = V3Sub(self->vertex3, self->vertex1);
-	
+
 	self->normal = V3Cross(vector1, vector2);
-	
+
 }//end recomputeNormal
 
 
 //========== registerUndoActions ===============================================
 //
-// Purpose:		Registers the undo actions that are unique to this subclass, 
+// Purpose:		Registers the undo actions that are unique to this subclass,
 //				not to any superclass.
 //
 //==============================================================================
 - (void) registerUndoActions:(NSUndoManager *)undoManager
-{	
+{
 	[super registerUndoActions:undoManager];
-	
+
 	[[undoManager prepareWithInvocationTarget:self] setVertex3:[self vertex3]];
 	[[undoManager prepareWithInvocationTarget:self] setVertex2:[self vertex2]];
 	[[undoManager prepareWithInvocationTarget:self] setVertex1:[self vertex1]];
-	
+
 	[undoManager setActionName:[LDrawLocalization stringForKey:@"UndoAttributesTriangle"]];
-	
+
 }//end registerUndoActions:
 
 

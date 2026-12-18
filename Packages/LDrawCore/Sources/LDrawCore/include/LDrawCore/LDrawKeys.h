@@ -223,7 +223,7 @@ typedef NS_ENUM(NSInteger, LDrawMenuTag)
 	LDrawGridMediumMenuTag				= 306,
 	LDrawGridCoarseMenuTag				= 307,
 	LDrawCoordModelMenuTag				= 308,
-	LDrawCoordPartMenuTag				= 309,	
+	LDrawCoordPartMenuTag				= 309,
 
 	// Views Menu
 	LDrawViewsMenuTag					= 4,

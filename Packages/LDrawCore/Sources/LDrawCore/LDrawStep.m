@@ -56,15 +56,15 @@
 + (id)emptyStep
 {
 	LDrawStep *newStep = [[LDrawStep alloc] init];
-	
+
 	return newStep;
-	
+
 } // end emptyStep
 
 
 //---------- emptyStepWithFlavor: ------------------------------------[static]--
 //
-// Purpose:		Creates a new step ready to be edited, and prespecifies that 
+// Purpose:		Creates a new step ready to be edited, and prespecifies that
 //				only directives of the flavorType will be added.
 //
 //------------------------------------------------------------------------------
@@ -72,9 +72,9 @@
 {
 	LDrawStep *newStep = [LDrawStep emptyStep];
 	[newStep setStepFlavor:flavorType];
-	
+
 	return newStep;
-	
+
 } // end emptyStepWithFlavor:
 
 
@@ -88,14 +88,14 @@
 - (id)init
 {
 	if (!(self = [super init])) return nil;
-	
+
 	stepRotationType	= LDrawStepRotationNone;
 	rotationAngle		= ZeroPoint3;
 	stepFlavor			= LDrawStepAnyDirectives;
 	cachedBounds		= InvalidBox;
-	
+
 	return self;
-	
+
 } // end init
 
 
@@ -114,9 +114,9 @@
 	__strong LDrawDirective	**directives        = NULL;
 	NSUInteger				lineIndex           = 0;
 	NSUInteger				insertIndex         = 0;
-		
+
 	self = [super initWithLines:lines inRange:range parentGroup:parentGroup];
-	
+
 	// Creation a C array of retained pointers under ARC
 	// (see Transitioning to ARC Release Notes for details)
 	directives = (__strong LDrawDirective **)calloc(range.length, sizeof(LDrawDirective *));
@@ -127,10 +127,10 @@
 	if (range.length > 0)
 	{
 		currentLine = [lines objectAtIndex:(NSMaxRange(range) - 1)];
-		
-		// See if the line is a step delimiter. If the delimiter doesn't exist, 
-		// it's implied (such as in a 1-step model). Otherwise, it marks the end 
-		// of the step. 
+
+		// See if the line is a step delimiter. If the delimiter doesn't exist,
+		// it's implied (such as in a 1-step model). Otherwise, it marks the end
+		// of the step.
 		if ([[self class] lineIsStepTerminator:currentLine])
 		{
 			// Nothing more to parse. Stop.
@@ -141,13 +141,13 @@
 			// Parse the rotation step.
 			if ([self parseRotationStepFromLine:currentLine] == NO)
 				@throw [NSException exceptionWithName:@"LDrawParseException" reason:@"Bad rotstep syntax" userInfo:nil];
-			
+
 			range.length -= 1;
 		}
 	}
-	
-	// Convert each non-step-delimiter line into a directive, and add it to this 
-	// step. 
+
+	// Convert each non-step-delimiter line into a directive, and add it to this
+	// step.
 	lineIndex = range.location;
 	while (lineIndex < NSMaxRange(range))
 	{
@@ -155,12 +155,12 @@
 		if ([currentLine length] > 0)
 		{
 			if ([currentLine isMatchedByRegex:GROUP_REGEX_PATTERN]) {
-				
+
 				// Skip group directive because we handle it for header
 				lineIndex += 1;
 				continue;
 			}
-			
+
 			CommandClass = [LDrawUtilities classForDirectiveBeginningWithLine:currentLine];
 			if (CommandClass == Nil)
 			{
@@ -176,15 +176,15 @@
 			commandRange = [CommandClass rangeOfDirectiveBeginningAtIndex:lineIndex
 																  inLines:lines
 																 maxIndex:NSMaxRange(range) - 1];
-			// Parse but disallow multithreading for subparsing. LDraw 
-			// objects be be deeply recursive, which means we would pile 
-			// up a lot of dispatch_group_wait calls, resulting in so 
-			// many threads we run out of stack space. 
+			// Parse but disallow multithreading for subparsing. LDraw
+			// objects be be deeply recursive, which means we would pile
+			// up a lot of dispatch_group_wait calls, resulting in so
+			// many threads we run out of stack space.
 			LDrawDirective *newDirective = [[CommandClass alloc] initWithLines:lines inRange:commandRange parentGroup:NULL];
-			
-			// Store non-retaining, but *thread-safe* container 
-			// (NSMutableArray is NOT). Since it doesn't retain, we mustn't 
-			// autorelease newDirective. 
+
+			// Store non-retaining, but *thread-safe* container
+			// (NSMutableArray is NOT). Since it doesn't retain, we mustn't
+			// autorelease newDirective.
 			directives[insertIndex] = newDirective;
 			// Always advance. A subclass reporting a zero-length range would
 			// otherwise leave the cursor where it is and spin as above, and the
@@ -198,7 +198,7 @@
 		}
 
 	}
-	
+
 	NSUInteger      counter             = 0;
 	LDrawDirective  *currentDirective   = nil;
 
@@ -215,22 +215,22 @@
 		{
 			[self addDirective:currentDirective];
 		}
-		
+
 		// Tell ARC to release the object
 		directives[counter] = nil;
 	}
 	free(directives);
-	
-	
+
+
 	return self;
-	
+
 } // end initWithLines:inRange:
 
 
 //========== initWithCoder: ====================================================
 //
 // Purpose:		Reads a representation of this object from the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
@@ -240,29 +240,29 @@
 
 	self = [super initWithCoder:decoder];
 	cachedBounds = InvalidBox;
-	[self invalCache:CacheFlagBounds];	
-	
+	[self invalCache:CacheFlagBounds];
+
 	temporary = [decoder decodeBytesForKey:@"rotationAngle" returnedLength:NULL];
 	memcpy(&rotationAngle, temporary, sizeof(Tuple3));
-	
+
 	stepRotationType = [decoder decodeIntForKey:@"stepRotationType"];
-	
+
 	return self;
-	
+
 } // end initWithCoder:
 
 
 //========== encodeWithCoder: ==================================================
 //
 // Purpose:		Writes a representation of this object to the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (void)encodeWithCoder:(NSCoder *)encoder
 {
 	[super encodeWithCoder:encoder];
-	
+
 	[encoder encodeBytes:(void *)&rotationAngle length:sizeof(Tuple3)	forKey:@"rotationAngle"];
 	[encoder encodeInt:(int)stepRotationType						forKey:@"stepRotationType"];
 
@@ -277,14 +277,14 @@
 - (id)copyWithZone:(NSZone *)zone
 {
 	LDrawStep	*copied	= (LDrawStep *)[super copyWithZone:zone];
-	
+
 	[copied setStepFlavor:self->stepFlavor];
 	[copied setStepRotationType:self->stepRotationType];
 	[copied setRotationAngle:self->rotationAngle];
 	copied->cachedBounds = cachedBounds;
-	
+
 	return copied;
-	
+
 } // end copyWithZone:
 
 
@@ -304,19 +304,19 @@
 	NSRange     testRange       = NSMakeRange(index, maxIndex - index + 1);
 	NSInteger	stepLength		= 0;
 	NSRange		stepRange;
-	
-	// Find the last line in the step. Steps either end with the step delimiter, 
-	// or they simply go all the way to the end of the file. 
-	// Convert each non-step-delimiter line into a directive, and add it to this 
-	// step. 
+
+	// Find the last line in the step. Steps either end with the step delimiter,
+	// or they simply go all the way to the end of the file.
+	// Convert each non-step-delimiter line into a directive, and add it to this
+	// step.
 	for (counter = testRange.location; counter < NSMaxRange(testRange); counter++)
 	{
 		currentLine = [lines objectAtIndex:counter];
 		stepLength++;
-		
-		// See if the line is a step delimiter. If the delimiter doesn't exist, 
-		// it's implied (such as in a 1-step model). Otherwise, it marks the end 
-		// of the step. 
+
+		// See if the line is a step delimiter. If the delimiter doesn't exist,
+		// it's implied (such as in a 1-step model). Otherwise, it marks the end
+		// of the step.
 		if (	[[self class] lineIsStepTerminator:currentLine]
 		   ||	[[self class] lineIsRotationStepTerminator:currentLine] )
 		{
@@ -324,11 +324,11 @@
 			break;
 		}
 	}
-	
+
 	stepRange = NSMakeRange(index, stepLength);
-	
+
 	return stepRange;
-	
+
 } // end rangeOfDirectiveBeginningAtIndex:inLines:maxIndex:
 
 
@@ -338,7 +338,7 @@
 
 //========== drawSelf: ===========================================================
 //
-// Purpose:		Draw this directive and its subdirectives by calling APIs on 
+// Purpose:		Draw this directive and its subdirectives by calling APIs on
 //				the passed in renderer, then calling drawSelf on children.
 //
 // Notes:		Steps, like most collections, simply pass down the drawSelf
@@ -350,7 +350,7 @@
 {
 	NSArray         *commandsInStep     = [self subdirectives];
 	LDrawDirective  *currentDirective   = nil;
-	
+
 	// Draw each element in the step.
 	for (currentDirective in commandsInStep)
 	{
@@ -363,7 +363,7 @@
 //
 // Purpose:		Collect self is called on each directive by its parents to
 //				accumulate _mesh_ data into a display list for later drawing.
-//				The collector protocol passed in is some object capable of 
+//				The collector protocol passed in is some object capable of
 //				remembering the collectable data.
 //
 //				The step does this by recursively collecting its directives.
@@ -373,7 +373,7 @@
 {
 	NSArray         *commandsInStep     = [self subdirectives];
 	LDrawDirective  *currentDirective   = nil;
-	
+
 	// Draw each element in the step.
 	for (currentDirective in commandsInStep)
 	{
@@ -393,14 +393,14 @@
 {
 	NSArray         *commandsInStep     = [self subdirectives];
 	LDrawDirective  *currentDirective   = nil;
-	
+
 	// Draw each element in the step.
 	for (currentDirective in commandsInStep)
 	{
 		[currentDirective debugDrawBoundingBox];
 	}
-	
-	[super debugDrawBoundingBox];	
+
+	[super debugDrawBoundingBox];
 } // end debugDrawBoundingBox
 
 
@@ -420,7 +420,7 @@
 	NSUInteger  commandCount        = [commandsInStep count];
 	LDrawStep   *currentDirective   = nil;
 	NSUInteger  counter             = 0;
-	
+
 	// Draw all the steps in the model
 	for (counter = 0; counter < commandCount; counter++)
 	{
@@ -448,7 +448,7 @@
 	{
 		return FALSE;
 	}
-	
+
 	NSArray     *commandsInStep     = [self subdirectives];
 	NSUInteger  commandCount        = [commandsInStep count];
 	LDrawStep   *currentDirective   = nil;
@@ -468,19 +468,19 @@
 
 //========== depthTest:inBox:transform:creditObject:bestObject:bestDepth:=======
 //
-// Purpose:		depthTest finds the closest primitive (in screen space) 
+// Purpose:		depthTest finds the closest primitive (in screen space)
 //				overlapping a given point, as well as its device coordinate
 //				depth.
 //
 //==============================================================================
-- (void)depthTest:(Point2) pt 
+- (void)depthTest:(Point2) pt
 			inBox:(Box2)bounds
 		transform:(Matrix4)transform
 	 creditObject:(id)creditObject
 	   bestObject:(id *)bestObject
 		bestDepth:(float *)bestDepth
 {
-	if (!VolumeCanIntersectPoint([self boundingBox3], transform, bounds, *bestDepth)) 
+	if (!VolumeCanIntersectPoint([self boundingBox3], transform, bounds, *bestDepth))
 		return;
 
 	NSArray     *commandsInStep     = [self subdirectives];
@@ -499,27 +499,27 @@
 
 //========== write =============================================================
 //
-// Purpose:		Write out all the commands in the step, prefaced by the line 
+// Purpose:		Write out all the commands in the step, prefaced by the line
 //				0 STEP
 //
 //==============================================================================
 - (NSString *)write
 {
 	return [self writeWithStepCommand:YES];
-	
+
 } // end write
 
 
 //========== writeWithStepCommand: =============================================
 //
-// Purpose:		Write out all the commands in the step. The output will be 
-//				postfaced by the line 0 STEP if explicitStep is true. 
-//				The reason this method exists is that we do not want to write 
-//				the step command for the last step in the file. That step 
+// Purpose:		Write out all the commands in the step. The output will be
+//				postfaced by the line 0 STEP if explicitStep is true.
+//				The reason this method exists is that we do not want to write
+//				the step command for the last step in the file. That step
 //				is inferred rather than explicit.
 //
-// Note:		flag is ignored if this is a rotation step. In that case, you 
-//				get the step command no matter what.  
+// Note:		flag is ignored if this is a rotation step. In that case, you
+//				get the step command no matter what.
 //
 //==============================================================================
 - (NSString *)writeWithStepCommand:(BOOL)flag
@@ -527,19 +527,19 @@
 	NSMutableString *written        = [NSMutableString string];
 	NSString        *CRLF           = [NSString CRLF];
 	Tuple3          angleZYX        = [self rotationAngleZYX];
-	
+
 	NSArray         *commandsInStep = [self subdirectives];
 	LDrawDirective  *currentCommand = nil;
 	NSUInteger      numberCommands  = [commandsInStep count];
 	NSUInteger      counter         = 0;
-	
+
 	// Write all the step's subdirectives
 	for (counter = 0; counter < numberCommands; counter++)
 	{
 		currentCommand = [commandsInStep objectAtIndex:counter];
 		[written appendFormat:@"%@%@", [currentCommand write], CRLF];
 	}
-	
+
 	// End with 0 STEP or 0 ROTSTEP
 	if (	flag == YES
 		||	self->stepRotationType != LDrawStepRotationNone )
@@ -549,46 +549,46 @@
 			case LDrawStepRotationNone:
 				[written appendFormat:@"0 %@", LDRAW_STEP_TERMINATOR];
 				break;
-			
+
 			case LDrawStepRotationRelative:
 				[written appendFormat:@"0 %@ %.3f %.3f %.3f %@",LDRAW_ROTATION_STEP_TERMINATOR,
-																angleZYX.x, 
-																angleZYX.y, 
-																angleZYX.z, 
+																angleZYX.x,
+																angleZYX.y,
+																angleZYX.z,
 																LDRAW_ROTATION_RELATIVE ];
 				break;
-			
+
 			case LDrawStepRotationAbsolute:
 				[written appendFormat:@"0 %@ %.3f %.3f %.3f %@",LDRAW_ROTATION_STEP_TERMINATOR,
-																angleZYX.x, 
-																angleZYX.y, 
-																angleZYX.z, 
+																angleZYX.x,
+																angleZYX.y,
+																angleZYX.z,
 																LDRAW_ROTATION_ABSOLUTE ];
 				break;
-			
+
 			case LDrawStepRotationAdditive:
 				[written appendFormat:@"0 %@ %.3f %.3f %.3f %@",LDRAW_ROTATION_STEP_TERMINATOR,
-																angleZYX.x, 
-																angleZYX.y, 
-																angleZYX.z, 
+																angleZYX.x,
+																angleZYX.y,
+																angleZYX.z,
 																LDRAW_ROTATION_ADDITIVE ];
 				break;
-			
+
 			case LDrawStepRotationEnd:
 				[written appendFormat:@"0 %@ %@", LDRAW_ROTATION_STEP_TERMINATOR, LDRAW_ROTATION_END];
 				break;
 		}
 	}
-	
+
 	// Now remove that last CRLF, if it's there.
 	if ([written hasSuffix:CRLF])
 	{
 		NSRange lastNewline = NSMakeRange([written length] - [CRLF length], [CRLF length]);
 		[written deleteCharactersInRange:lastNewline];
 	}
-	
+
 	return written;
-	
+
 } // end writeWithStepCommand:
 
 
@@ -598,7 +598,7 @@
 
 //========== browsingDescription ===============================================
 //
-// Purpose:		Returns a representation of the directive as a short string 
+// Purpose:		Returns a representation of the directive as a short string
 //				which can be presented to the user.
 //
 //==============================================================================
@@ -606,30 +606,30 @@
 {
 	LDrawModel  *enclosingModel = [self enclosingModel];
 	NSString    *description    = nil;
-	
-	// If there is no parent model, just display the word step. This situtation 
+
+	// If there is no parent model, just display the word step. This situtation
 	// would be highly irregular.
 	if (enclosingModel == nil)
 		description = [LDrawLocalization stringForKey:@"Step"];
-	
+
 	else {
 		// Return the step number.
 		NSArray     *modelSteps = [enclosingModel steps];
 		NSUInteger  stepIndex   = [modelSteps indexOfObjectIdenticalTo:self];
-		
+
 		description = [NSString stringWithFormat:
 							[LDrawLocalization stringForKey:@"StepDisplayWithNumber"],
 							(long)stepIndex + 1] ;
 	}
-	
+
 	return description;
-	
+
 } // end browsingDescription
 
 
 //========== iconName ==========================================================
 //
-// Purpose:		Returns the name of image file used to display this kind of 
+// Purpose:		Returns the name of image file used to display this kind of
 //				object, or nil if there is no icon.
 //
 //==============================================================================
@@ -642,18 +642,18 @@
 		case LDrawStepRotationNone:
 			// no image.
 			break;
-	
+
 		case LDrawStepRotationEnd:
 			iconName = @"RotationStepEnd";
 			break;
-			
+
 		default:
 			iconName = @"RotationStep";
 			break;
 	}
-	
+
 	return iconName;
-	
+
 } // end iconName
 
 
@@ -670,7 +670,7 @@
 		cachedBounds = [LDrawUtilities boundingBox3ForDirectives:[self subdirectives]];
 	}
 	return cachedBounds;
-	
+
 } // end boundingBox3
 
 
@@ -687,8 +687,8 @@
 
 //========== rotationAngle =====================================================
 //
-// Purpose:		Returns the xyz angle in degrees of the rotation. The value must 
-//				be interpreted according to the step rotation type. 
+// Purpose:		Returns the xyz angle in degrees of the rotation. The value must
+//				be interpreted according to the step rotation type.
 //
 //==============================================================================
 - (Tuple3)rotationAngle
@@ -702,67 +702,67 @@
 //
 // Purpose:		Returns the zyx angle in degrees of the rotation.
 //
-// Notes:		All of the matrix math functions expect angles to be in 
-//				x-y-z order, so this value is not useful internally. However, 
-//				the ROTSTEP directive (and the rest of MLCad) uses a z-y-x 
+// Notes:		All of the matrix math functions expect angles to be in
+//				x-y-z order, so this value is not useful internally. However,
+//				the ROTSTEP directive (and the rest of MLCad) uses a z-y-x
 //				angle, so we have to save to the file in this format.
 //
 //==============================================================================
 - (Tuple3)rotationAngleZYX
 {
 	//---------- Convert XYZ to ZYX --------------------------------------------
-	
-	// Translate our internal XYZ angle to ZYX by creating a rotation matrix and 
-	// decomposing it in a different order. 
+
+	// Translate our internal XYZ angle to ZYX by creating a rotation matrix and
+	// decomposing it in a different order.
 
 	Matrix4	rotationMatrix	= Matrix4Rotate(IdentityMatrix4, self->rotationAngle);
 	Tuple3	angleZYX		= Matrix4DecomposeZYXRotation(rotationMatrix);
-	
+
 	// convert from radians to degrees
 	angleZYX.x	= degrees(angleZYX.x);
 	angleZYX.y	= degrees(angleZYX.y);
 	angleZYX.z	= degrees(angleZYX.z);
-	
-	
+
+
 	//---------- Fix weird float values ----------------------------------------
-	
-	// Sometimes these get decomposed with a -180 rotation, which is the same as 
-	// a 180 rotation. Fix it for display purposes. 
+
+	// Sometimes these get decomposed with a -180 rotation, which is the same as
+	// a 180 rotation. Fix it for display purposes.
 	if (FloatsApproximatelyEqual(angleZYX.x, -180.0))
 		angleZYX.x = 180;
-	
+
 	if (FloatsApproximatelyEqual(angleZYX.y, -180.0))
 		angleZYX.y = 180;
-	
+
 	if (FloatsApproximatelyEqual(angleZYX.z, -180.0))
 		angleZYX.z = 180;
 
-	// Sometimes we wind up with a -0 rotation, which ought to be plain old 0. 
-	// Fix it for display purposes. 
+	// Sometimes we wind up with a -0 rotation, which ought to be plain old 0.
+	// Fix it for display purposes.
 	if (FloatsApproximatelyEqual(angleZYX.x, -0.0))
 		angleZYX.x = 0;
-	
+
 	if (FloatsApproximatelyEqual(angleZYX.y, -0.0))
 		angleZYX.y = 0;
-	
+
 	if (FloatsApproximatelyEqual(angleZYX.z, -0.0))
 		angleZYX.z = 0;
-	
+
 	return angleZYX;
-	
+
 } // end rotationAngleZYX
 
 
 //========== stepFlavor ========================================================
 //
-// Purpose:		Returns the kind of step this is (optimized parts group like 
-//				directives into a single step). 
+// Purpose:		Returns the kind of step this is (optimized parts group like
+//				directives into a single step).
 //
 //==============================================================================
 - (LDrawStepFlavorT)stepFlavor
 {
 	return self->stepFlavor;
-	
+
 } // end stepFlavor
 
 
@@ -774,7 +774,7 @@
 - (LDrawStepRotationT)stepRotationType
 {
 	return self->stepRotationType;
-	
+
 } // end stepRotationType
 
 
@@ -789,17 +789,17 @@
 - (void)setModel:(LDrawModel *)enclosingModel
 {
 	[self setEnclosingDirective:enclosingModel];
-	
+
 } // end setModel:
 
 
 //========== setRotationAngle: =================================================
 //
-// Purpose:		Sets the xyz angle (in degrees) of the receiver's rotation. The 
-//				meaning of the value is determined by the step rotation type. 
+// Purpose:		Sets the xyz angle (in degrees) of the receiver's rotation. The
+//				meaning of the value is determined by the step rotation type.
 //
-// Notes:		The angle stored in the LDraw file is in zyx order, so it is 
-//				unsuitable for feeding directly to this method. 
+// Notes:		The angle stored in the LDraw file is in zyx order, so it is
+//				unsuitable for feeding directly to this method.
 //
 //==============================================================================
 - (void)setRotationAngle:(Tuple3)newAngle
@@ -812,17 +812,17 @@
 						postNotificationName:LDrawStepDidChangeNotification
 									  object:self];
 	}
-	
+
 } // end setRotationAngle:
 
 
 //========== setRotationAngleZYX: ==============================================
 //
-// Purpose:		Sets the rotation angle (in degrees) such the the z angle is 
-//				applied first, then y, and lastly x. 
+// Purpose:		Sets the rotation angle (in degrees) such the the z angle is
+//				applied first, then y, and lastly x.
 //
-// Notes:		This is the format in which ROTSTEP angles are saved in the 
-//				file, but the matrix functions expect XYZ angles. This 
+// Notes:		This is the format in which ROTSTEP angles are saved in the
+//				file, but the matrix functions expect XYZ angles. This
 //				translates the ZYX angle so that it can be used by the rest of
 //				the code.
 //
@@ -831,40 +831,40 @@
 {
 	Matrix4	rotationMatrix	= IdentityMatrix4;
 	Tuple3	newAngleXYZ		= ZeroPoint3;
-	
+
 	rotationMatrix = Matrix4Rotate(rotationMatrix, V3Make(0, 0, newAngleZYX.z));
 	rotationMatrix = Matrix4Rotate(rotationMatrix, V3Make(0, newAngleZYX.y, 0));
 	rotationMatrix = Matrix4Rotate(rotationMatrix, V3Make(newAngleZYX.x, 0, 0));
-	
+
 	newAngleXYZ = Matrix4DecomposeXZYRotation(rotationMatrix);
-	
+
 	// convert from radians to degrees
 	newAngleXYZ.x	= degrees(newAngleXYZ.x);
 	newAngleXYZ.y	= degrees(newAngleXYZ.y);
 	newAngleXYZ.z	= degrees(newAngleXYZ.z);
-	
-	// Sometimes these get decomposed with a -180 rotation, which is the same as 
-	// a 180 rotation. Fix it for display purposes. 
+
+	// Sometimes these get decomposed with a -180 rotation, which is the same as
+	// a 180 rotation. Fix it for display purposes.
 	if (FloatsApproximatelyEqual(newAngleXYZ.x, -180.0))
 		newAngleXYZ.x = 180;
-	
+
 	if (FloatsApproximatelyEqual(newAngleXYZ.y, -180.0))
 		newAngleXYZ.y = 180;
-	
+
 	if (FloatsApproximatelyEqual(newAngleXYZ.z, -180.0))
 		newAngleXYZ.z = 180;
 
 	[self setRotationAngle:newAngleXYZ];
-	
+
 } // end setRotationAngleZYX:
 
 
 //========== setStepFlavor: ====================================================
 //
-// Purpose:		Sets the step flavor, which identifies the types of 
-//				LDrawDirectives the step contains. Setting the flavor to a 
-//				specific directive type will cause the step to draw its 
-//				subdirectives inside one set of glBegin()/glEnd(), rather than 
+// Purpose:		Sets the step flavor, which identifies the types of
+//				LDrawDirectives the step contains. Setting the flavor to a
+//				specific directive type will cause the step to draw its
+//				subdirectives inside one set of glBegin()/glEnd(), rather than
 //				starting a new group for each directive encountered.
 //
 //==============================================================================
@@ -885,8 +885,8 @@
 //
 // Purpose:		Sets the kind of rotation attached to this step.
 //
-// Notes:		Honoring a step rotation is the responsibility of the object 
-//				drawing the model, not the step itself. 
+// Notes:		Honoring a step rotation is the responsibility of the object
+//				drawing the model, not the step itself.
 //
 //==============================================================================
 - (void)setStepRotationType:(LDrawStepRotationT)newValue
@@ -899,7 +899,7 @@
 						postNotificationName:LDrawStepDidChangeNotification
 									  object:self];
 	}
-	
+
 } // end setStepRotationType:
 
 
@@ -920,7 +920,7 @@
 	[[self enclosingModel] invalCache:GroupSuppression];
 
 	[super insertDirective:directive atIndex:index];
-	
+
 } // end insertDirective:atIndex:
 
 
@@ -938,7 +938,7 @@
 	[[self enclosingModel] invalCache:GroupSuppression];
 
 	[super removeDirectiveAtIndex:index];
-	
+
 } // end removeDirectiveAtIndex:
 
 
@@ -982,17 +982,17 @@
 	NSString	*parsedField	= nil;
 	NSString	*workingLine	= line;
 	BOOL		isStep			= NO;
-	
+
 	parsedField = [LDrawUtilities readNextField:  workingLine
 									  remainder: &workingLine ];
 	if ([parsedField isEqualToString:@"0"])
 	{
 		parsedField = [LDrawUtilities readNextField:workingLine remainder:&workingLine];
-		
+
 		if ([parsedField isEqualToString:LDRAW_STEP_TERMINATOR])
 			isStep = YES;
 	}
-	
+
 	return isStep;
 }
 
@@ -1009,13 +1009,13 @@
     if ([directive isKindOfClass:[LDrawLSynthDirective class]]) {
         return NO;
     }
-    
+
     // explicitly disregard self-references if the dropped directive is a model "part"
     else if ([directive isKindOfClass:[LDrawPart class]] &&
         [[((LDrawPart *)directive) referenceName] isEqualToString:[((LDrawMPDModel *)[self enclosingModel]) modelName]]) {
         return NO;
     }
-    
+
     return YES;
 }
 
@@ -1029,17 +1029,17 @@
 	NSString	*parsedField	= nil;
 	NSString	*workingLine	= line;
 	BOOL		isRotationStep	= NO;
-	
+
 	parsedField = [LDrawUtilities readNextField:  workingLine
 									  remainder: &workingLine ];
 	if ([parsedField isEqualToString:@"0"])
 	{
 		parsedField = [LDrawUtilities readNextField:workingLine remainder:&workingLine];
-		
+
 		if ([parsedField isEqualToString:LDRAW_ROTATION_STEP_TERMINATOR])
 			isRotationStep = YES;
 	}
-	
+
 	return isRotationStep;
 }
 
@@ -1056,8 +1056,8 @@
 //					0 ROTSTEP angleX angleY angleZ ADD
 //					0 ROTSTEP END
 //
-// Notes:		The angle in ROTSTEPs is in z-y-x order, which is backwards from 
-//				how this code expects the world to be. 
+// Notes:		The angle in ROTSTEPs is in z-y-x order, which is backwards from
+//				how this code expects the world to be.
 //
 // Returns:		YES on success.
 //
@@ -1067,7 +1067,7 @@
 	NSScanner	*scanner	= [NSScanner scannerWithString:rotstep];
 	Tuple3		 angles		= ZeroPoint3;
 	BOOL		 success	= YES;
-	
+
 	@try
 	{
 		if ([scanner scanString:@"0" intoString:NULL] == NO)
@@ -1084,7 +1084,7 @@
 		else
 		{
 			//---------- Angles ------------------------------------------------
-			
+
 			if ([scanner scanDouble:&(angles.x)] == NO)
 				@throw [NSException exceptionWithName:@"LDrawParseException" reason:@"Bad ROTSTEP syntax" userInfo:nil];
 
@@ -1093,27 +1093,27 @@
 
 			if ([scanner scanDouble:&(angles.z)] == NO)
 				@throw [NSException exceptionWithName:@"LDrawParseException" reason:@"Bad ROTSTEP syntax" userInfo:nil];
-		
-		
+
+
 			//---------- Rotation Type -----------------------------------------
-			
+
 			if ( [scanner scanString:LDRAW_ROTATION_ABSOLUTE intoString:NULL] == YES )
 				[self setStepRotationType:LDrawStepRotationAbsolute];
-			
+
 			else if ( [scanner scanString:LDRAW_ROTATION_ADDITIVE intoString:NULL] == YES )
 				[self setStepRotationType:LDrawStepRotationAdditive];
 
 			else if ( [scanner scanString:LDRAW_ROTATION_RELATIVE intoString:NULL] == YES )
 				[self setStepRotationType:LDrawStepRotationRelative];
-			
+
 			// if no type is explicitly specified, it is a relative rotation.
 			else if ( [scanner isAtEnd] == YES )
 				[self setStepRotationType:LDrawStepRotationRelative];
-			
+
 			// there is some syntax we don't recognize. Abort parsing attempt.
 			else
 				@throw [NSException exceptionWithName:@"LDrawParseException" reason:@"Bad ROTSTEP syntax" userInfo:nil];
-				
+
 			// Set the parsed angles if we successfully got the type.
 			[self setRotationAngleZYX:angles];
 		}
@@ -1122,27 +1122,27 @@
 	{
 		success = NO;
 	}
-	
+
 	return success;
-	
+
 } // end parseRotationStepFromLine:
 
 
 //========== registerUndoActions ===============================================
 //
-// Purpose:		Registers the undo actions that are unique to this subclass, 
+// Purpose:		Registers the undo actions that are unique to this subclass,
 //				not to any superclass.
 //
 //==============================================================================
 - (void)registerUndoActions:(NSUndoManager *)undoManager
 {
 	[super registerUndoActions:undoManager];
-	
+
 	[[undoManager prepareWithInvocationTarget:self] setRotationAngle:[self rotationAngle]];
 	[[undoManager prepareWithInvocationTarget:self] setStepRotationType:[self stepRotationType]];
-	
+
 	[undoManager setActionName:[LDrawLocalization stringForKey:@"UndoAttributesStep"]];
-	
+
 } // end registerUndoActions:
 
 

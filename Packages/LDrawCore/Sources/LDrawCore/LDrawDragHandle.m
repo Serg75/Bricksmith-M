@@ -20,8 +20,8 @@
 
 //========== initWithTag:position: =============================================
 //
-// Purpose:		Initialize the object with a tag to identify what vertex it is 
-//				connected to. 
+// Purpose:		Initialize the object with a tag to identify what vertex it is
+//				connected to.
 //
 //==============================================================================
 - (id) initWithTag:(NSInteger)tagIn
@@ -34,7 +34,7 @@
 		position        = positionIn;
 		initialPosition = positionIn;
 	}
-	
+
 	return self;
 
 }//end initWithTag:position:
@@ -57,9 +57,9 @@
 
 //========== isSelected ========================================================
 //
-// Purpose:		Drag handles only show up when their associated primitive is 
-//				selected, so we always report being selected. This will make us 
-//				more transparent to the view selection code. 
+// Purpose:		Drag handles only show up when their associated primitive is
+//				selected, so we always report being selected. This will make us
+//				more transparent to the view selection code.
 //
 //==============================================================================
 - (BOOL) isSelected
@@ -81,8 +81,8 @@
 
 //========== tag ===============================================================
 //
-// Purpose:		Returns the identifier for this handle. Used to associate the 
-//				handle with a vertex. 
+// Purpose:		Returns the identifier for this handle. Used to associate the
+//				handle with a vertex.
 //
 //==============================================================================
 - (NSInteger) tag
@@ -117,15 +117,15 @@
 
 //========== setPosition:updateTarget: =========================================
 //
-// Purpose:		Updates the current handle position, and triggers the action if 
-//				update flag is YES. 
+// Purpose:		Updates the current handle position, and triggers the action if
+//				update flag is YES.
 //
 //==============================================================================
 - (void) setPosition:(Point3)positionIn
 		updateTarget:(BOOL)update
 {
 	self->position = positionIn;
-	
+
 	if(update && self->target != nil)
 	{
 		// Call through a typed IMP so ARC knows the action returns nothing to release.
@@ -153,7 +153,7 @@
 
 //========== drawSelf: ===========================================================
 //
-// Purpose:		Draw this directive and its subdirectives by calling APIs on 
+// Purpose:		Draw this directive and its subdirectives by calling APIs on
 //				the passed in renderer, then calling drawSelf on children.
 //
 // Notes:		Drag handles don't use DLs - they simply push their pos
@@ -162,7 +162,7 @@
 //================================================================================
 - (void) drawSelf:(id<LDrawCoreRenderer>)renderer
 {
-	float xyz[3] = { position.x, position.y, position.z };	
+	float xyz[3] = { position.x, position.y, position.z };
 	[renderer drawDragHandle:xyz withSize:HandleDiameter/2];
 
 }//end drawSelf:
@@ -171,8 +171,8 @@
 
 //========== hitTest:transform:viewScale:boundsOnly:creditObject:hits: =======
 //
-// Purpose:		Tests the directive for an intersection between the pickRay and 
-//				spherical drag handle. 
+// Purpose:		Tests the directive for an intersection between the pickRay and
+//				spherical drag handle.
 //
 //==============================================================================
 - (void) hitTest:(Ray3)pickRay
@@ -186,12 +186,12 @@
 	double  drawRadius      = 0.0;
 	double  intersectDepth  = 0;
 	bool    intersects      = false;
-	
+
 	handleScale = 1.0 / scaleFactor;
 	drawRadius  = HandleDiameter/2 * handleScale;
 	drawRadius  *= 1.5; // allow a little fudge
 
-	
+
 	intersects = V3RayIntersectsSphere(pickRay, self->position, drawRadius, &intersectDepth);
 
 	if(intersects)
@@ -203,16 +203,16 @@
 
 //========== depthTest:inBox:transform:creditObject:bestObject:bestDepth:=======
 //
-// Purpose:		depthTest finds the closest primitive (in screen space) 
+// Purpose:		depthTest finds the closest primitive (in screen space)
 //				overlapping a given point, as well as its device coordinate
 //				depth.
 //
 //==============================================================================
-- (void)	depthTest:(Point2) pt 
-				inBox:(Box2)bounds 
-			transform:(Matrix4)transform 
-		 creditObject:(id)creditObject 
-		   bestObject:(id *)bestObject 
+- (void)	depthTest:(Point2) pt
+				inBox:(Box2)bounds
+			transform:(Matrix4)transform
+		 creditObject:(id)creditObject
+		   bestObject:(id *)bestObject
 			bestDepth:(float *)bestDepth
 {
 	Vector3 v1    = V3MulPointByProjMatrix(self->position, transform);
@@ -233,21 +233,21 @@
 
 //========== moveBy: ===========================================================
 //
-// Purpose:		Displace the receiver by the given amounts in each direction. 
-//				The amounts in moveVector or relative to the element's current 
+// Purpose:		Displace the receiver by the given amounts in each direction.
+//				The amounts in moveVector or relative to the element's current
 //				location.
 //
-//				Subclasses are required to move by exactly this amount. Any 
-//				adjustments they wish to make need to be returned in 
+//				Subclasses are required to move by exactly this amount. Any
+//				adjustments they wish to make need to be returned in
 //				-displacementForNudge:.
 //
 //==============================================================================
 - (void) moveBy:(Vector3)moveVector
 {
 	Point3 newPosition = V3Add(self->position, moveVector);
-	
+
 	[self setPosition:newPosition updateTarget:YES];
-	
+
 }//end moveBy:
 
 

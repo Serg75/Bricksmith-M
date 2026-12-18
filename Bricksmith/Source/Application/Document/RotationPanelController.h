@@ -2,7 +2,7 @@
 //
 // File:		RotationPanelController.h
 //
-// Purpose:		Advanced rotation controls for doing relative rotations on 
+// Purpose:		Advanced rotation controls for doing relative rotations on
 //				groups of parts.
 //
 //  Created by Allen Smith on 8/27/06.
@@ -15,7 +15,7 @@
 
 #import "DialogPanel.h"
 
-@interface RotationPanelController : NSWindowController 
+@interface RotationPanelController : NSWindowController
 {
 	LDrawRotationMode	rotationMode;
 	float				angleX;
@@ -24,7 +24,7 @@
 	float				fixedPointX;
 	float				fixedPointY;
 	float				fixedPointZ;
-	
+
 	__weak IBOutlet NSObjectController	*objectController;
 }
 

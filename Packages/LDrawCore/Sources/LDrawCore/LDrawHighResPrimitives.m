@@ -105,7 +105,7 @@
 	if ([self isVertex:quad.vertex3 andVertex:quad.vertex4 rotatedByAxis:axis]) {
 		count1++;
 	}
-	
+
 	int count2 = 0;
 	if ([self isVertex:quad.vertex1 andVertex:quad.vertex4 rotatedByAxis:axis]) {
 		count2++;
@@ -113,7 +113,7 @@
 	if ([self isVertex:quad.vertex2 andVertex:quad.vertex3 rotatedByAxis:axis]) {
 		count2++;
 	}
-	
+
 	return MAX(count1, count2);
 }
 
@@ -164,7 +164,7 @@
 	if (component(vertex1, axis) != component(vertex2, axis)) {
 		return NO;
 	}
-	
+
 	double v11, v12, v21, v22;
 	switch (axis) {
 		case LDrawAxisX:
@@ -205,22 +205,22 @@
 {
 	RotationParameters result;
 	result.axis = LDrawAxisUnknown;
-	
+
 	if (![self isVertex:vertex1 andVertex:vertex2 rotatedByAxis:axis]) {
 		return result;
 	}
-	
+
 	float x[3] = { 1, 0, 0 };
 	float y[3] = { 0, 1, 0 };
 	float z[3] = { 0, 0, 1 };
-	
+
 	Point3 *verticesPair[2];
-	
+
 	verticesPair[0] = &vertex1;
 	verticesPair[1] = &vertex2;
-	
+
 	Matrix4 rotationMatrix;
-	
+
 	// adjust initial value temporary for specific cases
 	for (int step = 16; step <= 48; step += 8) {
 		for (int i = 0; i < 3; i++) {
@@ -228,18 +228,18 @@
 			buildRotationMatrix(m, 360.0f / step, x[i], y[i], z[i]);
 			rotationMatrix = Matrix4CreateFromFloats(m);
 			Point3 rotatedPoint = V3MulPointByProjMatrix(*verticesPair[0], rotationMatrix);
-			
+
 			if (V3PointsWithinGivenTolerance(rotatedPoint, *verticesPair[1], 0.001f)) {
 				buildRotationMatrix(m, 360.0f / step / 3, x[i], y[i], z[i]);
 				result.rotationMatrix = Matrix4CreateFromFloats(m);;
 				result.axis = i;
 				return result;
 			}
-			
+
 			buildRotationMatrix(m, -360.0f / step, x[i], y[i], z[i]);
 			rotationMatrix = Matrix4CreateFromFloats(m);
 			rotatedPoint = V3MulPointByProjMatrix(*verticesPair[0], rotationMatrix);
-			
+
 			if (V3PointsWithinGivenTolerance(rotatedPoint, *verticesPair[1], 0.001f)) {
 				buildRotationMatrix(m, -360.0f / step / 3, x[i], y[i], z[i]);
 				result.rotationMatrix = Matrix4CreateFromFloats(m);;
@@ -248,7 +248,7 @@
 			}
 		}
 	}
-	
+
 	return result;
 }
 
@@ -393,28 +393,28 @@
 + (LDrawHighResPrimitives *)highResPrimitivesForQuad:(LDrawQuadrilateral *)quad axis:(LDrawAxis)axis
 {
 	NSMutableArray *newPrimitives = [NSMutableArray array];
-	
+
 	Point3 vertex1 = quad.vertex1;
 	Point3 vertex2 = quad.vertex2;
 	Point3 vertex3 = quad.vertex3;
 	Point3 vertex4 = quad.vertex4;
 	Point3 *pair1[2], *pair2[2];
 	Point3 strip1[4], strip2[4];
-	
+
 	BOOL isAllVertices = NO;
-	
+
 	RotationParameters rotation12 = [self rotationForVertex:vertex1 toVertex:vertex2 byAxis:axis];
 	RotationParameters rotation23 = [self rotationForVertex:vertex2 toVertex:vertex3 byAxis:axis];
 	RotationParameters rotation34 = [self rotationForVertex:vertex3 toVertex:vertex4 byAxis:axis];
 	RotationParameters rotation41 = [self rotationForVertex:vertex4 toVertex:vertex1 byAxis:axis];
-	
+
 	RotationParameters *rotation;
-	
+
 	BOOL is12 = rotation12.axis != LDrawAxisUnknown;
 	BOOL is23 = rotation23.axis != LDrawAxisUnknown;
 	BOOL is34 = rotation34.axis != LDrawAxisUnknown;
 	BOOL is41 = rotation41.axis != LDrawAxisUnknown;
-	
+
 	if (is12 && is34) {
 		isAllVertices = YES;
 		pair1[0] = &vertex1;
@@ -452,12 +452,12 @@
 	} else {
 		return nil;
 	}
-	
+
 	strip1[0] = *pair1[0];
 	strip1[3] = *pair1[1];
 	[self fillHiResPoints:strip1 byMatrix:rotation->rotationMatrix];
 	*pair1[1] = strip1[1];
-	
+
 	if (isAllVertices)
 	{
 		strip2[0] = *pair2[0];
@@ -465,41 +465,41 @@
 		[self fillHiResPoints:strip2 byMatrix:rotation->rotationMatrix];
 		*pair2[1] = strip2[1];
 	}
-	
+
 	LDrawQuadrilateral *newQuad = [quad copy];
 	newQuad.vertex1 = vertex1;
 	newQuad.vertex2 = vertex2;
 	newQuad.vertex3 = vertex3;
 	newQuad.vertex4 = vertex4;
-	
+
 	[newPrimitives addObject:newQuad];
-	
+
 	if (isAllVertices)
 	{
 		*pair1[0] = strip1[1];
 		*pair1[1] = strip1[2];
 		*pair2[0] = strip2[1];
 		*pair2[1] = strip2[2];
-		
+
 		newQuad = [newQuad copy];
 		newQuad.vertex1 = vertex1;
 		newQuad.vertex2 = vertex2;
 		newQuad.vertex3 = vertex3;
 		newQuad.vertex4 = vertex4;
-		
+
 		[newPrimitives addObject:newQuad];
-		
+
 		*pair1[0] = strip1[2];
 		*pair1[1] = strip1[3];
 		*pair2[0] = strip2[2];
 		*pair2[1] = strip2[3];
-		
+
 		newQuad = [newQuad copy];
 		newQuad.vertex1 = vertex1;
 		newQuad.vertex2 = vertex2;
 		newQuad.vertex3 = vertex3;
 		newQuad.vertex4 = vertex4;
-		
+
 		[newPrimitives addObject:newQuad];
 	}
 	else
@@ -509,16 +509,16 @@
 		triangle.vertex1 = strip1[1];
 		triangle.vertex2 = strip1[2];
 		triangle.vertex3 = *pair2[0];
-		
+
 		[newPrimitives addObject:triangle];
-		
+
 		triangle = [triangle copy];
 		triangle.vertex1 = strip1[2];
 		triangle.vertex2 = strip1[3];
 
 		[newPrimitives addObject:triangle];
 	}
-	
+
 	return [[LDrawHighResPrimitives alloc] initWithPrimitives:newPrimitives rotation:*rotation];
 }
 
@@ -532,23 +532,23 @@
 + (LDrawHighResPrimitives *)highResPrimitivesForTriangle:(LDrawTriangle *)triangle axis:(LDrawAxis)axis
 {
 	NSMutableArray *newPrimitives = [NSMutableArray array];
-	
+
 	Point3 vertex1 = triangle.vertex1;
 	Point3 vertex2 = triangle.vertex2;
 	Point3 vertex3 = triangle.vertex3;
 	Point3 *pair[2], *oppositeVertex;
 	Point3 strip[4];
-	
+
 	RotationParameters rotation12 = [self rotationForVertex:vertex1 toVertex:vertex2 byAxis:axis];
 	RotationParameters rotation13 = [self rotationForVertex:vertex1 toVertex:vertex3 byAxis:axis];
 	RotationParameters rotation23 = [self rotationForVertex:vertex2 toVertex:vertex3 byAxis:axis];
-	
+
 	RotationParameters *rotation;
-	
+
 	BOOL is12 = rotation12.axis != LDrawAxisUnknown;
 	BOOL is13 = rotation13.axis != LDrawAxisUnknown;
 	BOOL is23 = rotation23.axis != LDrawAxisUnknown;
-	
+
 	if (is12) {
 		pair[0] = &vertex1;
 		pair[1] = &vertex2;
@@ -567,31 +567,31 @@
 	} else {
 		return nil;
 	}
-	
+
 	strip[0] = *pair[0];
 	strip[3] = *pair[1];
 	[self fillHiResPoints:strip byMatrix:rotation->rotationMatrix];
 	*pair[1] = strip[1];
-	
+
 	LDrawTriangle *newTriangle = [triangle copy];
 	newTriangle.vertex1 = vertex1;
 	newTriangle.vertex2 = vertex2;
 	newTriangle.vertex3 = vertex3;
-	
+
 	[newPrimitives addObject:newTriangle];
-	
+
 	newTriangle = [newTriangle copy];
 	newTriangle.vertex1 = strip[1];
 	newTriangle.vertex2 = strip[2];
 	newTriangle.vertex3 = *oppositeVertex;
-	
+
 	[newPrimitives addObject:newTriangle];
-	
+
 	newTriangle = [newTriangle copy];
 	newTriangle.vertex1 = strip[3];
-	
+
 	[newPrimitives addObject:newTriangle];
-	
+
 	return [[LDrawHighResPrimitives alloc] initWithPrimitives:newPrimitives rotation:*rotation];
 }
 
@@ -605,61 +605,61 @@
 + (LDrawHighResPrimitives *)highResPrimitivesForConditionLine:(LDrawConditionalLine *)line axis:(LDrawAxis)axis
 {
 	NSMutableArray *newPrimitives = [NSMutableArray array];
-	
+
 	Point3 vertex1 = line.vertex1;
 	Point3 vertex2 = line.vertex2;
 	Point3 *pair[2];
 	Point3 strip1[4], strip2[4], strip3[4];
-	
+
 	RotationParameters rotation = [self rotationForVertex:vertex1 toVertex:vertex2 byAxis:axis];
-	
+
 	if (rotation.axis != LDrawAxisUnknown) {
 		pair[0] = &vertex1;
 		pair[1] = &vertex2;
 	} else {
 		return nil;
 	}
-	
+
 	strip1[0] = *pair[0];
 	strip1[3] = *pair[1];
 	[self fillHiResPoints:strip1 byMatrix:rotation.rotationMatrix];
-	
+
 	strip2[0] = line.conditionalVertex1;
 	[self fillHiResPoints:strip2 byMatrix:rotation.rotationMatrix];
-	
+
 	strip3[0] = line.conditionalVertex2;
 	[self fillHiResPoints:strip3 byMatrix:rotation.rotationMatrix];
-	
+
 	*pair[1] = strip1[1];
-	
+
 	LDrawConditionalLine *newline = [line copy];
 	newline.vertex1 = vertex1;
 	newline.vertex2 = vertex2;
-	
+
 	[newPrimitives addObject:newline];
-	
+
 	*pair[0] = strip1[1];
 	*pair[1] = strip1[2];
-	
+
 	newline = [newline copy];
 	newline.vertex1 = vertex1;
 	newline.vertex2 = vertex2;
 	newline.conditionalVertex1 = strip2[1];
 	newline.conditionalVertex2 = strip3[1];
-	
+
 	[newPrimitives addObject:newline];
-	
+
 	*pair[0] = strip1[2];
 	*pair[1] = strip1[3];
-	
+
 	newline = [newline copy];
 	newline.vertex1 = vertex1;
 	newline.vertex2 = vertex2;
 	newline.conditionalVertex1 = strip2[2];
 	newline.conditionalVertex2 = strip3[2];
-	
+
 	[newPrimitives addObject:newline];
-	
+
 	return [[LDrawHighResPrimitives alloc] initWithPrimitives:newPrimitives rotation:rotation];
 }
 
@@ -673,51 +673,51 @@
 + (LDrawHighResPrimitives *)highResPrimitivesForLine:(LDrawLine *)line axis:(LDrawAxis)axis
 {
 	NSMutableArray *newPrimitives = [NSMutableArray array];
-	
+
 	Point3 vertex1 = line.vertex1;
 	Point3 vertex2 = line.vertex2;
 	Point3 *pair[2];
 	Point3 strip[4];
-	
+
 	RotationParameters rotation = [self rotationForVertex:vertex1 toVertex:vertex2 byAxis:axis];
-	
+
 	if (rotation.axis != LDrawAxisUnknown) {
 		pair[0] = &vertex1;
 		pair[1] = &vertex2;
 	} else {
 		return nil;
 	}
-	
+
 	strip[0] = *pair[0];
 	strip[3] = *pair[1];
 	[self fillHiResPoints:strip byMatrix:rotation.rotationMatrix];
-	
+
 	*pair[1] = strip[1];
-	
+
 	LDrawConditionalLine *newline = [line copy];
 	newline.vertex1 = vertex1;
 	newline.vertex2 = vertex2;
-	
+
 	[newPrimitives addObject:newline];
-	
+
 	*pair[0] = strip[1];
 	*pair[1] = strip[2];
-	
+
 	newline = [newline copy];
 	newline.vertex1 = vertex1;
 	newline.vertex2 = vertex2;
-	
+
 	[newPrimitives addObject:newline];
-	
+
 	*pair[0] = strip[2];
 	*pair[1] = strip[3];
-	
+
 	newline = [newline copy];
 	newline.vertex1 = vertex1;
 	newline.vertex2 = vertex2;
-	
+
 	[newPrimitives addObject:newline];
-	
+
 	return [[LDrawHighResPrimitives alloc] initWithPrimitives:newPrimitives rotation:rotation];
 }
 
@@ -763,10 +763,10 @@
 - (LDrawHighResPrimitives *)initWithPrimitives:(NSArray *)primitives rotation:(RotationParameters)rotation
 {
 	self = [super init];
-	
+
 	self.primitives = primitives;
 	self.rotation = rotation;
-	
+
 	return self;
 }
 

@@ -69,7 +69,7 @@ void MeshSmoothSetHasQuads(int hasQuads);
 // Data input API
 //==============================================================================
 
-// Create a new mesh that will be smoothed.  Counts of tris, quads and lines 
+// Create a new mesh that will be smoothed.  Counts of tris, quads and lines
 // must be pre-declared exactly.
 struct Mesh * create_mesh(int	tri_count,
                           int	quad_count,
@@ -104,7 +104,7 @@ void merge_vertices(struct Mesh * mesh);
 // Data output API
 //==============================================================================
 
-// get_final_mesh_counts returns the total number of vertices and indices that 
+// get_final_mesh_counts returns the total number of vertices and indices that
 // will be output.
 void get_final_mesh_counts(struct Mesh *    m,
                            int *			total_vertices,
@@ -113,7 +113,7 @@ void get_final_mesh_counts(struct Mesh *    m,
 // writes the mesh data to buffers.  The vertex table must be 10 floats per
 // vertex (xyz, normal, color).  Index base is the index number of the first
 // vertex to be written - if the mesh has its own VBO, this should be 0.
-// 
+//
 // For each texture IDs, a slot in the starts and counts array is used.  In
 // other words, if your mesh has 3 TIDs (0,1,2) then out_line_starts should
 // be an array of 3 ints.  Thus the start and offset of all primitives for

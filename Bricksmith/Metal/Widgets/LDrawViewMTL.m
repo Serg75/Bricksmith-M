@@ -70,9 +70,9 @@
 	self = [super initWithFrame:frameRect device:MetalGPU.device];
 
 	[self internalInit];
-	
+
 	return self;
-	
+
 }//end initWithFrame:
 
 
@@ -194,7 +194,7 @@
 {
 	[self->renderer setViewingAngle:newAngle];
 	[self setNeedsDisplay:YES];
-	
+
 }//end setViewingAngle:
 
 
@@ -210,7 +210,7 @@
 - (void) saveImageToPath:(NSString *)path
 {
 	// Not using, not implemented
-    
+
 }//end saveImageToPath:
 
 

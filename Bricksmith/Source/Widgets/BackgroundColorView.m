@@ -14,7 +14,7 @@
 
 //========== initWithFrame: ====================================================
 //
-// Purpose:		
+// Purpose:
 //
 //==============================================================================
 - (id) initWithFrame:(NSRect)frame
@@ -24,9 +24,9 @@
 	{
         // Initialization code here.
     }
-	
+
     return self;
-	
+
 }//end initWithFrame:
 
 
@@ -42,7 +42,7 @@
 - (void) setBackgroundColor:(NSColor *)colorIn
 {
 	self->backgroundColor = colorIn;
-	
+
 }//end setBackgroundColor:
 
 
@@ -55,7 +55,7 @@
 {
 	[self->backgroundColor set];
 	NSRectFill(rect);
-	
+
 }//end drawRect:
 
 

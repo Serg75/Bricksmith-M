@@ -18,7 +18,7 @@
 @interface InspectionConditionalLine ()
 
 @property (nonatomic, weak) IBOutlet	LDrawColorWell*	colorWell;
-	
+
 @property (nonatomic, weak) IBOutlet	NSTextField*	vertex1XField;
 @property (nonatomic, weak) IBOutlet	NSTextField*	vertex1YField;
 @property (nonatomic, weak) IBOutlet	NSTextField*	vertex1ZField;
@@ -50,16 +50,16 @@
 - (id) init
 {
     self = [super init];
-	
+
     NSArray *nibObjects = nil;
     if ([[NSBundle mainBundle] loadNibNamed:@"InspectorConditionalLine" owner:self topLevelObjects:&nibObjects]) {
 		self.topLevelObjects = nibObjects;
     } else {
 		NSLog(@"Couldn't load InspectorConditionalLine.nib");
     }
-	
+
     return self;
-	
+
 }//end init
 
 
@@ -105,27 +105,27 @@
 - (void) commitChanges:(id)sender
 {
 	LDrawConditionalLine *representedObject = [self object];
-	
+
 	Point3 vertex1				= [self coordinateValueFromFields:[self vertex1Fields]];
 	Point3 vertex2				= [self coordinateValueFromFields:[self vertex2Fields]];
 	Point3 conditionalVertex1	= [self coordinateValueFromFields:[self conditionalVertex1Fields]];
 	Point3 conditionalVertex2	= [self coordinateValueFromFields:[self conditionalVertex2Fields]];
-	
+
 	[representedObject setVertex1:vertex1];
 	[representedObject setVertex2:vertex2];
 	[representedObject setConditionalVertex1:conditionalVertex1];
 	[representedObject setConditionalVertex2:conditionalVertex2];
-	
+
 	[super commitChanges:sender];
-	
+
 }//end commitChanges:
 
 
 //========== revert: ===========================================================
 //
 // Purpose:		Restores the palette to reflect the state of the object.
-//				This method is called automatically when the object to inspect 
-//				is set. Subclasses should override this method to populate 
+//				This method is called automatically when the object to inspect
+//				is set. Subclasses should override this method to populate
 //				the data in their inspector palettes.
 //
 //==============================================================================
@@ -139,14 +139,14 @@
 	Point3 vertex2				= [representedObject vertex2];
 	Point3 conditionalVertex1	= [representedObject conditionalVertex1];
 	Point3 conditionalVertex2	= [representedObject conditionalVertex2];
-	
+
 	[self setCoordinateValue:vertex1 onFields:[self vertex1Fields]];
 	[self setCoordinateValue:vertex2 onFields:[self vertex2Fields]];
 	[self setCoordinateValue:conditionalVertex1 onFields:[self conditionalVertex1Fields]];
 	[self setCoordinateValue:conditionalVertex2 onFields:[self conditionalVertex2Fields]];
-	
+
 	[super revert:sender];
-	
+
 }//end revert:
 
 
@@ -154,8 +154,8 @@
 
 //========== vertex1EndedEditing: ==============================================
 //
-// Purpose:		The user had been editing the coordinate; now he has stopped. 
-//				We need to find out if he actually changed something. If so, 
+// Purpose:		The user had been editing the coordinate; now he has stopped.
+//				We need to find out if he actually changed something. If so,
 //				update the object.
 //
 //==============================================================================
@@ -163,20 +163,20 @@
 {
 	Point3 formContents	= [self coordinateValueFromFields:[self vertex1Fields]];
 	Point3 vertex1		= [[self object] vertex1];
-	
+
 	//If the values really did change, then update.
 	if([LDrawInspection inspectorPoint:formContents differsFromPoint:vertex1])
 	{
 		[self finishedEditing:sender];
 	}
-		
+
 }//end vertex1EndedEditing:
 
 
 //========== vertex2EndedEditing: ==============================================
 //
-// Purpose:		The user had been editing the coordinate; now he has stopped. 
-//				We need to find out if he actually changed something. If so, 
+// Purpose:		The user had been editing the coordinate; now he has stopped.
+//				We need to find out if he actually changed something. If so,
 //				update the object.
 //
 //==============================================================================
@@ -184,20 +184,20 @@
 {
 	Point3 formContents	= [self coordinateValueFromFields:[self vertex2Fields]];
 	Point3 vertex2		= [[self object] vertex2];
-	
+
 	//If the values really did change, then update.
 	if([LDrawInspection inspectorPoint:formContents differsFromPoint:vertex2])
 	{
 		[self finishedEditing:sender];
 	}
-		
+
 }//end vertex2EndedEditing:
 
 
 //========== conditionalVertex1EndedEditing: ===================================
 //
-// Purpose:		The user had been editing the coordinate; now he has stopped. 
-//				We need to find out if he actually changed something. If so, 
+// Purpose:		The user had been editing the coordinate; now he has stopped.
+//				We need to find out if he actually changed something. If so,
 //				update the object.
 //
 //==============================================================================
@@ -205,20 +205,20 @@
 {
 	Point3 formContents			= [self coordinateValueFromFields:[self conditionalVertex1Fields]];
 	Point3 conditionalVertex1	= [[self object] conditionalVertex1];
-	
+
 	//If the values really did change, then update.
 	if([LDrawInspection inspectorPoint:formContents differsFromPoint:conditionalVertex1])
 	{
 		[self finishedEditing:sender];
 	}
-		
+
 }//end conditionalVertex1EndedEditing:
 
 
 //========== conditionalVertex2EndedEditing: ===================================
 //
-// Purpose:		The user had been editing the coordinate; now he has stopped. 
-//				We need to find out if he actually changed something. If so, 
+// Purpose:		The user had been editing the coordinate; now he has stopped.
+//				We need to find out if he actually changed something. If so,
 //				update the object.
 //
 //==============================================================================
@@ -226,13 +226,13 @@
 {
 	Point3 formContents			= [self coordinateValueFromFields:[self conditionalVertex2Fields]];
 	Point3 conditionalVertex2	= [[self object] conditionalVertex2];
-	
+
 	//If the values really did change, then update.
 	if([LDrawInspection inspectorPoint:formContents differsFromPoint:conditionalVertex2])
 	{
 		[self finishedEditing:sender];
 	}
-		
+
 }//end conditionalVertex2EndedEditing:
 
 
@@ -248,7 +248,7 @@
 - (void) dealloc
 {
 	self.topLevelObjects = nil;
-	
+
 }//end dealloc
 
 

@@ -37,12 +37,12 @@ extern void HSVtoRGB( float h, float s, float v, float *r, float *g, float *b );
 //              prettier. Its maintenance is not guaranteed.
 //
 //              LDrawColorBogus is not defined by LDraw.org; it is a
-//              local convention for uninitialized or error colors. 
+//              local convention for uninitialized or error colors.
 //
 //------------------------------------------------------------------------------
 // File-format codes: NSScanner scanInt: and NSCoder encodeInt: require int.
 typedef NS_ENUM(int, LDrawColorT)
-{	
+{
 	LDrawColorBogus				= -1, //used for uninitialized colors.
 	LDrawColorCustomRGB			= -2,
 

@@ -179,7 +179,7 @@
 	NSTimeInterval	drawTime			= 0;
 	BOOL			considerFastDraw	= NO;
 	BOOL			boundsOnly			= NO;
-	
+
 	startTime	= [NSDate date];
 
 	// We may need to simplify large models during interactive manipulation.
@@ -204,7 +204,7 @@
 	// Load the model matrix to make sure we are applying the right stuff.
 	glMatrixMode(GL_MODELVIEW);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	
+
 	// Make lines look a little nicer; Max width 1.0; 0.5 at 100% zoom
 	glLineWidth(MIN([self zoomPercentageForViewport]/100 * 0.5, 1.0));
 
@@ -261,7 +261,7 @@
 		glMatrixMode(GL_MODELVIEW);
 		glPushMatrix();
 		glLoadIdentity();
-		
+
 		glColor4f(0,0,0,1);
 
 		GLfloat	vertices[8] = {
@@ -269,8 +269,8 @@
 							p2.x,p1.y,
 							p2.x,p2.y,
 							p1.x,p2.y };
-							
-							
+
+
 		glVertexPointer(2, GL_FLOAT, 0, vertices);
 		glDisableClientState(GL_NORMAL_ARRAY);
 		glDisableClientState(GL_COLOR_ARRAY);
@@ -284,18 +284,18 @@
 		glMatrixMode(GL_MODELVIEW);
 		glPopMatrix();
 	}
-	
+
 	assert(glCheckInteger(GL_VERTEX_ARRAY_BINDING_APPLE,0));
 	assert(glCheckInteger(GL_ARRAY_BUFFER_BINDING,0));
 	assert(glIsEnabled(GL_VERTEX_ARRAY));
 	assert(glIsEnabled(GL_NORMAL_ARRAY));
 	assert(glIsEnabled(GL_COLOR_ARRAY));
-	
-	
+
+
 	if ([self->delegate respondsToSelector:@selector(LDrawRendererNeedsFlush:)]) {
 		[self->delegate LDrawRendererNeedsFlush:self];
 	}
-	
+
 	// If we just did a full draw, see whether interactive manipulation should
 	// drop to bounds-only on the next frame.
 	drawTime = -[startTime timeIntervalSinceNow];
@@ -324,7 +324,7 @@
 		NSLog(@"fps = %f, period = %f, draw time: %f", framesPerSecond, period, drawTime);
 	}
 #endif //DEBUG_DRAWING
-	
+
 } // end draw:to
 
 
@@ -348,7 +348,7 @@
 				 backgroundColor[1],
 				 backgroundColor[2],
 				 backgroundColor[3] );
-				 
+
 	[self->delegate LDrawRendererNeedsRedisplay:self];
 }
 

@@ -32,13 +32,13 @@ SearchPanelController *sharedSearchPanel = nil;
 {
     // Register for dragging operations - we want to be able to drag parts into the search box
     [[self window] registerForDraggedTypes:[LDrawClipboard searchPanelRegisteredDragTypes]];
-    
+
 	// Set the initial state of the UI
 	NSDocumentController *documentController = [NSDocumentController sharedDocumentController];
 	LDrawDocument        *currentDocument    = [documentController currentDocument];
 	NSArray              *selectedObjects    = [currentDocument selectedObjects];
 	[self updateInterfaceForSelection:selectedObjects];
-	
+
 }//end awakeFromNib
 
 #pragma mark -
@@ -77,7 +77,7 @@ SearchPanelController *sharedSearchPanel = nil;
 
 //---------- isVisible -----------------------------------------------[static]--
 //
-// Purpose:		Returns whether the shared search panel object is visible or 
+// Purpose:		Returns whether the shared search panel object is visible or
 //				not.
 //
 //------------------------------------------------------------------------------
@@ -299,7 +299,7 @@ SearchPanelController *sharedSearchPanel = nil;
     }
 
     [partName setStringValue:partNames];
-    
+
     // We don't actually want to do a drag, but we do want to reenable the text field
     [partName setEditable:YES];
     return YES;

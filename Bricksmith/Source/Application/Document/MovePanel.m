@@ -29,9 +29,9 @@ MovePanel *sharedMovePanel = nil;
 {
 	if(sharedMovePanel == nil)
 		sharedMovePanel = [[MovePanel alloc] init];
-	
+
 	return sharedMovePanel;
-	
+
 }//end movePanel
 
 
@@ -47,7 +47,7 @@ MovePanel *sharedMovePanel = nil;
 - (NSString *) panelNibName
 {
 	return @"MovePanel";
-	
+
 }//end panelNibName
 
 
@@ -59,7 +59,7 @@ MovePanel *sharedMovePanel = nil;
 - (Vector3) movementVector
 {
 	return V3Make(movementX, movementY, movementZ);
-	
+
 }//end movementVector
 
 
@@ -69,14 +69,14 @@ MovePanel *sharedMovePanel = nil;
 
 //========== moveButtonClicked: ================================================
 //
-// Purpose:		Translates the button action into the standard move panel action 
+// Purpose:		Translates the button action into the standard move panel action
 //				and sets the sender to the MovePanel itself.
 //
 //==============================================================================
 - (IBAction) moveButtonClicked:(id)sender
 {
 	[NSApp sendAction:@selector(panelMoveParts:) to:nil from:self];
-	
+
 }//end moveButtonClicked:
 
 

@@ -4,7 +4,7 @@
 //
 // Purpose:		Fills in some of the many blanks Apple left in NSSplitView.
 //
-// Notes:		The blanks are less multitudinous in Leopard, so this class is 
+// Notes:		The blanks are less multitudinous in Leopard, so this class is
 //				essentially a no-op under that OS and its descendants.
 //
 //  Created by Allen Smith on 11/11/05.
@@ -21,7 +21,7 @@
 
 //========== autosaveName ======================================================
 //
-// Purpose:		Returns the name under which this SplitView is configured to 
+// Purpose:		Returns the name under which this SplitView is configured to
 //				save itself to preferences.
 //
 // Notes:		Obsolete under Leopard.
@@ -34,14 +34,14 @@
 	   return [super autosaveName];
 	else
 	   return self->autosaveName;
-	   
+
 }//end autosaveName
 
 
 //========== setAutosaveName: ==================================================
 //
-// Purpose:		Sets the name under which this SplitView is configured to save 
-//				itself to preferences. It will be saved automatically upon 
+// Purpose:		Sets the name under which this SplitView is configured to save
+//				itself to preferences. It will be saved automatically upon
 //				deallocation.
 //
 // Notes:		Obsolete under Leopard.
@@ -55,13 +55,13 @@
 	else
 	{
 		autosaveName = newName;
-		
+
 		// Automatically restore. This is what Apple is doing in Leopard.
 		[self restoreConfiguration];
-		
-		// Start watching subviews here so we can autosave when the change size. 
-		// They do not go through -didAddSubview: when being unarchived from a 
-		// nib! 
+
+		// Start watching subviews here so we can autosave when the change size.
+		// They do not go through -didAddSubview: when being unarchived from a
+		// nib!
 		NSArray                 *subviews           = [self subviews];
 		NSNotificationCenter    *notificationCenter = [NSNotificationCenter defaultCenter];
 		NSUInteger              counter             = 0;
@@ -72,7 +72,7 @@
 									   name:NSViewFrameDidChangeNotification
 									 object:[subviews objectAtIndex:counter]];
 		}
-		
+
 	}
 }//end setAutosaveName:
 
@@ -83,7 +83,7 @@
 
 //========== restoreConfiguration ==============================================
 //
-// Purpose:		Restores the split view from preferences, if an autosave name 
+// Purpose:		Restores the split view from preferences, if an autosave name
 //				has been set.
 //
 // Notes:		Obsolete under Leopard.
@@ -101,7 +101,7 @@
 		NSString        *rectString     = nil;
 		NSMutableArray  *frameSizes     = nil;
 		NSInteger       counter         = 0;
-		
+
 		if(self->autosaveName != nil)
 		{
 			frameSizes = [userDefaults objectForKey:self->autosaveName];
@@ -112,10 +112,10 @@
 					currentSubview	= [subviews objectAtIndex:counter];
 					rectString		= [frameSizes objectAtIndex:counter];
 					currentRect		= NSRectFromString(rectString);
-					
-					//we have a BIG collapsing problem. The SplitView does not 
-					// have a convenient -setCollapsed: method! We are going 
-					// off this experimentally-verified result that the origin 
+
+					//we have a BIG collapsing problem. The SplitView does not
+					// have a convenient -setCollapsed: method! We are going
+					// off this experimentally-verified result that the origin
 					// of a collapsed subview gets set to (1,000,000 , 1,000,000).
 					// But if we just restore that frame, it WON'T WORK! Sooooo...
 					// we set the size to 0, which forces it it out of view.
@@ -123,16 +123,16 @@
 					{
 						currentRect.size.height = 0;
 						currentRect.size.width = 0;
-					}				   
-					
+					}
+
 					[currentSubview setFrame:currentRect];
 				}
 			}
 		}
-		
+
 		//clean up our mess.
 		[self adjustSubviews];
-		
+
 	//	subviews		= [self subviews];
 	//	for(counter = 0; counter < [subviews count]; counter++){
 	//		currentSubview	= [subviews objectAtIndex:counter];
@@ -149,7 +149,7 @@
 
 //========== saveConfiguration =================================================
 //
-// Purpose:		Saves the splitview into preferences, provided an autosave name 
+// Purpose:		Saves the splitview into preferences, provided an autosave name
 //				has been set.
 //
 // Notes:		Obsolete under Leopard.
@@ -169,7 +169,7 @@
 			NSString        *rectString     = nil;
 			NSMutableArray  *frameSizes     = [NSMutableArray array];
 			NSInteger       counter         = 0;
-			
+
 			for(counter = 0; counter < [subviews count]; counter++)
 			{
 				currentSubview	= [subviews objectAtIndex:counter];
@@ -177,13 +177,13 @@
 				rectString		= NSStringFromRect(currentRect);
 				[frameSizes addObject:rectString];
 			}
-			
+
 			if(self->autosaveName != nil){
 				[userDefaults setObject:frameSizes forKey:self->autosaveName];
 			}
 		}
 	}
-	
+
 }//end saveConfiguration
 
 
@@ -193,8 +193,8 @@
 
 //========== subviewFrameDidChange: ============================================
 //
-// Purpose:		Split view autosaving in Leopard is triggered every time the 
-//				view changes sizes, but not when it is deallocated. We need to 
+// Purpose:		Split view autosaving in Leopard is triggered every time the
+//				view changes sizes, but not when it is deallocated. We need to
 //				mimic that behavior for Tiger in order to be compatible.
 //
 // Notes:		Other likely candidates, such as -adjustSubviews, don't work.
@@ -203,22 +203,22 @@
 - (void) subviewFrameDidChange:(NSNotification *)notification
 {
 	[self saveConfiguration];
-	
+
 }//end subviewFrameDidChange:
 
 
 //========== didAddSubview: ====================================================
 //
-// Purpose:		Hah! This won't be called when unpacking from a nib, but it's 
-//				here for completeness! 
+// Purpose:		Hah! This won't be called when unpacking from a nib, but it's
+//				here for completeness!
 //
 //==============================================================================
 - (void) didAddSubview:(NSView *)subview
 {
 	NSNotificationCenter *notificationCenter = [NSNotificationCenter defaultCenter];
-	
+
 	[super didAddSubview:subview];
-	
+
 	[notificationCenter addObserver:self
 						   selector:@selector(subviewFrameDidChange:)
 							   name:NSViewFrameDidChangeNotification
@@ -228,18 +228,18 @@
 
 //========== willRemoveSubview: ================================================
 //
-// Purpose:		If this class were used as a general-purpose object, this would 
+// Purpose:		If this class were used as a general-purpose object, this would
 //				be very important. I hope this class doesn't live that long.
 //
 //==============================================================================
 - (void) willRemoveSubview:(NSView *)subview
 {
 	NSNotificationCenter *notificationCenter = [NSNotificationCenter defaultCenter];
-	
+
 	[super willRemoveSubview:subview];
-	
+
 	[notificationCenter removeObserver:self name:NSViewFrameDidChangeNotification object:subview];
-	
+
 }//end willRemoveSubview:
 
 

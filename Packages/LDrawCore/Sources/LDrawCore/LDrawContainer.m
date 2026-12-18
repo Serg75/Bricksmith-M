@@ -26,54 +26,54 @@
 
 //========== init ==============================================================
 //
-// Purpose:		Creates a new container with absolutely nothing in it, but 
+// Purpose:		Creates a new container with absolutely nothing in it, but
 //				ready to receive objects.
 //
 //==============================================================================
 - (id) init
 {
 	self = [super init];
-	
+
 	containedObjects    = [[NSMutableArray alloc] init];
 	postsNotifications  = NO;
-	
+
 	return self;
-	
+
 }//end init
 
 
 //========== initWithCoder: ====================================================
 //
 // Purpose:		Reads a representation of this object from the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (id)initWithCoder:(NSCoder *)decoder
 {
 	self = [super initWithCoder:decoder];
-	
+
 	containedObjects = [decoder decodeObjectForKey:@"containedObjects"];
-	
+
 	for(id<LDrawObservable> i in containedObjects)
 		[i addObserver:self];
-	
+
 	return self;
-	
+
 }//end initWithCoder:
 
 
 //========== encodeWithCoder: ==================================================
 //
 // Purpose:		Writes a representation of this object to the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (void) encodeWithCoder:(NSCoder *)encoder
 {
 	[super encodeWithCoder:encoder];
-	
+
 	[encoder encodeObject:containedObjects forKey:@"containedObjects"];
 
 }//end encodeWithCoder:
@@ -81,8 +81,8 @@
 
 //========== copyWithZone: =====================================================
 //
-// Purpose:		Returns a duplicate of this object. Each contained directive is 
-//				copied, so the returned object is a complete duplicate of the 
+// Purpose:		Returns a duplicate of this object. Each contained directive is
+//				copied, so the returned object is a complete duplicate of the
 //				receiver.
 //
 //==============================================================================
@@ -92,16 +92,16 @@
 	id              currentObject       = nil;
 	id              copiedObject        = nil;
 	NSInteger       counter             = 0;
-	
+
 	// Copy each subdirective and transfer it into the copied container.
 	for(currentObject in self->containedObjects)
 	{
 		copiedObject = [currentObject copy];
 		[copiedContainer insertDirective:copiedObject atIndex:counter];
 	}
-	
+
 	return copiedContainer;
-	
+
 }//end copyWithZone:
 
 
@@ -111,8 +111,8 @@
 
 //========== allEnclosedElements ===============================================
 //
-// Purpose:		Returns all of the terminal (leaf-node) subdirectives contained 
-//				within this object and all enclosed containers. Does not return 
+// Purpose:		Returns all of the terminal (leaf-node) subdirectives contained
+//				within this object and all enclosed containers. Does not return
 //				the enclosed containers themselves.
 //
 //==============================================================================
@@ -120,7 +120,7 @@
 {
 	NSMutableArray  *subelements        = [NSMutableArray array];
 	id              currentDirective    = nil;
-	
+
 	for(currentDirective in self->containedObjects)
 	{
 		if([currentDirective respondsToSelector:@selector(allEnclosedElements)])
@@ -128,15 +128,15 @@
 		else
 			[subelements addObject:currentDirective];
 	}
-	
+
 	return subelements;
-	
+
 }//end allEnclosedElements
 
 
 //========== boundingBox3 ======================================================
 //
-// Purpose:		Returns the minimum and maximum points of the box which 
+// Purpose:		Returns the minimum and maximum points of the box which
 //				perfectly contains this object.
 //
 //==============================================================================
@@ -157,8 +157,8 @@
 
 //========== projectedBoundingBoxWithModelView:projection:view: ================
 //
-// Purpose:		Returns the 2D projection (you should ignore the z) of the 
-//				object's bounds. 
+// Purpose:		Returns the 2D projection (you should ignore the z) of the
+//				object's bounds.
 //
 //==============================================================================
 - (Box3) projectedBoundingBoxWithModelView:(Matrix4)modelView
@@ -170,7 +170,7 @@
 	id          currentDirective    = nil;
 	NSInteger   numberOfDirectives  = [self->containedObjects count];
 	NSInteger   counter             = 0;
-	
+
 	for(counter = 0; counter < numberOfDirectives; counter++)
 	{
 		currentDirective = [self->containedObjects objectAtIndex:counter];
@@ -182,9 +182,9 @@
 			bounds      = V3UnionBox(bounds, partBounds);
 		}
 	}
-	
+
 	return bounds;
-	
+
 }//end projectedBoundingBoxWithModelView:projection:view:
 
 
@@ -196,7 +196,7 @@
 - (NSInteger) indexOfDirective:(LDrawDirective *)directive
 {
 	return [containedObjects indexOfObjectIdenticalTo:directive];
-	
+
 }//end indexOfDirective:
 
 
@@ -208,7 +208,7 @@
 - (NSMutableArray *) subdirectives
 {
 	return containedObjects;
-	
+
 }//end subdirectives
 
 
@@ -216,19 +216,19 @@
 
 //========== setPostsNotifications: ============================================
 //
-// Purpose:		Sets whether the container posts 
-//				LDrawDirectiveDidChangeNotifications when its contents change. 
+// Purpose:		Sets whether the container posts
+//				LDrawDirectiveDidChangeNotifications when its contents change.
 //
-// Notes:		Posting notifications is extremely time-consuming and only 
-//				needed for editable containers. Given the huge number of 
-//				container changes which occur during parsing, you generally want 
-//				this flag off except in parseable directives. 
+// Notes:		Posting notifications is extremely time-consuming and only
+//				needed for editable containers. Given the huge number of
+//				container changes which occur during parsing, you generally want
+//				this flag off except in parseable directives.
 //
 //==============================================================================
 - (void) setPostsNotifications:(BOOL)flag
 {
 	self->postsNotifications = flag;
-	
+
 	// Apply new setting to children
 	for(id childDirective in self->containedObjects)
 	{
@@ -253,13 +253,13 @@
 {
 	NSInteger index = [containedObjects count];
 	[self insertDirective:directive atIndex:index];
-	
+
 }//end addDirective:
 
 
 //========== collectPartReport: ================================================
 //
-// Purpose:		Collects a report on all the parts in this container, no matter 
+// Purpose:		Collects a report on all the parts in this container, no matter
 //				how deeply they may be contained.
 //
 //==============================================================================
@@ -267,15 +267,15 @@
 {
 	id          currentDirective    = nil;
 	NSInteger   counter             = 0;
-	
+
 	for(counter = 0; counter < [containedObjects count]; counter++)
 	{
 		currentDirective = [containedObjects objectAtIndex:counter];
-		
+
 		if([currentDirective respondsToSelector:@selector(collectPartReport:)])
 			[currentDirective collectPartReport:report];
 	}
-	
+
 }//end collectPartReport:
 
 
@@ -289,11 +289,11 @@
 {
 	id          currentDirective    = nil;
 	NSInteger   counter             = 0;
-	
+
 	for(counter = 0; counter < [containedObjects count]; counter++)
 	{
 		currentDirective = [containedObjects objectAtIndex:counter];
-		
+
 		if([currentDirective respondsToSelector:@selector(applyToAllParts:)])
 			[currentDirective applyToAllParts:visitor];
 	}
@@ -311,7 +311,7 @@
 {
 	//First, find the object (making sure it's actually there in the process)
 	NSInteger indexOfObject = [self indexOfDirective:doomedDirective];
-	
+
 	if(indexOfObject != NSNotFound)
 	{
 		//We found it; kill it!
@@ -330,7 +330,7 @@
 	// Insert
 	[containedObjects insertObject:directive atIndex:index];
 	[directive setEnclosingDirective:self];
-	
+
 	// Apply notification policy to new children
 	if([directive respondsToSelector:@selector(setPostsNotifications:)] == YES)
 	{
@@ -339,7 +339,7 @@
 			[(LDrawContainer*)directive setPostsNotifications:self->postsNotifications];
 		}
 	}
-	
+
 	// We have to do this FIRST - otherwise, our cache gets rebuilt by the notification handlers before the view hierarchy is fully wired
 	// up and things go pretty sideways from there.
 	[directive addObserver:self];
@@ -349,7 +349,7 @@
 		[self noteNeedsDisplay];
 	}
 
-	
+
 }//end insertDirective:atIndex:
 
 
@@ -361,21 +361,21 @@
 - (void) removeDirectiveAtIndex:(NSInteger)index
 {
 	LDrawDirective *doomedDirective = [self->containedObjects objectAtIndex:index];
-	
+
 	if([doomedDirective enclosingDirective] == self)
 		[doomedDirective setEnclosingDirective:nil]; //no parent anymore; it's an orphan now.
 
-	// Do this first...the actual remove may drop the directive's ref count.  In that 
+	// Do this first...the actual remove may drop the directive's ref count.  In that
 	// case we'll puke.
 	[doomedDirective removeObserver:self];
-	
+
 	[containedObjects removeObjectAtIndex:index]; //or disowned at least.
-	
+
 	if(self->postsNotifications == YES)
 	{
 		[self noteNeedsDisplay];
 	}
-						  
+
 }//end removeDirectiveAtIndex:
 
 //========== setSubdirectiveSelected: ==========================================
@@ -397,8 +397,8 @@
 
 //========== containsReferenceTo: ==============================================
 //
-// Purpose:		Returns if this object (or any of its children) references a 
-//				model with the given name. 
+// Purpose:		Returns if this object (or any of its children) references a
+//				model with the given name.
 //
 //==============================================================================
 - (BOOL) containsReferenceTo:(NSString *)name
@@ -406,15 +406,15 @@
 	NSArray 		*subdirectives		= [self subdirectives];
 	LDrawDirective	*currentDirective	= 0;
 	BOOL			containsReference	= NO;
-	
+
 	for(currentDirective in subdirectives)
 	{
 		containsReference = [currentDirective containsReferenceTo:name];
-		
+
 		if(containsReference)
 			break;
 	}
-	
+
 	return containsReference;
 }
 
@@ -432,7 +432,7 @@
 
 //==== flattenIntoLines:conditionalLines:triangles:quadrilaterals:other:... ====
 //
-// Purpose:		Appends the directive into the appropriate container. 
+// Purpose:		Appends the directive into the appropriate container.
 //
 //==============================================================================
 - (void) flattenIntoLines:(NSMutableArray *)lines
@@ -447,7 +447,7 @@
 {
 	NSArray         *subdirectives      = [self subdirectives];
 	LDrawDirective  *currentDirective   = 0;
-	
+
 	for(currentDirective in subdirectives)
 	{
 		[currentDirective flattenIntoLines:lines
@@ -460,7 +460,7 @@
 						   normalTransform:normalTransform
 								 recursive:recursive];
 	}
-	
+
 }//end flattenIntoLines:conditionalLines:triangles:quadrilaterals:other:...
 
 
@@ -512,7 +512,7 @@
 
 //========== statusInvalidated =================================================
 //
-// Purpose:		The things we watch call this when one of their states that we 
+// Purpose:		The things we watch call this when one of their states that we
 //				might have cached is no longer valid.  This tells us to not rely
 //				on that data.
 //
@@ -525,7 +525,7 @@
 
 //========== receiveMessage ====================================================
 //
-// Purpose:		The things we observe call this when something one-time and 
+// Purpose:		The things we observe call this when something one-time and
 //				eventful happens - we can respond if desired.
 //
 //==============================================================================

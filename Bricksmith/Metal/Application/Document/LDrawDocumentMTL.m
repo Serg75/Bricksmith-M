@@ -68,7 +68,7 @@
 	id              lastSelectedItem    = [outlineView itemAtRow:[outlineView selectedRow]];
 	LDrawMPDModel   *selectedModel      = [self selectedModel];
 	NSInteger       counter             = 0;
-	
+
 	//Deselect all the previously-selected directives
 	// (clears the internal directive flag used for drawing)
 	for(counter = 0; counter < [self->selectedDirectives count]; counter++)
@@ -103,7 +103,7 @@
 		[self setLastSelectedPart:lastSelectedItem];
 
 	[self buildRelatedPartsMenus];
-	
+
 }//end outlineViewSelectionDidChange:
 
 

@@ -447,23 +447,23 @@ static NSString * const SetsGroupName			= @"Sets";
 
 //========== filterPartRecords:bySearchString: =================================
 //
-// Purpose:		Searches partRecords for all records containing searchString; 
-//				returns the matching records. The search will be conducted on 
+// Purpose:		Searches partRecords for all records containing searchString;
+//				returns the matching records. The search will be conducted on
 //				both the part numbers and descriptions.
 //
-// Returns:		An array with all matching parts, or an empty array if no parts 
+// Returns:		An array with all matching parts, or an empty array if no parts
 //				match.
 //
-// Notes:		The nasty problem is that LDraw names are formed so that they 
-//				line up nicely in a monospaced font. Thus we have names like 
-//				"Brick  2 x  4" (note extra spaces!). I sidestep the problem by 
-//				stripping all the spaces from the search and find strings. It's 
+// Notes:		The nasty problem is that LDraw names are formed so that they
+//				line up nicely in a monospaced font. Thus we have names like
+//				"Brick  2 x  4" (note extra spaces!). I sidestep the problem by
+//				stripping all the spaces from the search and find strings. It's
 //				still lame, but probably okay for most uses.
 //
-//				Tiger has fantabulous search predicates that would reduce a 
-//				hefty hunk of this code to a 1-liner AND be whitespace neutral 
-//				too. But I don't have Tiger, so instead I'm going for the 
-//				cheeseball approach.  
+//				Tiger has fantabulous search predicates that would reduce a
+//				hefty hunk of this code to a 1-liner AND be whitespace neutral
+//				too. But I don't have Tiger, so instead I'm going for the
+//				cheeseball approach.
 //
 //==============================================================================
 - (NSArray *)filterPartRecords:(NSArray *)partRecords
@@ -481,9 +481,9 @@ static NSString * const SetsGroupName			= @"Sets";
 	NSArray        *searchWords          = [searchString componentsSeparatedByCharactersInSet:
 											[NSCharacterSet whitespaceCharacterSet]];
 
-	// Search through all the given records and try to find matches on the 
-	// search string. But search part names whitespace-neutral so as not to 
-	// be thrown off by goofy name spacing. 
+	// Search through all the given records and try to find matches on the
+	// search string. But search part names whitespace-neutral so as not to
+	// be thrown off by goofy name spacing.
 	for (NSDictionary *record in partRecords)
 	{
 		NSString *partNumber        = [record objectForKey:PART_NUMBER_KEY];
@@ -566,11 +566,11 @@ static NSString * const SetsGroupName			= @"Sets";
 
 //========== indexOfPartNamed: =================================================
 //
-// Purpose:		Returns the index of the part with the given name in the current 
-//				found set. 
+// Purpose:		Returns the index of the part with the given name in the current
+//				found set.
 //
-//				Returns NSNotFound if the part is not a member of the 
-//				currently-displayed part list. 
+//				Returns NSNotFound if the part is not a member of the
+//				currently-displayed part list.
 //
 //==============================================================================
 - (NSUInteger)indexOfPartNamed:(NSString *)partName
@@ -581,11 +581,11 @@ static NSString * const SetsGroupName			= @"Sets";
 
 //========== indexOfPartNamed:inRecords: =======================================
 //
-// Purpose:		Returns the index of the part with the given name in the current 
-//				found set. 
+// Purpose:		Returns the index of the part with the given name in the current
+//				found set.
 //
-//				Returns NSNotFound if the part is not a member of the 
-//				currently-displayed part list. 
+//				Returns NSNotFound if the part is not a member of the
+//				currently-displayed part list.
 //
 //==============================================================================
 + (NSUInteger)indexOfPartNamed:(NSString *)searchName inRecords:(NSArray *)records

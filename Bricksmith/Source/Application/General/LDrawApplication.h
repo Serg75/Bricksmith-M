@@ -3,7 +3,7 @@
 // File:		LDrawApplication.h
 //
 // Purpose:		This is the "application controller." Here we find application-
-//				wide instance variables and actions, as well as application 
+//				wide instance variables and actions, as well as application
 //				delegate code for startup and shutdown.
 //
 //  Created by Allen Smith on 2/14/05.

@@ -44,7 +44,7 @@
 		}
 	}
 	return self;
-	
+
 }//end init
 
 
@@ -58,13 +58,13 @@
 - (void) commitChanges:(id)sender
 {
 	LPubCommand *representedObject = self.object;
-	
+
 	NSString *newCommand = self.commandTextField.stringValue;
 
 	representedObject.lPubCommandString = newCommand;
-	
+
 	[super commitChanges:sender];
-	
+
 }//end commitChanges:
 
 

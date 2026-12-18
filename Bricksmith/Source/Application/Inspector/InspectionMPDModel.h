@@ -16,10 +16,10 @@
 	__weak IBOutlet	NSTextField		*modelNameField;
 	__weak IBOutlet	NSTextField		*descriptionField;
 	__weak IBOutlet	NSTextField		*authorField;
-	
+
 	__weak IBOutlet	NSTextField		*numberStepsField;
 	__weak IBOutlet	NSTextField		*numberElementsField;
-	
+
 	NSArray							*topLevelObjects;	// holds NIB objects
 }
 

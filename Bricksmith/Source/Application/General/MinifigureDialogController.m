@@ -31,7 +31,7 @@
 	NSString		*minifigureName;
 	LDrawMPDModel	*minifigure;
 	NSArray			*topLevelObjects;	// holds NIB objects
-	
+
 	BOOL		hasHat;
 	BOOL		hasNeckAccessory;
 	BOOL		hasHips;
@@ -45,9 +45,9 @@
 	BOOL		hasLeftHandAccessory;
 	BOOL		hasLeftLeg;
 	BOOL		hasLeftLegAccessory;
-	
+
 	float		headElevation;
-	
+
 	float		angleOfHat;
 	float		angleOfHead;
 	float		angleOfNeck;
@@ -117,10 +117,10 @@
 {
 	[_minifigurePreview.glView setAcceptsFirstResponder:NO];
 	[_minifigurePreview.glView setZoomPercentage:[LDrawHostChrome minifigureGeneratorPreviewDefaultZoomPercentage]];
-	
+
 	[_minifigurePreview.glView	setAutosaveName:[LDrawHostChrome minifigureGeneratorPreviewAutosaveName]];
 	[_minifigurePreview.glView	restoreConfiguration];
-	
+
 }//end awakeFromNib
 
 
@@ -136,20 +136,20 @@
 - (id) init
 {
 	self = [super init];
-	
+
 	NSString *iniPath = [[LDrawPaths sharedPaths] MLCadIniPathWithBundledPath:[LDrawMLCadIni bundledIniPathInBundle:[NSBundle mainBundle]]];
 	iniFile = [LDrawMLCadIni sharedIniFileWithPath:iniPath]; // KVC: XIB binds array controllers to iniFile.minifigure*
 	[self setMinifigureName:NSLocalizedString([LDrawHostChrome untitledMinifigureLocalizationKey], nil)];
-	
-	//we'll call -generateMinifigure: when the dialog is ready and loaded with 
+
+	//we'll call -generateMinifigure: when the dialog is ready and loaded with
 	// all its values.
-	
+
 	NSArray *nibObjects = nil;
 	[[NSBundle mainBundle] loadNibNamed:@"MinifigureGenerator" owner:self topLevelObjects:&nibObjects];
 	topLevelObjects = nibObjects;
-	
+
 	return self;
-	
+
 }//end init
 
 
@@ -166,7 +166,7 @@
 - (LDrawMPDModel *) minifigure
 {
 	return minifigure;
-	
+
 }//end minifigure
 
 
@@ -178,15 +178,15 @@
 - (void) setMinifigure:(LDrawMPDModel *)newMinifigure
 {
 	self->minifigure = newMinifigure;
-	
+
 	[_minifigurePreview.glView setLDrawDirective:newMinifigure];
-	
+
 }//end setMinifigure:
 
 
 //========== setHas<PartX> =====================================================
 //
-// Purpose:		Set accessors for whether the given part is included in the 
+// Purpose:		Set accessors for whether the given part is included in the
 //				minifigure.
 //
 //==============================================================================
@@ -206,7 +206,7 @@
 
 //========== setHeadElevation: =================================================
 //
-// Purpose:		Whether the neck piece causes the head to be elevated a few 
+// Purpose:		Whether the neck piece causes the head to be elevated a few
 //				units.
 //
 //==============================================================================
@@ -241,9 +241,9 @@
 - (void) setMinifigureName:(NSString *)newName
 {
 	minifigureName = newName;
-	
+
 	[self->minifigure setModelDisplayName:newName];
-	
+
 }//end setMinifigureName:
 
 
@@ -254,26 +254,26 @@
 
 //========== runModal ==========================================================
 //
-// Purpose:		Displays the dialog, returing NSModalResponseOK or NSModalResponseCancel as 
+// Purpose:		Displays the dialog, returing NSModalResponseOK or NSModalResponseCancel as
 //				appropriate.
 //
 //==============================================================================
 - (NSInteger) runModal
 {
 	NSInteger		returnCode	= NSModalResponseCancel;
-	
+
 	//set the values
 	[self restoreFromPreferences];
 	[self generateMinifigure:self];
-	
+
 	//Run the dialog.
 	returnCode = [NSApp runModalForWindow:self.minifigureGeneratorPanel];
-	
+
 	// break retain cycle--NSObjectController retains its content (us!)
 	[_objectController setContent:nil];
-	
+
 	return returnCode;
-	
+
 }//end runModal
 
 
@@ -305,17 +305,17 @@
 
 //========== colorWellChanged: =================================================
 //
-// Purpose:		One of the color wells controlling part colors has changed. We 
+// Purpose:		One of the color wells controlling part colors has changed. We
 //				need to regenerate the minifigure.
 //
-// Notes:		Since the LDrawColorWell is a custom widget, I haven't bothered 
+// Notes:		Since the LDrawColorWell is a custom widget, I haven't bothered
 //				implementing bindings on it. Sigh...
 //
 //==============================================================================
 - (IBAction) colorWellChanged:(id)sender
 {
 	[self generateMinifigure:sender];
-	
+
 }//end colorWellChanged:
 
 
@@ -386,7 +386,7 @@
 - (void)windowWillClose:(NSNotification *)aNotification
 {
 	[self saveToPreferences];
-	
+
 }//end windowWillClose:
 
 
@@ -516,14 +516,14 @@
 
 	//and write it out at last!
 	[userDefaults synchronize];
-	
+
 }//end saveToPreferences
 
 
 //========== selectPartWithName:inController: ==================================
 //
-// Purpose:		Parts are identified in user defaults by their reference name, 
-//				such as "3001.dat". This method selects the actual part object 
+// Purpose:		Parts are identified in user defaults by their reference name,
+//				such as "3001.dat". This method selects the actual part object
 //				based on the name.
 //
 //==============================================================================
@@ -536,7 +536,7 @@
 	{
 		[controller setSelectionIndex:index];
 	}
-	
+
 }//end selectPartWithName:inController:
 
 
@@ -546,13 +546,13 @@
 
 //========== dealloc ===========================================================
 //
-// Purpose:		
+// Purpose:
 //
 //==============================================================================
 - (void) dealloc
 {
     topLevelObjects = nil;
-	
+
 }//end dealloc
 
 

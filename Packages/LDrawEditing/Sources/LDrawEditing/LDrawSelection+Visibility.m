@@ -105,7 +105,7 @@
 
 //========== elementsAreSelectedOfVisibility: ==================================
 //
-// Purpose:		Returns YES if there are elements selected which have the 
+// Purpose:		Returns YES if there are elements selected which have the
 //				requested visibility.
 //
 //==============================================================================

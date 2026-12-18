@@ -71,7 +71,7 @@ static LDrawPartLibraryGL *SharedPartLibrary = nil;
 	NSString	*name		= [texture imageReferenceName];
 	NSNumber	*tagNumber	= [self->optimizedTextures objectForKey:name];
 	GLuint		textureTag	= 0;
-	
+
 	if (tagNumber)
 	{
 		textureTag = [tagNumber unsignedIntValue];
@@ -79,29 +79,29 @@ static LDrawPartLibraryGL *SharedPartLibrary = nil;
 	else
 	{
 		CGImageRef	image	= [self imageForTexture:texture];
-		
+
 		if (image)
 		{
 			CGSize		canvasSize		= CGSizeZero;
 			uint8_t 	*imageBuffer	= [LDrawPartLibrary copyPowerOfTwoPixelsForImage:image size:&canvasSize];
-			
+
 			// Generate a tag for the texture we're about to generate, then set it as
 			// the active texture.
 			// Note: We are using non-rectangular textures here, which started as an
 			//		 extension (_EXT) and is now ratified by the review board (_ARB)
 			glGenTextures(1, &textureTag);
 			glBindTexture(GL_TEXTURE_2D, textureTag);
-			
+
 			// Generate Texture!
 			glPixelStorei(GL_PACK_ROW_LENGTH,	canvasSize.width * 4);
 			glPixelStorei(GL_PACK_ALIGNMENT,	1); // byte alignment
-			
+
 			glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8,			// texture type params
 						 canvasSize.width, canvasSize.height, 0,	// source image (w, h)
 						 GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV,				// source storage format
 						 imageBuffer );
 						// see function notes about the source storage format.
-			
+
 			// This requires GL_EXT_framebuffer_object, available on all renderers on 10.6.8 and beyond.
 			// Build mipmaps so we can use linear-mipmap-linear
 			glGenerateMipmapEXT(GL_TEXTURE_2D);
@@ -114,14 +114,14 @@ static LDrawPartLibraryGL *SharedPartLibrary = nil;
 																							// This keeps texture res high when looking at a tile from a low angle.
 
 			glBindTexture(GL_TEXTURE_2D, 0);
-			
+
 			[self->optimizedTextures setObject:[NSNumber numberWithUnsignedInt:textureTag] forKey:name];
-			
+
 			// glTexImage2D has copied the pixels into the texture object.
 			free(imageBuffer);
 		}
 	}
-	
+
 	return textureTag;
 }
 

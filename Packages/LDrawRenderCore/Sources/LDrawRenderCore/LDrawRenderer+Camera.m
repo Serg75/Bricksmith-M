@@ -41,9 +41,9 @@
 {
 	CGFloat currentZoom	= [self zoomPercentage];
 	CGFloat newZoom		= currentZoom * 2;
-	
+
 	[self setZoomPercentage:newZoom];
-	
+
 } // end zoomIn:
 
 
@@ -56,16 +56,16 @@
 {
 	CGFloat currentZoom	= [self zoomPercentage];
 	CGFloat newZoom		= currentZoom / 2;
-	
+
 	[self setZoomPercentage:newZoom];
-	
+
 } // end zoomOut:
 
 
 //========== zoomToFit: ========================================================
 //
-// Purpose:		Enlarge or shrink the zoom and scroll the model such that its 
-//				image perfectly fills the visible area of the view 
+// Purpose:		Enlarge or shrink the zoom and scroll the model such that its
+//				image perfectly fills the visible area of the view
 //
 //==============================================================================
 - (IBAction)zoomToFit:(id)sender
@@ -80,18 +80,18 @@
 	Box2    projectionRect          = ZeroBox2;
 	Size2   zoomScale2D             = ZeroSize2;
 	CGFloat zoomScaleFactor         = 0.0;
-	
+
 	// How many onscreen pixels do we have to work with?
 	maxContentSize = viewport.size;
 //	NSLog(@"windowVisibleRect = %@", NSStringFromRect(windowVisibleRect));
 //	NSLog(@"maxContentSize = %@", NSStringFromSize(maxContentSize));
-	
+
 	// Get bounds
 	if ([self->fileBeingDrawn respondsToSelector:@selector(boundingBox3)] )
 	{
 		boundingBox = [(id)self->fileBeingDrawn boundingBox3];
 		if (V3EqualBoxes(boundingBox, InvalidBox) == NO)
-		{		
+		{
 			// Project the bounds onto the 2D "canvas"
 			modelView   = Matrix4CreateFromFloats([camera modelView]);
 			projection  = Matrix4CreateFromFloats([camera projection]);
@@ -103,37 +103,37 @@
 			projectionRect  = V2MakeBox(projectedBounds.min.x, projectedBounds.min.y,   // origin
 										projectedBounds.max.x - projectedBounds.min.x,  // width
 										projectedBounds.max.y - projectedBounds.min.y); // height
-										
-			
+
+
 			//---------- Find zoom scale -----------------------------------
 			// Completely fill the viewport with the image
-			
+
 			zoomScale2D.width   = maxContentSize.width  / V2BoxWidth(projectionRect);
 			zoomScale2D.height  = maxContentSize.height / V2BoxHeight(projectionRect);
-			
+
 			zoomScaleFactor		= MIN(zoomScale2D.width, zoomScale2D.height);
-			
-			
+
+
 			//---------- Find visual center point --------------------------
-			// One might think this would be V3CenterOfBox(bounds). But it's 
-			// not. It seems perspective distortion can cause the visual 
-			// center of the model to be someplace else. 
-			
+			// One might think this would be V3CenterOfBox(bounds). But it's
+			// not. It seems perspective distortion can cause the visual
+			// center of the model to be someplace else.
+
 			Point2	graphicalCenter_viewport	= V2BoxMid(projectionRect);
 			Point2	graphicalCenter_view		= [self convertPointFromViewport:graphicalCenter_viewport];
 			Point3	graphicalCenter_model		= ZeroPoint3;
 
 			graphicalCenter_model       = [self modelPointForPoint:graphicalCenter_view
 											   depthReferencePoint:center];
-			
-			
+
+
 			//---------- Zoom to Fit! --------------------------------------
-			
+
 			[self setZoomPercentage:([self zoomPercentage] * zoomScaleFactor)];
 			[self scrollCenterToModelPoint:graphicalCenter_model];
 		}
 	}
-	
+
 } // end zoomToFit:
 
 
@@ -147,12 +147,12 @@
 		 relativeToRect:(Box2)viewRect
 {
 	BOOL didScroll = NO;
-	
+
 	if ( V2BoxContains(viewRect, point_view) == NO )
 	{
 		// Amount to offset origin
 		Vector2 scrollVector = ZeroPoint2;
-		
+
 		// x
 		if (point_view.x < V2BoxMinX(viewRect))
 		{
@@ -162,7 +162,7 @@
 		{
 			scrollVector.x = point_view.x - V2BoxMaxX(viewRect);
 		}
-		
+
 		// y
 		if (point_view.y < V2BoxMinY(viewRect))
 		{
@@ -172,21 +172,21 @@
 		{
 			scrollVector.y = point_view.y - V2BoxMaxY(viewRect);
 		}
-		
+
 		[self scrollBy:scrollVector];
 		didScroll = YES;
 	}
-	
+
 	return didScroll;
 }
 
 
 //========== setZoomPercentage:preservePoint: ==================================
 //
-// Purpose:		Performs cursor-centric zooming on the given point, in view 
-//				coordinates. After the new zoom is applied, the 3D point 
-//				projected at viewPoint will still be in the same projected 
-//				location. 
+// Purpose:		Performs cursor-centric zooming on the given point, in view
+//				coordinates. After the new zoom is applied, the 3D point
+//				projected at viewPoint will still be in the same projected
+//				location.
 //
 //==============================================================================
 - (void)setZoomPercentage:(CGFloat)newPercentage
@@ -235,8 +235,8 @@
 
 //========== scrollCenterToModelPoint: =========================================
 //
-// Purpose:		Scrolls the receiver (if it is inside a scroll view) so that 
-//				newCenter is at the center of the viewing area. newCenter is 
+// Purpose:		Scrolls the receiver (if it is inside a scroll view) so that
+//				newCenter is at the center of the viewing area. newCenter is
 //				given in LDraw model coordinates.
 //
 //==============================================================================
@@ -248,10 +248,10 @@
 
 //========== scrollModelPoint:toViewportProportionalPoint: =====================
 //
-// Purpose:		Scrolls viewport so the projection of the given 3D point appears 
-//				at the given fraction of the viewport. (0,0) means the 
-//				bottom-right corner of the viewport; (0.5, 0.5) means the 
-//				center; (1.0, 1.0) means the top-right. 
+// Purpose:		Scrolls viewport so the projection of the given 3D point appears
+//				at the given fraction of the viewport. (0,0) means the
+//				bottom-right corner of the viewport; (0.5, 0.5) means the
+//				center; (1.0, 1.0) means the top-right.
 //
 //==============================================================================
 - (void)     scrollModelPoint:(Point3)modelPoint
@@ -265,14 +265,14 @@
 
 //========== updateRotationCenter ==============================================
 //
-// Purpose:		Resync our copy of the rotationCenter with the one used by the 
-//				model. 
+// Purpose:		Resync our copy of the rotationCenter with the one used by the
+//				model.
 //
 //==============================================================================
 - (void)updateRotationCenter
 {
 	Point3	point		= ZeroPoint3;
-	
+
 	if ([fileBeingDrawn isKindOfClass:[LDrawFile class]])
 	{
 		point = [[(LDrawFile*)fileBeingDrawn activeModel] rotationCenter];
@@ -281,8 +281,8 @@
 	{
 		point = [(LDrawModel*)fileBeingDrawn rotationCenter];
 	}
-	
-	[camera setRotationCenter:point];	
+
+	[camera setRotationCenter:point];
 	[self->delegate LDrawRendererNeedsRedisplay:self];
 }
 

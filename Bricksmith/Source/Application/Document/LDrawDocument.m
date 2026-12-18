@@ -4,12 +4,12 @@
 //
 // Purpose:		Document controller for an LDraw document.
 //
-//				Opens the document and manages its editor and viewer. This is 
+//				Opens the document and manages its editor and viewer. This is
 //				the central class of the application's user interface.
 //
-// Threading:	The LDrawFile encapsulated in this class is a shared resource. 
-//				We must take care not to edit it while it is being drawn in 
-//				another thread. As such, all the calls in the "Undoable 
+// Threading:	The LDrawFile encapsulated in this class is a shared resource.
+//				We must take care not to edit it while it is being drawn in
+//				another thread. As such, all the calls in the "Undoable
 //				Activities" section are bracketed with the appropriate locking
 //				calls. (ANY edit of the document should be undoable.)
 //
@@ -149,13 +149,13 @@ void AppendChoicesToNewItem(
 	{
 		my_item = [[NSMenuItem alloc] initWithTitle:group.title action:NULL keyEquivalent:@""];
 		[parent_menu addItem:my_item];
-		
+
 		choices_menu = [[NSMenu alloc] initWithTitle:[LDrawRelatedParts relatedPartsChoicesSubmenuTitle]];
 		[my_item setSubmenu:choices_menu];
 	}
 	else
 		choices_menu = parent_menu;
-		
+
 	counter = [group.choices count];
 	for(i = 0; i < counter; ++i)
 	{
@@ -164,10 +164,10 @@ void AppendChoicesToNewItem(
 		NSMenuItem * ps_item = [[NSMenuItem alloc] initWithTitle:[group titleForChoice:ps]
 														  action:@selector(addRelatedPartClicked:)
 												   keyEquivalent:@""];
-		[choices_menu addItem:ps_item];		
+		[choices_menu addItem:ps_item];
 		[ps_item setRepresentedObject:ps];
 	}
-	
+
 }//end AppendChoicesToNewItem
 
 
@@ -229,7 +229,7 @@ void AppendChoicesToNewItem(
     }
 	markedSelection = NULL;
     return self;
-	
+
 }//end init
 
 
@@ -244,11 +244,11 @@ void AppendChoicesToNewItem(
 //==============================================================================
 - (NSString *) windowNibName
 {
-    // If you need to use a subclass of NSWindowController or if your document 
-	// supports multiple NSWindowControllers, you should remove this method and 
+    // If you need to use a subclass of NSWindowController or if your document
+	// supports multiple NSWindowControllers, you should remove this method and
 	// override -makeWindowControllers instead.
     return @"LDrawDocument";
-	
+
 }//end windowNibName
 
 
@@ -268,17 +268,17 @@ void AppendChoicesToNewItem(
 	NSNumberFormatter		*coordinateFormatter	= [[NSNumberFormatter alloc] init];
 
     [super windowControllerDidLoadNib:aController];
-	
+
 	// Create the toolbar.
 	toolbar = [[NSToolbar alloc] initWithIdentifier:[LDrawHostChrome documentToolbarIdentifier]];
 	[toolbar setAutosavesConfiguration:YES];
 	[toolbar setAllowsUserCustomization:YES];
 	[toolbar setDelegate:self->toolbarController];
 	[window setToolbar:toolbar];
-	
-	
-	// Set our size to whatever it was last time. (We don't do the whole frame 
-	// because we want the origin to be nicely staggered as documents open; that 
+
+
+	// Set our size to whatever it was last time. (We don't do the whole frame
+	// because we want the origin to be nicely staggered as documents open; that
 	// normally happens automatically.)
 	savedSizeString = [userDefaults objectForKey:DOCUMENT_WINDOW_SIZE];
 	if(savedSizeString != nil)
@@ -286,8 +286,8 @@ void AppendChoicesToNewItem(
 		NSSize	size	= NSSizeFromString(savedSizeString);
 		[window resizeToSize:size animate:NO];
 	}
-	
-	
+
+
 	// File Contents Outline setup
 	NSMenu		*conversionMenu	= [[NSMenu alloc] initWithTitle:@""];
 	NSMenuItem	*toCallout		= [conversionMenu addItemWithTitle:NSLocalizedString(@"SelectionToCallout", nil)
@@ -306,26 +306,26 @@ void AppendChoicesToNewItem(
 	[fileContentsOutline setDoubleAction:@selector(showInspector:)];
 	[fileContentsOutline setVerticalMotionCanBeginDrag:YES];
 	[fileContentsOutline registerForDraggedTypes:[LDrawClipboard outlineRegisteredDragTypes]];
-	
-	
+
+
 	// We have to do the splitview saving manually. C'mon Apple, get with it!
-	// Note: They did in Leopard. These calls will use the system function 
-	//		 there. 
+	// Note: They did in Leopard. These calls will use the system function
+	//		 there.
 	[fileContentsSplitView	setAutosaveName:[LDrawHostChrome fileContentsSplitAutosaveName]];
 	[viewportArranger		setAutosaveName:[LDrawHostChrome documentViewportArrangerAutosaveName]];
 	[self updateViewportAutosaveNamesAndRestore:YES];
-	
+
 	// Mouse hover coordinates
 	[coordinateFormatter setFormatterBehavior:NSNumberFormatterBehavior10_4];
 	[coordinateFormatter setNumberStyle:NSNumberFormatterDecimalStyle];
 	[coordinateFormatter setMaximumFractionDigits:0];
 	[coordinateFormatter setMinimumFractionDigits:0];
-	
+
 	[self->coordinateFieldX setFormatter:coordinateFormatter];
 	[self->coordinateFieldY setFormatter:coordinateFormatter];
 	[self->coordinateFieldZ setFormatter:coordinateFormatter];
-	
-	
+
+
 	// The Parts menu goes in before the scope bar is first laid out.
 	self->partsLimitController = [[PartsLimitController alloc] initWithDocument:self];
 	[self->partsLimitController installAfterView:self->submodelPopUpMenu beforeView:self->scopeStepControlsContainer];
@@ -340,10 +340,10 @@ void AppendChoicesToNewItem(
 
 	// update scope step display controls
 	[self setStepDisplay:NO];
-	
+
 	//Display our model.
 	[self loadDataIntoDocumentUI];
-	
+
 	// Set opening zoom percentages
 	[[self foremostWindow] layoutIfNeeded]; // zoomToFit needs view sizes
 	LDrawView	*mainViewport = [self main3DViewport];
@@ -354,13 +354,13 @@ void AppendChoicesToNewItem(
 		for(counter = 0; counter < [allViewports count]; counter++)
 		{
 			currentViewport = [allViewports objectAtIndex:counter];
-			
-			// For brand new viewports which are not yet displaying a model, set 
-			// the default zoom factor. 
+
+			// For brand new viewports which are not yet displaying a model, set
+			// the default zoom factor.
 			[currentViewport setZoomPercentage:[LDrawViewportPolicy openingZoomPercentageForMainViewport:(currentViewport == mainViewport)]];
 
-			// Scrolling to center doesn't seem to work at restoration time, so 
-			// do it again here. 
+			// Scrolling to center doesn't seem to work at restoration time, so
+			// do it again here.
 			[currentViewport scrollCenterToModelPoint:ZeroPoint3];
 
 			// For views which are displaying a model, we'll fit the model onscreen
@@ -381,7 +381,7 @@ void AppendChoicesToNewItem(
  		}
 	}
 	[[self foremostWindow] makeFirstResponder:mainViewport]; //so we can move it immediately.
-	
+
 	//Notifications we want.
 	[notificationCenter addObserver:self
 						   selector:@selector(syntaxColorChanged:)
@@ -425,17 +425,17 @@ void AppendChoicesToNewItem(
 						   selector:@selector(stepChanged:)
 							   name:LDrawStepDidChangeNotification
 							 object:nil ];
-	
+
 	[notificationCenter addObserver:self
 						   selector:@selector(activeModelChanged:)
 							   name:LDrawFileActiveModelDidChangeNotification
 							 object:[self documentContents] ];
-							 
+
 	[notificationCenter addObserver:self
 						   selector:@selector(libraryReloaded:)
 							   name:LDrawPartLibraryReloaded
 							 object:nil];
-	
+
 }//end windowControllerDidLoadNib:
 
 
@@ -464,8 +464,8 @@ void AppendChoicesToNewItem(
 
 //========== readFromURL:ofType:error: =========================================
 //
-// Purpose:		Reads the file off of disk. We are overriding this NSDocument 
-//				method to grab the path; the actual data-collection is done 
+// Purpose:		Reads the file off of disk. We are overriding this NSDocument
+//				method to grab the path; the actual data-collection is done
 //				elsewhere.
 //
 //==============================================================================
@@ -476,10 +476,10 @@ void AppendChoicesToNewItem(
 	AMSProgressPanel    *progressPanel  = [AMSProgressPanel progressPanel];
 	NSString            *openMessage    = nil;
 	BOOL                success         = NO;
-	
-	openMessage = [NSString stringWithFormat:	NSLocalizedString([LDrawEditorStrings openingFileFormatKey], nil), 
+
+	openMessage = [NSString stringWithFormat:	NSLocalizedString([LDrawEditorStrings openingFileFormatKey], nil),
 		[self displayName] ];
-	
+
 	//This might take a while. Show that we're doing something!
 	[progressPanel setMessage:openMessage];
 	[progressPanel setIndeterminate:YES];
@@ -487,13 +487,13 @@ void AppendChoicesToNewItem(
 
 	//do the actual loading.
 	success = [super readFromURL:absoluteURL ofType:typeName error:outError];
-	
+
 	[progressPanel close];
-	
+
 	if(success == YES)
 	{
-		// Track the path. I'm not sure what a non-file URL means, and I'm basically 
-		// hoping we never encounter one. 
+		// Track the path. I'm not sure what a non-file URL means, and I'm basically
+		// hoping we never encounter one.
 		if([absoluteURL isFileURL] == YES)
 		{
 			[[self documentContents] setPath:[absoluteURL path]];
@@ -505,24 +505,24 @@ void AppendChoicesToNewItem(
 		//Postflight: find missing and moved parts.
 		[self doMovedPiecesCheck:self];
 		[self doMissingModelnameExtensionCheck:self];
-		
+
 		[self doMissingPiecesCheck:self];
-		
+
 		// Now that all the parts are at their final name, we can optimize.
 //		[[LDrawApplication sharedOpenGLContext] makeCurrentContext];
 	}
-	
+
 	return success;
-	
+
 }//end readFromFile:ofType:
 
 
 //========== showWindows =======================================================
 //
-// Purpose:		Overrides NSDocument method to fix a bug whereby the window is 
-//				not main once opened. This bug is some sort of odd interplay 
-//				with the progress panel; if you don't show the progress panel, 
-//				the bug goes away. 
+// Purpose:		Overrides NSDocument method to fix a bug whereby the window is
+//				not main once opened. This bug is some sort of odd interplay
+//				with the progress panel; if you don't show the progress panel,
+//				the bug goes away.
 //
 //==============================================================================
 - (void) showWindows
@@ -534,7 +534,7 @@ void AppendChoicesToNewItem(
 
 //========== revertToContentsOfURL:ofType:error: ===============================
 //
-// Purpose:		Called by NSDocument when it reverts the document to its most 
+// Purpose:		Called by NSDocument when it reverts the document to its most
 //				recently saved state.
 //
 //==============================================================================
@@ -543,24 +543,24 @@ void AppendChoicesToNewItem(
 						 error:(NSError **)outError
 {
 	BOOL success = NO;
-	
+
 	//Causes loadDataRepresentation:ofType: to be invoked.
 	success = [super revertToContentsOfURL:absoluteURL ofType:typeName error:outError];
 	if(success == YES)
 	{
-		//Display the new document contents. 
+		//Display the new document contents.
 		//		(Alas. This doesn't happen automatically.)
 		[self loadDataIntoDocumentUI];
 	}
-	
+
 	return success;
-	
+
 }//end revertToSavedFromFile:ofType:
 
 
 //========== readFromData:ofType:error: ========================================
 //
-// Purpose:		Read a logical document structure from data. This is the "open" 
+// Purpose:		Read a logical document structure from data. This is the "open"
 //				method.
 //
 //==============================================================================
@@ -572,7 +572,7 @@ void AppendChoicesToNewItem(
 	__block	LDrawFile  *newFile         = nil;
 	__block	BOOL        success         = NO;
 	__block NSError    *blockError      = nil;
-	
+
 	//Parse the model.
 	// - optimizing models can result in GPU calls, so to be ultra-safe we
 	//   set a context and lock on it. We can't use any of the documents GPU
@@ -585,14 +585,14 @@ void AppendChoicesToNewItem(
 		{
 			CFAbsoluteTime  startTime   = CFAbsoluteTimeGetCurrent();
 			CFTimeInterval  parseTime   = 0;
-			
+
 			newFile     = [LDrawFile parseFromFileContents:fileContents];
 			parseTime   = CFAbsoluteTimeGetCurrent() - startTime;
-			
+
 #if DEBUG
 			NSLog(@"parse time = %f", parseTime);
 #endif
-			
+
 			if(newFile != nil)
 			{
 				[self setDocumentContents:newFile];
@@ -610,9 +610,9 @@ void AppendChoicesToNewItem(
 	if (outError != NULL) {
 		*outError = blockError;
 	}
-	
+
     return success;
-	
+
 }//end loadDataRepresentation:ofType:
 
 
@@ -622,22 +622,22 @@ void AppendChoicesToNewItem(
 
 //========== saveToURL:ofType:forSaveOperation:delegate:didSaveSelector:contextInfo:
 //
-// Purpose:		Saves the file out. We are overriding this NSDocument method to 
+// Purpose:		Saves the file out. We are overriding this NSDocument method to
 //				grab the path; the actual data-collection is done elsewhere.
 //
 //==============================================================================
-- (void)saveToURL:(NSURL *)absoluteURL 
-		   ofType:(NSString *)typeName 
- forSaveOperation:(NSSaveOperationType)saveOperation 
-		 delegate:(id)delegate 
-  didSaveSelector:(SEL)didSaveSelector 
+- (void)saveToURL:(NSURL *)absoluteURL
+		   ofType:(NSString *)typeName
+ forSaveOperation:(NSSaveOperationType)saveOperation
+		 delegate:(id)delegate
+  didSaveSelector:(SEL)didSaveSelector
 	  contextInfo:(void *)contextInfo
 {
-	[super saveToURL:absoluteURL 
-			  ofType:typeName 
-	forSaveOperation:saveOperation 
-			delegate:delegate 
-	 didSaveSelector:didSaveSelector 
+	[super saveToURL:absoluteURL
+			  ofType:typeName
+	forSaveOperation:saveOperation
+			delegate:delegate
+	 didSaveSelector:didSaveSelector
 		 contextInfo:contextInfo];
 
 	//track the path.
@@ -673,7 +673,7 @@ void AppendChoicesToNewItem(
 
 //========== dataOfType:error: =================================================
 //
-// Purpose:		Converts this document into a data object that can be written 
+// Purpose:		Converts this document into a data object that can be written
 //				to disk. This is where a document gets saved.
 //
 //==============================================================================
@@ -681,9 +681,9 @@ void AppendChoicesToNewItem(
 				 error:(NSError **)outError
 {
     NSString *modelOutput = [[self documentContents] write];
-	
+
 	return [modelOutput dataUsingEncoding:NSUTF8StringEncoding];
-	
+
 }//end dataOfType:error:
 
 
@@ -693,14 +693,14 @@ void AppendChoicesToNewItem(
 
 //========== documentContents ==================================================
 //
-// Purpose:		Returns the logical representation of the LDraw file this 
+// Purpose:		Returns the logical representation of the LDraw file this
 //				document represents.
 //
 //==============================================================================
 - (LDrawFile *) documentContents
 {
 	return documentContents;
-	
+
 }//end documentContents
 
 
@@ -732,20 +732,20 @@ void AppendChoicesToNewItem(
 - (NSWindow *) foremostWindow
 {
 	return [[[self windowControllers] objectAtIndex:0] window];
-	
+
 }//end foremostWindow
 
 
 //========== gridSpacingMode ===================================================
 //
-// Purpose:		Returns the current granularity of the positioning grid being 
+// Purpose:		Returns the current granularity of the positioning grid being
 //				used in this document.
 //
 //==============================================================================
 - (LDrawGridSpacingMode) gridSpacingMode
 {
 	return gridMode;
-	
+
 }//end gridSpacingMode
 
 
@@ -758,7 +758,7 @@ void AppendChoicesToNewItem(
 - (LDrawGridOrientationMode) gridOrientationMode
 {
 	return gridOrientation;
-	
+
 }//end gridOrientationMode
 
 
@@ -770,9 +770,9 @@ void AppendChoicesToNewItem(
 - (Tuple3) viewingAngle
 {
 	Tuple3	angle	= [self->mostRecentLDrawView viewingAngle];
-	
+
 	return angle;
-	
+
 }//end viewingAngle
 
 
@@ -781,34 +781,34 @@ void AppendChoicesToNewItem(
 
 //========== setActiveModel: ===================================================
 //
-// Purpose:		Changes the current active (displayed) submodel, preserving as 
-//				much of the viewing state as is appropriate. 
+// Purpose:		Changes the current active (displayed) submodel, preserving as
+//				much of the viewing state as is appropriate.
 //
-// Notes:		You should call this rather than setting the active model 
-//				directly on the LDrawFile. 
+// Notes:		You should call this rather than setting the active model
+//				directly on the LDrawFile.
 //
 //==============================================================================
 - (void) setActiveModel:(LDrawMPDModel *)newActiveModel
 {
 	LDrawMPDModel	*oldActiveModel		= [[self documentContents] activeModel];
 	BOOL			stepDisplayMode		= [oldActiveModel stepDisplay];
-	
+
 	if(newActiveModel != oldActiveModel)
 	{
 		[self finishArrangingAssembly];
 
 		// The new model's page goes where the old one's was.
 		[self holdLPubPageDuringModelChange:^{
-			// Allow the old model to draw in its entirety if it is referenced by the 
-			// new model. 
+			// Allow the old model to draw in its entirety if it is referenced by the
+			// new model.
 			[oldActiveModel setStepDisplay:NO];
-			
-			// Set the new model and make sure its step display state matches the 
-			// previous step display state. 
+
+			// Set the new model and make sure its step display state matches the
+			// previous step display state.
 			[[self documentContents] setActiveModel:newActiveModel];
 			[self setStepDisplay:stepDisplayMode];;
 		}];
-		
+
 		//A notification will be generated that updates the models menu.
 	}
 }//end setActiveModel:
@@ -816,16 +816,16 @@ void AppendChoicesToNewItem(
 
 //========== setCurrentStep: ===================================================
 //
-// Purpose:		Sets the current maximum step displayed in step display mode and 
-//				updates the UI. 
+// Purpose:		Sets the current maximum step displayed in step display mode and
+//				updates the UI.
 //
 // Notes:		This does not activate step display if it isn't on.
 //				This also does not do anything if the step is not changing.
 //				While arranging, what was arranged is written, and the new
 //				step is arranged next.
 //
-// Parameters:	requestedStep	- the 0-relative step number. Does not do 
-//								  bounds-checking. 
+// Parameters:	requestedStep	- the 0-relative step number. Does not do
+//								  bounds-checking.
 //
 //==============================================================================
 - (void) setCurrentStep:(NSInteger)requestedStepIndex
@@ -833,7 +833,7 @@ void AppendChoicesToNewItem(
 	LDrawMPDModel	*activeModel		= [[self documentContents] activeModel];
 	NSInteger		currentStepIndex	= [activeModel maximumStepIndexForStepDisplay];
 	LDrawStep		*requestedStep		= [[activeModel steps] objectAtIndex:requestedStepIndex];
-	
+
 	if(currentStepIndex != requestedStepIndex)
 	{
 		// What was arranged belongs to the step being left. Arranging goes on
@@ -877,19 +877,19 @@ void AppendChoicesToNewItem(
 		if(wasArranging)
 			[self startArrangingAssembly];
 	}
-	
+
 }//end setCurrentStep:
 
 
 //========== setDocumentContents: ==============================================
 //
-// Purpose:		Sets the logical representation of the LDraw file this 
-//				document represents to newContents. This method should be called 
+// Purpose:		Sets the logical representation of the LDraw file this
+//				document represents to newContents. This method should be called
 //				when the document is first created.
 //
-// Notes:		This method intentionally avoids making the user interface aware 
-//				of the new contents. This is because this method is generally 
-//				called prior to loading the Nib file. (It also gets called when 
+// Notes:		This method intentionally avoids making the user interface aware
+//				of the new contents. This is because this method is generally
+//				called prior to loading the Nib file. (It also gets called when
 //				reverting.) There is a separate method, -loadDataIntoDocumentUI,
 //				to sync the UI.
 //
@@ -897,11 +897,11 @@ void AppendChoicesToNewItem(
 - (void) setDocumentContents:(LDrawFile *)newContents
 {
 	// This is going to be an editable container now, so we need to know when it
-	// changes. 
+	// changes.
 	[newContents setPostsNotifications:YES];
-	
+
 	documentContents = newContents;
-	
+
     [LDrawApplication makeCurrentSharedContext];
 
 }//end setDocumentContents:
@@ -909,8 +909,8 @@ void AppendChoicesToNewItem(
 
 //========== setGridSpacingMode: ===============================================
 //
-// Purpose:		Sets the current granularity of the positioning grid being used 
-//				in this document. 
+// Purpose:		Sets the current granularity of the positioning grid being used
+//				in this document.
 //
 //==============================================================================
 - (void) setGridSpacingMode:(LDrawGridSpacingMode)newMode
@@ -919,15 +919,15 @@ void AppendChoicesToNewItem(
 	NSUInteger				counter 		= 0;
 
 	self->gridMode = newMode;
-	
+
 	// Update bits of UI
 	[self->toolbarController setGridSpacingMode:newMode];
-	
+
 	for(counter = 0; counter < [graphicViews count]; counter++)
 	{
 		[[graphicViews objectAtIndex:counter] setGridSpacingMode:newMode];
 	}
-	
+
 }//end setGridSpacingMode:
 
 
@@ -941,44 +941,44 @@ void AppendChoicesToNewItem(
 {
 	self->gridOrientation = newMode;
 	[self->toolbarController setGridOrientationMode:newMode];
-	
+
 }//end setGridOrientationMode:
 
 
 //========== setLastSelectedPart: ==============================================
 //
-// Purpose:		The document keeps track of the part most recently selected in 
-//				the file contents outline. This method is called each time a new 
-//				part is selected. The transformation matrix of the previously 
+// Purpose:		The document keeps track of the part most recently selected in
+//				the file contents outline. This method is called each time a new
+//				part is selected. The transformation matrix of the previously
 //				selected part is then used when new parts are added.
 //
 //==============================================================================
 - (void) setLastSelectedPart:(LDrawPart *)newPart
 {
 	lastSelectedPart = newPart;
-	
+
 }//end setLastSelectedPart:
 
 
 //========== setMostRecentLDrawView: ===========================================
 //
-// Purpose:		Sets the 3D view with which we interacted the most recently. 
+// Purpose:		Sets the 3D view with which we interacted the most recently.
 //
-// Note:		This accessor method is mainly here to provide KVO compliance so 
-//				Cocoa will automatically generate the necessary change messages 
-//				for binding which observe the most recent view. 
+// Note:		This accessor method is mainly here to provide KVO compliance so
+//				Cocoa will automatically generate the necessary change messages
+//				for binding which observe the most recent view.
 //
 //==============================================================================
 - (void) setMostRecentLDrawView:(LDrawView *)viewIn
 {
 	self->mostRecentLDrawView = viewIn;
-	
+
 }//end setMostRecentLDrawView:
 
 
 //========== setStepDisplay: ===================================================
 //
-// Purpose:		Turns step display (like Lego instructions) on or off for the 
+// Purpose:		Turns step display (like Lego instructions) on or off for the
 //				active model.
 //
 //==============================================================================
@@ -986,7 +986,7 @@ void AppendChoicesToNewItem(
 {
 	LDrawMPDModel	*activeModel	= [[self documentContents] activeModel];
 	BOOL			 startsSteps	= (showStepsFlag && [activeModel stepDisplay] == NO);
-	
+
 	if(showStepsFlag != [activeModel stepDisplay])
 	{
 		[self finishArrangingAssembly];
@@ -1002,9 +1002,9 @@ void AppendChoicesToNewItem(
 			// Measured now, at step 0, whatever the preferences, so no later
 			// REMOVE GROUP is in scope.
 			[self->pageAnchor anchorForModel:activeModel];
-			
-			// Force viewing angle update when turning on step display. 
-			// -setCurrentStep only does this if the step has actually changed. 
+
+			// Force viewing angle update when turning on step display.
+			// -setCurrentStep only does this if the step has actually changed.
 			[self holdLPubPageDuringChange:^{
 				[self updateViewingAngleToMatchStep];
 			}];
@@ -1013,7 +1013,7 @@ void AppendChoicesToNewItem(
 		{
 			[activeModel setStepDisplay:NO];
 		}
-		
+
 		[[self documentContents] noteNeedsDisplay];
 	}
 
@@ -1027,31 +1027,31 @@ void AppendChoicesToNewItem(
 	   &&	[self drawsLPubPageInViewport:[self main3DViewport]] )
 		[self fitLPubPageInViewport:[self main3DViewport] keepingMagnification:NO];
 
-	// Set scope button state no matter what. The scope buttons are really 
-	// toggle buttons which call this method; if you click "Steps" and step 
-	// display is already on, you want the button to *stay* selected. This makes 
-	// sure that happens. 
+	// Set scope button state no matter what. The scope buttons are really
+	// toggle buttons which call this method; if you click "Steps" and step
+	// display is already on, you want the button to *stay* selected. This makes
+	// sure that happens.
 	[self->viewAllButton   setState:(showStepsFlag == NO)];
 	[self->viewStepsButton setState:(showStepsFlag == YES)];
-	
+
 	// The step controls and the Page View switch are shown by
 	// -updateStepPartList.
 	[self->lpubPageSwitch setState:[LDrawStepPartList usesLPubScale]];
 	[self->stepField setIntegerValue:[activeModel maximumStepIndexForStepDisplay] + 1];
-	
+
 }//end setStepDisplay:
 
 
 #pragma mark -
 #pragma mark ACTIVITIES
 #pragma mark -
-//These are *high-level* calls to modify the structure of the model. They call 
+//These are *high-level* calls to modify the structure of the model. They call
 // down to appropriate low-level calls (in the "Undoable Activities" section).
 
 
 //========== moveSelectionBy: ==================================================
 //
-// Purpose:		Moves all selected (and moveable) directives in the direction 
+// Purpose:		Moves all selected (and moveable) directives in the direction
 //				indicated by movementVector.
 //
 //==============================================================================
@@ -1062,15 +1062,15 @@ void AppendChoicesToNewItem(
 		[self moveDirective: (LDrawDrawableElement*)currentObject
 				inDirection: movementVector];
 	}
-	
+
 }//end moveSelectionBy:
 
 
 //========== nudgeSelectionBy: =================================================
 //
-// Purpose:		Nudges all selected (and nudgeable) directives in the direction 
-//				indicated by nudgeVector, which should be normalized. The exact 
-//				amount nudged is dependent on the directives themselves, but we 
+// Purpose:		Nudges all selected (and nudgeable) directives in the direction
+//				indicated by nudgeVector, which should be normalized. The exact
+//				amount nudged is dependent on the directives themselves, but we
 //				give them our best estimate based on the grid granularity.
 //
 //==============================================================================
@@ -1092,8 +1092,8 @@ void AppendChoicesToNewItem(
 
 //========== rotateSelectionAround:extraFine:aroundOrigin: =====================
 //
-// Purpose:		Rotates all selected parts in a clockwise direction around the 
-//				specified axis. The rotationAxis should be either 
+// Purpose:		Rotates all selected parts in a clockwise direction around the
+//				specified axis. The rotationAxis should be either
 //				+/- i, +/- j or +/- k.
 //
 //				If extraFine is YES, the rotation angle is reduced in 5 times.
@@ -1135,7 +1135,7 @@ void AppendChoicesToNewItem(
 //
 // Parameters:	rotation	= degrees x,y,z to rotate
 //				mode		= how to derive the rotation centerpoint
-//				fixedCenter	= explicit centerpoint, or NULL if mode not equal to 
+//				fixedCenter	= explicit centerpoint, or NULL if mode not equal to
 //							  LDrawRotateAroundFixedPoint
 //
 //==============================================================================
@@ -1159,7 +1159,7 @@ void AppendChoicesToNewItem(
 			   byDegrees:rotation
 			 aroundPoint:center ];
 	}
-	
+
 }//end rotateSelection:mode:fixedCenter:
 
 
@@ -1168,12 +1168,12 @@ void AppendChoicesToNewItem(
 // Purpose:		Selects the specified directive.
 //				Pass nil to deselect all.
 //
-//				If shouldExtend is YES, this method toggles the selection of the 
-//				given directive. Otherwise, the given directive is made the 
-//				exclusive selection in the document. 
+//				If shouldExtend is YES, this method toggles the selection of the
+//				given directive. Otherwise, the given directive is made the
+//				exclusive selection in the document.
 //
-//				if withScrolling is true, the outliner is auto-scrolled to 
-//				reveal the new selection.  This can be turned off for 
+//				if withScrolling is true, the outliner is auto-scrolled to
+//				reveal the new selection.  This can be turned off for
 //				performance: when "select-all" is invoked on a huge model,
 //				scrolling time can take tens of seconds.
 //
@@ -1184,21 +1184,21 @@ void AppendChoicesToNewItem(
 	NSArray     *ancestors      = [directiveToSelect ancestors];
 	NSInteger   indexToSelect   = 0;
 	NSInteger   counter         = 0;
-	
+
 	if(directiveToSelect == nil)
 		[fileContentsOutline deselectAll:nil];
 	else
 	{
-		//Expand the hierarchy all the way down to the directive we are about to 
+		//Expand the hierarchy all the way down to the directive we are about to
 		// select.
 		for(counter = 0; counter < [ancestors count]; counter++)
 			[fileContentsOutline expandItem:[ancestors objectAtIndex:counter]];
-		
-		//Now we can safely select the directive. It is guaranteed to be visible, 
+
+		//Now we can safely select the directive. It is guaranteed to be visible,
 		// since we expanded all its ancestors.
 		indexToSelect = [fileContentsOutline rowForItem:directiveToSelect];
-		
-		//If we are doing multiple selection (shift-click), we want to deselect 
+
+		//If we are doing multiple selection (shift-click), we want to deselect
 		// already-selected parts.
 		if(		[[fileContentsOutline selectedRowIndexes] containsIndex:indexToSelect]
 			&&	shouldExtend == YES )
@@ -1210,24 +1210,24 @@ void AppendChoicesToNewItem(
 			[fileContentsOutline selectRowIndexes:[NSIndexSet indexSetWithIndex:indexToSelect]
 							 byExtendingSelection:shouldExtend];
 		}
-		
+
 		[fileContentsOutline scrollRowToVisible:indexToSelect];
 	}
-	
+
 }//end selectDirective:byExtendingSelection:
 
 //========== selectDirectives: ================================================
 //
-// Purpose:		Selects an array of directives.  This function changes the 
+// Purpose:		Selects an array of directives.  This function changes the
 //				selection to be these and only these directives, deselecting
 //				all others in the process.
 //
 //				This is used for marquee selection - when changing a lot of
-//				selection it's more CPU efficient to change them all at once. 
+//				selection it's more CPU efficient to change them all at once.
 //
 // Notes:		This routine will perform multiple disclosures of items in the
 //				hierarchy as needed to make the selection.  It does not attempt
-//				to scroll to the selected items, as they could be spread all 
+//				to scroll to the selected items, as they could be spread all
 //				over the place.
 //
 //==============================================================================
@@ -1237,7 +1237,7 @@ void AppendChoicesToNewItem(
 	NSInteger   counter         = 0;
 	NSInteger	d				= 0;
 	NSInteger	total			= [directivesToSelect count];
-	
+
 	if(total == 0)
 		[fileContentsOutline deselectAll:nil];
 	else
@@ -1247,13 +1247,13 @@ void AppendChoicesToNewItem(
 		// (e.g., all parts in the same step share that step), so we can expand each
 		// ancestor only once. This dramatically reduces the number of expand operations.
 		NSMutableSet *expandedAncestors = [NSMutableSet setWithCapacity:total];
-		
+
 		for (d = 0; d < total; ++d)
 		{
 			LDrawDirective 	*directive = [directivesToSelect objectAtIndex:d];
 			NSArray 		*ancestors = [directive ancestors];
 
-			//Expand the hierarchy all the way down to the directive we are about to 
+			//Expand the hierarchy all the way down to the directive we are about to
 			// select. Only expand each ancestor once.
 			for (counter = 0; counter < [ancestors count]; counter++)
 			{
@@ -1267,17 +1267,17 @@ void AppendChoicesToNewItem(
 		}
 
 		NSMutableIndexSet * indices = [NSMutableIndexSet indexSet];
-		
+
 		for (d = 0; d < total; ++d)
 		{
-			LDrawDirective * directive = [directivesToSelect objectAtIndex:d];			
-		
+			LDrawDirective * directive = [directivesToSelect objectAtIndex:d];
+
 			indexToSelect = [fileContentsOutline rowForItem:directive];
 			[indices addIndex:indexToSelect];
 		}
 		[fileContentsOutline selectRowIndexes:indices byExtendingSelection:NO];
 	}
-	
+
 }//end selectDirectives:
 
 
@@ -1295,16 +1295,16 @@ void AppendChoicesToNewItem(
 	{
 		LDrawDirective *directiveToSelect = allSteps[step];
 		NSInteger indexToSelect = 0;
-		
+
 		if(directiveToSelect == nil)
 			[fileContentsOutline deselectAll:nil];
 		else
 		{
 			indexToSelect = [fileContentsOutline rowForItem:directiveToSelect];
-			
+
 			[fileContentsOutline selectRowIndexes:[NSIndexSet indexSetWithIndex:indexToSelect]
 							 byExtendingSelection:NO];
-			
+
 			[fileContentsOutline scrollRowToVisible:indexToSelect];
 		}
 	}
@@ -1322,7 +1322,7 @@ void AppendChoicesToNewItem(
 	{
 		[self setElement:currentObject toHidden:hideFlag]; //undoable hook.
 	}
-		
+
 }//end setSelectionToHidden:
 
 
@@ -1453,10 +1453,10 @@ void AppendChoicesToNewItem(
 
 //========== changeLDrawColor: =================================================
 //
-// Purpose:		Responds to color-change messages sent down the responder chain 
-//				by the LDrawColorPanelController. Upon the receipt of this 
-//				message, the window should change the color of all the selected 
-//				objects to the new color specified in the panel. 
+// Purpose:		Responds to color-change messages sent down the responder chain
+//				by the LDrawColorPanelController. Upon the receipt of this
+//				message, the window should change the color of all the selected
+//				objects to the new color specified in the panel.
 //
 //==============================================================================
 - (void) changeLDrawColor:(id)sender
@@ -1470,7 +1470,7 @@ void AppendChoicesToNewItem(
 	}
 	if([selectedObjects count] > 0)
 		[[self documentContents] noteNeedsDisplay];
-		
+
 }//end changeLDrawColor:
 
 
@@ -1491,12 +1491,12 @@ void AppendChoicesToNewItem(
 	//We got a part; let's add it!
 	if(partName != nil)
 		[self addPartNamed:partName color:color];
-	
-	// part-insertion may have been generated by a Part Browser panel which was 
-	// in the foreground. Now that the part is inserted, we want the editor 
-	// window in the foreground. 
+
+	// part-insertion may have been generated by a Part Browser panel which was
+	// in the foreground. Now that the part is inserted, we want the editor
+	// window in the foreground.
 	[[self foremostWindow] makeKeyAndOrderFront:sender];
-	
+
 }//end insertLDrawPart:
 
 
@@ -1513,7 +1513,7 @@ void AppendChoicesToNewItem(
 	Vector3     nudgeVector = [glView nudgeVectorForMatrix:xform];
 
 	[self nudgeSelectionBy:nudgeVector];
-	
+
 }//end nudge:
 
 
@@ -1527,16 +1527,16 @@ void AppendChoicesToNewItem(
 - (void) panelMoveParts:(id)sender
 {
 	Vector3			movement		= [sender movementVector];
-	
+
 	[self moveSelectionBy:movement];
-	
+
 }//end panelMoveParts
 
 
 //========== panelRotateParts: =================================================
 //
-// Purpose:		The rotation panel wants to rotate! It's up to us to interrogate 
-//				the rotation panel to figure out how exactly this rotation is 
+// Purpose:		The rotation panel wants to rotate! It's up to us to interrogate
+//				the rotation panel to figure out how exactly this rotation is
 //				supposed to be done.
 //
 // Parameters:	sender = RotationPanel generating the rotation request.
@@ -1547,14 +1547,14 @@ void AppendChoicesToNewItem(
 	Tuple3				angles			= [sender angles];
 	LDrawRotationMode	rotationMode	= [sender rotationMode];
 	Point3				centerPoint		= [sender fixedPoint];
-	
-	//the center may not be valid, but that will get taken care of by the 
+
+	//the center may not be valid, but that will get taken care of by the
 	// rotation mode.
-	
+
 	[self rotateSelection:angles
 					 mode:rotationMode
 			  fixedCenter:&centerPoint];
-	
+
 }//end panelRotateParts
 
 
@@ -1562,16 +1562,16 @@ void AppendChoicesToNewItem(
 
 //========== doMissingModelnameExtensionCheck: =================================
 //
-// Purpose:		Ensures that the names of all submodels in the current model end 
-//				in a recognized LDraw extension (.ldr, .dat), renaming models 
-//				and updating references as needed. 
+// Purpose:		Ensures that the names of all submodels in the current model end
+//				in a recognized LDraw extension (.ldr, .dat), renaming models
+//				and updating references as needed.
 //
-// Notes:		Previous versions of Bricksmith did not force submodel names to 
-//				end in a file extension, and this was a seemingly sensible, 
-//				Maclike thing to do. Alas, MLCad will NOT RECOGNIZE submodels 
-//				whose names do not have an extension. (Why...?!) Furthermore, 
-//				according to the LDraw File Specification, a type 1 MUST point 
-//				ot a "valid LDraw filename," which MUST include the extension. 
+// Notes:		Previous versions of Bricksmith did not force submodel names to
+//				end in a file extension, and this was a seemingly sensible,
+//				Maclike thing to do. Alas, MLCad will NOT RECOGNIZE submodels
+//				whose names do not have an extension. (Why...?!) Furthermore,
+//				according to the LDraw File Specification, a type 1 MUST point
+//				ot a "valid LDraw filename," which MUST include the extension.
 //				http://www.ldraw.org/Article218.html#lt1 Sigh...
 //
 //				This action is not undoable. Why would you want to?
@@ -1593,13 +1593,13 @@ void AppendChoicesToNewItem(
 			[self updateChangeCount:NSChangeDone];
 		}
 	}
-	
+
 }//end doMissingModelnameExtensionCheck:
 
 
 //========== doMissingPiecesCheck: =============================================
 //
-// Purpose:		Searches the current model for any missing parts, and displays a 
+// Purpose:		Searches the current model for any missing parts, and displays a
 //				warning if there are some.
 //
 //==============================================================================
@@ -1607,12 +1607,12 @@ void AppendChoicesToNewItem(
 {
 	CFAbsoluteTime  startTime       = CFAbsoluteTimeGetCurrent();
 	CFTimeInterval  partReportTime    = 0;
-	
+
 	// Until we load neighbor files as part of the async-GCD-friendly file load, neighboring files show
 	// up here - the part report is the first thing that triggers the lazy load.  So until we fix this,
-	// "resolve" time contains the time to figure out what each part points to, and the dominant cost 
+	// "resolve" time contains the time to figure out what each part points to, and the dominant cost
 	// is loading neighbor files when they are in use.
-				
+
 	LDrawPartReport		*partReport		= [LDrawPartReport partReportForContainer:[self documentContents]];
 	NSArray				*missingParts	= [partReport missingParts];
 
@@ -1623,38 +1623,38 @@ void AppendChoicesToNewItem(
 
 	NSString		*missingNames		= nil;
 	NSMutableString	*informativeString	= nil;
-	
+
 	if([missingParts count] > 0)
 	{
 		//Build a string listing all the missing parts.
 		missingNames = [LDrawSearch newlineSeparatedDisplayNamesFromDirectives:missingParts];
-		
+
 		informativeString = [NSMutableString stringWithString:NSLocalizedString([LDrawEditorStrings missingPiecesInformativeKey], nil)];
 		[informativeString appendString:@"\n\n"];
 		[informativeString appendString:missingNames];
-		
+
 		//Alert! Alert!
 		NSAlert *alert = [[NSAlert alloc] init];
-		
+
 		[alert     setMessageText:NSLocalizedString([LDrawEditorStrings missingPiecesMessageKey], nil)];
 		[alert setInformativeText:informativeString];
 		[alert addButtonWithTitle:NSLocalizedString([LDrawEditorStrings okButtonNameKey], nil)];
-		
+
 		[alert runModal];
-		
+
 		dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
 			for (LDrawDirective *part in missingParts) {
 				[self selectDirective:part byExtendingSelection:YES];
 			}
 		});
 	}
-	
+
 }//end doMissingPiecesCheck:
 
 
 //========== doMovedPiecesCheck: ===============================================
 //
-// Purpose:		Searches the current model for any ~Moved parts, and displays a 
+// Purpose:		Searches the current model for any ~Moved parts, and displays a
 //				warning if there are some.
 //
 //==============================================================================
@@ -1663,29 +1663,29 @@ void AppendChoicesToNewItem(
 	LDrawPartReport	*partReport 	= [LDrawPartReport partReportForContainer:[self documentContents]];
 	NSArray     	*movedParts     = [partReport movedParts];
 	NSInteger   	buttonReturned  = 0;
-	
+
 	if([movedParts count] > 0)
 	{
 		//Alert! Alert! What should we do?
 		NSAlert *alert = [[NSAlert alloc] init];
-		
+
 		[alert     setMessageText:NSLocalizedString([LDrawEditorStrings movedPiecesMessageKey], nil)];
 		[alert setInformativeText:NSLocalizedString([LDrawEditorStrings movedPiecesInformativeKey], nil)];
 		[alert addButtonWithTitle:NSLocalizedString([LDrawEditorStrings okButtonNameKey], nil)];
 		[alert addButtonWithTitle:NSLocalizedString([LDrawEditorStrings cancelButtonNameKey], nil)];
-		
+
 		buttonReturned = [alert runModal];
-		
+
 		//They want us to update the ~Moved parts.
 		if(buttonReturned == NSAlertFirstButtonReturn)
 		{
 			[LDrawUtilities updateNamesForMovedParts:movedParts];
-			
+
 			//mark document as modified.
 			[self updateChangeCount:NSChangeDone];
 		}
 	}
-	
+
 }//end doMovedPiecesCheck:
 
 
@@ -1701,7 +1701,7 @@ void AppendChoicesToNewItem(
 {
 	// Call the simple method. This also takes care of button state for us.
 	[self setStepDisplay:NO];
-	
+
 }//end viewAll:
 
 
@@ -1959,23 +1959,23 @@ void AppendChoicesToNewItem(
 	NSInteger       numberSteps     = [[activeModel steps] count];
 	NSInteger       requestedStep   = [sender integerValue]; // 1-relative
 	NSInteger       actualStep      = 0; // 1-relative
-	
+
 	// The user's number may have been out of range.
 	actualStep = CLAMP(requestedStep, 1, numberSteps);
-	
+
 	[self setCurrentStep:(actualStep - 1)]; // convert to 0-relative
-	
+
 	// If we had to clamp, that is a user error. Tell him.
 	if(actualStep != requestedStep)
 		NSBeep();
-		
+
 }//end stepFieldChanged:
 
 
 //========== stepNavigatorClicked: =============================================
 //
-// Purpose:		The step navigator is a segmented control that presents a back 
-//				and forward button. 
+// Purpose:		The step navigator is a segmented control that presents a back
+//				and forward button.
 //
 //==============================================================================
 - (IBAction) stepNavigatorClicked:(id)sender
@@ -1985,7 +1985,7 @@ void AppendChoicesToNewItem(
 		[self backOneStep:sender];
 	else
 		[self advanceOneStep:sender];
-	
+
 }//end stepNavigatorClicked:
 
 
@@ -1994,7 +1994,7 @@ void AppendChoicesToNewItem(
 
 //========== exportSteps: ======================================================
 //
-// Purpose:		Presents a save dialog allowing the user to export his model 
+// Purpose:		Presents a save dialog allowing the user to export his model
 //				as a series of files, one for each progressive step.
 //
 //==============================================================================
@@ -2003,10 +2003,10 @@ void AppendChoicesToNewItem(
 	NSSavePanel *exportPanel	= [NSSavePanel savePanel];
 	NSString	*activeName		= [[[self documentContents] activeModel] modelName];
 	NSString	*nameFormat		= NSLocalizedString([LDrawStructure exportedStepsFolderFormatKey], nil);
-	
+
 	[exportPanel setDirectoryURL:nil];
 	[exportPanel setNameFieldStringValue:[NSString stringWithFormat:nameFormat, activeName]];
-	
+
 	[exportPanel beginSheetModalForWindow:[self windowForSheet]
 						completionHandler:
 	 ^(NSInteger returnCode)
@@ -2055,7 +2055,7 @@ void AppendChoicesToNewItem(
     // http://stackoverflow.com/questions/7652928/launch-osx-finder-window-with-specific-files-selected
     NSArray *fileURLs = [NSArray arrayWithObjects:[self fileURL], nil];
     [[NSWorkspace sharedWorkspace] activateFileViewerSelectingURLs:fileURLs];
-    
+
 }//end revealInFinder:
 
 #pragma mark -
@@ -2074,7 +2074,7 @@ void AppendChoicesToNewItem(
 	[self delete:sender]; //that was easy.
 
 	[undoManager setActionName:NSLocalizedString(@"", nil)];
-	
+
 }//end cut:
 
 
@@ -2087,16 +2087,16 @@ void AppendChoicesToNewItem(
 
 	NSPasteboard	*pasteboard			= [NSPasteboard generalPasteboard];
 	NSArray			*selectedObjects	= [self selectedObjects];
-	
+
 	[self writeDirectives:selectedObjects
 			 toPasteboard:pasteboard];
-	
+
 }//end copy:
 
 
 //========== paste: ============================================================
 //
-// Purpose:		Respond to an Edit->Paste action, pasting the contents off the 
+// Purpose:		Respond to an Edit->Paste action, pasting the contents off the
 //				standard copy/paste pasteboard.
 //
 //==============================================================================
@@ -2104,7 +2104,7 @@ void AppendChoicesToNewItem(
 {
 	NSPasteboard	*pasteboard			= [NSPasteboard generalPasteboard];
 	NSUndoManager	*undoManager		= [self undoManager];
-	
+
 	[self pasteFromPasteboard:pasteboard
 		preventNameCollisions:YES
 					   parent:[self selectedStep]
@@ -2112,18 +2112,18 @@ void AppendChoicesToNewItem(
 				nextToSimilar:NO];
 
 	[undoManager setActionName:NSLocalizedString(@"", nil)];
-	
+
 }//end paste:
 
 
 //========== delete: ===========================================================
 //
-// Purpose:		A delete request has arrived from somplace--it could be the 
+// Purpose:		A delete request has arrived from somplace--it could be the
 //				menus, the window, the outline view, etc. Our job is to delete
 //				the current selection now.
 //
-// Notes:		This method conveniently has the same name as one in NSText; 
-//				that allows us to use the same menu item for both textual and 
+// Notes:		This method conveniently has the same name as one in NSText;
+//				that allows us to use the same menu item for both textual and
 //				part delete.
 //
 //==============================================================================
@@ -2135,7 +2135,7 @@ void AppendChoicesToNewItem(
 	// if we don't clear the selection, deleting the objs OUT of the selection
 	// will cause massive thrash of the outliner.
 	[fileContentsOutline deselectAll:sender];
-	
+
 	for(LDrawDirective *currentObject in [LDrawStructure directivesInReverseDeletionOrder:selectedObjects])
 	{
 		if([self canDeleteDirective:currentObject displayErrors:YES] == YES)
@@ -2143,16 +2143,16 @@ void AppendChoicesToNewItem(
 			[self deleteDirective:currentObject];
 		}
 	}
-	
+
 	[[self documentContents] noteNeedsDisplay];
-		
+
 }//end delete:
 
 
 //========== selectAll: ========================================================
 //
-// Purpose:		Selects all the visible LDraw elements in the active model. This 
-//				does not select the steps or model--only the contained elements 
+// Purpose:		Selects all the visible LDraw elements in the active model. This
+//				does not select the steps or model--only the contained elements
 //				themselves. Hidden elements are also ignored.
 //
 //==============================================================================
@@ -2164,7 +2164,7 @@ void AppendChoicesToNewItem(
 	// Use bulk directive set rather than calling selectDirective over and over.
 	// selectDirective 4000 times is too slow - too much notification traffic.
 	[self selectDirectives:visibleElements];
-	
+
 }//end selectAll:
 
 
@@ -2189,11 +2189,11 @@ void AppendChoicesToNewItem(
 //==============================================================================
 - (IBAction) duplicate:(id)sender
 {
-	// To take advantage of all the exceptionally cool copy/paste code we 
-	// already have, -duplicate: simply "copies" the selection onto a private 
-	// pasteboard then "pastes" it right back in. This avoids destroying the 
-	// general pasteboard, but allows us some fabulous code reuse. (In case you 
-	// haven't noticed, I'm proud of this!) 
+	// To take advantage of all the exceptionally cool copy/paste code we
+	// already have, -duplicate: simply "copies" the selection onto a private
+	// pasteboard then "pastes" it right back in. This avoids destroying the
+	// general pasteboard, but allows us some fabulous code reuse. (In case you
+	// haven't noticed, I'm proud of this!)
 	NSPasteboard	*pasteboard			= [NSPasteboard pasteboardWithName:[LDrawClipboard duplicationPasteboardName]];
 	NSArray			*selectedObjects	= [self selectedObjects];
 	NSUndoManager	*undoManager		= [self undoManager];
@@ -2211,7 +2211,7 @@ void AppendChoicesToNewItem(
 				nextToSimilar:YES];
 
 	[undoManager setActionName:NSLocalizedString([LDrawPaste duplicateUndoActionKey], nil)];
-	
+
 }//end duplicate:
 
 //========== find: ========================================================
@@ -2228,12 +2228,12 @@ void AppendChoicesToNewItem(
 //========== splitStep: ========================================================
 //
 // Purpose:		splitStep splits the selected directives out of their current
-//				steps and puts them into a newly created step; the newly 
+//				steps and puts them into a newly created step; the newly
 //				created step is inserted directly BEFORE the last parent step of
 //				the selection.  (Users can use this to rapidly 'break down' a
 //				monolithic pile of bricks into sane steps.)
 //
-// Notes:		The function will only move selection directives that are 
+// Notes:		The function will only move selection directives that are
 //				children of steps from a single model.
 //
 //==============================================================================
@@ -2402,14 +2402,14 @@ void AppendChoicesToNewItem(
 
 //========== orderFrontMovePanel: ==============================================
 //
-// Purpose:		Opens the advanced rotation panel that provides fine part 
+// Purpose:		Opens the advanced rotation panel that provides fine part
 //				rotation controls.
 //
 //==============================================================================
 - (IBAction) orderFrontMovePanel:(id)sender
 {
 	MovePanel *panel = [MovePanel movePanel];
-	
+
 	[panel makeKeyAndOrderFront:self];
 
 }//end orderFrontMovePanel:
@@ -2417,14 +2417,14 @@ void AppendChoicesToNewItem(
 
 //========== orderFrontRotationPanel: ==========================================
 //
-// Purpose:		Opens the advanced rotation panel that provides fine part 
+// Purpose:		Opens the advanced rotation panel that provides fine part
 //				rotation controls.
 //
 //==============================================================================
 - (IBAction) orderFrontRotationPanel:(id)sender
 {
 	RotationPanelController *rotateController = [RotationPanelController rotationPanel];
-	
+
 	[[rotateController window] makeKeyAndOrderFront:self];
 
 }//end openRotationPanel:
@@ -2434,15 +2434,15 @@ void AppendChoicesToNewItem(
 
 //========== quickRotateClicked: ===============================================
 //
-// Purpose:		One of the quick rotation shortcuts was clicked. Build a 
-//				rotation in the requested direction (deduced from the sender's 
-//				tag). 
+// Purpose:		One of the quick rotation shortcuts was clicked. Build a
+//				rotation in the requested direction (deduced from the sender's
+//				tag).
 //
 //==============================================================================
 - (IBAction) quickRotateClicked:(id)sender
 {
 	Vector3 rotation = ZeroPoint3;
-	
+
 	if([LDrawSelection quickRotationAxis:&rotation forMenuTag:[sender tag]])
 		[self rotateSelectionAround:rotation extraFine:NO aroundOrigin:NO];
 
@@ -2460,10 +2460,10 @@ void AppendChoicesToNewItem(
 - (IBAction) quickRotateFineClicked:(id)sender
 {
 	Vector3 rotation = ZeroPoint3;
-	
+
 	if([LDrawSelection quickRotationAxis:&rotation forMenuTag:[sender tag]])
 		[self rotateSelectionAround:rotation extraFine:YES aroundOrigin:NO];
-	
+
 }//end quickRotateFineClicked:
 
 
@@ -2478,10 +2478,10 @@ void AppendChoicesToNewItem(
 - (IBAction) quickRotateAroundOriginClicked:(id)sender
 {
 	Vector3 rotation = ZeroPoint3;
-	
+
 	if([LDrawSelection quickRotationAxis:&rotation forMenuTag:[sender tag]])
 		[self rotateSelectionAround:rotation extraFine:NO aroundOrigin:YES];
-	
+
 }//end quickRotateAroundOriginClicked:
 
 
@@ -2496,10 +2496,10 @@ void AppendChoicesToNewItem(
 - (IBAction) quickRotateFineAroundOriginClicked:(id)sender
 {
 	Vector3 rotation = ZeroPoint3;
-	
+
 	if([LDrawSelection quickRotationAxis:&rotation forMenuTag:[sender tag]])
 		[self rotateSelectionAround:rotation extraFine:YES aroundOrigin:YES];
-	
+
 }//end quickRotateFineAroundOriginClicked:
 
 
@@ -2575,18 +2575,18 @@ void AppendChoicesToNewItem(
 
 //========== showInspector: ====================================================
 //
-// Purpose:		Opens the inspector window. It may have something in it; it may 
+// Purpose:		Opens the inspector window. It may have something in it; it may
 //				not. That's up to the document.
 //
-//				I presume this method will take precedence over the one in 
-//				LDrawApplication when a document is opened. This is not 
+//				I presume this method will take precedence over the one in
+//				LDrawApplication when a document is opened. This is not
 //				necessarily a good thing, but oh well.
 //
 //==============================================================================
 - (IBAction) showInspector:(id)sender
 {
 	[[LDrawApplication sharedInspector] show:sender];
-	
+
 }//end showInspector:
 
 
@@ -2594,15 +2594,15 @@ void AppendChoicesToNewItem(
 //
 // Purpose:		Either open or close the file contents outline.
 //
-// Notes:		Now that the file contents is part of the main window, this has 
-//				gotten quite a bit more complicated. 
+// Notes:		Now that the file contents is part of the main window, this has
+//				gotten quite a bit more complicated.
 //
 //==============================================================================
 - (IBAction) toggleFileContents:(id)sender
 {
 	NSView	*firstSubview	= [[self->fileContentsSplitView subviews] objectAtIndex:0];
 	CGFloat	maxPosition		= 0.0;
-	
+
 	// We collapse or un-collapse the split view.
 	if([self->fileContentsSplitView isSubviewCollapsed:firstSubview])
 	{
@@ -2610,7 +2610,7 @@ void AppendChoicesToNewItem(
 		maxPosition = [[self->fileContentsSplitView delegate] splitView:self->fileContentsSplitView
 												 constrainMinCoordinate:0.0
 															ofSubviewAt:0];
-															
+
 		[self->fileContentsSplitView setPosition:maxPosition ofDividerAtIndex:0];
 	}
 	else
@@ -2618,14 +2618,14 @@ void AppendChoicesToNewItem(
 		// Collapse the view
 		[self->fileContentsSplitView setPosition:0.0 ofDividerAtIndex:0];
 	}
-	
+
 }//end toggleFileContents:
 
 
 //========== gridGranularityMenuChanged: =======================================
 //
-// Purpose:		We just used the menubar to change the granularity of the grid. 
-//				This is rather irritating because we need to manage the other 
+// Purpose:		We just used the menubar to change the granularity of the grid.
+//				This is rather irritating because we need to manage the other
 //				visual indicators of the selection:
 //				1) the checkmark in the menu itself
 //				2) the selection in the toolbar's grid widget.
@@ -2639,16 +2639,16 @@ void AppendChoicesToNewItem(
 
 	if([LDrawGrid gridSpacingMode:&newGridMode forMenuTag:[sender tag]] == NO)
 		return;
-	
+
 	[self setGridSpacingMode:newGridMode];
-	
+
 }//end gridGranularityMenuChanged:
 
 
 //========== gridOrientationModeChanged: =======================================
 //
 // Purpose:		We just used the menubar to change the orientation of the grid.
-//				This is rather irritating because we need to manage the other 
+//				This is rather irritating because we need to manage the other
 //				visual indicators of the selection:
 //				1) the checkmark in the menu itself
 //				2) the selection in the toolbar's grid widget.
@@ -2662,7 +2662,7 @@ void AppendChoicesToNewItem(
 
 	if([LDrawGrid gridOrientationMode:&newMode forMenuTag:[sender tag]] == NO)
 		return;
-	
+
 	[self setGridOrientationMode:newMode];
 
 }//end gridOrientationModeChanged:
@@ -2676,12 +2676,12 @@ void AppendChoicesToNewItem(
 - (IBAction) showDimensions:(id)sender
 {
 	DimensionsPanel *dimensions = nil;
-	
+
 	dimensions = [DimensionsPanel dimensionPanelForFile:[self documentContents]];
-	
+
 	[[self windowForSheet] beginSheet:dimensions
 					completionHandler:nil];
-		  
+
 }//end showDimensions
 
 
@@ -2693,13 +2693,13 @@ void AppendChoicesToNewItem(
 - (IBAction) showPieceCount:(id)sender
 {
 	PieceCountPanel *pieceCount = nil;
-	
+
 	pieceCount = [PieceCountPanel pieceCountPanelForFile:[self documentContents]];
 	[pieceCount setLimitReport:[self->partsLimitController report]];
-	
+
 	[[self windowForSheet] beginSheet:pieceCount
 					completionHandler:nil];
-		  
+
 }//end showPieceCount:
 
 
@@ -2727,7 +2727,7 @@ void AppendChoicesToNewItem(
 - (IBAction) zoomIn:(id)sender
 {
 	[mostRecentLDrawView zoomIn:sender];
-	
+
 }//end zoomIn:
 
 
@@ -2739,7 +2739,7 @@ void AppendChoicesToNewItem(
 - (IBAction) zoomOut:(id)sender
 {
 	[mostRecentLDrawView zoomOut:sender];
-	
+
 }//end zoomOut:
 
 
@@ -2761,24 +2761,24 @@ void AppendChoicesToNewItem(
 //========== viewOrientationSelected: ==========================================
 //
 // Purpose:		The user has chosen a new viewing angle from a menu.
-//				sender is the menu item, whose tag is the viewing angle. We'll 
+//				sender is the menu item, whose tag is the viewing angle. We'll
 //				just pass this off to the appropriate view.
 //
 // Note:		This method will get skipped entirely if an LDrawView is the
-//				first responder; the message will instead go directly there 
+//				first responder; the message will instead go directly there
 //				because this method has the same name as the one in LDrawView.
 //
 //==============================================================================
 - (IBAction) viewOrientationSelected:(id)sender
 {
 	[self->mostRecentLDrawView viewOrientationSelected:sender];
-	
+
 }//end viewOrientationSelected:
 
 
 //========== toggleStepDisplay: ================================================
 //
-// Purpose:		Turns step display (like Lego instructions) on or off for the 
+// Purpose:		Turns step display (like Lego instructions) on or off for the
 //				active model.
 //
 //==============================================================================
@@ -2786,12 +2786,12 @@ void AppendChoicesToNewItem(
 {
 	LDrawMPDModel	*activeModel	= [[self documentContents] activeModel];
 	BOOL			 stepDisplay	= [activeModel stepDisplay];
-	
+
 	if(stepDisplay == NO) //was off; so turn it on.
 		[self setStepDisplay:YES];
 	else //on; turn it off now
 		[self setStepDisplay:NO];
-	
+
 }//end toggleStepDisplay:
 
 
@@ -2805,11 +2805,11 @@ void AppendChoicesToNewItem(
 	LDrawMPDModel   *activeModel    = [[self documentContents] activeModel];
 	NSInteger       currentStep     = [activeModel maximumStepIndexForStepDisplay];
 	NSInteger       numberSteps     = [[activeModel steps] count];
-	
+
 	[self setCurrentStep:[LDrawStructure wrappedStepIndex:currentStep
 												  byDelta:1
 												stepCount:numberSteps]];
-	
+
 }//end advanceOneStep:
 
 
@@ -2823,7 +2823,7 @@ void AppendChoicesToNewItem(
 	LDrawMPDModel   *activeModel    = [[self documentContents] activeModel];
 	NSInteger       currentStep     = [activeModel maximumStepIndexForStepDisplay];
 	NSInteger       numberSteps     = [[activeModel steps] count];
-	
+
 	[self setCurrentStep:[LDrawStructure wrappedStepIndex:currentStep
 												  byDelta:-1
 												stepCount:numberSteps]];
@@ -2842,7 +2842,7 @@ void AppendChoicesToNewItem(
 	Point3   center            = [LDrawSelection rotationCenterFromFirstDrawable:selectedDrawables];
 
 	[[self->documentContents activeModel] setRotationCenter:center];
-	
+
 }//end useSelectionForRotationCenter:
 
 
@@ -2854,7 +2854,7 @@ void AppendChoicesToNewItem(
 - (IBAction) clearRotationCenter:(id)sender
 {
 	[[self->documentContents activeModel] setRotationCenter:ZeroPoint3];
-		
+
 }//end clearRotationCenter:
 
 
@@ -2869,7 +2869,7 @@ void AppendChoicesToNewItem(
 - (IBAction) showParts:(id)sender
 {
 	[self setSelectionToHidden:NO];	//unhide 'em
-	
+
 }//end showParts:
 
 
@@ -2881,7 +2881,7 @@ void AppendChoicesToNewItem(
 - (IBAction) hideParts:(id)sender
 {
 	[self setSelectionToHidden:YES]; //hide 'em
-	
+
 }//end hideParts:
 
 
@@ -2967,7 +2967,7 @@ void AppendChoicesToNewItem(
 //
 //==============================================================================
 - (void) snapSelectionToGrid:(id)sender
-{	
+{
 	float gridSpacing     = [LDrawGrid spacingForMode:[self gridSpacingMode]
 									 fromUserDefaults:[NSUserDefaults standardUserDefaults]];
 	float degreesToRotate = [LDrawGrid rotationDegreesForMode:[self gridSpacingMode]
@@ -2981,7 +2981,7 @@ void AppendChoicesToNewItem(
 	}
 
 	[[self documentContents] noteNeedsDisplay];
-		
+
 }//end snapSelectionToGrid
 
 
@@ -3034,7 +3034,7 @@ void AppendChoicesToNewItem(
 	{
 		[self setTransformation:update.components forPart:update.part];
 	}
-	
+
 	[[self documentContents] noteNeedsDisplay];
 }//end snapSelectionByAxis
 
@@ -3062,7 +3062,7 @@ void AppendChoicesToNewItem(
 	{
 		[self setTransformation:update.components forPart:update.part];
 	}
-	
+
 	[[self documentContents] noteNeedsDisplay];
 
 }//end mirroredSelectionByAxis:
@@ -3120,7 +3120,7 @@ void AppendChoicesToNewItem(
 
 	[self addModel:newModel atIndex:index preventNameCollisions:YES];
 	[self setActiveModel:newModel];
-	
+
 }//end modelSelected
 
 
@@ -3205,29 +3205,29 @@ void AppendChoicesToNewItem(
 
 //========== addPartClicked: ===================================================
 //
-// Purpose:		Adds a new step to the currently-displayed model. If a part of 
-//				the model is already selected, the step will be added after 
+// Purpose:		Adds a new step to the currently-displayed model. If a part of
+//				the model is already selected, the step will be added after
 //				selection. Otherwise, the step appears at the end of the list.
 //
 //==============================================================================
 - (IBAction) addPartClicked:(id)sender
-{	
+{
 	PartBrowserPanelController	*partBrowserController	= nil;
-	
+
 	partBrowserController = [PartBrowserPanelController sharedPartBrowserPanel];
-	
+
 	//is it open and foremost?
 	if([[partBrowserController window] isKeyWindow] == YES)
 		[[partBrowserController partBrowser] addPartClicked:sender];
 	else
 		[[partBrowserController window] makeKeyAndOrderFront:sender];
-	
+
 }//end addPartClicked:
 
 
 //========== addSubmodelReferenceClicked: ======================================
 //
-// Purpose:		Add a reference in the current model to the MPD submodel 
+// Purpose:		Add a reference in the current model to the MPD submodel
 //				selected.
 //
 // Parameters:	sender: the NSMenuItem representing the submodel to add.
@@ -3241,20 +3241,20 @@ void AppendChoicesToNewItem(
 	BOOL			circularReference	= [LDrawInsertion insertingSubmodelNamed:partName
 																		  inFile:[self documentContents]
 													   wouldCycleWithDestination:destinationModel];
-	
+
 	//We got a part; let's add it!
 	if([LDrawInsertion shouldInsertSubmodelNamed:partName whenCircularReference:circularReference])
 	{
 		[self addPartNamed:partName];
 	}
-	
+
 	if(circularReference)
 	{
 		NSAlert *alert = [[NSAlert alloc] init];
-		
+
 		[alert setMessageText:NSLocalizedString([LDrawInsertion circularReferenceMessageKey], nil)];
 		[alert setInformativeText:NSLocalizedString([LDrawInsertion circularReferenceInformativeKey], nil)];
-		
+
 		NSBeep();
 		[alert beginSheetModalForWindow:[self windowForSheet] completionHandler:nil];
 	}
@@ -3272,12 +3272,12 @@ void AppendChoicesToNewItem(
 	LDrawLine       *newLine        = [LDrawInsertion lineAtAnchor:[LDrawInsertion anchorPositionForPart:self->lastSelectedPart]
 															 color:selectedColor];
 	NSUndoManager   *undoManager    = [self undoManager];
-	
+
 	[self addStepComponent:newLine parent:nil index:NSNotFound];
-	
+
 	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoLine], nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newLine]];
-	
+
 }//end addLineClicked:
 
 
@@ -3292,18 +3292,18 @@ void AppendChoicesToNewItem(
 	LDrawTriangle	*newTriangle	= [LDrawInsertion triangleAtAnchor:[LDrawInsertion anchorPositionForPart:self->lastSelectedPart]
 																 color:selectedColor];
 	NSUndoManager	*undoManager	= [self undoManager];
-	
+
 	[self addStepComponent:newTriangle parent:nil index:NSNotFound];
-	
+
 	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoTriangle], nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newTriangle]];
-	
+
 }//end addTriangleClicked:
 
 
 //========== addQuadrilateralClicked: ==========================================
 //
-// Purpose:		Adds a new quadrilateral primitive to the currently-displayed 
+// Purpose:		Adds a new quadrilateral primitive to the currently-displayed
 //				model.
 //
 //==============================================================================
@@ -3313,18 +3313,18 @@ void AppendChoicesToNewItem(
 	LDrawQuadrilateral  *newQuadrilateral   = [LDrawInsertion quadrilateralAtAnchor:[LDrawInsertion anchorPositionForPart:self->lastSelectedPart]
 																			  color:selectedColor];
 	NSUndoManager       *undoManager        = [self undoManager];
-	
+
 	[self addStepComponent:newQuadrilateral parent:nil index:NSNotFound];
-	
+
 	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoQuadrilateral], nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newQuadrilateral]];
-	
+
 }//end addQuadrilateralClicked:
 
 
 //========== addConditionalClicked: ============================================
 //
-// Purpose:		Adds a new conditional-line primitive to the currently-displayed 
+// Purpose:		Adds a new conditional-line primitive to the currently-displayed
 //				model.
 //
 //==============================================================================
@@ -3336,10 +3336,10 @@ void AppendChoicesToNewItem(
 	NSUndoManager           *undoManager    = [self undoManager];
 
 	[self addStepComponent:newConditional parent:nil index:NSNotFound];
-	
+
 	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoConditionalLine], nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newConditional]];
-	
+
 }//end addConditionalClicked:
 
 
@@ -3352,12 +3352,12 @@ void AppendChoicesToNewItem(
 {
 	LDrawComment	*newComment		= [LDrawInsertion comment];
 	NSUndoManager	*undoManager	= [self undoManager];
-	
+
 	[self addStepComponent:newComment parent:nil index:NSNotFound];
-	
+
 	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoComment], nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newComment]];
-	
+
 }//end addCommentClicked:
 
 
@@ -3370,12 +3370,12 @@ void AppendChoicesToNewItem(
 {
 	LDrawMetaCommand	*newCommand		= [LDrawInsertion metaCommand];
 	NSUndoManager		*undoManager	= [self undoManager];
-	
+
 	[self addStepComponent:newCommand parent:nil index:NSNotFound];
-	
+
 	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoMetaCommand], nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newCommand]];
-	
+
 }//end addCommentClicked:
 
 
@@ -3388,12 +3388,12 @@ void AppendChoicesToNewItem(
 {
 	LPubCommand		*newCommand		= [LDrawInsertion lpubCommand];
 	NSUndoManager	*undoManager	= [self undoManager];
-	
+
 	[self addStepComponent:newCommand parent:nil index:NSNotFound];
-	
+
 	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoLPubCommand], nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newCommand]];
-	
+
 }//end addLPubCommandClicked:
 
 
@@ -3407,12 +3407,12 @@ void AppendChoicesToNewItem(
 {
 	LPubRemoveGroup	*newCommand		= [LDrawInsertion lpubRemoveGroup];
 	NSUndoManager	*undoManager	= [self undoManager];
-	
+
 	[self addStepComponent:newCommand parent:nil index:NSNotFound];
-	
+
 	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoRemoveGroup], nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newCommand]];
-	
+
 }//end addRemoveGroupClicked:
 
 
@@ -3420,9 +3420,9 @@ void AppendChoicesToNewItem(
 //
 // Purpose:		Adds the related child part for a selected parent part.
 //
-// Notes:		Right now we use the last selected part as a cheat for the 
+// Notes:		Right now we use the last selected part as a cheat for the
 //				parent we need to insert.  Someday if I can figure out how to
-//				insert multiple parts in a single undo, we can iterate on the 
+//				insert multiple parts in a single undo, we can iterate on the
 //				selection and add one part per selection.  This would speed up
 //				adding the same glass to a whole pile of windows, for example.
 //
@@ -3449,7 +3449,7 @@ void AppendChoicesToNewItem(
 
 //========== addMinifigure: ====================================================
 //
-// Purpose:		Create a new minifigure with the amazing Minifigure Generator 
+// Purpose:		Create a new minifigure with the amazing Minifigure Generator
 //				and add it to the model.
 //
 //==============================================================================
@@ -3458,20 +3458,20 @@ void AppendChoicesToNewItem(
 	MinifigureDialogController  *minifigDialog  = [MinifigureDialogController new];
 	NSInteger                   result          = NSModalResponseCancel;
 	LDrawMPDModel               *minifigure     = nil;
-	
+
 	result = [minifigDialog runModal];
 	if(result == NSModalResponseOK)
 	{
 		minifigure = [minifigDialog minifigure];
 		[self addModel:minifigure atIndex:NSNotFound preventNameCollisions:YES];
 	}
-	
+
 }//end addMinifigure:
 
 
 //========== modelSelected: ====================================================
 //
-// Purpose:		A new model from the Models menu was chosen to be the active 
+// Purpose:		A new model from the Models menu was chosen to be the active
 //				model.
 //
 // Parameters:	sender: an NSMenuItem representing the model to make active.
@@ -3482,7 +3482,7 @@ void AppendChoicesToNewItem(
 	LDrawMPDModel	*newActiveModel		= [sender representedObject];
 
 	[self setActiveModel:newActiveModel];
-		
+
 }//end modelSelected
 
 
@@ -3697,7 +3697,7 @@ void AppendChoicesToNewItem(
 #pragma mark -
 
 //these are *low-level* calls which provide support for the Undo architecture.
-// all of these are wrapped by high-level calls, which are all application-level 
+// all of these are wrapped by high-level calls, which are all application-level
 // code should ever need to use.
 
 
@@ -3710,11 +3710,11 @@ void AppendChoicesToNewItem(
 			 toParent:(LDrawContainer * )parent
 {
 	NSInteger index = [[parent subdirectives] count];
-	
+
 	[self addDirective:newDirective
 			  toParent:parent
 			   atIndex:index];
-			   
+
 }//end addDirective:toParent:
 
 
@@ -3728,28 +3728,28 @@ void AppendChoicesToNewItem(
 			  atIndex:(NSInteger)index
 {
 	NSUndoManager	*undoManager	= [self undoManager];
-	
+
 	{
 		[[undoManager prepareWithInvocationTarget:self]
 			deleteDirective:newDirective ];
-	
+
 		[parent insertDirective:newDirective atIndex:index];
 	}
 	[self lockContextAndExecute:^
 	{
 		[LDrawApplication makeCurrentSharedContext];
 	}];
-	
+
 }//end addDirective:toParent:atIndex:
 
 
 //========== deleteDirective: ==================================================
 //
-// Purpose:		Removes the specified doomedDirective from its enclosing 
+// Purpose:		Removes the specified doomedDirective from its enclosing
 //				container.
 //
 // Notes:		If the doomed directive is selected, chaos breaks out.  (The
-//				act of removing the directive triggers a rebuilding of the 
+//				act of removing the directive triggers a rebuilding of the
 //				outliner.  The outliner rebuild triggers a push of the cached
 //				selection back to the outliner.  The cached selection will have
 //				doomedDirective and the outliner won't, causing the push of the
@@ -3761,13 +3761,13 @@ void AppendChoicesToNewItem(
 	NSUndoManager   *undoManager    = [self undoManager];
 	LDrawContainer  *parent         = [doomedDirective enclosingDirective];
 	NSInteger       index           = [[parent subdirectives] indexOfObject:doomedDirective];
-	
+
 	{
 		[[undoManager prepareWithInvocationTarget:self]
 				addDirective:doomedDirective
 					toParent:parent
 					 atIndex:index ];
-		
+
 		[parent removeDirective:doomedDirective];
 	}
 
@@ -3824,8 +3824,8 @@ void AppendChoicesToNewItem(
 
 //========== moveDirective:inDirection: ========================================
 //
-// Purpose:		Undo-aware call to move the object in the direction indicated. 
-//				The vector here should indicate the exact amount to move. It 
+// Purpose:		Undo-aware call to move the object in the direction indicated.
+//				The vector here should indicate the exact amount to move. It
 //				should be adjusted to the grid mode already).
 //
 //==============================================================================
@@ -3834,20 +3834,20 @@ void AppendChoicesToNewItem(
 {
 	NSUndoManager	*undoManager	= [self undoManager];
 	Vector3			 opposite		= V3Negate(moveVector);
-	
+
 	{
 			[[undoManager prepareWithInvocationTarget:self]
 				moveDirective: object
 				  inDirection: opposite ];
 		[undoManager setActionName:NSLocalizedString([LDrawSelection moveUndoActionKey], nil)];
-		
+
 		//Do the move.
 		[object moveBy:moveVector];
 	}
-	
+
 	//our part changed; notify!
 	[object noteNeedsDisplay];
-								  
+
 }//end moveDirective:inDirection:
 
 
@@ -3917,10 +3917,10 @@ void AppendChoicesToNewItem(
 
 //========== preserveDirectiveState: ===========================================
 //
-// Purpose:		Records the entire state of the object with the undo manager. 
+// Purpose:		Records the entire state of the object with the undo manager.
 //
-// Note:		Undo operations are stored on a *stack*, so the order of undo 
-//				registration in the code is the opposite from the order in 
+// Note:		Undo operations are stored on a *stack*, so the order of undo
+//				registration in the code is the opposite from the order in
 //				which the undo operations are executed.
 //
 //==============================================================================
@@ -3933,11 +3933,11 @@ void AppendChoicesToNewItem(
 
 		[[undoManager prepareWithInvocationTarget:directive] noteNeedsDisplay];
 		[directive registerUndoActions:undoManager];
-		
+
 		[[undoManager prepareWithInvocationTarget:self]
 								preserveDirectiveState:directive ];
 	}
-	
+
 }//end preserveDirectiveState:
 
 
@@ -3973,22 +3973,22 @@ void AppendChoicesToNewItem(
 
 //========== rotatePart:onAxis:byDegrees: ======================================
 //
-// Purpose:		Undo-aware call to rotate the object in the direction indicated. 
+// Purpose:		Undo-aware call to rotate the object in the direction indicated.
 //
-// Notes:		This gets a little tricky because there is more than one way 
-//				to represent a single rotation when using three rotation angles. 
-//				Since we don't really know which one was intended, we can't just 
+// Notes:		This gets a little tricky because there is more than one way
+//				to represent a single rotation when using three rotation angles.
+//				Since we don't really know which one was intended, we can't just
 //				blithely manipulate the rotation components.
 //
-//				Instead, we must generate a new transformation matrix that 
-//				rotates by degreesToRotate in the desired direction. Then we 
-//				multiply that matrix by the part's current transformation. This 
-//				way, we can rest assured that we rotated the part exactly the 
+//				Instead, we must generate a new transformation matrix that
+//				rotates by degreesToRotate in the desired direction. Then we
+//				multiply that matrix by the part's current transformation. This
+//				way, we can rest assured that we rotated the part exactly the
 //				direction the user intended, no matter what goofy representation
 //				the components came up with.
 //
-//				Caveat: We have to zero out the translation components of the 
-//				part's transformation before we append our new rotation. Thus 
+//				Caveat: We have to zero out the translation components of the
+//				part's transformation before we append our new rotation. Thus
 //				the part will be rotated in place.
 //
 //==============================================================================
@@ -3999,20 +3999,20 @@ void AppendChoicesToNewItem(
 
 	NSUndoManager	*undoManager		= [self undoManager];
 	Tuple3			 oppositeRotation	= V3AntiEuler(rotationDegrees);
-	
+
 	[[undoManager prepareWithInvocationTarget:self]
 			rotatePart: part
 			 byDegrees: oppositeRotation
 		   aroundPoint: rotationCenter  ]; //undo: rotate backwards
 	[undoManager setActionName:NSLocalizedString([LDrawSelection rotateUndoActionKey], nil)];
-	
-	
+
+
 	{
 		[part rotateByDegrees:rotationDegrees centerPoint:rotationCenter];
 	}
-	
+
 	[part noteNeedsDisplay];
-	
+
 } //rotatePart:onAxis:byDegrees:
 
 
@@ -4025,13 +4025,13 @@ void AppendChoicesToNewItem(
 {
 	NSUndoManager	*undoManager	= [self undoManager];
 	NSString		*actionName		= [LDrawSelection hideShowUndoActionKeyForHidden:hideFlag];
-	
+
 	{
 			[[undoManager prepareWithInvocationTarget:self]
 			setElement:element
 			  toHidden:(!hideFlag) ];
 		[undoManager setActionName:NSLocalizedString(actionName, nil)];
-		
+
 		[element setHidden:hideFlag];
 	}
 	[element noteNeedsDisplay];
@@ -4047,12 +4047,12 @@ void AppendChoicesToNewItem(
 - (void) setObject:(LDrawDirective <LDrawColorable>* )object toColor:(LDrawColor *)newColor
 {
 	NSUndoManager *undoManager = [self undoManager];
-	
+
 	[[undoManager prepareWithInvocationTarget:self]
 												setObject:object
 												  toColor:[object LDrawColor] ];
 	[undoManager setActionName:NSLocalizedString([LDrawSelection colorUndoActionKey], nil)];
-	
+
 	{
 		[object setLDrawColor:newColor];
 	}
@@ -4063,7 +4063,7 @@ void AppendChoicesToNewItem(
 
 //========== setTransformation:forPart: ========================================
 //
-// Purpose:		Undo-aware call to set the entire transformation for a part. 
+// Purpose:		Undo-aware call to set the entire transformation for a part.
 //				This is an important step in snapping a part to the grid.
 //
 //==============================================================================
@@ -4072,19 +4072,19 @@ void AppendChoicesToNewItem(
 {
 	NSUndoManager		*undoManager		= [self undoManager];
 	TransformComponents	 currentComponents	= [part transformComponents];
-	
+
 	{
 		[part setTransformComponents:newComponents];
-		
+
 		//Be ready to restore the old components.
 		[[undoManager prepareWithInvocationTarget:self]
 				setTransformation:currentComponents
 						  forPart:part ];
-		
+
 		[undoManager setActionName:NSLocalizedString([LDrawSelection snapToGridUndoActionKey], nil)];
 	}
 	[part noteNeedsDisplay];
-	
+
 }//end setTransformation:forPart:
 
 
@@ -4113,7 +4113,7 @@ void AppendChoicesToNewItem(
 	[[undoManager prepareWithInvocationTarget:self] setGroupForDirectives:directivesAndOldGroups];
 	[[undoManager prepareWithInvocationTarget:fileContentsOutline] reloadData];
 	[undoManager setActionName:NSLocalizedString([LDrawSelection setGroupUndoActionKey], nil)];
-	
+
 }//end setGroupForDirectives:
 
 
@@ -4126,28 +4126,28 @@ void AppendChoicesToNewItem(
 //**** NSOutlineViewDataSource ****
 //========== outlineView:numberOfChildrenOfItem: ===============================
 //
-// Purpose:		Returns the number of items which should be displayed under an 
+// Purpose:		Returns the number of items which should be displayed under an
 //				expanded item.
 //
 //==============================================================================
 - (NSInteger)outlineView:(NSOutlineView *)outlineView numberOfChildrenOfItem:(id)item
 {
 	return [LDrawOutline outlineChildCountOfItem:item file:documentContents];
-	
+
 }//end outlineView:numberOfChildrenOfItem:
 
 
 //**** NSOutlineViewDataSource ****
 //========== outlineView:isItemExpandable: =====================================
 //
-// Purpose:		Returns the number of items which should be displayed under an 
+// Purpose:		Returns the number of items which should be displayed under an
 //				expanded item.
 //
 //==============================================================================
 - (BOOL)outlineView:(NSOutlineView *)outlineView isItemExpandable:(id)item
 {
 	return [LDrawOutline outlineItemIsExpandable:item];
-	
+
 }//end outlineView:isItemExpandable:
 
 
@@ -4162,14 +4162,14 @@ void AppendChoicesToNewItem(
 		   ofItem:(id)item
 {
 	return [LDrawOutline outlineChild:index ofItem:item file:documentContents];
-	
+
 }//end outlineView:child:ofItem:
 
 
 //**** NSOutlineViewDataSource ****
 //========== outlineView:objectValueForTableColumn:byItem: =====================
 //
-// Purpose:		Returns the representation of item given for the given table 
+// Purpose:		Returns the representation of item given for the given table
 //				column.
 //
 //==============================================================================
@@ -4178,7 +4178,7 @@ void AppendChoicesToNewItem(
 					 byItem:(id)item
 {
 	id representation = [LDrawOutline outlineDescriptionForItem:item];
-	
+
 	if([item isKindOfClass:[LDrawDirective class]]) {
 		//Apply formatting to our little string.
 		representation = [self formatDirective:item
@@ -4196,12 +4196,12 @@ void AppendChoicesToNewItem(
 //**** NSOutlineViewDataSource ****
 //========== outlineView:writeItems:toPasteboard: ==============================
 //
-// Purpose:		Initiates a drag. We drag directives by copying them at the 
-//				outset. Upon the successful completion of the drag, we "paste" 
-//				the copied directives wherever they landed, then delete the 
+// Purpose:		Initiates a drag. We drag directives by copying them at the
+//				outset. Upon the successful completion of the drag, we "paste"
+//				the copied directives wherever they landed, then delete the
 //				original objects.
 //
-//				We also drag a string representation of the objects for the 
+//				We also drag a string representation of the objects for the
 //				benefit of other applications.
 //
 //==============================================================================
@@ -4211,29 +4211,29 @@ void AppendChoicesToNewItem(
 {
 	BOOL			disallow	= [LDrawOutline shouldDisallowDraggingItems:items];
 	NSArray         *rowIndexes = nil;
-	
+
 	//Write the objects as data.
 	[self writeDirectives:items toPasteboard:pboard];
-	
-	//Now write the row indexes out. We'll use them to delete the original 
+
+	//Now write the row indexes out. We'll use them to delete the original
 	// objects in the event of a successful drag.
 	rowIndexes = [(LDrawFileOutlineView *)outlineView rowIndexesForItems:items];
 	[pboard addTypes:[LDrawClipboard outlineDragSourcePasteboardTypes]
 			   owner:nil];
 	[pboard setPropertyList:rowIndexes forType:LDrawDragSourceRowsPboardType];
-	
+
 	[pboard setPropertyList:[LDrawClipboard outlineDragDisallowPropertyListForDisallow:disallow]
 					forType:LDrawDisallowDragToSourcePboardType];
-	
+
 	return YES;
-	
+
 }//end outlineView:writeItems:toPasteboard:
 
 
 //**** NSOutlineViewDataSource ****
 //========== outlineView:validateDrop:proposedItem:proposedChildIndex: =========
 //
-// Purpose:		Returns the representation of item given for the given table 
+// Purpose:		Returns the representation of item given for the given table
 //				column.
 //
 //==============================================================================
@@ -4282,7 +4282,7 @@ void AppendChoicesToNewItem(
 //**** NSOutlineViewDataSource ****
 //========== outlineView:acceptDrop:item:childIndex: ===========================
 //
-// Purpose:		Finishes the current drop, depositing as near as possible to 
+// Purpose:		Finishes the current drop, depositing as near as possible to
 //				the specified item.
 //
 // Notes:		Complexities lie within. Note them carefully.
@@ -4295,7 +4295,7 @@ void AppendChoicesToNewItem(
 {
 	//Identify the root object if needed.
 	newParent = [LDrawOutline outlineDropParent:newParent file:[self documentContents]];
-	
+
 	NSPasteboard    *pasteboard             = [info draggingPasteboard];
 	NSUndoManager   *undoManager            = [self undoManager];
 	NSOutlineView   *sourceView             = [info draggingSource];
@@ -4304,16 +4304,16 @@ void AppendChoicesToNewItem(
 	NSArray         *pastedObjects          = nil;
 	BOOL            renameDuplicateModels   = (sameOutline == NO);
 	NSInteger       counter                 = 0;
-	
+
 	if(sameOutline)
 	{
-		//We dragged within the same table. That means we expect the original 
-		// objects dragged to "move" to the new position. Well, we can't 
+		//We dragged within the same table. That means we expect the original
+		// objects dragged to "move" to the new position. Well, we can't
 		// actually *move* them, since our drag is implemented as a copy-and-paste.
-		// However, we can simply delete the original objects, which will 
+		// However, we can simply delete the original objects, which will
 		// look the same anyway.
 		//
-		// Note we're doing this *before* moving, so that the indexes are 
+		// Note we're doing this *before* moving, so that the indexes are
 		// still correct.
 		doomedObjects = [(LDrawFileOutlineView *)outlineView itemsAtRowIndexes:outlineView.selectedRowIndexes];
 	}
@@ -4329,11 +4329,11 @@ void AppendChoicesToNewItem(
 
 	if(sameOutline)
 	{
-		//Now that we've inserted the new objects, we need to delete the 
+		//Now that we've inserted the new objects, we need to delete the
 		// old ones.
 		for(counter = 0; counter < [doomedObjects count]; counter++)
 			[self deleteDirective:[doomedObjects objectAtIndex:counter]];
-		
+
 		NSString *undoKey = [LDrawOutline outlineDropUndoActionKeyForSameOutline:sameOutline];
 		if(undoKey != nil)
 			[undoManager setActionName:NSLocalizedString(undoKey, nil)];
@@ -4345,7 +4345,7 @@ void AppendChoicesToNewItem(
 	[(LDrawFileOutlineView*)outlineView selectObjects:pastedObjects];
 
 	return YES;
-	
+
 }//end outlineView:acceptDrop:item:childIndex:
 
 
@@ -4356,7 +4356,7 @@ void AppendChoicesToNewItem(
 //**** NSOutlineView ****
 //========== outlineView:willDisplayCell:forTableColumn:item: ==================
 //
-// Purpose:		Returns the representation of item given for the given table 
+// Purpose:		Returns the representation of item given for the given table
 //				column.
 //
 //==============================================================================
@@ -4367,15 +4367,15 @@ void AppendChoicesToNewItem(
 {
 	NSString	*imageName = [LDrawOutline outlineIconNameForItem:item];
 	NSImage		*theImage  = nil;
-		
+
 	if(imageName != nil)
 	{
 		theImage = [NSImage imageNamed:imageName];
 	}
-		
+
 	[(IconTextCell *)cell setImage:theImage];
 	[self->partsLimitController configureBadgeOfCell:cell forItem:item];
-	
+
 }//end outlineView:willDisplayCell:forTableColumn:item:
 
 
@@ -4403,8 +4403,8 @@ void AppendChoicesToNewItem(
 
 //========== LDrawView:mouseIsOverPoint:confidence: ============================
 //
-// Purpose:		Display the 3D world coordinates of the mouse as it hovers over 
-//				the model. 
+// Purpose:		Display the 3D world coordinates of the mouse as it hovers over
+//				the model.
 //
 //==============================================================================
 - (void) LDrawView:(LDrawView *)glView mouseIsOverPoint:(Point3)modelPoint confidence:(Tuple3)confidence
@@ -4412,17 +4412,17 @@ void AppendChoicesToNewItem(
 	[self->coordinateFieldX setFloatValue:modelPoint.x];
 	[self->coordinateFieldY setFloatValue:modelPoint.y];
 	[self->coordinateFieldZ setFloatValue:modelPoint.z];
-	
+
 	NSColor *questionableColor	= [NSColor colorWithCalibratedWhite:0.3 alpha:1.0];
 	NSColor *confidentColor 	= [NSColor colorWithCalibratedWhite:0.1 alpha:1.0];
-	
+
 	[self->coordinateFieldX setTextColor:[LDrawUtilities hoverCoordinateAxisIsQuestionable:confidence.x] ? questionableColor : confidentColor];
 	[self->coordinateFieldY setTextColor:[LDrawUtilities hoverCoordinateAxisIsQuestionable:confidence.y] ? questionableColor : confidentColor];
 	[self->coordinateFieldZ setTextColor:[LDrawUtilities hoverCoordinateAxisIsQuestionable:confidence.z] ? questionableColor : confidentColor];
 	[self->coordinateLabelX setTextColor:[LDrawUtilities hoverCoordinateAxisIsQuestionable:confidence.x] ? questionableColor : confidentColor];
 	[self->coordinateLabelY setTextColor:[LDrawUtilities hoverCoordinateAxisIsQuestionable:confidence.y] ? questionableColor : confidentColor];
 	[self->coordinateLabelZ setTextColor:[LDrawUtilities hoverCoordinateAxisIsQuestionable:confidence.z] ? questionableColor : confidentColor];
-	
+
 	[self->coordinateFieldX setHidden:NO];
 	[self->coordinateFieldY setHidden:NO];
 	[self->coordinateFieldZ setHidden:NO];
@@ -4434,9 +4434,9 @@ void AppendChoicesToNewItem(
 
 //========== LDrawViewMouseExited: =============================================
 //
-// Purpose:		The mouse location is no longer relevant to coordinate display. 
-//				This could be because the mouse exited the view, or because it 
-//				is controlling a tool which is not coordinate sensitive. 
+// Purpose:		The mouse location is no longer relevant to coordinate display.
+//				This could be because the mouse exited the view, or because it
+//				is controlling a tool which is not coordinate sensitive.
 //
 //==============================================================================
 - (void) LDrawViewMouseNotPositioning:(LDrawView *)glView
@@ -4457,11 +4457,11 @@ void AppendChoicesToNewItem(
 //**** LDrawView ****
 //========== LDrawView:acceptDrop: =============================================
 //
-// Purpose:		The user has deposited some drag-and-drop parts into an 
+// Purpose:		The user has deposited some drag-and-drop parts into an
 //			    LDrawView. Now they need to be imported into the model.
 //
-// Notes:		Just like in -duplicate: and 
-//				-outlineView:acceptDrop:item:childIndex:, we appropriate the 
+// Notes:		Just like in -duplicate: and
+//				-outlineView:acceptDrop:item:childIndex:, we appropriate the
 //				pasting architecture to simplify importing the parts.
 //
 //==============================================================================
@@ -4500,7 +4500,7 @@ void AppendChoicesToNewItem(
 
 		[undoManager setActionName:NSLocalizedString([LDrawViewportDrop viewportDropPasteUndoActionKey], nil)];
 	}
-	
+
 }//end LDrawView:acceptDrop:
 
 
@@ -4551,7 +4551,7 @@ void AppendChoicesToNewItem(
 //**** LDrawView ****
 //========== LDrawViewBecameFirstResponder: ====================================
 //
-// Purpose:		One of our model views just became active, so we need to update 
+// Purpose:		One of our model views just became active, so we need to update
 //				our display to represent that view's characteristics.
 //
 //==============================================================================
@@ -4579,7 +4579,7 @@ void AppendChoicesToNewItem(
 
 //========== LDrawViewPartDragEnded: ===========================================
 //
-// Purpose:		Part drag has ended, successfully or unsuccessfully. This is our 
+// Purpose:		Part drag has ended, successfully or unsuccessfully. This is our
 //				opportunity to clean up.
 //
 //==============================================================================
@@ -4591,18 +4591,18 @@ void AppendChoicesToNewItem(
 
 //========== LDrawViewPartsWereDraggedIntoOblivion: ============================
 //
-// Purpose:		The parts which originated the most recent drag operation have 
-//				apparently been dragged clear out of the document. Maybe they 
-//				went into another document. Maybe they got dragged into empty 
-//				space. Wherever they went, they are gone now. 
+// Purpose:		The parts which originated the most recent drag operation have
+//				apparently been dragged clear out of the document. Maybe they
+//				went into another document. Maybe they got dragged into empty
+//				space. Wherever they went, they are gone now.
 //
-//				The trouble is that when we started dragging them, we just *hid* 
-//				them, in anticipation of their landing back within the document. 
-//				(It was too much trouble to delete them at the beginning, 
-//				because then we might have to reconstruct where they were in the 
-//				model hierarchy if they did stay in the same document.) Now that 
-//				we know they are really truly gone, we need to delete their 
-//				hidden ghosts. 
+//				The trouble is that when we started dragging them, we just *hid*
+//				them, in anticipation of their landing back within the document.
+//				(It was too much trouble to delete them at the beginning,
+//				because then we might have to reconstruct where they were in the
+//				model hierarchy if they did stay in the same document.) Now that
+//				we know they are really truly gone, we need to delete their
+//				hidden ghosts.
 //
 //==============================================================================
 - (void) LDrawViewPartsWereDraggedIntoOblivion:(LDrawView *)glView
@@ -4615,21 +4615,21 @@ void AppendChoicesToNewItem(
 	{
 		[self deleteDirective:currentDirective];
 	}
-	
+
 }//end LDrawViewPartsWereDraggedIntoOblivion:
 
 
 //========== LDrawViewPreferredPartTransform: ==================================
 //
-// Purpose:		Returns the part transform which would be nice applied to new 
-//			    parts. This is used during Drag-and-Drop to unpack directives 
-//			    and show them in the right place. 
+// Purpose:		Returns the part transform which would be nice applied to new
+//			    parts. This is used during Drag-and-Drop to unpack directives
+//			    and show them in the right place.
 //
 //==============================================================================
 - (TransformComponents) LDrawViewPreferredPartTransform:(LDrawView *)glView
 {
 	return [LDrawInsertion preferredPartTransformFromPart:self->lastSelectedPart];
-	
+
 }//end LDrawViewPreferredPartTransform:
 
 
@@ -4637,7 +4637,7 @@ void AppendChoicesToNewItem(
 
 //============ markPreviousSelection ============================================
 //
-// Purpose:		This function marks the current selection - each time 
+// Purpose:		This function marks the current selection - each time
 //				wantsToSelectDirectives is called the new selection is calculated
 //				relative to this marked one.  This sets the baseline for when the
 //				marquee constantly rebuilds the selection.
@@ -4649,7 +4649,7 @@ void AppendChoicesToNewItem(
 	{
 		markedSelection = NULL;
 	}
-	
+
 	markedSelection = [self selectedObjects];
 }//end markPreviousSelection
 
@@ -4671,7 +4671,7 @@ void AppendChoicesToNewItem(
 
 //========== LDrawView:wantsToSelectDirectives:selectionMode: ========
 //
-// Purpose:		The given LDrawView has decided some directives should be 
+// Purpose:		The given LDrawView has decided some directives should be
 //				selected, probably because the user marquee selected.
 //				If the array is empty, the old selection is still preserved if
 //				"extension" is used.
@@ -4686,24 +4686,24 @@ void AppendChoicesToNewItem(
 		NSArray *sel = [LDrawSelection mergedSelectionWithMarked:markedSelection
 												   newDirectives:directivesToSelect
 															mode:selectionMode];
-		
-		if([sel count])		
+
+		if([sel count])
 		{
 			[self selectDirectives:sel];
 		}
-		else 
+		else
 		{
 			[self selectDirective:nil byExtendingSelection:NO];
 		}
-		
+
 	}
-	
+
 }//end LDrawView:wantsToSelectDirectives:selectionMode:
 
 
 //========== LDrawView:wantsToSelectDirective:byExtendingSelection: ============
 //
-// Purpose:		The given LDrawView has decided some directive should be 
+// Purpose:		The given LDrawView has decided some directive should be
 //				selected, probably because the user clicked on it.
 //				Pass nil to mean deselect.
 //
@@ -4713,35 +4713,35 @@ void AppendChoicesToNewItem(
    byExtendingSelection:(BOOL) shouldExtend
 {
 	[self selectDirective:directiveToSelect byExtendingSelection:shouldExtend];
-	
+
 }//end LDrawView:wantsToSelectDirective:byExtendingSelection:
 
 
 //========== LDrawView:willBeginDraggingHandle: ================================
 //
-// Purpose:		The view is about to begin direct primitive geometry 
-//				manipulation. We need to record the object state for undo. 
+// Purpose:		The view is about to begin direct primitive geometry
+//				manipulation. We need to record the object state for undo.
 //
 //==============================================================================
 - (void) LDrawView:(LDrawView *)glView willBeginDraggingHandle:(LDrawDragHandle *)dragHandle
 {
 	LDrawDirective *primitive = [dragHandle target];
-	
+
 	[self preserveDirectiveState:primitive];
 }
 
 
 //========== LDrawView:writeDirectivesToPasteboard:asCopy: =====================
 //
-// Purpose:		Begin a drag-and-drop part insertion initiated in the directive 
-//				view. 
+// Purpose:		Begin a drag-and-drop part insertion initiated in the directive
+//				view.
 //
-// Notes:		The parts you see being dragged around are always copies of the 
-//				originals. When we aren't actually doing a copy drag, we just 
-//				hide the originals. At the end of the drag, we update the 
-//				originals with the new dragged positions, unhide them, and 
-//				discard the stuff on the pasteboard. This frees us from having 
-//				to remember what step each dragged element belonged to. 
+// Notes:		The parts you see being dragged around are always copies of the
+//				originals. When we aren't actually doing a copy drag, we just
+//				hide the originals. At the end of the drag, we update the
+//				originals with the new dragged positions, unhide them, and
+//				discard the stuff on the pasteboard. This frees us from having
+//				to remember what step each dragged element belonged to.
 //
 //==============================================================================
 - (BOOL)		   LDrawView:(LDrawView *)glView
@@ -4770,7 +4770,7 @@ void AppendChoicesToNewItem(
 	}
 
 	return NO;
-	
+
 }//end LDrawView:writeDirectivesToPasteboard:asCopy:
 
 
@@ -4787,15 +4787,15 @@ void AppendChoicesToNewItem(
 - (BOOL)splitView:(NSSplitView *)sender canCollapseSubview:(NSView *)subview
 {
 	return YES;
-	
+
 }//end splitView:canCollapseSubview:
 
 
 //**** NSSplitView ****
 //========== splitView:shouldCollapseSubview:forDoubleClickOnDividerAtIndex: ===
 //
-// Purpose:		Allow split views to collapse when their divider is 
-//				double-clicked. 
+// Purpose:		Allow split views to collapse when their divider is
+//				double-clicked.
 //
 //==============================================================================
 - (BOOL)				splitView:(NSSplitView *)splitView
@@ -4803,15 +4803,15 @@ void AppendChoicesToNewItem(
    forDoubleClickOnDividerAtIndex:(NSInteger)dividerIndex
 {
 	return YES;
-	
+
 }//end splitView:shouldCollapseSubview:forDoubleClickOnDividerAtIndex:
 
 
 //**** NSSplitView ****
 //========== splitView:constrainMinCoordinate:ofSubviewAt: =====================
 //
-// Purpose:		Allow the file Contents split view to collapse by giving it a 
-//				minimum size. 
+// Purpose:		Allow the file Contents split view to collapse by giving it a
+//				minimum size.
 //
 //==============================================================================
 - (CGFloat)   splitView:(NSSplitView *)sender
@@ -4821,14 +4821,14 @@ void AppendChoicesToNewItem(
 	return [LDrawHostChrome constrainedSplitMinCoordinate:proposedMin
 										  forFileContents:(sender == self->fileContentsSplitView)
 											subviewOffset:offset];
-	
+
 }//end splitView:constrainMinCoordinate:ofSubviewAt:
 
 
 //**** NSSplitView ****
 //========== splitView:constrainMaxCoordinate:ofSubviewAt: =====================
 //
-// Purpose:		Allow the graphics detail view to collapse by defining a maximum 
+// Purpose:		Allow the graphics detail view to collapse by defining a maximum
 //				extent for the the main graphic view. (It's counter-intuitive!)
 //
 //==============================================================================
@@ -4840,7 +4840,7 @@ void AppendChoicesToNewItem(
 									  forViewportArranger:(sender == self->viewportArranger)
 											subviewOffset:offset
 											containerMaxX:NSMaxX([sender frame])];
-	
+
 }//end splitView:constrainMinCoordinate:ofSubviewAt:
 
 
@@ -4849,18 +4849,18 @@ void AppendChoicesToNewItem(
 //
 // Purpose:		Do yucky MANUAL resizing of the split view subviews.
 //
-//				We use this method to make sure that the size of the File 
-//				Contents sidebar remains CONSTANT while the window is being 
-//				resized. This is how all Apple applications with sidebars 
-//				behave, and it is good. 
+//				We use this method to make sure that the size of the File
+//				Contents sidebar remains CONSTANT while the window is being
+//				resized. This is how all Apple applications with sidebars
+//				behave, and it is good.
 //
 //==============================================================================
 - (void) splitView:(NSSplitView *)sender resizeSubviewsWithOldSize:(NSSize)oldSize
 {
 	BOOL inLiveResize = [[[sender window] contentView] inLiveResize];
 
-	// Make sure the width of the File Contents column remains constant during 
-	// live window resize. 
+	// Make sure the width of the File Contents column remains constant during
+	// live window resize.
 	if(		sender == self->fileContentsSplitView
 		&&	inLiveResize )
 	{
@@ -4868,18 +4868,18 @@ void AppendChoicesToNewItem(
 		NSView	*graphicPane		= [[sender subviews] objectAtIndex:1];
 		NSSize	totalSize			= [sender frame].size;
 		NSSize	graphicPaneSize		= [graphicPane frame].size;
-		
+
 		// The graphic pane absorbs ALL width changes.
-		graphicPaneSize.width		=	totalSize.width 
+		graphicPaneSize.width		=	totalSize.width
 									 -	[sender dividerThickness]
 									 -	NSWidth([fileContentsPane frame]);
-		
+
 		[graphicPane setFrameSize:graphicPaneSize];
 	}
-	
-	// If there are only two view columns configured, make sure the rightmost 
-	// column remains constant during live window resize. This fit's Allen's 
-	// Preferred Viewport Layout, in which there is a set of detail views on the 
+
+	// If there are only two view columns configured, make sure the rightmost
+	// column remains constant during live window resize. This fit's Allen's
+	// Preferred Viewport Layout, in which there is a set of detail views on the
 	// right. People who prefer otherwise are up a creek.
 	if(		sender == self->viewportArranger
 		&&	inLiveResize
@@ -4889,20 +4889,20 @@ void AppendChoicesToNewItem(
 		NSView	*detailViewsPane	= [[sender subviews] objectAtIndex:1];
 		NSSize	totalSize			= [sender frame].size;
 		NSSize	mainViewPaneSize	= [mainViewPane frame].size;
-		
+
 		// The graphic pane absorbs ALL width changes.
-		mainViewPaneSize.width		=	totalSize.width 
+		mainViewPaneSize.width		=	totalSize.width
 									 -	[sender dividerThickness]
 									 -	NSWidth([detailViewsPane frame]);
-		
+
 		[mainViewPane setFrameSize:mainViewPaneSize];
 	}
-	
-	// Allow the split view to finish normal calculations. For the File Contents 
-	// split view, this does height resizing for us. For all other split views, 
-	// it just does behavior as normal. 
+
+	// Allow the split view to finish normal calculations. For the File Contents
+	// split view, this does height resizing for us. For all other split views,
+	// it just does behavior as normal.
 	[sender adjustSubviews];
-	
+
 }//end splitView:resizeSubviewsWithOldSize:
 
 
@@ -4933,10 +4933,10 @@ void AppendChoicesToNewItem(
 - (void)activeModelChanged:(NSNotification *)notification
 {
 	//[fileContentsOutline reloadData];
-	
+
 	//Update the models menu.
 	[self addModelsToMenus];
-	
+
 	[self setLastSelectedPart:nil];
 
 	// Choosing a model any other way leaves the path the callouts were
@@ -4947,21 +4947,21 @@ void AppendChoicesToNewItem(
 	// A different submodel has its own steps, and may not be in Steps mode
 	// at all.
 	[self updateStepPartList];
-	
+
 }//end activeModelDidChange:
 
 
 //========== partChanged: ======================================================
 //
-// Purpose:		Somewhere, somehow, a part (or some other LDrawDirective) was 
+// Purpose:		Somewhere, somehow, a part (or some other LDrawDirective) was
 //				changed.  This method handles updating the UI.
 //
 // Notes:		partChanged is called for -any- part being changed; as a result
 //				it gets called a lot.  To keep things fast, partChanged does
 //				basically no work directly.  Instead it reposts a notification
-//				on the top level LDrawFile for this document.  
+//				on the top level LDrawFile for this document.
 //
-//				The reposted notification is queued and coalesced with 
+//				The reposted notification is queued and coalesced with
 //				NSNotificationQueue; the result is that we get one big change
 //				notification on our document after many change notifications
 //				on parts.  See docChanged for more.
@@ -4973,25 +4973,25 @@ void AppendChoicesToNewItem(
 	LDrawFile *docContents = [self documentContents];
 
 	// Since the document sends out part changes too, make sure it isn't the doc
-	// itself sending - if it is, we'd get into an endless loop.  (Because we 
+	// itself sending - if it is, we'd get into an endless loop.  (Because we
 	// listen to ALL LDrawDirectiveDidChangeNotification notifications, posting
 	// calls us again, with changedDirective == docContents).
 	if(changedDirective != docContents)
-	{	
+	{
 		// Since we listen to all parts, we have to check whether this part is
 		// from our document or some other document.
-		if([[changedDirective ancestors] containsObject:docContents])		
+		if([[changedDirective ancestors] containsObject:docContents])
 		{
 			// Post a notification that our doc changed; LDrawView needs this
 			// to refresh drawing, and we ned it to redo our menus.
-			NSNotification * doc_notification = 
-				[NSNotification notificationWithName:LDrawDirectiveDidChangeNotification 
+			NSNotification * doc_notification =
+				[NSNotification notificationWithName:LDrawDirectiveDidChangeNotification
 											  object:docContents];
-		
-			// Notification is queued and coalesced; 
-			[[NSNotificationQueue defaultQueue] 
-				   enqueueNotification:doc_notification 
-						  postingStyle:NSPostASAP 
+
+			// Notification is queued and coalesced;
+			[[NSNotificationQueue defaultQueue]
+				   enqueueNotification:doc_notification
+						  postingStyle:NSPostASAP
 						  coalesceMask:NSNotificationCoalescingOnName|NSNotificationCoalescingOnSender
 							  forModes:NULL];
 		}
@@ -5005,7 +5005,7 @@ void AppendChoicesToNewItem(
 //				has changed; it's the asynchronous coalesced result of
 //				partChanged being called within our document.
 //
-// Notes:		This notification is always asynchronous and coalesced; the 
+// Notes:		This notification is always asynchronous and coalesced; the
 //				result is that it happens about once for an entire edit or undo
 //				operation.  This is where we do the expensive stuff like
 //				resync the hierarchy and update the menus.
@@ -5047,7 +5047,7 @@ void AppendChoicesToNewItem(
 //========== stepChanged: ======================================================
 //
 // Purpose:		A step changed its numeric attributes, e.g. the viewing angle,
-//				typically by the inspector editing.  We get a direct 
+//				typically by the inspector editing.  We get a direct
 //				notification from the step and can resync our viewing angles
 //				if needed.
 //
@@ -5057,7 +5057,7 @@ void AppendChoicesToNewItem(
 	LDrawDirective *changedDirective = [notification object];
 	LDrawFile *docContents = [self documentContents];
 
-	if([[changedDirective ancestors] containsObject:docContents])		
+	if([[changedDirective ancestors] containsObject:docContents])
 	if([[docContents activeModel] stepDisplay] == YES)
 	{
 		// TODO: new notification for this to get out of hot path?!?
@@ -5070,7 +5070,7 @@ void AppendChoicesToNewItem(
 
 //========== syntaxColorChanged: ===============================================
 //
-// Purpose:		The preferences have been updated; we need to refresh our data 
+// Purpose:		The preferences have been updated; we need to refresh our data
 //				display.
 //
 //==============================================================================
@@ -5173,38 +5173,38 @@ void AppendChoicesToNewItem(
 
 	[self addModelsToMenus];
 	[self buildRelatedPartsMenus];
-	
+
 }//end windowDidBecomeMain:
 
 
 //**** NSWindow ****
 //========== windowDidResize: ==================================================
 //
-// Purpose:		As the window changes size, we must record the new dimensions 
-//				for autosaving purposes. 
+// Purpose:		As the window changes size, we must record the new dimensions
+//				for autosaving purposes.
 //
-// Notes:		Snow Leopard adds windowDidEndLiveResize which may be more 
-//				appropriate. 
+// Notes:		Snow Leopard adds windowDidEndLiveResize which may be more
+//				appropriate.
 //
 //==============================================================================
 - (void) windowDidResize:(NSNotification *)notification
 {
 	NSUserDefaults	*userDefaults	= [NSUserDefaults standardUserDefaults];
 	NSWindow		*window			= [notification object];
-	
+
 	// Don't do anything for the resizing that happens during awakeFromNib.
 	if([window isVisible])
 	{
-		// In Leopard, we don't have any control over split view autosaving. It 
-		// is saved every time the split view resizes. Since the split view size 
-		// is dependent on the window size, we must save it at the same time. 
-		// Otherwise, we could open a new document after resizing another one 
-		// and the split views would not match the window size. 
-	
+		// In Leopard, we don't have any control over split view autosaving. It
+		// is saved every time the split view resizes. Since the split view size
+		// is dependent on the window size, we must save it at the same time.
+		// Otherwise, we could open a new document after resizing another one
+		// and the split views would not match the window size.
+
 		[userDefaults setObject:NSStringFromSize([window frame].size)
 						 forKey:DOCUMENT_WINDOW_SIZE];
 	}
-	
+
 }//end windowDidResize:
 
 
@@ -5234,23 +5234,23 @@ void AppendChoicesToNewItem(
 - (void) windowWillClose:(NSNotification *)notification
 {
 	NSWindow		*window			= [notification object];
-	
+
 	//Un-inspect everything
 	[[LDrawApplication sharedInspector] inspectObjects:nil];
-	
-	// Bug: if this document isn't the foremost window, this will botch up the 
-	//		menu! Remember, we can close windows in the background. 
+
+	// Bug: if this document isn't the foremost window, this will botch up the
+	//		menu! Remember, we can close windows in the background.
 	if([window isMainWindow] == YES){
 		[self clearModelMenus];
 	}
-	
+
 	[self->bindingsController setContent:nil];
 
 	// The overlay is a window of its own. It is taken down here, on the main
 	// thread: the document may be released on another one.
 	[self->stepPartListController detach];
 	[self watchViewportForPageFit:nil];
-	
+
 }//end windowWillClose:
 
 
@@ -5265,18 +5265,18 @@ void AppendChoicesToNewItem(
 - (void)presentedItemDidChange
 {
 	static BOOL alertIsPresenting = NO;
-	
+
 	if (alertIsPresenting) {
 		return;
 	}
-	
+
 	// last known by this app modification date
 	NSDate *innerDate = self.fileModificationDate;
-	
+
 	// file's real modification date
 	NSDictionary *attributes = [[NSFileManager defaultManager] attributesOfItemAtPath:self.fileURL.path error:nil];
 	NSDate *outerDate = attributes.fileModificationDate;
-	
+
 	if ([outerDate compare:innerDate] == NSOrderedDescending) {
 		BOOL fileNewer = YES;
 
@@ -5316,7 +5316,7 @@ void AppendChoicesToNewItem(
 //
 // Purpose:		Determines whether the given menu item should be available.
 //				This method is called automatically each time a menu is opened.
-//				We identify the menu item by its tag, which is defined in 
+//				We identify the menu item by its tag, which is defined in
 //				LDrawKeys.h.
 //
 //==============================================================================
@@ -5337,7 +5337,7 @@ void AppendChoicesToNewItem(
 	NSPasteboard    *pasteboard     = [NSPasteboard generalPasteboard];
 	LDrawMPDModel   *activeModel    = [[self documentContents] activeModel];
 	BOOL            enable          = NO;
-	
+
 	switch(tag)
 	{
         ////////////////////////////////////////
@@ -5368,42 +5368,42 @@ void AppendChoicesToNewItem(
 		case LDrawRotateNegativeZTag:
 			enable = [selectedItems count] > 0;
 			break;
-		
+
 		case LDrawChangeOriginMenuTag:
 		case LDrawAxesByPartRotationMenuTag:
 			enable = [LDrawStructure selectionCanChangeOrigin:selectedItems];
 			break;
-		
+
 		case LDrawChangeOriginByRotationMenuTag:
 			enable = [LDrawStructure selectionCanChangeOriginByRotation:selectedItems];
 			break;
-		
+
 		case LDrawSplitModelMenuTag:
 			enable = [LDrawStructure selectionCanSplitModel:selectedItems];
 			break;
-			
+
 		case LDrawMoveToParentMenuTag:
 			enable = [LDrawStructure selectionCanMoveToParentModel:selectedItems];
 			break;
-		
+
 		case LDrawSplitStepMenuTag:
 			// Direct children of steps, all from the same model.
 			enable = [LDrawStructure selectionCanSplitStep:selectedItems];
 			break;
-			
-		
+
+
 		case LDrawPasteMenuTag:
 			enable = [[pasteboard types] containsObject:LDrawDirectivePboardType];
 			break;
-		
-		
+
+
 		////////////////////////////////////////
 		//
 		// Tools Menu
 		//
 		////////////////////////////////////////
-		
-		//The grid menus are always enabled, but this is a fine place to keep 
+
+		//The grid menus are always enabled, but this is a fine place to keep
 		// track of their state.
 		case LDrawGridFineMenuTag:
 		case LDrawGridMediumMenuTag:
@@ -5412,24 +5412,24 @@ void AppendChoicesToNewItem(
 																	 currentMode:self->gridMode]];
 			enable = YES;
 			break;
-		
+
 		case LDrawCoordModelMenuTag:
 		case LDrawCoordPartMenuTag:
 			[menuItem setState:[LDrawGrid menuItemShouldBeSelectedForGridOrientationTag:tag
 																	 currentOrientation:self->gridOrientation]];
 			enable = YES;
 			break;
-			
+
 		////////////////////////////////////////
 		//
 		// View Menu
 		//
 		////////////////////////////////////////
-		
+
 		case LDrawUseSelectionForSpinCenterMenuTag:
 			enable = [selectedItems count] > 0;
 			break;
-		
+
 		case LDrawResetSpinCenterMenuTag:
 			enable = (V3EqualPoints(ZeroPoint3, [[self->documentContents activeModel] rotationCenter]) == NO);
 			break;
@@ -5438,7 +5438,7 @@ void AppendChoicesToNewItem(
 			[menuItem setState:([activeModel stepDisplay])];
 			enable = YES;
 			break;
-			
+
 		case LDrawNextStepMenuTag:
 		case LDrawPreviousStepMenuTag:
 			enable = [activeModel stepDisplay];
@@ -5447,37 +5447,37 @@ void AppendChoicesToNewItem(
 		case LDrawArrangeAssemblyMenuTag:
 			enable = [self canArrangeAssembly] && [self->stepPartListController isArranging] == NO;
 			break;
-		
-		
+
+
 		////////////////////////////////////////
 		//
 		// Piece Menu
 		//
 		////////////////////////////////////////
-			
+
 		case LDrawHidePieceMenuTag:
 			enable = [LDrawSelection selection:selectedItems containsVisibility:YES];
 			break;
-			
+
 		case LDrawShowPieceMenuTag:
 			enable = [LDrawSelection selection:selectedItems containsVisibility:NO];
 			break;
-			
+
 		case LDrawSnapToGridMenuTag:
 			enable = (selectedPart != nil);
 			break;
-		
+
 		case LDrawGotoModelMenuTag:
 			enable = (selectedPart != nil && [selectedItems count] == 1);
-			break;		
-			
+			break;
+
 		case LDrawCompareWithLibraryMenuTag:
 			enable = (	selectedPart != nil
 					  &&	[selectedItems count] == 1
 					  &&	[selectedPart referencedMPDSubmodel] == nil
 					  &&	[[LDrawPaths sharedPaths] overridesPath] != nil );
 			break;
-			
+
 		case LDrawSetGroupMenuTag:
 			enable = [LDrawMLCadGroup selectionCanSetGroup:selectedItems];
 			break;
@@ -5487,7 +5487,7 @@ void AppendChoicesToNewItem(
 		// Model Menu
 		//
 		////////////////////////////////////////
-		
+
 		case LDrawAddModelSelectionMenuTag:
 			enable = [LDrawStructure selectionCanSplitModel:selectedItems];
 			break;
@@ -5499,7 +5499,7 @@ void AppendChoicesToNewItem(
 			enable = [LDrawStructure canCenterModel:activeModel gridSpacing:gridSpacing];
 			break;
 		}
-		
+
 		case LDrawSubmodelReferenceMenuTag:
 			//we can't insert a reference to the active model into itself.
 			// That would be an inifinite loop.
@@ -5569,22 +5569,22 @@ void AppendChoicesToNewItem(
 		// Something else.
 		//
 		////////////////////////////////////////
-		
+
 		default:
-			//We are an NSDocument; it has its own validator to track certain 
+			//We are an NSDocument; it has its own validator to track certain
 			// items.
 			enable = [super validateMenuItem:menuItem];
 			break;
 	}
-	
+
 	return enable;
-	
+
 }//end validateMenuItem:
 
 
 //========== validateToolbarItem: ==============================================
 //
-// Purpose:		Toolbar validation: eye candy that probably slows everything to 
+// Purpose:		Toolbar validation: eye candy that probably slows everything to
 //				a crawl.
 //
 //==============================================================================
@@ -5594,20 +5594,20 @@ void AppendChoicesToNewItem(
 //	NSArray			*selectedItems	= [self selectedObjects];
 	NSString		*identifier		= [item itemIdentifier];
 	BOOL			 enabled		= NO;
-	
+
 	//Must have something selected.
 	//Must have a part selected.
 	if([identifier isEqualToString:TOOLBAR_SNAP_TO_GRID]  )
 	{
 		enabled = (selectedPart != nil);
 	}
-	
+
 	//We don't have special conditions for it; give it a pass.
 	else
 		enabled = YES;
 
 	return enabled;
-	
+
 }//end validateToolbarItem:
 
 
@@ -5650,13 +5650,13 @@ void AppendChoicesToNewItem(
 
 //========== addModelsToMenus ==================================================
 //
-// Purpose:		Creates a menu used to switch the active model. A list of all 
-//				the models in the document is inserted into the Models menu in 
-//				the application's menu bar; the active model gets a check next 
+// Purpose:		Creates a menu used to switch the active model. A list of all
+//				the models in the document is inserted into the Models menu in
+//				the application's menu bar; the active model gets a check next
 //				to it.
 //
-//				We also regenerate the Insert Reference submenu (for inserting 
-//				MPD submodels as parts in a different model). They require 
+//				We also regenerate the Insert Reference submenu (for inserting
+//				MPD submodels as parts in a different model). They require
 //				additional validation which occurs in validateMenuItem.
 //
 //==============================================================================
@@ -5672,15 +5672,15 @@ void AppendChoicesToNewItem(
 	LDrawMPDModel   *currentModel       = nil;
 	NSString        *modelDescription   = nil;
 	NSInteger       counter             = 0;
-	
+
 	[self clearModelMenus];
-	
+
 	//Create menu items for each model.
 	for(counter = 0; counter < [models count]; counter++)
 	{
 		currentModel		= [models objectAtIndex:counter];
 		modelDescription	= [currentModel browsingDescription];
-		
+
 		//
 		// Active Model menu items
 		//
@@ -5689,7 +5689,7 @@ void AppendChoicesToNewItem(
 		[modelItem setRepresentedObject:currentModel];
 		[modelItem setTarget:self];
 		[modelItem setAction:@selector(modelSelected:)];
-		
+
 		//
 		// MPD reference menu items
 		//
@@ -5701,7 +5701,7 @@ void AppendChoicesToNewItem(
 		[referenceItem setTag:LDrawSubmodelReferenceMenuTag];
 		[referenceItem setTarget:self];
 		[referenceItem setAction:@selector(addSubmodelReferenceClicked:)];
-		
+
 		//
 		// Insert the new item at the end.
 		//
@@ -5709,7 +5709,7 @@ void AppendChoicesToNewItem(
 		[referenceMenu addItem:referenceItem];
 		[[addReferenceButton menu] addItem:[referenceItem copy]];
 		[[self->submodelPopUpMenu menu] addItem:[modelItem copy]];
-		
+
 		//
 		// Set (or re-set) the selected state
 		//
@@ -5719,15 +5719,15 @@ void AppendChoicesToNewItem(
 			[self->submodelPopUpMenu selectItemAtIndex:counter];
 		}
 	}
-	
+
 }//end addModelsToMenus
 
 
 //========== clearModelMenus ===================================================
 //
-// Purpose:		Removes all submodels from the menus. There are two places we 
-//				track the submodels: in the Model menu (for selecting the active 
-//				model, and in the references submenu (for inserting submodels as 
+// Purpose:		Removes all submodels from the menus. There are two places we
+//				track the submodels: in the Model menu (for selecting the active
+//				model, and in the references submenu (for inserting submodels as
 //				parts).
 //
 //==============================================================================
@@ -5738,19 +5738,19 @@ void AppendChoicesToNewItem(
 	NSMenu      *referenceMenu  = [[modelMenu itemWithTag:LDrawInsertReferenceMenuTag] submenu];
 	NSInteger   separatorIndex  = [modelMenu indexOfItemWithTag:LDrawModelsSeparatorMenuTag];
 	NSInteger   counter         = 0;
-	
+
 	//Kill all model menu items.
 	for(counter = [modelMenu numberOfItems]-1; counter > separatorIndex; counter--)
 		[modelMenu removeItemAtIndex: counter];
-	
+
 	for(counter = [referenceMenu numberOfItems]-1; counter >= 0; counter--)
 		[referenceMenu removeItemAtIndex:counter];
-		
+
 	for(counter = [addReferenceButton numberOfItems]-1; counter > 0; counter--)
 		[self->addReferenceButton removeItemAtIndex:counter];
-		
+
 	[self->submodelPopUpMenu removeAllItems];
-	
+
 }//end clearModelMenus
 
 
@@ -5770,10 +5770,10 @@ void AppendChoicesToNewItem(
 	{
 		[relatedItem setSubmenu:nil];
 	}
-	
+
 	// Shared part-type among selected parts, or nil if none or mixed types.
 	NSString *parentName = [LDrawSelection sharedReferenceNameInSelection:selectedDirectives];
-	
+
 	if(parentName != nil)
 	{
 		NSString *relatedPath = [LDrawRelatedParts databasePathInBundle:[NSBundle mainBundle]];
@@ -5803,8 +5803,8 @@ void AppendChoicesToNewItem(
 			}
 		}
 	}
-	
-	
+
+
 }//end buildRelatedPartsMenus
 
 
@@ -5816,7 +5816,7 @@ void AppendChoicesToNewItem(
 //========== all3DViewports ====================================================
 //
 // Purpose:		Returns an array of all the LDrawViews managed by the
-//				document and displaying the document contents. 
+//				document and displaying the document contents.
 //
 //==============================================================================
 - (NSArray<LDrawView*> *) all3DViewports
@@ -5828,12 +5828,12 @@ void AppendChoicesToNewItem(
 	for(LDrawViewerContainer* currentViewer in viewerContainers)
 	{
 		LDrawView* currentGLView = currentViewer.glView;
-		
+
 		[viewports addObject:currentGLView];
 	}
-	
+
 	return viewports;
-	
+
 }//end all3DViewports
 
 
@@ -5850,9 +5850,9 @@ void AppendChoicesToNewItem(
 	[glView setForwardAction:@selector(advanceOneStep:)];
 	[glView setBackAction:@selector(backOneStep:)];
 	[glView setNudgeAction:@selector(nudge:)];
-	
+
 	[glView setGridSpacingMode:[self gridSpacingMode]];
-	
+
 	// The view's contextual menu gets Replace With once.
 	NSMenu		*menu			= [glView menu];
 	NSMenuItem	*replaceWith	= [[self partReplacementMenu] replaceWithItem];
@@ -5862,7 +5862,7 @@ void AppendChoicesToNewItem(
 		[menu addItem:[NSMenuItem separatorItem]];
 		[menu addItem:replaceWith];
 	}
-	
+
 }//end connectLDrawView:
 
 
@@ -6307,8 +6307,8 @@ void AppendChoicesToNewItem(
 
 //========== main3DViewport ====================================================
 //
-// Purpose:		This is the viewport anointed "main", where we reflect things 
-//				like the current step orientation. 
+// Purpose:		This is the viewport anointed "main", where we reflect things
+//				like the current step orientation.
 //
 //==============================================================================
 - (LDrawView *) main3DViewport
@@ -6316,8 +6316,8 @@ void AppendChoicesToNewItem(
 	NSArray<LDrawView*>*	allViewports	= [self all3DViewports];
 	NSMutableArray			*areas			= [NSMutableArray arrayWithCapacity:[allViewports count]];
 
-	// Find the largest viewport. We'll assume that's the one the user wants to 
-	// be the main one. 
+	// Find the largest viewport. We'll assume that's the one the user wants to
+	// be the main one.
 	for(LDrawView *currentViewport in allViewports)
 	{
 		NSSize currentSize = currentViewport.frame.size;
@@ -6328,14 +6328,14 @@ void AppendChoicesToNewItem(
 	if(largestIndex == NSNotFound)
 		return nil;
 	return [allViewports objectAtIndex:largestIndex];
-	
+
 }//end main3DViewport
 
 
 //========== updateViewportAutosaveNamesAndRestore: ============================
 //
-// Purpose:		Sets the autosave names for all the viewports. Call this after 
-//				the viewport configuration changes. 
+// Purpose:		Sets the autosave names for all the viewports. Call this after
+//				the viewport configuration changes.
 //
 // Parameters:	shouldRestore	- pass YES to also read settings from prefs.
 //
@@ -6351,9 +6351,9 @@ void AppendChoicesToNewItem(
 	for(counter = 0; counter < viewportCount; counter++)
 	{
 		glView          = [viewports objectAtIndex:counter];
-		
+
 		[glView setAutosaveName:[LDrawPreferences documentViewportAutosaveNameAtIndex:counter]];
-		
+
 		if(shouldRestore == YES)
 			[glView restoreConfiguration];
 	}
@@ -6367,9 +6367,9 @@ void AppendChoicesToNewItem(
 //
 // Purpose:		A new viewport has been added. Time to update the world!
 //
-// Parameters:	sourceView	- the view the newViewport is being split from. Will 
-//				be nil if this is called during restoring the viewports from 
-//				preferences. 
+// Parameters:	sourceView	- the view the newViewport is being split from. Will
+//				be nil if this is called during restoring the viewports from
+//				preferences.
 //
 //==============================================================================
 - (void) viewportArranger:(ViewportArranger *)viewportArrangerIn
@@ -6378,31 +6378,31 @@ void AppendChoicesToNewItem(
 {
 	LDrawView *glView         = newViewport.glView;
 	LDrawView *sourceGLView   = nil;
-	
+
 	[self connectLDrawView:glView];
-	
+
 	[self loadDataIntoDocumentUI];
-	
-	// This doesn't work during viewport restoration. Didn't attempt to debug 
-	// it; just moved the code to -windowControllerDidLoadNib: 
+
+	// This doesn't work during viewport restoration. Didn't attempt to debug
+	// it; just moved the code to -windowControllerDidLoadNib:
 //	[glView scrollCenterToPoint:NSMakePoint( NSMidX([glView frame]), NSMidY([glView frame]) )];
-	
+
 	// Opening zoom level
-	// Note: The zoom level when first opening the document is set to default 
-	//		 values. But we aren't able to determine which views get what values 
-	//		 until *all* the views have been fully restored. So we can't do it 
-	//		 here. 
+	// Note: The zoom level when first opening the document is set to default
+	//		 values. But we aren't able to determine which views get what values
+	//		 until *all* the views have been fully restored. So we can't do it
+	//		 here.
 	if(sourceView != nil)
 	{
 		// Make the new view look like the old one.
 		sourceGLView = [sourceView glView];
-		
+
 		[glView setViewOrientation:[sourceGLView viewOrientation]];
 		[glView setProjectionMode:[sourceGLView projectionMode]];
 		[glView setZoomPercentage:[sourceGLView zoomPercentage]];
 		[glView setLocationMode:[sourceGLView locationMode]];
 	}
-	
+
 	[self updateViewportAutosaveNamesAndRestore:NO];
 
 	// "Main" means "largest", so adding a viewport can move it.
@@ -6413,8 +6413,8 @@ void AppendChoicesToNewItem(
 
 //========== viewportArranger:willRemoveViewports: =============================
 //
-// Purpose:		3D viewports are about to be removed (but they haven't been 
-//				quite yet). 
+// Purpose:		3D viewports are about to be removed (but they haven't been
+//				quite yet).
 //
 //==============================================================================
 - (void) viewportArranger:(ViewportArranger *)viewportArranger
@@ -6433,10 +6433,10 @@ void AppendChoicesToNewItem(
 		}
 	}
 
-	// If the current most-recent viewport is being removed, we need to make a 
-	// new viewport "most-recent." That's because we have bindings observers 
-	// watching the most recent view, and we'll crash if they're still observing 
-	// when the view deallocates. 
+	// If the current most-recent viewport is being removed, we need to make a
+	// new viewport "most-recent." That's because we have bindings observers
+	// watching the most recent view, and we'll crash if they're still observing
+	// when the view deallocates.
 	if(removingMostRecentView)
 	{
 		// Make the first viewport not being removed the most recent.
@@ -6468,9 +6468,9 @@ void AppendChoicesToNewItem(
 
 //========== viewportArrangerDidRemoveViewports: ===============================
 //
-// Purpose:		A viewport (or maybe a whole bunch of them) has been removed. We 
-//				don't get told which one, but that's because we don't need to 
-//				know. 
+// Purpose:		A viewport (or maybe a whole bunch of them) has been removed. We
+//				don't get told which one, but that's because we don't need to
+//				know.
 //
 //==============================================================================
 - (void) viewportArrangerDidRemoveViewports:(ViewportArranger *)viewportArranger
@@ -6480,7 +6480,7 @@ void AppendChoicesToNewItem(
 	// -willRemoveViewports: may have detached the overlay. The arrangement has
 	// settled, so put it back on whichever viewport is largest.
 	[self updateStepPartList];
-	
+
 }//end viewportArrangerDidRemoveViewports:
 
 
@@ -6527,14 +6527,14 @@ void AppendChoicesToNewItem(
 //
 // Purpose:		Add newModel to the current file.
 //
-// Notes:		Duplicate model names are verboten if renameModels is true, so 
-//				if newModel's name matches an existing model name, an approriate 
-//				"copy X" will be appended automatically. 
+// Notes:		Duplicate model names are verboten if renameModels is true, so
+//				if newModel's name matches an existing model name, an approriate
+//				"copy X" will be appended automatically.
 //
-//				There is a bug here in that if several models having references 
-//				to one another are pasted at once into a file with name 
-//				conflicts, the file reference structure of the pasted models 
-//				will point to the wrong names once this method does its renaming 
+//				There is a bug here in that if several models having references
+//				to one another are pasted at once into a file with name
+//				conflicts, the file reference structure of the pasted models
+//				will point to the wrong names once this method does its renaming
 //				magic. To this I respond, "don't do that."
 //
 //==============================================================================
@@ -6543,7 +6543,7 @@ void AppendChoicesToNewItem(
 	NSString        *proposedModelName  = [newModel modelName];
 	NSUndoManager   *undoManager        = [self undoManager];
 	NSInteger       rowForItem          = 0;
-	
+
 	// Derive a non-duplicating name for this new model
 	if(renameModels == YES)
 	{
@@ -6553,7 +6553,7 @@ void AppendChoicesToNewItem(
 		}
 		[newModel setModelName:proposedModelName];
 	}
-	
+
 	// Insert
 	if(insertAtIndex == NSNotFound)
 	{
@@ -6563,11 +6563,11 @@ void AppendChoicesToNewItem(
 	{
 		[self addDirective:newModel toParent:[self documentContents] atIndex:insertAtIndex];
 	}
-	
+
 	// Select the new model.
-	// Ben says: why is it legal for us to directly synchronously select the mode? (This is one of the 
+	// Ben says: why is it legal for us to directly synchronously select the mode? (This is one of the
 	// only cases where we do?)  Adding a directive to the parent file (which is what adding a model
-	// does) causes us to get a notification _directly_ off of the doc's file. Notifications off of 
+	// does) causes us to get a notification _directly_ off of the doc's file. Notifications off of
 	// the doc's file are handled synchronously, so by the time we get here, we are totally UI-synced.
 	//
 	// This is good because we are also going to hierarchy-expand our new model to reveal its first
@@ -6576,29 +6576,29 @@ void AppendChoicesToNewItem(
 	rowForItem = [fileContentsOutline rowForItem:newModel];
 	[fileContentsOutline selectRowIndexes:[NSIndexSet indexSetWithIndex:rowForItem]
 					 byExtendingSelection:NO];
-	
+
 	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoModel], nil)];
-	
+
 }//end addModel:
 
 
 //========== addStep:parent:index: =============================================
 //
-// Purpose:		Adds newStep to the currently-displayed model. If you specify an 
-//				index, it will be inserted there. Otherwise, the step appears at 
-//				the end of the list. 
+// Purpose:		Adds newStep to the currently-displayed model. If you specify an
+//				index, it will be inserted there. Otherwise, the step appears at
+//				the end of the list.
 //
 //==============================================================================
 - (void) addStep:(LDrawStep *)newStep parent:(LDrawMPDModel*)selectedModel index:(NSInteger)insertAtIndex
 {
 	NSUndoManager	*undoManager	= [self undoManager];
-	
+
 	// Synchronize our addition with the model currently active.
 	if(selectedModel == nil)
 		selectedModel = [[self documentContents] activeModel];
 	else
 		[[self documentContents] setActiveModel:selectedModel];
-	
+
 	// Insert
 	if(insertAtIndex == NSNotFound)
 	{
@@ -6608,16 +6608,16 @@ void AppendChoicesToNewItem(
 	{
 		[self addDirective:newStep toParent:selectedModel atIndex:insertAtIndex];
 	}
-	
-	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoStep], nil)];	
+
+	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoStep], nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newStep]];
-	
+
 }//end addStep:
 
 
 //========== addPartNamed: =====================================================
 //
-// Purpose:		Adds a part with the given name to the current step in the 
+// Purpose:		Adds a part with the given name to the current step in the
 //				currently-displayed model.
 //
 //==============================================================================
@@ -6639,16 +6639,16 @@ void AppendChoicesToNewItem(
 	NSUndoManager       *undoManager    = [self undoManager];
 	LDrawColor          *selectedColor  = color ?: [[LDrawColorPanelController sharedColorPanel] LDrawColor];
 	LDrawPart           *newPart        = nil;
-	
+
 	//We got a part; let's add it!
 	if(partName != nil)
 	{
 		newPart = [LDrawInsertion partNamed:partName
 									  color:selectedColor
 					   copyingTransformFrom:self->lastSelectedPart];
-		
+
 		[self addStepComponent:newPart parent:nil index:NSNotFound];
-		
+
 		[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoPart], nil)];
 		[self flushDocChangesAndSelect:[NSArray arrayWithObject:newPart]];
 	}
@@ -6657,10 +6657,10 @@ void AppendChoicesToNewItem(
 
 //========== addStepComponent: =================================================
 //
-// Purpose:		Adds newDirective to the bottom of the current step, or after 
+// Purpose:		Adds newDirective to the bottom of the current step, or after
 //				the currently-selected element in the step if there is one.
 //
-// Parameters:	newDirective: a directive which can be added to a step. These 
+// Parameters:	newDirective: a directive which can be added to a step. These
 //						include parts, geometric primitives, and comments.
 //				parent - requested target step; if nil, uses the default behavior
 //				insertAtIndex - index in parent.
@@ -6685,8 +6685,8 @@ void AppendChoicesToNewItem(
 		selectedModel = [[self documentContents] activeModel];
 	else
 		[[self documentContents] setActiveModel:selectedModel];
-	
-	// We may have the model itself selected, in which case we will add this new 
+
+	// We may have the model itself selected, in which case we will add this new
 	// element to the very bottom of the model.
 	if(targetContainer == nil)
 	{
@@ -6696,8 +6696,8 @@ void AppendChoicesToNewItem(
 	}
 	if(insertAtIndex == NSNotFound)
 	{
-		// At a user's request, all new components are inserted in the last 
-		// visible step. That's how duplicating drag-and-drops work anyway. 
+		// At a user's request, all new components are inserted in the last
+		// visible step. That's how duplicating drag-and-drops work anyway.
 		[self addDirective:newDirective toParent:targetContainer ];
 	}
 	else
@@ -6711,7 +6711,7 @@ void AppendChoicesToNewItem(
 
 	// Allow us to immediately use the keyboard to move the new part.
 	[[self foremostWindow] makeFirstResponder:mostRecentLDrawView];
-	
+
 }//end addStepComponent:
 
 
@@ -6719,8 +6719,8 @@ void AppendChoicesToNewItem(
 
 //========== canDeleteDirective:displayErrors: =================================
 //
-// Purpose:		Tests whether the specified directive should be allowed to be 
-//				deleted. If errorFlag is YES, also displays an appropriate error 
+// Purpose:		Tests whether the specified directive should be allowed to be
+//				deleted. If errorFlag is YES, also displays an appropriate error
 //				sheet explaining the reasons why directive cannot be deleted.
 //
 //==============================================================================
@@ -6740,26 +6740,26 @@ void AppendChoicesToNewItem(
 
 		message = NSLocalizedString([LDrawStructure deleteDirectiveErrorMessageKey], nil);
 		message = [NSString stringWithFormat:message, [directive browsingDescription]];
-		
-		alert = [[NSAlert alloc] init];		
+
+		alert = [[NSAlert alloc] init];
 		[alert setMessageText:message];
 		[alert setInformativeText:informative];
-		
+
 		[alert addButtonWithTitle:NSLocalizedString([LDrawEditorStrings okButtonNameKey], nil)];
-		
+
 		[alert beginSheetModalForWindow:[self windowForSheet]
 					  completionHandler:nil];
 	}
-	
-	
+
+
 	return canDelete;
-	
+
 }//end canDeleteDirective:displayErrors:
 
 
 //========== formatDirective:withStringRepresentation: =========================
 //
-// Purpose:		Applies syntax coloring to the specified directive, which will 
+// Purpose:		Applies syntax coloring to the specified directive, which will
 //				be displayed with the text representation.
 //
 //==============================================================================
@@ -6773,15 +6773,15 @@ void AppendChoicesToNewItem(
 	NSAttributedString		*styledString	= nil;
 	NSMutableDictionary		*attributes		= [NSMutableDictionary dictionary];
 	NSMutableParagraphStyle	*paragraphStyle = [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
-	
+
 	//We want the text to appear nicely truncated in its column.
-	// By setting the column to wrap and then setting the paragraph wrapping to 
+	// By setting the column to wrap and then setting the paragraph wrapping to
 	// truncate, we achieve the desired effect.
 	[paragraphStyle setLineBreakMode:NSLineBreakByTruncatingTail];
-	
+
 	//We have the syntax coloring we want.
 	syntaxColor = [userDefaults colorForKey:colorKey];
-	
+
 	if (syntaxColor == nil) {
 		switch([LDrawOutline outlineSyntaxFallbackColorForKey:colorKey])
 		{
@@ -6811,17 +6811,17 @@ void AppendChoicesToNewItem(
 				break;
 		}
 	}
-	
+
 	//Assemble the attributes dictionary.
 	[attributes setObject:paragraphStyle	forKey:NSParagraphStyleAttributeName];
 	[attributes setObject:syntaxColor		forKey:NSForegroundColorAttributeName];
 	[attributes setObject:obliqueness		forKey:NSObliquenessAttributeName];
-	
+
 	//Create the attributed string.
     styledString = [[NSAttributedString alloc]
 							initWithString:representation
 								attributes:attributes ];
-	
+
 	return styledString;
 
 }//end formatDirective:withStringRepresentation:
@@ -6829,7 +6829,7 @@ void AppendChoicesToNewItem(
 
 //========== loadDataIntoDocumentUI ============================================
 //
-// Purpose:		Informs the document's user interface widgets about the contents 
+// Purpose:		Informs the document's user interface widgets about the contents
 //				of the document they are supposed to be representing.
 //
 //				There are two occasions when this method must be called:
@@ -6849,9 +6849,9 @@ void AppendChoicesToNewItem(
 		[[graphicViews objectAtIndex:counter] setLDrawDirective:[self documentContents]];
 	}
 	[self->fileContentsOutline	reloadData];
-	
+
 	[self addModelsToMenus];
-	
+
 	[self buildRelatedPartsMenus];
 
 	[self updateStepPartList];
@@ -6871,16 +6871,16 @@ void AppendChoicesToNewItem(
 {
 	NSInteger		selectedRow 		= [fileContentsOutline selectedRow];
 	id				selectedItem		= [fileContentsOutline itemAtRow:selectedRow];
-	
+
 	// Hack alert!
-	// If we are doing a copy-drag operation, remember the original selection 
-	// and use it. (We can't use the current selection during copy drag because 
+	// If we are doing a copy-drag operation, remember the original selection
+	// and use it. (We can't use the current selection during copy drag because
 	// we clear it when the drag begins.)
 	selectedItem = [LDrawSelection outlineItemForCopyDragContainerLookupWithCurrentItem:selectedItem
 																 selectedBeforeCopyDrag:self->selectedDirectivesBeforeCopyDrag];
-	
+
 	return [LDrawOutline containerEnclosingOutlineItem:selectedItem];
-	
+
 }//end selectedContainer
 
 
@@ -6895,30 +6895,30 @@ void AppendChoicesToNewItem(
 	NSUInteger      currentIndex        = [selectedIndexes firstIndex];
 	NSMutableArray  *selectedObjects    = [NSMutableArray arrayWithCapacity:[selectedIndexes count]];
 	id              currentObject       = nil;
-	
+
 	//Search through all the indexes and get the objects associated with them.
 	while(currentIndex != NSNotFound){
-	
+
 		currentObject = [fileContentsOutline itemAtRow:currentIndex];
 		if (currentObject != nil) {
 			[selectedObjects addObject:currentObject];
 		}
-		
+
 		currentIndex = [selectedIndexes indexGreaterThanIndex:currentIndex];
 	}
-	
+
 	return selectedObjects;
-	
+
 }//end selectedObjects
 
 
 //========== selectedModel =====================================================
 //
-// Purpose:		Returns the model that encloses the current selection, or nil 
+// Purpose:		Returns the model that encloses the current selection, or nil
 //				if there is no selection.
 //
-// Note:		If you intend to use this method's output to figure out which 
-//				model to display, then you need to convert a nil case into the 
+// Note:		If you intend to use this method's output to figure out which
+//				model to display, then you need to convert a nil case into the
 //				active model.
 //
 //==============================================================================
@@ -6926,7 +6926,7 @@ void AppendChoicesToNewItem(
 {
 	NSInteger   selectedRow     = [fileContentsOutline selectedRow];
 	id          selectedItem    = [fileContentsOutline itemAtRow:selectedRow];
-	
+
 	return (LDrawMPDModel*)[selectedItem enclosingModel];
 
 }//end selectedModel
@@ -6934,7 +6934,7 @@ void AppendChoicesToNewItem(
 
 //========== selectedModel =====================================================
 //
-// Purpose:		Returns the step that encloses (or is) the current selection, or  
+// Purpose:		Returns the step that encloses (or is) the current selection, or
 //				nil if there is no step in the selection chain.
 //
 //==============================================================================
@@ -6942,7 +6942,7 @@ void AppendChoicesToNewItem(
 {
 	NSInteger   selectedRow     = [fileContentsOutline selectedRow];
 	id          selectedItem    = [fileContentsOutline itemAtRow:selectedRow];
-	
+
 	return [selectedItem enclosingStep];
 
 }//end selectedStep
@@ -6961,21 +6961,21 @@ void AppendChoicesToNewItem(
 {
 	NSInteger   selectedRow     = [fileContentsOutline selectedRow];
 	id          selectedItem    = [fileContentsOutline itemAtRow:selectedRow];
-	
+
 	return [LDrawOutline stepComponentFromOutlineItem:selectedItem];
 }//end selectedStep
 
 
 //========== selectedPart ======================================================
 //
-// Purpose:		Returns the first part that is currently selected, or nil if no 
+// Purpose:		Returns the first part that is currently selected, or nil if no
 //				part is selected.
 //
 //==============================================================================
 - (LDrawPart *) selectedPart
 {
 	return [LDrawSelection firstPartInSelection:[self selectedObjects]];
-}//end 
+}//end
 
 
 //========== nextModelIndex =====================================================
@@ -6988,7 +6988,7 @@ void AppendChoicesToNewItem(
 - (NSInteger) nextModelIndex
 {
 	return [LDrawPaste insertIndexAfterModel:self.selectedModel inFile:self.documentContents];
-	
+
 }//end nextModelIndex
 
 
@@ -7002,10 +7002,10 @@ void AppendChoicesToNewItem(
 - (void) updateInspector
 {
 	NSArray *selectedObjects = [self selectedObjects];
-	
+
 	[[LDrawApplication sharedInspector] inspectObjects:selectedObjects];
 	[[LDrawColorPanelController sharedColorPanel] updateSelectionWithObjects:selectedObjects];
-	
+
 }//end updateInspector
 
 
@@ -7334,8 +7334,8 @@ void AppendChoicesToNewItem(
 
 //========== updateViewingAngleToMatchStep =====================================
 //
-// Purpose:		Sets the viewing angle of the main viewport to the angle 
-//				requested by the current step for Step Display mode. 
+// Purpose:		Sets the viewing angle of the main viewport to the angle
+//				requested by the current step for Step Display mode.
 //
 //==============================================================================
 - (void) updateViewingAngleToMatchStep
@@ -7344,16 +7344,16 @@ void AppendChoicesToNewItem(
 	Tuple3               viewingAngle        = [LDrawStepPartListPolicy viewingAngleForVisibleStepOfModel:activeModel];
 	LDrawViewOrientation viewOrientation     = [LDrawUtilities viewOrientationForAngle:viewingAngle];
 	LDrawView            *affectedViewport   = [self main3DViewport];
-	
+
 	self->stepViewingAngle = viewingAngle;
 
 	// Set the Viewing angle
 	[affectedViewport setProjectionMode:[LDrawViewportPolicy projectionModeForViewOrientation:viewOrientation]];
-	
+
 	[affectedViewport setViewOrientation:viewOrientation];
 	[affectedViewport setViewingAngle:viewingAngle];
 	[affectedViewport setLocationMode:LDrawLocationModeModel];
-	
+
 }//end updateViewingAngleToMatchStep
 
 
@@ -7897,13 +7897,13 @@ void AppendChoicesToNewItem(
 
 //========== writeDirectives:toPasteboard: =====================================
 //
-// Purpose:		Writes objects to the given pasteboard, ensuring that each 
+// Purpose:		Writes objects to the given pasteboard, ensuring that each
 //				directive is written only once.
 //
 //				This method places two arrays on the pasteboard for these types:
-//				* LDrawDirectivePboardType: array of LDrawDirectives converted 
+//				* LDrawDirectivePboardType: array of LDrawDirectives converted
 //							to NSData objects.
-//				* NSStringPboardType: array of strings representing the objects 
+//				* NSStringPboardType: array of strings representing the objects
 //							in the format written to an LDraw file.
 //
 // Notes:		This method will clear the contents of the pasteboard.
@@ -7920,19 +7920,19 @@ void AppendChoicesToNewItem(
 	[LDrawClipboard copyPayloadFromDirectives:directives
 								 archivedData:&archivedObjects
 									ldrString:&stringedObjects];
-	
+
 	//Set up our pasteboard.
 	[pasteboard declareTypes:pboardTypes owner:nil];
-	
+
 	//Internally, Bricksmith uses archived LDrawDirectives to copy/paste.
 	[pasteboard setPropertyList:archivedObjects forType:LDrawDirectivePboardType];
-	
-	//For other applications, however, we provide the LDraw file contents for 
-	// the objects. Note that these strings cannot be pasted back into the 
+
+	//For other applications, however, we provide the LDraw file contents for
+	// the objects. Note that these strings cannot be pasted back into the
 	// program. (Not using CRLF here because any Mac program that knows enough
 	// to do DOS line-endings will automatically add them to pasted content.)
 	[pasteboard setString:stringedObjects forType:NSPasteboardTypeString];
-	
+
 }//end writeDirectives:toPasteboard:
 
 
@@ -7941,16 +7941,16 @@ void AppendChoicesToNewItem(
 // Purpose:		Paste the directives on the given pasteboard into the document.
 //				The pasteboard must contain LDrawDirectivePboardType.
 //
-//				By generalizing the method in this way, we allow pasting off 
-//				private internal pasteboards too. This method is used by 
-//				-duplicate: in order to leverage the existing copy/paste code 
-//				without wantonly destroying the contents of the General 
+//				By generalizing the method in this way, we allow pasting off
+//				private internal pasteboards too. This method is used by
+//				-duplicate: in order to leverage the existing copy/paste code
+//				without wantonly destroying the contents of the General
 //				Pasteboard.
 //
 // Returns:		The objects added, or nil if nothing was on the pasteboard.
 //
 // Parameters:	pasteboard		- where the archived directives live
-//				renameModels	- add "copy X" suffixes to pasted models as needed. 
+//				renameModels	- add "copy X" suffixes to pasted models as needed.
 //				parent			- add objects to this component (pass nil for default behavior)
 //				insertAtIndex	- child index within parent (pass NSNotFound for default behavior)
 //				nextToSimilar	- for part duplication: if true, paste duplicated parts next to originals
@@ -7981,7 +7981,7 @@ void AppendChoicesToNewItem(
 									models:models
 									 steps:steps
 								directives:directives];
-		
+
 		//Now pop the data into our file.
 		if (directives.count > 0) {
 			real_index = insertAtIndex;
@@ -8016,20 +8016,20 @@ void AppendChoicesToNewItem(
 		[self flushDocChangesAndSelect:addedObjects];
 
 	}
-	
+
 	return addedObjects;
-	
+
 }//end pasteFromPasteboard:
 
 
 //========== flushDocChangesAndSelect: =========================================
 //
-// Purpose:		This routine does two tasks that are almost always done 
+// Purpose:		This routine does two tasks that are almost always done
 //				together in most UI code:
 //
 //				(1) it "flushes" pending asynchronous UI updates by
 //					directly posting a directive change (on our doc's file)
-//					synchronously with coalescing. When this finishes, the 
+//					synchronously with coalescing. When this finishes, the
 //					outliner, model menu, etc. are all "synced up".
 //
 //				(2) it then completely changes the selection to a new set
@@ -8039,7 +8039,7 @@ void AppendChoicesToNewItem(
 //				function; the sync and selection change are quite affordable
 //				performance wise if they are done once per user edit.
 //
-//				This function should _not_ be done in lower level utility 
+//				This function should _not_ be done in lower level utility
 //				functions, undoable methods, or inside an iteration loop.
 //
 //				Typical use will be to make a series of low level directive
@@ -8052,17 +8052,17 @@ void AppendChoicesToNewItem(
 
 	// Post a notification that our doc changed; LDrawView needs this
 	// to refresh drawing, and we ned it to redo our menus.
-	NSNotification * doc_notification = 
-		[NSNotification notificationWithName:LDrawDirectiveDidChangeNotification 
+	NSNotification * doc_notification =
+		[NSNotification notificationWithName:LDrawDirectiveDidChangeNotification
 									  object:docContents];
 
-	// Notification is queued and coalesced; 
-	[[NSNotificationQueue defaultQueue] 
-			enqueueNotification:doc_notification 
-				   postingStyle:NSPostNow 
+	// Notification is queued and coalesced;
+	[[NSNotificationQueue defaultQueue]
+			enqueueNotification:doc_notification
+				   postingStyle:NSPostNow
 				   coalesceMask:NSNotificationCoalescingOnName|NSNotificationCoalescingOnSender
 					   forModes:NULL];
-					
+
 	[self selectDirectives:directives];
 }//end flushDocChangesAndSelect:
 
@@ -8073,10 +8073,10 @@ void AppendChoicesToNewItem(
 
 //========== dealloc ===========================================================
 //
-// Purpose:		We're crossing over Jordan; we're heading to that mansion just 
+// Purpose:		We're crossing over Jordan; we're heading to that mansion just
 //				over the hilltop (the gold one that's silver-lined).
 //
-// Note:		We DO NOT RELEASE TOP-LEVEL NIB OBJECTS HERE! NSWindowController 
+// Note:		We DO NOT RELEASE TOP-LEVEL NIB OBJECTS HERE! NSWindowController
 //				does that automagically.
 //
 //==============================================================================
@@ -8091,7 +8091,7 @@ void AppendChoicesToNewItem(
 		// This punt to the main thread tries to ensure that in the case when
 		// our doc is dropped from a worker dispatch Q.  This happens on Sierra
 		// and newer when we quit and save during the quit.
-	
+
 		// I think if we use documentContents we capture self - which takes a ref
 		// from inside dealloc which blows up the obj-C runtime.
 		LDrawFile * doc = documentContents;
@@ -8101,7 +8101,7 @@ void AppendChoicesToNewItem(
 	}
 
 	[[NSNotificationCenter defaultCenter] removeObserver:self];
-	
+
 }//end dealloc
 
 @end

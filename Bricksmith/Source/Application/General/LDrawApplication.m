@@ -3,10 +3,10 @@
 // File:		LDrawApplication.h
 //
 // Purpose:		This is the "application controller." Here we find application-
-//				wide instance variables and actions, as well as application 
+//				wide instance variables and actions, as well as application
 //				delegate code for startup and shutdown.
 //
-// Note:		Do not confuse this class with BricksmithApplication, which is 
+// Note:		Do not confuse this class with BricksmithApplication, which is
 //				an NSApplication subclass.
 //
 //  Created by Allen Smith on 2/14/05.
@@ -67,7 +67,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 + (void) initialize
 {
 	TransformerIntMinus1 *minus1Transformer = [[TransformerIntMinus1 alloc] init];
-	
+
 	[NSValueTransformer setValueTransformer:minus1Transformer
 									forName:@"TransformerIntMinus1" ];
 }//end initialize
@@ -81,7 +81,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 - (void) awakeFromNib
 {
 	int16_t	error;
-	
+
 	// Check to see if the 3DConnexion driver is installed
 	if(InstallConnexionHandlers != NULL)
 	{
@@ -89,21 +89,21 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 		error = InstallConnexionHandlers(connexionMessageHandler, 0L, 0L);
 		if(error != noErr)
 			NSLog(@"3Dconnexion: InstallConnexionHandlers failed (%d)", error);
-		
-		// This takes over in our application only. Note that the first field 
-		// here is the "Bundle OS Type code" from the Info.plist file. 
-		// Previously, this was set to '????', which isn't good. I just made up 
-		// 'Brik', but if you want to change it, make the change both here and 
-		// in the Info.plist file. Back in the OS 9 days, this code was hugely 
-		// important, as it would identify who created a file. Not sure in the 
-		// OS X world how much it matters. 
+
+		// This takes over in our application only. Note that the first field
+		// here is the "Bundle OS Type code" from the Info.plist file.
+		// Previously, this was set to '????', which isn't good. I just made up
+		// 'Brik', but if you want to change it, make the change both here and
+		// in the Info.plist file. Back in the OS 9 days, this code was hugely
+		// important, as it would identify who created a file. Not sure in the
+		// OS X world how much it matters.
 		connexionClientID = RegisterConnexionClient('Brik', "\pBricksmith", kConnexionClientModeTakeOver, kConnexionMaskAll);
-		
+
 		// This line was in the sample code, but doesn't compile, and doesn't seem to matter,
 		// so has been removed.
 		// Remove warning message about the framework not being available
 		// ??? [mtFWNotFound removeFromSuperview];
-	}	
+	}
 }//end awakeFromNib
 
 
@@ -125,17 +125,17 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 
 //---------- sharedInspector -----------------------------------------[static]--
 //
-// Purpose:		Returns the inspector object, which is created when the 
+// Purpose:		Returns the inspector object, which is created when the
 //				application launches.
 //
-// Note:		This method is static, so we don't have to keep passing pointers 
+// Note:		This method is static, so we don't have to keep passing pointers
 //				to this class around.
 //
 //------------------------------------------------------------------------------
 + (Inspector *) sharedInspector
 {
 	return [[LDrawApplication shared] inspector];
-	
+
 }//end sharedInspector
 
 
@@ -143,46 +143,46 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 //
 // Purpose:		Returns the object which manages the part libary.
 //
-// Note:		This method is static, so we don't have to keep passing pointers 
+// Note:		This method is static, so we don't have to keep passing pointers
 //				to this class around.
 //
 //------------------------------------------------------------------------------
 + (PartLibraryController *) sharedPartLibraryController
 {
-	//Rather than making the part library a global variable, I decided to make 
-	// it an instance variable of the Application Controller class, of which 
+	//Rather than making the part library a global variable, I decided to make
+	// it an instance variable of the Application Controller class, of which
 	// there is only one instance. This class is the application delegate too.
 	PartLibraryController *libraryController = [[LDrawApplication shared] partLibraryController];
-	
+
 	return libraryController;
-	
+
 }//end sharedPartLibrary
 
 
 //========== inspector =========================================================
 //
-// Purpose:		Returns the local instance of the inspector, which should be 
+// Purpose:		Returns the local instance of the inspector, which should be
 //				the only copy of it in the program.
 //
 //==============================================================================
 - (Inspector *) inspector
 {
 	return inspector;
-	
+
 }//end inspector
 
 
 //========== partLibraryController =============================================
 //
-// Purpose:		Returns the local instance of the part library controller, which 
-//				should be the only copy of it in the program. You can access the 
-//				part library itself through this object. 
+// Purpose:		Returns the local instance of the part library controller, which
+//				should be the only copy of it in the program. You can access the
+//				part library itself through this object.
 //
 //==============================================================================
 - (PartLibraryController *) partLibraryController
 {
 	return partLibraryController;
-	
+
 }//end partLibraryController
 
 
@@ -194,7 +194,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 - (LSynthConfiguration *) lsynthConfiguration
 {
 	return lsynthConfiguration;
-	
+
 }//end lsynthConfiguration
 
 
@@ -213,7 +213,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 - (IBAction) doPreferences:(id)sender
 {
 	[PreferencesDialogController doPreferences];
-	
+
 }//end doPreferences:
 
 
@@ -228,7 +228,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 	NSURL *donationURL = [NSURL URLWithString:@"https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=6985549"];
 
 	[[NSWorkspace sharedWorkspace] openURL:donationURL];
-	
+
 }//end doDonate:
 
 
@@ -237,44 +237,44 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 
 //========== showInspector: ====================================================
 //
-// Purpose:		Opens the inspector window. It may have something in it; it may 
+// Purpose:		Opens the inspector window. It may have something in it; it may
 //				not. That's up to the document.
 //
 //==============================================================================
 - (IBAction) showInspector:(id)sender
 {
 	[inspector show:sender];
-	
+
 }//end showInspector:
 
 
 //========== doPartBrowser: ====================================================
 //
-// Purpose:		Show or toggle the Part Browser, depending on the user's style 
-//			    preference. 
+// Purpose:		Show or toggle the Part Browser, depending on the user's style
+//			    preference.
 //
 //==============================================================================
-- (IBAction) doPartBrowser:(id)sender 
+- (IBAction) doPartBrowser:(id)sender
 {
 	PartBrowserPanelController	*partBrowser		= nil;
 
 	//open the shared part browser.
 	partBrowser = [PartBrowserPanelController sharedPartBrowserPanel];
 	[[partBrowser window] makeKeyAndOrderFront:sender];
-	
+
 }//end doPartBrowser:
 
 
 //========== showMouseTools: ===================================================
 //
-// Purpose:		Opens the mouse tools palette, used to control the mouse cursor 
+// Purpose:		Opens the mouse tools palette, used to control the mouse cursor
 //				mode (e.g., selection, zooming, etc.).
 //
 //==============================================================================
 - (IBAction) showMouseTools:(id)sender
 {
 	[[ToolPalette sharedToolPalette] showToolPalette:sender];
-	
+
 }//end showMouseTools:
 
 
@@ -286,7 +286,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 - (IBAction) hideMouseTools:(id)sender
 {
 	[[ToolPalette sharedToolPalette] hideToolPalette:sender];
-	
+
 }//end hideMouseTools:
 
 
@@ -301,17 +301,17 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 - (IBAction) showColors:(id)sender
 {
 	LDrawColorPanelController *colorPanel = [LDrawColorPanelController sharedColorPanel];
-	
+
 	[[colorPanel window] makeKeyAndOrderFront:sender];
-	
-	// It seems some DOS old-timers want to enter colors WITHOUT EVER CLICKING 
-	// THE MOUSE. So, we assume that if the color panel was summoned by its key 
-	// equivalent, we are probably dealing with one of these rabid anti-mouse 
-	// people. We automatically make the color search field key, so they can 
-	// enter color codes to their heart's content. 
+
+	// It seems some DOS old-timers want to enter colors WITHOUT EVER CLICKING
+	// THE MOUSE. So, we assume that if the color panel was summoned by its key
+	// equivalent, we are probably dealing with one of these rabid anti-mouse
+	// people. We automatically make the color search field key, so they can
+	// enter color codes to their heart's content.
 	if([[NSApp currentEvent] type] == NSEventTypeKeyDown)
 		[colorPanel focusSearchField:sender];
-	
+
 }//end showColors:
 
 
@@ -326,7 +326,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 - (IBAction) doHelp:(id)sender
 {
 	[self openHelpAnchor:@"index"];
-	
+
 }//end doHelp:
 
 
@@ -340,7 +340,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 - (IBAction) doKeyboardShortcutHelp:(id)sender
 {
 	[self openHelpAnchor:@"KeyboardShortcuts"];
-	
+
 }//end doKeyboardShortcutHelp:
 
 
@@ -354,7 +354,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 - (IBAction) doGettingNewPartsHelp:(id)sender
 {
 	[self openHelpAnchor:@"AboutLDraw"];
-	
+
 }//end doKeyboardShortcutHelp:
 
 
@@ -367,7 +367,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 //**** NSApplication ****
 //========== applicationWillFinishLaunching: ===================================
 //
-// Purpose:		The application has opened; this comes before anything else 
+// Purpose:		The application has opened; this comes before anything else
 //				(i.e., opening files) but after the application is set up.
 //
 //==============================================================================
@@ -379,7 +379,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 
 	[LDrawLocalization setStringsBundle:bundle];
 
-	//Make sure the standard preferences exist so they will be available 
+	//Make sure the standard preferences exist so they will be available
 	// throughout the application.
 	[PreferencesDialogController ensureDefaults];
 
@@ -389,7 +389,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 	[paths setOverridesEnabled:[userDefaults boolForKey:PART_OVERRIDES_ENABLED_KEY]];
 	[paths setResolution:[userDefaults integerForKey:PART_RESOLUTION_KEY]];
 	[paths setBundledLdconfigPath:[LDrawPaths bundledLdconfigPathInBundle:bundle]];
-	
+
 	[LDrawUtilities setColumnizesOutput:[userDefaults boolForKey:COLUMNIZE_OUTPUT_KEY]];
 	[LDrawUtilities setDefaultAuthor:[self userName]];
 	[LDrawModel setHidesRemovedGroupsInStepDisplay:[userDefaults boolForKey:HIDE_REMOVED_GROUPS_IN_STEPS_KEY]];
@@ -418,7 +418,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 	// Before the part catalog loads, so the manager gets the library's change
 	// notice.
 	[[PartsLimitManager sharedManager] start];
-	
+
 	//Try to define an LDraw path before the application even finishes starting.
 	[self findLDrawPath];
 
@@ -439,7 +439,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 			[[PartsUpdateController sharedController] checkAtLaunch];
 		}
 	}];
-	
+
     // Parse the LSynth config file, using the bundled lsynth.mpd or a custom config file
     NSString *lsynthConfigPath;
     if ([[userDefaults stringForKey:LSYNTH_CONFIGURATION_PATH_KEY] length] == 0) {
@@ -459,28 +459,28 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 // Purpose:		The application has finished launching.
 //
 //==============================================================================
-- (void)applicationDidFinishLaunching:(NSNotification *)aNotification 
+- (void)applicationDidFinishLaunching:(NSNotification *)aNotification
 {
 	NSUserDefaults		*userDefaults		= [NSUserDefaults standardUserDefaults];
 	BOOL				 showPartBrowser	= [userDefaults boolForKey:PART_BROWSER_PANEL_SHOW_AT_LAUNCH];
-	
+
 	[self populateLSynthModelMenus];
 	[self buildMainMenu];
-	
+
 	if(showPartBrowser)
 	{
 		[[[PartBrowserPanelController sharedPartBrowserPanel] window] makeKeyAndOrderFront:self];
 	}
-	
+
 	[[NSDocumentController sharedDocumentController] setAutosavingDelay:[LDrawHostChrome documentAutosavingDelay]];
-	
+
 }//end applicationDidFinishLaunching:
 
 
 //**** NSApplication ****
 //========== applicationWillTerminate: =========================================
 //
-// Purpose:		Bricksmith is quitting. Do any necessary pre-quit work, such as 
+// Purpose:		Bricksmith is quitting. Do any necessary pre-quit work, such as
 //				saving out preferences.
 //
 //==============================================================================
@@ -488,10 +488,10 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 {
 	NSUserDefaults		*userDefaults		= [NSUserDefaults standardUserDefaults];
 	PartBrowserPanelController	*partBrowserPanel	= [PartBrowserPanelController sharedPartBrowserPanel];
-	
+
 	[userDefaults setBool:[[partBrowserPanel window] isVisible]
 				   forKey:PART_BROWSER_PANEL_SHOW_AT_LAUNCH ];
-				   
+
 	[userDefaults synchronize];
 
 	// If 3Dconnexion framework is installed, unregister our connection to it.
@@ -506,22 +506,22 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 
 //========== applicationShouldTerminate: =======================================
 //
-// Purpose:		We might have to gently remind the user that he ought to support 
-//				this great project, um, monetarily. 
+// Purpose:		We might have to gently remind the user that he ought to support
+//				this great project, um, monetarily.
 //
 //==============================================================================
 - (NSApplicationTerminateReply) applicationShouldTerminate:(NSApplication *)sender
 {
 	DonationDialogController	*donation = [[DonationDialogController alloc] init];
-	
+
 	if([donation shouldShowDialog] == YES)
 	{
 		[donation runModal];
 	}
-	
+
 	// A parts update must not stop halfway through moving files.
 	return [[PartsUpdateController sharedController] shouldTerminate];
-	
+
 }//end applicationShouldTerminate:
 
 
@@ -529,18 +529,18 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 //
 // Purpose:		Determines whether the given menu item should be available.
 //				This method is called automatically each time a menu is opened.
-//				We identify the menu item by its tag, which is defined in 
+//				We identify the menu item by its tag, which is defined in
 //				LDrawKeys.h.
 //
-// Notes:		Menu items targeted at the document are handled in 
-//				LDrawDocument. 
+// Notes:		Menu items targeted at the document are handled in
+//				LDrawDocument.
 //
 //==============================================================================
 - (BOOL) validateMenuItem:(NSMenuItem *)menuItem
 {
 	NSInteger       tag             = [menuItem tag];
 	BOOL            enable          = NO;
-	
+
 	switch(tag)
 	{
 		////////////////////////////////////////
@@ -548,25 +548,25 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 		// Tools Menu
 		//
 		////////////////////////////////////////
-			
+
 		case LDrawShowMouseToolsMenuTag:
 			[menuItem setHidden:[[ToolPalette sharedToolPalette] isVisible]];
 			enable = YES;
 			break;
-			
+
 		case LDrawHideMouseToolsMenuTag:
 			[menuItem setHidden:[[ToolPalette sharedToolPalette] isVisible] == NO];
 			enable = YES;
 			break;
-			
+
 		default:
 			enable = YES;
 			break;
-			
+
 	}
-	
+
 	return enable;
-	
+
 }//end validateMenuItem:
 
 
@@ -576,25 +576,25 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 
 //========== openHelpAnchor: ===================================================
 //
-// Purpose:		Provides much-needed API layering to open the specified help 
-//				anchor token. DO NOT USE NSHelpManager DIRECTLY! 
+// Purpose:		Provides much-needed API layering to open the specified help
+//				anchor token. DO NOT USE NSHelpManager DIRECTLY!
 //
-// Rant:		Apple's automatic help registration is worthless. I've tried the 
-//				program on numerous Macs; it refuses to load until the OS 
-//				finally realizes a new program is there, which takes either 
-//				a) 2 million years or b) voodoo/ritualistic sacrifice. So 
+// Rant:		Apple's automatic help registration is worthless. I've tried the
+//				program on numerous Macs; it refuses to load until the OS
+//				finally realizes a new program is there, which takes either
+//				a) 2 million years or b) voodoo/ritualistic sacrifice. So
 //				I'm bypassing what it does for something much less magical.
 //
-// Note:		I did manage to do *something* on two computers that got it 
-//				working automatically (touching, copying, I don't know). But 
+// Note:		I did manage to do *something* on two computers that got it
+//				working automatically (touching, copying, I don't know). But
 //				it never just happened when the application was first installed.
 //
-// Addendum:	I think the files need to be run through some help 
-//				utility/indexer in the Developer Tools. But Help Viewer in 
-//				Leopard is so abominable that I'm just going to launch a 
-//				browser. On my  PowerBook G4, the Leopard Help Viewer takes 
-//				2 minutes 42 seconds to launch and become responsive to events. 
-//				That is shockingly unacceptible. 
+// Addendum:	I think the files need to be run through some help
+//				utility/indexer in the Developer Tools. But Help Viewer in
+//				Leopard is so abominable that I'm just going to launch a
+//				browser. On my  PowerBook G4, the Leopard Help Viewer takes
+//				2 minutes 42 seconds to launch and become responsive to events.
+//				That is shockingly unacceptible.
 //
 //==============================================================================
 - (void) openHelpAnchor:(NSString *)helpAnchor
@@ -605,17 +605,17 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 																  ofType:@"html"
 															 inDirectory:@"Help"];
 	NSURL		*helpURL			= [NSURL fileURLWithPath:helpPath];
-	
+
 //	[[NSWorkspace sharedWorkspace] openFile:helpRoot withApplication:@"Help Viewer.app"];
 	[[NSWorkspace sharedWorkspace] openURL:helpURL];
-		
+
 }//end openHelpAnchor:
 
 
 //========== findLDrawPath =====================================================
 //
-// Purpose:		Search for an LDraw folder and display failure UI if it's not 
-//				found. 
+// Purpose:		Search for an LDraw folder and display failure UI if it's not
+//				found.
 //
 //==============================================================================
 - (void) findLDrawPath
@@ -623,10 +623,10 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 	NSUserDefaults  *userDefaults   = [NSUserDefaults standardUserDefaults];
 	LDrawPaths      *paths          = [LDrawPaths sharedPaths];
 	NSString        *ldrawPath      = nil;
-	
+
 	// Search
 	ldrawPath = [paths findLDrawPathRelativeToApplicationPath:[[NSBundle mainBundle] bundlePath]];
-	
+
 	//We found one.
 	if(ldrawPath != nil)
 	{
@@ -638,7 +638,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 		[self->partLibraryController validateLDrawFolderWithMessage:nil];
 		ldrawPath = nil;
 	}
-	
+
 }//end findLDrawPath
 
 
@@ -659,20 +659,20 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 
 	// A declarative encoding of our LSynth menus
 	NSArray *menus = [LDrawLSynthPanelModel applicationMenuSpecs];
-	
+
 	for (NSDictionary *menuSpec in menus)
 	{
         NSInteger	tag				= [[menuSpec objectForKey:@"tag"] integerValue];
 		NSMenu		*elementMenu	= [[lsynthMenu itemWithTag:tag] submenu]; // one for each of part, constraint, hose, band etc.
-		
+
         [elementMenu removeAllItems];
-        
+
 		// Retrieve the appropriate data for each menu entry
 
         BOOL showOnlyOfficial = [userDefaults boolForKey:LSYNTH_SHOW_BASIC_PARTS_LIST_KEY];
         NSArray *entries = [self->lsynthConfiguration entriesForMenuKind:(LDrawLSynthMenuKind)[[menuSpec objectForKey:@"kind"] integerValue]];
         BOOL shouldFilter = [[menuSpec valueForKey:@"shouldFilter"] boolValue];
-        
+
         for (NSDictionary *entry in entries)
 		{
             if([LDrawLSynthPanelModel shouldIncludeMenuEntry:entry
@@ -692,13 +692,13 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 
 		[elementMenu setAutoenablesItems:YES];
 	}
-	
+
 	//
 	// Add INSIDE/OUTSIDE menus
 	//
-	
+
 	NSMenu *insideOutsideMenu = [[lsynthMenu itemWithTag:LDrawLSynthInsideOutsideMenuTag] submenu];
-	
+
 	// TODO: Add these in later
 //  NSMenuItem *surroundSelectionItem = [[[NSMenuItem alloc] init] autorelease];
 //  [surroundSelectionItem setTitle:@"Surround Selection"];
@@ -713,7 +713,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 //  [invertSelectionItem setAction:@selector(invertLSynthConstraintSelection:)];
 //  [invertSelectionItem setTag:LDrawLSynthInvertInsideOutsideTag];
 //  [insideOutsideMenu addItem:invertSelectionItem];
-	
+
 	for(NSDictionary *spec in [LDrawLSynthPanelModel insideOutsideInsertMenuSpecs])
 	{
 		NSMenuItem *item = [[NSMenuItem alloc] init];
@@ -723,7 +723,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 		[item setTag:[[spec objectForKey:@"tag"] integerValue]];
 		[insideOutsideMenu addItem:item];
 	}
-	
+
 }//end populateLSynthModelMenus
 
 
@@ -739,24 +739,24 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 	// Update menu items to show "Bricksmith-M" for Metal build
 	NSMenu *mainMenu = [NSApp mainMenu];
 	NSMenuItem *appMenuItem = [mainMenu itemWithTitle:@"Bricksmith"];
-	
+
 	if (appMenuItem) {
 		[appMenuItem setTitle:@"Bricksmith-M"];
 		NSMenu *appSubmenu = [appMenuItem submenu];
-		
+
 		if (appSubmenu) {
 			[appSubmenu setTitle:@"Bricksmith-M"];
-			
+
 			NSMenuItem *aboutMenuItem = [appSubmenu itemWithTitle:@"About Bricksmith"];
 			if (aboutMenuItem) {
 				[aboutMenuItem setTitle:@"About Bricksmith-M"];
 			}
-			
+
 			NSMenuItem *hideMenuItem = [appSubmenu itemWithTitle:@"Hide Bricksmith"];
 			if (hideMenuItem) {
 				[hideMenuItem setTitle:@"Hide Bricksmith-M"];
 			}
-			
+
 			NSMenuItem *quitMenuItem = [appSubmenu itemWithTitle:@"Quit Bricksmith"];
 			if (quitMenuItem) {
 				[quitMenuItem setTitle:@"Quit Bricksmith-M"];
@@ -930,13 +930,13 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 - (NSString *) userName
 {
 	NSString    *fullName   = NSFullUserName();
-	
-	// 10.8 presents a frightening warning when an application tries to access 
+
+	// 10.8 presents a frightening warning when an application tries to access
 	// the address book. So just use the username.
 //	ABPerson    *userInfo   = [[ABAddressBook sharedAddressBook] me];
 //	NSString    *firstName  = [userInfo valueForProperty:kABFirstNameProperty];
 //	NSString    *lastName   = [userInfo valueForProperty:kABLastNameProperty];
-	
+
 	return fullName;
 }
 
@@ -947,51 +947,51 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 
 //========== connexionMessageHandler ===========================================
 //
-// Purpose:		Respond to motions made by a 3DConnexion mouse. Based on the 
-//				documentation in the SDK (found at 
-//				http://www.3dconnexion.com/service/software-developer.html), 
-//				this code implements what the docs call "object mode", where 
-//				motions of the mouse manipulate the bricks. 
+// Purpose:		Respond to motions made by a 3DConnexion mouse. Based on the
+//				documentation in the SDK (found at
+//				http://www.3dconnexion.com/service/software-developer.html),
+//				this code implements what the docs call "object mode", where
+//				motions of the mouse manipulate the bricks.
 //
-//				The mouse generates so many callbacks, that some throttling is 
-//				needed to control the responsiveness. Unlike most 3d 
-//				applications, Bricksmith uses "quantized" movement where bricks 
-//				are shifted and rotated based on grid spacing, so the really 
-//				fine tuning the mouse supplies is overkill. Also, the code 
-//				performing the brick motion is slow relative to the callbacks, 
-//				which causes them to accumulate in the queue. If not controlled, 
-//				this makes move events happen long after the user lets go of the 
-//				mouse, as the still full queue empties. So, code below generally 
-//				just ignores mouse messages that are "too old". 
+//				The mouse generates so many callbacks, that some throttling is
+//				needed to control the responsiveness. Unlike most 3d
+//				applications, Bricksmith uses "quantized" movement where bricks
+//				are shifted and rotated based on grid spacing, so the really
+//				fine tuning the mouse supplies is overkill. Also, the code
+//				performing the brick motion is slow relative to the callbacks,
+//				which causes them to accumulate in the queue. If not controlled,
+//				this makes move events happen long after the user lets go of the
+//				mouse, as the still full queue empties. So, code below generally
+//				just ignores mouse messages that are "too old".
 //
-//				Motion from the mouse is remembered and accumulated, until it 
-//				becomes large enough to result in a rotation or translation. On 
-//				each event, the code is set up to only pay attention to the 
-//				largest source of movement of the mouse. Again, this is unlike 
-//				most 3D applications, but fits the way Bricksmith works better. 
-//				The end result is that minor motion tends to be ignored, and 
-//				using the mouse tends to use "snaps" rather than a "floating" 
-//				sort of conrol. Also, this makes any give motion of the mouse do 
-//				only one thing. For example, if the user pulls the mouse mostly 
-//				in the +x direction, but also rotates the z axis slightly, only 
-//				the +x motion is done (though the other movements are remembered 
-//				and accumulated, until a peice actually moves). 
+//				Motion from the mouse is remembered and accumulated, until it
+//				becomes large enough to result in a rotation or translation. On
+//				each event, the code is set up to only pay attention to the
+//				largest source of movement of the mouse. Again, this is unlike
+//				most 3D applications, but fits the way Bricksmith works better.
+//				The end result is that minor motion tends to be ignored, and
+//				using the mouse tends to use "snaps" rather than a "floating"
+//				sort of conrol. Also, this makes any give motion of the mouse do
+//				only one thing. For example, if the user pulls the mouse mostly
+//				in the +x direction, but also rotates the z axis slightly, only
+//				the +x motion is done (though the other movements are remembered
+//				and accumulated, until a peice actually moves).
 //
-//				Control follows the grid, unless the user holds down the control 
-//				key. If they hold down this key, as in apps like Photoshop, the 
-//				grid is ignored, and a more "free form" control is used. 
+//				Control follows the grid, unless the user holds down the control
+//				key. If they hold down this key, as in apps like Photoshop, the
+//				grid is ignored, and a more "free form" control is used.
 //
-//				TODO One trick here is that the performance should be the same 
-//				regardless of processor speed. I _think_ this code does that, 
-//				but I'm not sure. 
+//				TODO One trick here is that the performance should be the same
+//				regardless of processor speed. I _think_ this code does that,
+//				but I'm not sure.
 //
-//				TODO The oneTypeOfMotionAtATime setting is hard-coded to true 
-//				now. This should maybe be a preference, but maybe not. 
+//				TODO The oneTypeOfMotionAtATime setting is hard-coded to true
+//				now. This should maybe be a preference, but maybe not.
 //
-//				TODO Bricksmith has a "spin model" tool. When that tool is 
-//				active, the 3d mouse should probably switch to "camera mode". 
-//				Since I almost never actually use the spin model tool, I'm not 
-//				sure how much this matters. 
+//				TODO Bricksmith has a "spin model" tool. When that tool is
+//				active, the 3d mouse should probably switch to "camera mode".
+//				Since I almost never actually use the spin model tool, I'm not
+//				sure how much this matters.
 //
 //==============================================================================
 void connexionMessageHandler(io_connect_t connection, natural_t messageType, void *messageArgument)
@@ -1011,7 +1011,7 @@ void connexionMessageHandler(io_connect_t connection, natural_t messageType, voi
 
 	UInt64 eventTime, now, deltaT;
 	UInt64 sinceNow;
-	
+
 	// We initialize some static objects, once, only if they are ever needed.
 	if (!initialized)
 	{
@@ -1031,25 +1031,25 @@ void connexionMessageHandler(io_connect_t connection, natural_t messageType, voi
 		rotationAccumulatedSinceLastMove = V3Make(0.0, 0.0, 0.0);
 		initialized = true;
 	}
-	
+
 	switch(messageType)
 	{
-		case kConnexionMsgDeviceState:				
+		case kConnexionMsgDeviceState:
 			state = (ConnexionDeviceState*)messageArgument;
 			// decipher what command/event is being reported by the driver
 			switch (state->command)
 			{
 				case kConnexionCmdHandleAxis:
 					// Doing a move creates quite a bit of lag, during which even more motion events
-					// are queued. This accumulation makes the controller feel non-responsive. So, to 
+					// are queued. This accumulation makes the controller feel non-responsive. So, to
 					// avoid this, ignore messages that occurred too far in the past.
 					eventTime = state->time;
 //					deltaT = eventTime - lastState.time;
 //					sinceLastEvent = abs(AbsoluteToDuration( *(AbsoluteTime *) &deltaT ));
-					
+
 					now = mach_absolute_time();
 					deltaT = now - eventTime;
-					
+
 					// Convert to nanoseconds.
 
 					// If this is the first time we've run, get the timebase.
@@ -1064,7 +1064,7 @@ void connexionMessageHandler(io_connect_t connection, natural_t messageType, voi
 					// Do the maths. We hope that the multiplication doesn't
 					// overflow; the price you pay for working in fixed point.
 					sinceNow = deltaT * sTimebaseInfo.numer / sTimebaseInfo.denom; // result in is nanoseconds
-					
+
 					if (sinceNow < lagThreshold)
 					{
 						// OK, we will pay attention to this event. First, figure out if the user
@@ -1075,11 +1075,11 @@ void connexionMessageHandler(io_connect_t connection, natural_t messageType, voi
 						NSEvent *event = [NSApp currentEvent];
 						NSEventModifierFlags modifierFlags = [event modifierFlags];
 						bool controlDown = (0 != (modifierFlags & NSEventModifierFlagControl));
-						
+
 						// Build translation and rotation vectors from the event state.
 						Vector3 originalNudgeVector = V3Make(state->axis[0],state->axis[2],-state->axis[1]);
 						Vector3	originalRotation = V3Make(state->axis[3],state->axis[5],-state->axis[4]);
-						
+
 						// If the setting says to, constrain motion such that the peice only does
 						// one thing at a time (that is, only moves on one axis or rotates on one
 						// axis), whatever is most indicated by the control
@@ -1103,11 +1103,11 @@ void connexionMessageHandler(io_connect_t connection, natural_t messageType, voi
 						// enough to actually move.
 						translationAccumulatedSinceLastMove = V3Add(originalNudgeVector, translationAccumulatedSinceLastMove);
 						rotationAccumulatedSinceLastMove = V3Add(originalRotation, rotationAccumulatedSinceLastMove);
-						
+
 						// Make vectors that we will manipulate (note that V3Duplicate allocates memory; we want to use the stack)
 						Vector3	translation = V3Make(translationAccumulatedSinceLastMove.x,translationAccumulatedSinceLastMove.y,translationAccumulatedSinceLastMove.z);
 						Vector3	rotation = V3Make(rotationAccumulatedSinceLastMove.x,rotationAccumulatedSinceLastMove.y,rotationAccumulatedSinceLastMove.z);
-																		
+
 						// The controller and Bricksmith use different scales to measure position and rotation.
 						// Here we use some scaling constants that seem to give correct responsiveness
 						// using the defalt "All Application" settings.
@@ -1127,14 +1127,14 @@ void connexionMessageHandler(io_connect_t connection, natural_t messageType, voi
 							translation.x = ((int)(translation.x / translationQuantum)) * translationQuantum;
 							translation.y = ((int)(translation.y / translationQuantum)) * translationQuantum;
 							translation.z = ((int)(translation.z / translationQuantum)) * translationQuantum;
-							
+
 							int rotationQuantum = (int)[LDrawGrid rotationDegreesForMode:mode
 																					kind:LDrawGridRotationSnap];
 							rotation.x = ((int)(rotation.x / rotationQuantum)) * rotationQuantum;
 							rotation.y = ((int)(rotation.y / rotationQuantum)) * rotationQuantum;
 							rotation.z = ((int)(rotation.z / rotationQuantum)) * rotationQuantum;
 						}
-						
+
 						double length = V3Length(translation);
 						if (length > 0)
 						{
@@ -1150,7 +1150,7 @@ void connexionMessageHandler(io_connect_t connection, natural_t messageType, voi
 						//printf("3Dconnexion moved: %llu %12.6f %12.6f %12.6f %12.6f %12.6f %12.6f\n", deltaT, translation.x, translation.y, translation.z, rotation.x, rotation.y, rotation.z);
 					}
 					break;
-					
+
 				case kConnexionCmdHandleButtons:
 					// Not sure how to best use the buttons yet
 					switch(state->buttons)
@@ -1180,11 +1180,11 @@ void connexionMessageHandler(io_connect_t connection, natural_t messageType, voi
 					}
 					//printf("3Dconnexion button pressed: %d\n", (int)state->buttons);
 					break;
-			}                
-			
+			}
+
 			memmove(&lastState, state, (long)sizeof(ConnexionDeviceState));
 			break;
-			
+
 		default:
 			// other messageTypes can happen and should be ignored
 			break;

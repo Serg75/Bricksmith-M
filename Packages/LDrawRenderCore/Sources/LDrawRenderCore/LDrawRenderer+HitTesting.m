@@ -22,8 +22,8 @@
 
 //========== getDepthUnderPoint: ===============================================
 //
-// Purpose:		Returns the depth component of the nearest object under the view 
-//				point. 
+// Purpose:		Returns the depth component of the nearest object under the view
+//				point.
 //
 //				Returns 1.0 if there is no object under the point.
 //
@@ -51,10 +51,10 @@
 	Matrix4	mvp =			Matrix4Multiply(
 									Matrix4CreateFromFloats([camera modelView]),
 									Matrix4CreateFromFloats([camera projection]));
-				
+
 	id bestObject = nil;
 	[fileBeingDrawn depthTest:point_clip inBox:test_box transform:mvp creditObject:nil bestObject:&bestObject bestDepth:&depth];
-																			
+
 	return depth * 0.5 + 0.5;
 
 } // end getDepthUnderPoint
@@ -66,11 +66,11 @@
 //				does a two-pass search so that clients can do a bounding box
 //				test first.
 //
-// Parameters:	bottom_left, top_right = the rectangle (in viewport space) in 
+// Parameters:	bottom_left, top_right = the rectangle (in viewport space) in
 //										 which to test.
-//				directives	= the directives under consideration for being 
-//								clicked. This may be the whole File directive, 
-//								or a smaller subset we have already determined 
+//				directives	= the directives under consideration for being
+//								clicked. This may be the whole File directive,
+//								or a smaller subset we have already determined
 //								(by a previous call) is in the area.
 //				fastDraw	= consider only bounding boxes for hit-detection.
 //
@@ -78,12 +78,12 @@
 //				in screen space.
 //
 //==============================================================================
-- (NSArray *)getDirectivesUnderRect:(Box2)rect_view 
+- (NSArray *)getDirectivesUnderRect:(Box2)rect_view
 					amongDirectives:(NSArray *)directives
 						   fastDraw:(BOOL)fastDraw
 {
 	NSArray	*clickedDirectives	= nil;
-	
+
 	if ([directives count] == 0)
 	{
 		// If there's nothing to test in, there's no work to do!
@@ -98,23 +98,23 @@
 		Box2			viewport				= [self viewport];
 		NSMutableSet	*hits					= [NSMutableSet set];
 		NSUInteger		counter 				= 0;
-		
+
 		float x1 = (MIN(bl.x,tr.x) - viewport.origin.x) * 2.0 / V2BoxWidth (viewport) - 1.0;
 		float x2 = (MAX(bl.x,tr.x) - viewport.origin.x) * 2.0 / V2BoxWidth (viewport) - 1.0;
 		float y1 = (MIN(bl.y,tr.y) - viewport.origin.x) * 2.0 / V2BoxHeight(viewport) - 1.0;
 		float y2 = (MAX(bl.y,tr.y) - viewport.origin.y) * 2.0 / V2BoxHeight(viewport) - 1.0;
 
 		Box2	test_box = V2MakeBox(x1,y1,x2-x1,y2-y1);
-		
+
 		Matrix4	mvp =			Matrix4Multiply(
 									  Matrix4CreateFromFloats([camera modelView]),
 									  Matrix4CreateFromFloats([camera projection]));
-										
+
 		// Do hit test
 		for (counter = 0; counter < [directives count]; counter++)
 		{
 			[[directives objectAtIndex:counter] boxTest:test_box
-											  transform:mvp 
+											  transform:mvp
 											 boundsOnly:fastDraw
 										   creditObject:nil
 												   hits:hits];
@@ -122,7 +122,7 @@
 
 		NSMutableArray * collected = [NSMutableArray arrayWithCapacity:[hits count]];
 		clickedDirectives = collected;
-		
+
 		for (NSValue *key in hits)
 		{
 			LDrawDirective * currentDirective    = [key pointerValue];
@@ -131,14 +131,14 @@
 	}
 
 	return clickedDirectives;
-	
+
 } // end getDirectivesUnderMouse:amongDirectives:fastDraw
 
 
 //========== publishMouseOverPoint: ============================================
 //
-// Purpose:		Informs the delegate that the mouse is hovering over the model 
-//				point under the view point. 
+// Purpose:		Informs the delegate that the mouse is hovering over the model
+//				point under the view point.
 //
 //==============================================================================
 - (void)publishMouseOverPoint:(Point2)point_view
@@ -148,18 +148,18 @@
 	Vector3		modelAxisForY		= ZeroPoint3;
 	Vector3		modelAxisForZ		= ZeroPoint3;
 	Vector3		confidence			= ZeroPoint3;
-	
+
 	if ([self->delegate respondsToSelector:@selector(LDrawRenderer:mouseIsOverPoint:confidence:)])
 	{
 		modelPoint = [self modelPointForPoint:point_view];
-		
+
 		if ([self projectionMode] == LDrawProjectionModeOrthographic)
 		{
 			[self getModelAxesForViewX:&modelAxisForX Y:&modelAxisForY Z:&modelAxisForZ];
-			
+
 			confidence = V3Add(modelAxisForX, modelAxisForY);
 		}
-		
+
 		[self->delegate LDrawRenderer:self mouseIsOverPoint:modelPoint confidence:confidence];
 	}
 }

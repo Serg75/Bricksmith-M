@@ -45,12 +45,12 @@ static NSInteger sort_by_part_description(id a, id b, void * ref)
 	LDrawPartLibrary * pl = (__bridge LDrawPartLibrary *) ref;
 	NSString * aa = a;
 	NSString * bb = b;
-	
+
 	NSString * da = [pl descriptionForPartName:aa];
 	NSString * db = [pl descriptionForPartName:bb];
-	
+
 	return [da compare:db];
-	
+
 } // end sort_by_part_description
 
 
@@ -64,9 +64,9 @@ static NSInteger sort_by_child_name(id a, id b, void * ref)
 {
 	LDrawRelatedPart * aa = a;
 	LDrawRelatedPart * bb = b;
-	
+
 	return [[aa childName] compare:[bb childName]];
-	
+
 } // end sort_by_child_name
 
 
@@ -80,8 +80,8 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 {
 	LDrawRelatedPart * aa = a;
 	LDrawRelatedPart * bb = b;
-	
-	return [[aa role] compare:[bb role]];	
+
+	return [[aa role] compare:[bb role]];
 } // end sort_by_role
 
 
@@ -106,7 +106,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 	NSString	*parsedField = nil;
 	NSString	*orig=line;
 	self = [super init];
-	
+
 	@try {
 		// Skip color
 		parsedField = [LDrawUtilities readNextField:line remainder:&line];
@@ -118,7 +118,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 		transform[13] = [parsedField doubleValue] - offset[1];
 		parsedField = [LDrawUtilities readNextField:line remainder:&line];
 		transform[14] = [parsedField doubleValue] - offset[2];
-		
+
 		// Matrix rotation 3x3.  LDraw format is transpose of what we are
 		// used to from GPU side.
 		parsedField = [LDrawUtilities readNextField:line remainder:&line];
@@ -141,25 +141,25 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 		transform[6] = [parsedField doubleValue];
 		parsedField = [LDrawUtilities readNextField:line remainder:&line];
 		transform[10] = [parsedField doubleValue];
-		
+
 		transform[3]  = 0.0f;
 		transform[7]  = 0.0f;
-		transform[11] = 0.0f;		
+		transform[11] = 0.0f;
 		transform[15] = 1.0f;
 
 		self->child = [line stringByTrimmingCharactersInSet:whitespaceCharacterSet];
-		
+
 		self->childName = [[LDrawPartLibrary sharedPartLibrary] descriptionForPartName:self->child];
 
 		self->role = relation;
-		
+
 		self->parent = parentName;
 	}
 	@catch (NSException * e) {
 		NSLog(@"a related part line '%@' was fatally invalid", orig);
 		NSLog(@" raised exception %@", [e name]);
 		self = nil;
-	
+
 	}
 	return self;
 } // end initWithParent:offset:relation:childLine:
@@ -178,8 +178,8 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 
 		self->transform[0],self->transform[4],self->transform[8],
 		self->transform[1],self->transform[5],self->transform[9],
-		self->transform[2],self->transform[6],self->transform[10]);		
-		
+		self->transform[2],self->transform[6],self->transform[10]);
+
 } // end dump
 
 
@@ -192,7 +192,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 - (NSString*)parent
 {
 	return parent;
-	
+
 } // end parent
 
 
@@ -205,7 +205,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 - (NSString*)child
 {
 	return child;
-	
+
 } // end child
 
 
@@ -218,7 +218,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 - (NSString*)childName
 {
 	return childName;
-	
+
 } // end childName
 
 
@@ -248,7 +248,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 	Matrix4 effective_position = Matrix4Multiply(childMatrix,parentMatrix);
 	Matrix4DecomposeTransformation(effective_position, &ret);
 	return ret;
-	
+
 } // end calcChildPosition:
 
 
@@ -362,21 +362,21 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 		return self;
 	}
 
-	lines			= [fileContents separateByLine];			
+	lines			= [fileContents separateByLine];
 	count			= [lines count];
 	arr				= [[NSMutableArray alloc] initWithCapacity:count];
 
 	NSMutableArray * parents = [NSMutableArray arrayWithCapacity:5];
 	double offset[3] = { 0, 0, 0 };
 	NSString * relName = nil;
-	
+
 	for (i = 0; i < count; ++i)
 	{
 		NSString * line = [lines objectAtIndex:i];
 		NSString * orig_line = line;
-		
+
 		parsedField = [LDrawUtilities readNextField:line remainder:&line];
-		
+
 		if ([parsedField compare:@"0"] == NSOrderedSame)
 		{
 			// meta command - do we know what it is?
@@ -389,7 +389,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 			}
 			else if ([parsedField compare:@"!CHILD"] == NSOrderedSame)
 			{
-				relName = [line stringByTrimmingCharactersInSet:whitespaceCharacterSet];			
+				relName = [line stringByTrimmingCharactersInSet:whitespaceCharacterSet];
 			}
 			else
 			{
@@ -397,7 +397,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 				printf("Unparsable META command: %s\n", [orig_line UTF8String]);
 #endif
 			}
-			
+
 		}
 		else if ([parsedField compare:@"1"] == NSOrderedSame)
 		{
@@ -413,7 +413,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 				offset[1] = [parsedField doubleValue];
 				parsedField = [LDrawUtilities readNextField:line remainder:&line];
 				offset[2] = [parsedField doubleValue];
-				
+
 				// skip matrix
 
 				parsedField = [LDrawUtilities readNextField:line remainder:&line];
@@ -427,7 +427,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 				parsedField = [LDrawUtilities readNextField:line remainder:&line];
 				parsedField = [LDrawUtilities readNextField:line remainder:&line];
 				parsedField = [LDrawUtilities readNextField:line remainder:&line];
-				
+
 
 				NSString * parentName = [line stringByTrimmingCharactersInSet:whitespaceCharacterSet];
 				[parents addObject:parentName];
@@ -448,7 +448,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 		else
 			printf("Unparsable line: %s\n", [orig_line UTF8String]);
 	}
-	
+
 	self->relatedParts = arr;
 	return self;
 
@@ -458,7 +458,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 //========== getChildPartList: =================================================
 //
 // Purpose:		Given a parent part file name, return a sorted array of child
-//				parts that have some relationship to the parent.  
+//				parts that have some relationship to the parent.
 //
 // Notes:		Children are returned as NSString's with the filename.
 //
@@ -468,7 +468,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 	NSUInteger i;
 	NSUInteger count = [self->relatedParts count];
 	NSMutableSet * kids = [NSMutableSet setWithCapacity:10];
-	
+
 	for (i = 0; i < count; ++i)
 	{
 		LDrawRelatedPart * p = [self->relatedParts objectAtIndex:i];
@@ -497,7 +497,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 	NSUInteger i;
 	NSUInteger count = [self->relatedParts count];
 	NSMutableSet * kids = [NSMutableSet setWithCapacity:10];
-	
+
 	for (i = 0; i < count; ++i)
 	{
 		LDrawRelatedPart * p = [self->relatedParts objectAtIndex:i];
@@ -506,10 +506,10 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 			[kids addObject:[p role]];
 		}
 	}
-	
+
 	NSArray * kids_sorted = [kids allObjects];
 	return [kids_sorted sortedArrayUsingSelector:@selector(compare:)];
-	
+
 } // end getChildRoleList:
 
 
@@ -517,7 +517,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 //
 // Purpose:		Given a parent part and a particular role, return a sorted
 //				array of specific LDrawRelatedPart objects - all of the releations
-//				for this parent matching this role.  
+//				for this parent matching this role.
 //
 // Notes:		The returned array contains LDrawRelatedPart objects and are sorted
 //				by the description of the child part.
@@ -528,7 +528,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 	NSUInteger i;
 	NSUInteger count = [self->relatedParts count];
 	NSMutableArray * kids = [NSMutableArray arrayWithCapacity:10];
-	
+
 	for (i = 0; i < count; ++i)
 	{
 		LDrawRelatedPart * p = [self->relatedParts objectAtIndex:i];
@@ -540,7 +540,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 	}
 	[kids sortUsingFunction:sort_by_child_name context:NULL];
 	return kids;
-	
+
 } // end getRelatedPartList:withRole:
 
 
@@ -559,7 +559,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 	NSUInteger i;
 	NSUInteger count = [self->relatedParts count];
 	NSMutableArray * kids = [NSMutableArray arrayWithCapacity:10];
-	
+
 	for (i = 0; i < count; ++i)
 	{
 		LDrawRelatedPart * p = [self->relatedParts objectAtIndex:i];
@@ -569,10 +569,10 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 			[kids addObject:p];
 		}
 	}
-	
+
 	[kids sortUsingFunction:sort_by_role context:NULL];
 	return kids;
-	
+
 } // end getRelatedPartList:withChild:
 
 

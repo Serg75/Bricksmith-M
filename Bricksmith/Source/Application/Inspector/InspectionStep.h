@@ -24,12 +24,12 @@
 
 	__weak IBOutlet NSPopUpButton	*relativeRotationPopUpMenu;
 	__weak IBOutlet NSPopUpButton	*absoluteRotationPopUpMenu;
-	
+
 	__weak IBOutlet NSTextField		*rotationXField;
 	__weak IBOutlet NSTextField		*rotationYField;
 	__weak IBOutlet NSTextField		*rotationZField;
 	__weak IBOutlet NSButton		*useCurrentAngleButton;
-	
+
 	NSArray							*topLevelObjects;		// holds NIB objects
 }
 

@@ -2,7 +2,7 @@
 //
 // File:		TransformerIntMinus1.m
 //
-// Purpose:		A value transformer that subtracts one from the integer value of 
+// Purpose:		A value transformer that subtracts one from the integer value of
 //				the input.
 //
 //  Created by Allen Smith on 7/18/06.
@@ -21,7 +21,7 @@
 + (BOOL) allowsReverseTransformation
 {
 	return NO;
-	
+
 }//end allowsReverseTransformation
 
 
@@ -33,7 +33,7 @@
 + (Class) transformedValueClass
 {
 	return [NSNumber class];
-	
+
 }//end transformedValueClass
 
 
@@ -45,9 +45,9 @@
 - (id)transformedValue:(id)value
 {
 	NSInteger intValue = [value integerValue];
-	
+
 	return [NSNumber numberWithInteger:(intValue - 1)];
-	
+
 }//end transformedValue:
 
 

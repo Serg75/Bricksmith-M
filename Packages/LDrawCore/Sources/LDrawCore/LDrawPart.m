@@ -38,17 +38,17 @@
 #import <LDrawCore/LDrawPartReport.h>
 #import <LDrawCore/NSString+LDraw.h>
 #import <LDrawCore/LDrawPartLibrary.h>
-// This is experimental for now: one way to draw the gaps between lego bricks 
+// This is experimental for now: one way to draw the gaps between lego bricks
 // without using lines is to simply shrink the entire brick by a tiny amount,
 // leaving a small gap between bricks.  (This is based on the seam-shrink code
 // in Travis' LDView.)
 //
 // The theory is that the look of a seam is very lighting-direction dependent,
-// e.g. a seam may be bright or dark depending on how the edge of the brick 
+// e.g. a seam may be bright or dark depending on how the edge of the brick
 // faces the light source.  Shrunk seams sort of approximate this by exposing
 // tiny amounts of the tops of bricks, etc.
 //
-// Normally defined to 0 for production use.  
+// Normally defined to 0 for production use.
 
 #define SHRINK_SEAMS 0
 #define SHRINK_AMOUNT 0.125		// in LDU
@@ -99,24 +99,24 @@ int floatNearGrid(double v, double grid, double epsi)
 - (id) init
 {
 	self = [super init];
-	
+
 	[self setDisplayName:@""];
     [self setIconName:@"Brick"];
 	[self setTransformComponents:IdentityComponents];
 	//	drawLock = [[NSLock alloc] init];
-	
+
 	return self;
-	
+
 }//end init
 
 
 //========== initWithLines:inRange:parentGroup: ================================
 //
-// Purpose:		Returns the LDraw directive based on lineFromFile, a single line 
+// Purpose:		Returns the LDraw directive based on lineFromFile, a single line
 //				of LDraw code from a file.
 //
 //				Line format:
-//				1 colour x y z a b c d e f g h i part.dat 
+//				1 colour x y z a b c d e f g h i part.dat
 //
 //				Matrix format:
 //				+-       -+
@@ -136,10 +136,10 @@ int floatNearGrid(double v, double grid, double epsi)
 	NSString    *parsedField    = nil;
 	Matrix4     transform       = IdentityMatrix4;
 	LDrawColor  *parsedColor    = nil;
-	
+
 	self = [super initWithLines:lines inRange:range parentGroup:parentGroup];
-	
-	//A malformed part could easily cause a string indexing error, which would 
+
+	//A malformed part could easily cause a string indexing error, which would
 	// raise an exception. We don't want this to happen here.
 	@try
 	{
@@ -155,7 +155,7 @@ int floatNearGrid(double v, double grid, double epsi)
 											  remainder: &workingLine ];
 			parsedColor = [LDrawUtilities parseColorFromField:parsedField];
 			[self setLDrawColor:parsedColor];
-			
+
 			//Read position.
 			// (x)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -166,8 +166,8 @@ int floatNearGrid(double v, double grid, double epsi)
 			// (z)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			transform.element[3][2] = [parsedField doubleValue];
-			
-			
+
+
 			//Read Transformation X.
 			// (a)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -178,8 +178,8 @@ int floatNearGrid(double v, double grid, double epsi)
 			// (c)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			transform.element[2][0] = [parsedField doubleValue];
-			
-			
+
+
 			//Read Transformation Y.
 			// (d)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -190,8 +190,8 @@ int floatNearGrid(double v, double grid, double epsi)
 			// (f)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			transform.element[2][1] = [parsedField doubleValue];
-			
-			
+
+
 			//Read Transformation Z.
 			// (g)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -202,21 +202,21 @@ int floatNearGrid(double v, double grid, double epsi)
 			// (i)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			transform.element[2][2] = [parsedField doubleValue];
-			
+
 			//finish off the corner of the matrix.
 			transform.element[3][3] = 1;
-			
+
 			[self setTransformationMatrix:&transform];
-			
+
 			//Read Part Name
-			// (part.dat) -- It can have spaces (for MPD models), so we just use the whole 
+			// (part.dat) -- It can have spaces (for MPD models), so we just use the whole
 			// rest of the line.
 			[self setDisplayName:[workingLine stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]]
 						   parse:YES
 						 inGroup:parentGroup];
-			
+
 			self.group = [LDrawUtilities parseGroup:prevLine];
-			
+
 			// Debug check: full part resolution isn't thread-safe so make sure we haven't run it by accident here!
 			assert(cacheType == LDrawPartTypeUnresolved);
 		}
@@ -229,25 +229,25 @@ int floatNearGrid(double v, double grid, double epsi)
 		NSLog(@" raised exception %@", [exception name]);
 		self = nil;
 	}
-	
+
 	return self;
-	
+
 }//end initWithLines:inRange:
 
 
 //========== initWithCoder: ====================================================
 //
 // Purpose:		Reads a representation of this object from the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (id)initWithCoder:(NSCoder *)decoder
 {
 	const uint8_t *temporary = NULL; //pointer to a temporary buffer returned by the decoder.
-	
+
 	self		= [super initWithCoder:decoder];
-	
+
 	[self setDisplayName:[decoder decodeObjectForKey:@"displayName"]];
 
     // Parts may have icons other than the standard "Brick", i.e. LSynth constraints
@@ -256,23 +256,23 @@ int floatNearGrid(double v, double grid, double epsi)
 	//Decoding structures is a bit messy.
 	temporary	= [decoder decodeBytesForKey:@"glTransformation" returnedLength:NULL];
 	memcpy(transformation, temporary, sizeof(double)*16 );
-	
+
 	return self;
-	
+
 }//end initWithCoder:
 
 
 //========== encodeWithCoder: ==================================================
 //
 // Purpose:		Writes a representation of this object to the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (void)encodeWithCoder:(NSCoder *)encoder
 {
 	[super encodeWithCoder:encoder];
-	
+
 	[encoder encodeObject:displayName	forKey:@"displayName"];
 
     // Parts may have icons other than the standard "Brick", i.e. LSynth constraints
@@ -280,7 +280,7 @@ int floatNearGrid(double v, double grid, double epsi)
 	[encoder encodeBytes:(void *)transformation
 				  length:sizeof(double)*16
 				  forKey:@"glTransformation"];
-	
+
 }//end encodeWithCoder:
 
 
@@ -293,12 +293,12 @@ int floatNearGrid(double v, double grid, double epsi)
 {
 	LDrawPart	*copied			= (LDrawPart *)[super copyWithZone:zone];
 	Matrix4		transform		= [self transformationMatrix];
-	
+
 	[copied setDisplayName:[self displayName]];
 	[copied setTransformationMatrix:&transform];
-	
+
 	return copied;
-	
+
 }//end copyWithZone:
 
 
@@ -379,7 +379,7 @@ int floatNearGrid(double v, double grid, double epsi)
 
 //========== drawSelf: ===========================================================
 //
-// Purpose:		Draw this directive and its subdirectives by calling APIs on 
+// Purpose:		Draw this directive and its subdirectives by calling APIs on
 //				the passed in renderer, then calling drawSelf on children.
 //
 // Notes:		Parts draw by pushing the matrix and color instancing info they
@@ -456,7 +456,7 @@ int floatNearGrid(double v, double grid, double epsi)
 			Matrix4GetFloats([self transformationMatrix], glTransformation);
 
 			#if SHRINK_SEAMS
-			
+
 			Box3 bbox = [cacheModel boundingBox3];
 			int i;
 			float dim[3] = {	bbox.max.x - bbox.min.x,
@@ -469,14 +469,14 @@ int floatNearGrid(double v, double grid, double epsi)
 
 			float	shrinkMatrix[16] = { 0 };
 			shrinkMatrix[15] = 1.0f;
-			
+
 			for(i = 0; i < 3; ++i)
 			{
 				if(dim[i] > SHRINK_AMOUNT)
 				{
 					shrinkMatrix[i*4+i] = 1.0f - SHRINK_AMOUNT / dim[i];
 					shrinkMatrix[12 + i] = SHRINK_AMOUNT / dim[i] * ctr[i];
-				} 
+				}
 				else
 				{
 					shrinkMatrix[i*4+i] = 1.0f;
@@ -485,12 +485,12 @@ int floatNearGrid(double v, double grid, double epsi)
 
 			[renderer pushMatrix:glTransformation];
 			[renderer pushMatrix:shrinkMatrix];
-			
+
 			#else
-			
+
 			[renderer pushMatrix:glTransformation];
 			#endif
-			
+
 			[cacheModel drawSelf:renderer];
 
 			[renderer popMatrix];
@@ -512,8 +512,8 @@ int floatNearGrid(double v, double grid, double epsi)
 				[renderer popMark];
 			if(self.highlight != LDrawRenderHighlightNone)
 				[renderer popHighlight];
-				
-		}	
+
+		}
 	}
 }//end drawSelf:
 
@@ -526,8 +526,8 @@ int floatNearGrid(double v, double grid, double epsi)
 - (void) drawBoundsWithColor:(LDrawColor *)drawingColor
 {
 	assert(!"Deprecated draw path.");
-	//Pull the bounds directly from the model; we can't use the part's because 
-	// it mangles them based on rotation. In this case, we want to do a raw 
+	//Pull the bounds directly from the model; we can't use the part's because
+	// it mangles them based on rotation. In this case, we want to do a raw
 	// draw and let the model matrix transform our drawing appropriately.
 	[self resolvePart];
 }//end drawBounds
@@ -555,9 +555,9 @@ int floatNearGrid(double v, double grid, double epsi)
 //
 //==============================================================================
 - (BOOL)    boxTest:(Box2)bounds
-		  transform:(Matrix4)transform 
-		 boundsOnly:(BOOL)boundsOnly 
-	   creditObject:(id)creditObject 
+		  transform:(Matrix4)transform
+		 boundsOnly:(BOOL)boundsOnly
+	   creditObject:(id)creditObject
 	           hits:(NSMutableSet *)hits
 {
 	if([self isOmitted] == NO)
@@ -569,21 +569,21 @@ int floatNearGrid(double v, double grid, double epsi)
 		{
 			return FALSE;
 		}
-	
-	
+
+
 		Matrix4     partTransform       = [self transformationMatrix];
 		Matrix4     combinedTransform   = Matrix4Multiply(partTransform, transform);
 		LDrawDirective  *modelToDraw        = nil;
-		
+
 		// Credit all subgeometry to ourselves (unless we are already a child part)
 		if(creditObject == nil)
 		{
 			creditObject = self;
 		}
-		
+
 		[self resolvePart];
 		modelToDraw	= cacheModel;
-		
+
 		assert(boundsOnly == NO);
 		if(boundsOnly == NO)
 		{
@@ -598,16 +598,16 @@ int floatNearGrid(double v, double grid, double epsi)
 
 //========== depthTest:inBox:transform:creditObject:bestObject:bestDepth:=======
 //
-// Purpose:		depthTest finds the closest primitive (in screen space) 
+// Purpose:		depthTest finds the closest primitive (in screen space)
 //				overlapping a given point, as well as its device coordinate
 //				depth.
 //
 //==============================================================================
-- (void)	depthTest:(Point2) pt 
-				inBox:(Box2)bounds 
-			transform:(Matrix4)transform 
-		 creditObject:(id)creditObject 
-		   bestObject:(id *)bestObject 
+- (void)	depthTest:(Point2) pt
+				inBox:(Box2)bounds
+			transform:(Matrix4)transform
+		 creditObject:(id)creditObject
+		   bestObject:(id *)bestObject
 			bestDepth:(float *)bestDepth
 {
 	if([self isOmitted] == NO)
@@ -618,16 +618,16 @@ int floatNearGrid(double v, double grid, double epsi)
 		Matrix4     partTransform       = [self transformationMatrix];
 		Matrix4     combinedTransform   = Matrix4Multiply(partTransform, transform);
 		LDrawDirective  *modelToDraw        = nil;
-		
+
 		// Credit all subgeometry to ourselves (unless we are already a child part)
 		if(creditObject == nil)
 		{
 			creditObject = self;
 		}
-		
+
 		[self resolvePart];
 		modelToDraw	= cacheModel;
-		
+
 		[modelToDraw depthTest:pt inBox:bounds transform:combinedTransform creditObject:creditObject bestObject:bestObject bestDepth:bestDepth];
 	}
 }//end depthTest:inBox:transform:creditObject:bestObject:bestDepth:
@@ -638,7 +638,7 @@ int floatNearGrid(double v, double grid, double epsi)
 // Purpose:		Returns a line that can be written out to a file.
 //
 //				Line format:
-//				1 colour x y z a b c d e f g h i part.dat 
+//				1 colour x y z a b c d e f g h i part.dat
 //
 //				Matrix format:
 //				+-       -+
@@ -654,35 +654,35 @@ int floatNearGrid(double v, double grid, double epsi)
 	NSString        *CRLF           = [NSString CRLF];
 	Matrix4         transform       = [self transformationMatrix];
 	NSMutableString *written 		= [NSMutableString string];
-	
+
 	if (self.group.length > 0) {
 		[written appendFormat:GROUP_WRITE_PATTERN, self.group, CRLF];
 	}
-	
+
 	[written appendFormat:
 				@"1 %@ %@ %@ %@ %@ %@ %@ %@ %@ %@ %@ %@ %@ %@",
 				[LDrawUtilities outputStringForColor:self->color],
-				
+
 				[LDrawUtilities outputStringForFloat:transform.element[3][0]], //position.x,			(x)
 				[LDrawUtilities outputStringForFloat:transform.element[3][1]], //position.y,			(y)
 				[LDrawUtilities outputStringForFloat:transform.element[3][2]], //position.z,			(z)
-				
+
 				[LDrawUtilities outputStringForFloat:transform.element[0][0]], //transformationX.x,	(a)
 				[LDrawUtilities outputStringForFloat:transform.element[1][0]], //transformationX.y,	(b)
 				[LDrawUtilities outputStringForFloat:transform.element[2][0]], //transformationX.z,	(c)
-				
+
 				[LDrawUtilities outputStringForFloat:transform.element[0][1]], //transformationY.x,	(d)
 				[LDrawUtilities outputStringForFloat:transform.element[1][1]], //transformationY.y,	(e)
 				[LDrawUtilities outputStringForFloat:transform.element[2][1]], //transformationY.z,	(f)
-				
+
 				[LDrawUtilities outputStringForFloat:transform.element[0][2]], //transformationZ.x,	(g)
 				[LDrawUtilities outputStringForFloat:transform.element[1][2]], //transformationZ.y,	(h)
 				[LDrawUtilities outputStringForFloat:transform.element[2][2]], //transformationZ.z,	(i)
-				
+
 				displayName
 			];
 	return written;
-	
+
 }//end write
 
 #pragma mark -
@@ -691,7 +691,7 @@ int floatNearGrid(double v, double grid, double epsi)
 
 //========== browsingDescription ===============================================
 //
-// Purpose:		Returns a representation of the directive as a short string 
+// Purpose:		Returns a representation of the directive as a short string
 //				which can be presented to the user.
 //
 //				Here we want the part name displayed.
@@ -714,8 +714,8 @@ int floatNearGrid(double v, double grid, double epsi)
 
 //========== boundingBox3 ======================================================
 //
-// Purpose:		Returns the minimum and maximum points of the box which 
-//				perfectly contains this object. Returns InvalidBox if the part 
+// Purpose:		Returns the minimum and maximum points of the box which
+//				perfectly contains this object. Returns InvalidBox if the part
 //				cannot be found.
 //
 //==============================================================================
@@ -725,28 +725,28 @@ int floatNearGrid(double v, double grid, double epsi)
 	{
 		[self resolvePart];
 		LDrawModel	*modelToDraw	= cacheModel;
-		
+
 		Box3        bounds              = InvalidBox;
 					cacheBounds			= InvalidBox;
 		Matrix4     transform           = [self transformationMatrix];
-		
-		// We need to have an actual model here. Blithely calling boundingBox3 will 
+
+		// We need to have an actual model here. Blithely calling boundingBox3 will
 		// result in most of our Box3 structure being garbage data!
 		if(modelToDraw != nil && [self isOmitted] == NO)
 		{
 			bounds = [modelToDraw boundingBox3];
-			
+
 			if(V3EqualBoxes(bounds, InvalidBox) == NO)
 			{
-				// Transform all the points of the bounding box to find the new 
-				// minimum and maximum. 
+				// Transform all the points of the bounding box to find the new
+				// minimum and maximum.
 				int     counter     = 0;
-				Point3  vertices[8] = {	
+				Point3  vertices[8] = {
 										{bounds.min.x, bounds.min.y, bounds.min.z},
 										{bounds.min.x, bounds.min.y, bounds.max.z},
 										{bounds.min.x, bounds.max.y, bounds.max.z},
 										{bounds.min.x, bounds.max.y, bounds.min.z},
-										
+
 										{bounds.max.x, bounds.min.y, bounds.min.z},
 										{bounds.max.x, bounds.min.y, bounds.max.z},
 										{bounds.max.x, bounds.max.y, bounds.max.z},
@@ -760,22 +760,22 @@ int floatNearGrid(double v, double grid, double epsi)
 			}
 		}
 	}
-	
+
 	return cacheBounds;
-	
+
 }//end boundingBox3
 
 
 //========== displayName =======================================================
 //
-// Purpose:		Returns the name of the part as the user typed it. This 
+// Purpose:		Returns the name of the part as the user typed it. This
 //				maintains the user's upper- and lower-case usage.
 //
 //==============================================================================
 - (NSString *) displayName
 {
 	return displayName;
-	
+
 }//end displayName
 
 
@@ -783,9 +783,9 @@ int floatNearGrid(double v, double grid, double epsi)
 //
 // Purpose:		Returns the coordinates at which the part is drawn.
 //
-// Notes:		This is purely a convenience method. The actual position is 
-//				encoded in the transformation matrix. If you wish to set the 
-//				position, you should set either the matrix or the Transformation 
+// Notes:		This is purely a convenience method. The actual position is
+//				encoded in the transformation matrix. If you wish to set the
+//				position, you should set either the matrix or the Transformation
 //				Components.
 //
 //==============================================================================
@@ -793,9 +793,9 @@ int floatNearGrid(double v, double grid, double epsi)
 {
 	TransformComponents	components	= [self transformComponents];
 	Point3				position	= components.translate;
-	
+
 	return position;
-	
+
 }//end position
 
 /*
@@ -812,38 +812,38 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 {
 	LDrawModel  *modelToDraw    = [[LDrawPartLibrary sharedPartLibrary] modelForPart:self];
 	Box3        projectedBounds = InvalidBox;
-	
+
 	projectedBounds = [modelToDraw projectedBoundingBoxWithModelView:modelViewGLMatrix
 														  projection:projectionGLMatrix
 																view:viewport];
-	
+
 	return projectedBounds;
-	
+
 }//end projectedBoundingBoxWithModelView:projection:view:
 */
 
 //========== referenceName =====================================================
 //
-// Purpose:		Returns the name of the part. This is the filename where the 
-//				part is found. Since Macintosh computers are case-insensitive, 
+// Purpose:		Returns the name of the part. This is the filename where the
+//				part is found. Since Macintosh computers are case-insensitive,
 //				I have adopted lower-case as the standard for names.
 //
 //==============================================================================
 - (NSString *) referenceName
 {
 	return referenceName;
-	
+
 }//end referenceName
 
 
 //========== referencedMPDSubmodel =============================================
 //
-// Purpose:		Returns the MPD model to which this part refers, or nil if there 
-//				is no submodel in this part's file which has the name this part 
+// Purpose:		Returns the MPD model to which this part refers, or nil if there
+//				is no submodel in this part's file which has the name this part
 //				specifies.
 //
-// Note:		This method is ONLY intended to be used for resolving MPD 
-//				references. If you want to resolve the general reference, you 
+// Note:		This method is ONLY intended to be used for resolving MPD
+//				references. If you want to resolve the general reference, you
 //				should call -modelForPart: in the LDrawPartLibrary!
 //
 //==============================================================================
@@ -851,15 +851,15 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 {
 	LDrawModel	*model			= nil;
 	LDrawFile	*enclosingFile	= [self enclosingFile];
-	
+
 	if(enclosingFile != nil)
 		model = (LDrawModel *)[enclosingFile modelWithName:self->referenceName];
-	
-	//No can do if we get a reference back to ourselves. That would be 
+
+	//No can do if we get a reference back to ourselves. That would be
 	// an infinitely-recursing reference, which is bad!
 	if(model == [[self enclosingStep] enclosingModel])
 		model = nil;
-	
+
 	return model;
 }//end referencedMPDSubmodel
 
@@ -871,7 +871,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 //				file.
 //
 // Note:		This method is ONLY intended to be used for resolving peer file
-//				references. If you want to resolve the general reference, you 
+//				references. If you want to resolve the general reference, you
 //				should call -modelForPart: in the LDrawPartLibrary!
 //
 //				referencedPeerFile will attempt re-resolution for unresolved
@@ -890,27 +890,27 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 
 //========== transformComponents ===============================================
 //
-// Purpose:		Returns the individual components of the transformation matrix 
-//			    applied to this part. 
+// Purpose:		Returns the individual components of the transformation matrix
+//			    applied to this part.
 //
 //==============================================================================
 - (TransformComponents) transformComponents
 {
 	Matrix4				transform	= [self transformationMatrix];
 	TransformComponents	components	= IdentityComponents;
-	
+
 	//This is a pretty darn neat little function. I wish I could say I wrote it.
 	// It will extract all the user-friendly components out of this nasty matrix.
 	Matrix4DecomposeTransformation( transform, &components );
 
 	return components;
-	
+
 }//end transformComponents
 
 
 //========== transformationMatrix ==============================================
 //
-// Purpose:		Returns a two-dimensional (row matrix) representation of the 
+// Purpose:		Returns a two-dimensional (row matrix) representation of the
 //				part's transformation matrix.
 //
 //																+-       -+
@@ -926,7 +926,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 - (Matrix4) transformationMatrix
 {
 	return Matrix4CreateFromDoubles(transformation);
-	
+
 }//end transformationMatrix
 
 
@@ -949,10 +949,10 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 - (void) setLDrawColor:(LDrawColor *)newColor
 {
 	[super setLDrawColor:newColor];
-	
+
 	[self unresolvePart];
 	[self invalCache:CacheFlagBounds];
-	
+
 }//end setLDrawColor:
 
 
@@ -1032,8 +1032,8 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 
 //========== setDisplayName: ===================================================
 //
-// Purpose:		Updates the name of the part and attempts to load it into the 
-//				part library. 
+// Purpose:		Updates the name of the part and attempts to load it into the
+//				part library.
 //
 //==============================================================================
 - (void) setDisplayName:(NSString *)newPartName
@@ -1044,18 +1044,18 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 
 //========== setDisplayName:parse:inGroup: =====================================
 //
-// Purpose:		Updates the name of the part. This is the filename where the 
+// Purpose:		Updates the name of the part. This is the filename where the
 //				part is found.
 //
-//				If shouldParse is YES, pre-loads the referenced part if 
-//				possible. Pre-loading is very import in initial model loading, 
-//				because it enables structual optimizations to be performed prior 
-//				to OpenGL optimizations. It also results in a more honest load 
-//				progress bar. 
+//				If shouldParse is YES, pre-loads the referenced part if
+//				possible. Pre-loading is very import in initial model loading,
+//				because it enables structual optimizations to be performed prior
+//				to OpenGL optimizations. It also results in a more honest load
+//				progress bar.
 //
-// Notes:		References to LDraw/parts and LDraw/p are simply encoded as the 
-//				file name. However, references to LDraw/parts/s are encoded as 
-//				"s\partname.dat". The part library, meanwhile, must properly 
+// Notes:		References to LDraw/parts and LDraw/p are simply encoded as the
+//				file name. However, references to LDraw/parts/s are encoded as
+//				"s\partname.dat". The part library, meanwhile, must properly
 //				handle the s\ prefix.
 //
 //==============================================================================
@@ -1066,20 +1066,20 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 	NSString            *newReferenceName   = [newPartName lowercaseString];
 
 	displayName = newPartName;
-	
+
 	referenceName = newReferenceName;
 
 	assert(parentGroup == NULL || cacheType == LDrawPartTypeUnresolved);
-	
+
 	[self unresolvePart];
-	
-	// Force the part library to parse the model this part will display. This 
-	// pushes all parsing into the same operation, which improves loading time 
-	// predictability and allows better potential threading optimization. 	
+
+	// Force the part library to parse the model this part will display. This
+	// pushes all parsing into the same operation, which improves loading time
+	// predictability and allows better potential threading optimization.
 	//
 	// Ben says: we _have_ to call this, even on MPD and peer models.  Since
 	// we don't know what kind of thing we are, checking the cache type will
-	// always return unresolved.  But I don't think I want to force-resolve 
+	// always return unresolved.  But I don't think I want to force-resolve
 	// here - resolving later prevents thrash.
 	// With no library registered, as in tests, there is nothing to load into.
 	if(shouldParse == YES && newPartName != nil && [newPartName length] > 0)
@@ -1087,20 +1087,20 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 		[[LDrawPartLibrary sharedPartLibraryIfRegistered] loadModelForName:referenceName inGroup:parentGroup];
 
 	}
-	
+
 }//end setDisplayName:
 
 
 //========== setTransformComponents: ===========================================
 //
-// Purpose:		Converts the given componets (rotation, scaling, etc.) into an 
+// Purpose:		Converts the given componets (rotation, scaling, etc.) into an
 //				internal transformation matrix represenation.
 //
 //==============================================================================
 - (void) setTransformComponents:(TransformComponents)newComponents
 {
 	Matrix4 transform = Matrix4CreateTransformation(&newComponents);
-	
+
 	[self setTransformationMatrix:&transform];
 
 }//end setTransformComponents:
@@ -1127,7 +1127,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 {
 	[self invalCache:CacheFlagBounds];
 	Matrix4GetDoubles(*newMatrix, self->transformation);
-	
+
 }//end setTransformationMatrix
 
 
@@ -1154,10 +1154,10 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 
 //========== displacementForNudge: =============================================
 //
-// Purpose:		Returns the amount by which the element wants to move, given a 
-//				"nudge" in the specified direction. A "nudge" is generated by 
-//				pressing the arrow keys. We scale this value so as to make 
-//				nudging go by plate-heights vertically and brick widths 
+// Purpose:		Returns the amount by which the element wants to move, given a
+//				"nudge" in the specified direction. A "nudge" is generated by
+//				pressing the arrow keys. We scale this value so as to make
+//				nudging go by plate-heights vertically and brick widths
 //				horizontally.
 //
 //==============================================================================
@@ -1167,38 +1167,38 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 	Matrix4 inverseMatrix			= IdentityMatrix4;
 	Vector4 worldNudge				= {0, 0, 0, 1};
 	Vector4 brickNudge				= {0};
-	
+
 	//convert incoming 3D vector to 4D for our math:
 	worldNudge.x = nudgeVector.x;
 	worldNudge.y = nudgeVector.y;
 	worldNudge.z = nudgeVector.z;
-	
+
 	//Figure out which direction we're asking to move the part itself.
 	transformationMatrix	= [self transformationMatrix];
 	inverseMatrix			= Matrix4Invert( transformationMatrix );
 	inverseMatrix.element[3][0] = 0; //zero out the translation part, leaving only rotation etc.
 	inverseMatrix.element[3][1] = 0;
 	inverseMatrix.element[3][2] = 0;
-	
-	//See if this is a nudge along the brick's "up" direction. 
-	// If so, the nudge needs to be a different magnitude, to compensate 
+
+	//See if this is a nudge along the brick's "up" direction.
+	// If so, the nudge needs to be a different magnitude, to compensate
 	// for the fact that Lego bricks are not square!
 	brickNudge = V4MulPointByMatrix(worldNudge, inverseMatrix);
-	if(fabs(brickNudge.y) > fabs(brickNudge.x) && 
+	if(fabs(brickNudge.y) > fabs(brickNudge.x) &&
 	   fabs(brickNudge.y) > fabs(brickNudge.z) )
 	{
-		//The trouble is, we need to do different things for different 
-		// scales. For instance, in medium mode, we probably want to 
+		//The trouble is, we need to do different things for different
+		// scales. For instance, in medium mode, we probably want to
 		// move 1/2 stud horizontally but 1/3 stud vertically.
 		//
-		// But in coarse mode, we want to move 1 stud horizontally and 
-		// vertically. These are different ratios! So I test for known 
+		// But in coarse mode, we want to move 1 stud horizontally and
+		// vertically. These are different ratios! So I test for known
 		// numbers, and only apply modifications if they are recognized.
-		
+
 		double nudgeDistance = V3Length(nudgeVector);
-		
+
 		double k_small_nudge = 0.0001;
-		
+
 		if(floatNearGrid(nudgeDistance,20,k_small_nudge))
 		{
 			nudgeVector = V3MulScalar(nudgeVector, 24.0 / 20.0);
@@ -1209,10 +1209,10 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 		}
 	}
 
-	
+
 	//we now have a nudge based on the correct size: plates or bricks.
 	return nudgeVector;
-	
+
 }//end displacementForNudge:
 
 
@@ -1238,36 +1238,36 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 
 //========== componentsSnappedToGrid:minimumAngle: =============================
 //
-// Purpose:		Returns a copy of the part's current components, but snapped to 
-//			    the grid. Kinda a weird legacy API. 
+// Purpose:		Returns a copy of the part's current components, but snapped to
+//			    the grid. Kinda a weird legacy API.
 //
 //==============================================================================
 - (TransformComponents) componentsSnappedToGrid:(float) gridSpacing
 								   minimumAngle:(float)degrees
 {
 	TransformComponents	components		= [self transformComponents];
-	
+
 	return [self components:components snappedToGrid:gridSpacing minimumAngle:degrees];
-	
+
 }//end componentsSnappedToGrid:minimumAngle:
 
 
 //========== components:snappedToGrid:minimumAngle: ============================
 //
-// Purpose:		Aligns the given components to an imaginary grid along lines 
-//			    separated by a distance of gridSpacing. This is done 
-//			    intelligently based on the current orientation of the receiver: 
-//			    if gridSpacing == 20, that is assumed to mean "1 stud," so the 
-//			    y-axis (up) of the part will be aligned along a grid spacing of 
-//			    24 (1 stud vertically). 
+// Purpose:		Aligns the given components to an imaginary grid along lines
+//			    separated by a distance of gridSpacing. This is done
+//			    intelligently based on the current orientation of the receiver:
+//			    if gridSpacing == 20, that is assumed to mean "1 stud," so the
+//			    y-axis (up) of the part will be aligned along a grid spacing of
+//			    24 (1 stud vertically).
 //
-//				The part's rotation angles will be adjusted to multiples of the 
+//				The part's rotation angles will be adjusted to multiples of the
 //				minimum angle specified.
 //
 // Parameters:	components	- transform to adjust.
 //				gridSpacing	- the grid line interval along stud widths.
-//				degrees		- angle granularity. Pass 0 to leave angle 
-//							  unchanged. 
+//				degrees		- angle granularity. Pass 0 to leave angle
+//							  unchanged.
 //
 //==============================================================================
 - (TransformComponents) components:(TransformComponents)components
@@ -1275,7 +1275,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 					  minimumAngle:(float)degrees
 {
 	double	rotationRadians			= radians(degrees);
-	
+
 	Matrix4 transformationMatrix	= IdentityMatrix4;
 	Vector4 yAxisOfPart				= {0, 1, 0, 1};
 	Vector4 worldY					= {0, 0, 0, 1}; //yAxisOfPart converted to world coordinates
@@ -1284,7 +1284,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 	double	gridX					= 0.0;
 	double	gridY					= 0.0;
 	double	gridZ					= 0.0;
-	
+
 	//---------- Adjust position to grid ---------------------------------------
 
 	//Figure out which direction the y-axis is facing in world coordinates:
@@ -1293,17 +1293,17 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 	transformationMatrix.element[3][1] = 0;
 	transformationMatrix.element[3][2] = 0;
 	worldY	= V4MulPointByMatrix(yAxisOfPart, transformationMatrix);
-	
+
 	worldY3	= V3FromV4(worldY);
 	worldY3 = V3IsolateGreatestComponent(worldY3);
 	worldY3	= V3Normalize(worldY3);
-	
-	//Get the adjusted grid spacing along the y direction. Remember that Lego 
-	// bricks are not cubical, so the grid along the brick's y-axis should be 
+
+	//Get the adjusted grid spacing along the y direction. Remember that Lego
+	// bricks are not cubical, so the grid along the brick's y-axis should be
 	// spaced differently from the grid along its other sides.
 	gridSpacingYAxis = [LDrawPart verticalGridSpacing:gridSpacing];
-		
-	//The actual grid spacing, in world coordinates. We will adjust the approrpiate 
+
+	//The actual grid spacing, in world coordinates. We will adjust the approrpiate
 	// x, y, or z based on which one the part's y-axis is aligned.
 	gridX = gridSpacing;
 	gridY = gridSpacing;
@@ -1312,36 +1312,36 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 	//Find the direction of the part's Y-axis, and change its grid.
 	if(worldY3.x != 0)
 		gridX = gridSpacingYAxis;
-	
+
 	if(worldY3.y != 0)
 		gridY = gridSpacingYAxis;
-	
+
 	if(worldY3.z != 0)
 		gridZ = gridSpacingYAxis;
-	
+
 	// Snap to the Grid!
 	// Figure the closest grid line and bump the part to it.
-	// Logically, this is a rounding operation with a granularity of the grid 
-	// size. So all we need to do is normalize, round, then expand back to the 
-	// original size. 
-	
+	// Logically, this is a rounding operation with a granularity of the grid
+	// size. So all we need to do is normalize, round, then expand back to the
+	// original size.
+
 	components.translate.x = round(components.translate.x/gridX) * gridX;
 	components.translate.y = round(components.translate.y/gridY) * gridY;
 	components.translate.z = round(components.translate.z/gridZ) * gridZ;
-	
+
 
 	//---------- Snap angles ---------------------------------------------------
-	
+
 	if(rotationRadians != 0)
 	{
 		components.rotate.x = round(components.rotate.x/rotationRadians) * rotationRadians;
 		components.rotate.y = round(components.rotate.y/rotationRadians) * rotationRadians;
 		components.rotate.z = round(components.rotate.z/rotationRadians) * rotationRadians;
 	}
-	
+
 	//round-off errors here? Potential for trouble.
 	return components;
-	
+
 }//end components:snappedToGrid:minimumAngle:
 
 
@@ -1355,9 +1355,9 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 										 byAxis:(Vector3)axis
 {
 	TransformComponents	components = [self transformComponents];
-	
+
 	return [self components:components snappedToGrid:gridSpacing byAxis:axis];
-	
+
 }//end componentsSnappedToGrid:byAxis:
 
 
@@ -1380,31 +1380,31 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 	double	gridX					= 0.0;
 	double	gridY					= 0.0;
 	double	gridZ					= 0.0;
-	
+
 	// set 1.0 for aligned components and small value for unchangeable ones
 	axis.x = axis.x > 0.5 ? 1.0 : 0.00000001;
 	axis.y = axis.y > 0.5 ? 1.0 : 0.00000001;
 	axis.z = axis.z > 0.5 ? 1.0 : 0.00000001;
-	
+
 	// The actual grid spacing, in world coordinates.
 	gridX = gridSpacing * axis.x;
 	gridY = gridSpacing * axis.y;
 	gridZ = gridSpacing * axis.z;
-	
+
 	// Snap to the Grid!
 	// Figure the closest grid line and bump the part to it.
 	// Logically, this is a rounding operation with a granularity of the grid
 	// size. So all we need to do is normalize, round, then expand back to the
 	// original size.
-	
+
 	components.translate.x = round(components.translate.x/gridX) * gridX;
 	components.translate.y = round(components.translate.y/gridY) * gridY;
 	components.translate.z = round(components.translate.z/gridZ) * gridZ;
-	
-	
+
+
 	//round-off errors here? Potential for trouble.
 	return components;
-	
+
 }//end components:snappedToGrid:byAxis:
 
 
@@ -1419,13 +1419,13 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 - (TransformComponents) componentsMirroredByAxis:(Vector3)axis
 {
 	TransformComponents	components = [self transformComponents];
-	
+
 	components.translate.x = axis.x * components.translate.x;
 	components.translate.y = axis.y * components.translate.y;
 	components.translate.z = axis.z * components.translate.z;
-	
+
 	return components;
-	
+
 }//end componentsMirroredByAxis:
 
 
@@ -1435,30 +1435,30 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 //
 //==============================================================================
 - (void) moveBy:(Vector3)moveVector
-{	
+{
 	Matrix4 transformationMatrix	= [self transformationMatrix];
 
-	//I NEED to modify the matrix itself here. Some parts have funky, fragile 
+	//I NEED to modify the matrix itself here. Some parts have funky, fragile
 	// rotation values, and getting the components really badly botches them up.
 	transformationMatrix = Matrix4Translate(transformationMatrix, moveVector);
-	
+
 	[self setTransformationMatrix:&transformationMatrix];
     [self sendMessageToObservers:LDrawObserverObservedChanged];
-	
+
 }//end moveBy:
 
 
 //========== position:snappedToGrid: ===========================================
 //
-// Purpose:		Orients position at discrete points separated by the given grid 
-//				spacing. 
+// Purpose:		Orients position at discrete points separated by the given grid
+//				spacing.
 //
-// Notes:		This method may be overridden by subclasses to provide more 
-//				intelligent grid alignment. 
+// Notes:		This method may be overridden by subclasses to provide more
+//				intelligent grid alignment.
 //
-//				This method is provided mainly as a service to drag-and-drop. 
-//				In the case of LDrawParts, you should generally avoid this 
-//				method in favor of 
+//				This method is provided mainly as a service to drag-and-drop.
+//				In the case of LDrawParts, you should generally avoid this
+//				method in favor of
 //				-[LDrawPart components:snappedToGrid:minimumAngle:].
 //
 //==============================================================================
@@ -1466,18 +1466,18 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 	  snappedToGrid:(float)gridSpacing
 {
 	TransformComponents	components	= IdentityComponents;
-	
+
 	// copy the position into a transform
 	components.translate = position;
-	
+
 	// Snap to grid using intelligent LDrawPart logic
 	components = [self components:components snappedToGrid:gridSpacing minimumAngle:0];
-	
+
 	// copy the new position back out of the components
 	position = components.translate;
-	
+
 	return position;
-	
+
 }//end position:snappedToGrid:
 
 
@@ -1489,32 +1489,32 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 - (void) rotateByDegrees:(Tuple3)degreesToRotate
 {
 	Point3	partCenter	= [self position];
-	
+
 	//Rotate!
 	[self rotateByDegrees:degreesToRotate centerPoint:partCenter];
-	
+
 }//end rotateByDegrees
 
 
 //========== rotateByDegrees:centerPoint: ======================================
 //
-// Purpose:		Performs an additive rotation on the part, rotating by the 
-//				specified number of degress around each axis. The part will be 
+// Purpose:		Performs an additive rotation on the part, rotating by the
+//				specified number of degress around each axis. The part will be
 //				rotated around the specified centerpoint.
 //
-// Notes:		This gets a little tricky because there is more than one way 
-//				to represent a single rotation when using three rotation angles. 
-//				Since we don't really know which one was intended, we can't just 
+// Notes:		This gets a little tricky because there is more than one way
+//				to represent a single rotation when using three rotation angles.
+//				Since we don't really know which one was intended, we can't just
 //				blithely manipulate the rotation components.
 //
-//				Instead, we must generate a new transformation matrix that 
-//				rotates by degreesToRotate in the desired direction. Then we 
-//				multiply that matrix by the part's current transformation. This 
-//				way, we can rest assured that we rotated the part exactly the 
+//				Instead, we must generate a new transformation matrix that
+//				rotates by degreesToRotate in the desired direction. Then we
+//				multiply that matrix by the part's current transformation. This
+//				way, we can rest assured that we rotated the part exactly the
 //				direction the user intended, no matter what goofy representation
 //				the components came up with.
 //
-//				Caveat: We have to do some translations to take into account the  
+//				Caveat: We have to do some translations to take into account the
 //				centerpoint.
 //
 //==============================================================================
@@ -1524,15 +1524,15 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 	Matrix4						transform			= [self transformationMatrix];
 	Vector3						displacement		= rotationCenter;
 	Vector3						negativeDisplacement= V3Negate(rotationCenter);
-	
+
 	//Do the rotation around the specified centerpoint.
 	transform = Matrix4Translate(transform, negativeDisplacement); //translate to rotationCenter
 	transform = Matrix4Rotate(transform, degreesToRotate); //rotate at rotationCenter
 	transform = Matrix4Translate(transform, displacement); //translate back to original position
-	
+
 	[self setTransformationMatrix:&transform];
     [self sendMessageToObservers:LDrawObserverObservedChanged];
-	
+
 }//end rotateByDegrees:centerPoint:
 
 
@@ -1542,7 +1542,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 
 //========== observableSaysGoodbyeCruelWorld: ==================================
 //
-// Purpose:		
+// Purpose:
 //
 //==============================================================================
 - (void) observableSaysGoodbyeCruelWorld:(id<LDrawObservable>) doomedObservable
@@ -1551,7 +1551,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 		NSLog(@"WARNING: LDraw part is receiving a notification that its observer is dying but it thinks it should have no observer.\n");
 	if(doomedObservable != cacheModel)
 		NSLog(@"WARNING: LDraw part is receiving a notification from an observer that is not its cached drawable.\n");
-		
+
 	[self unresolvePart];
 }
 
@@ -1564,14 +1564,14 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 //
 //==============================================================================
 - (void) statusInvalidated:(CacheFlagsT) flags who:(id<LDrawObservable>) observable
-{	
+{
 	[self invalCache:(flags & CacheFlagBounds)];
 }//end statusInvalidated:who:
 
 
 //========== receiveMessage:who: ===============================================
 //
-// Purpose:		
+// Purpose:
 //
 //==============================================================================
 - (void) receiveMessage:(LDrawObserverMessage) msg who:(id<LDrawObservable>) observable
@@ -1589,8 +1589,8 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 
 //========== containsReferenceTo: ==============================================
 //
-// Purpose:		Returns if the part references a model with the given name. This 
-//				is used by containers to detect circular references. 
+// Purpose:		Returns if the part references a model with the given name. This
+//				is used by containers to detect circular references.
 //
 //==============================================================================
 - (BOOL) containsReferenceTo:(NSString *)name
@@ -1602,8 +1602,8 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 
 //========== partIsMissing =====================================================
 //
-// Purpose:		Identifies whether the part cannot be found in any known places 
-//				to look for it. 
+// Purpose:		Identifies whether the part cannot be found in any known places
+//				to look for it.
 //
 //==============================================================================
 - (BOOL) partIsMissing
@@ -1617,7 +1617,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 
 //==== flattenIntoLines:conditionalLines:triangles:quadrilaterals:other:... ====
 //
-// Purpose:		Appends the directive into the appropriate container. 
+// Purpose:		Appends the directive into the appropriate container.
 //
 //==============================================================================
 - (void) flattenIntoLines:(NSMutableArray *)lines
@@ -1635,8 +1635,8 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 	Matrix4		partTransform		= [self transformationMatrix];
 	Matrix4     combinedTransform   = IdentityMatrix4;
 
-	// Nonrecursive flattenings are just trying to collect the primitives. Parts 
-	// should be completely ignored. 
+	// Nonrecursive flattenings are just trying to collect the primitives. Parts
+	// should be completely ignored.
 	if(recursive == YES)
 	{
 		[super flattenIntoLines:lines
@@ -1648,30 +1648,30 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 			   currentTransform:transform
 				normalTransform:normalTransform
 					  recursive:recursive];
-					  
-		// Flattening involves applying the part's transform to copies of all 
-		// referenced vertices. (We are forced to make copies because you can't call 
-		// glMultMatrix inside a glBegin; the only way to draw all like geometry at 
-		// once is to have a flat, transformed copy of it.) 
+
+		// Flattening involves applying the part's transform to copies of all
+		// referenced vertices. (We are forced to make copies because you can't call
+		// glMultMatrix inside a glBegin; the only way to draw all like geometry at
+		// once is to have a flat, transformed copy of it.)
 
 		// Do not go through the regular part resolution scheme - it is not thread safe.
 		// Look up sub-model first, to avoid taking a lock on the shared library catalog ONLY
 		// to discover that we aren't in there.
-		
+
 		modelToDraw = [self referencedMPDSubmodel];
-		
+
 		// With no library registered, as in tests, the part is not found.
 		if(modelToDraw == nil)
 			modelToDraw = [[LDrawPartLibrary sharedPartLibraryIfRegistered] modelForNameThreadSafe:referenceName];
 
 		flatCopy    = [modelToDraw copy];
-		
+
 		// concatenate the transform and pass it down
 		combinedTransform   = Matrix4Multiply(partTransform, transform);
-		
+
 		// Normals are actually transformed by a different matrix.
 		normalTransform     = Matrix3MakeNormalTransformFromProjMatrix(combinedTransform);
-		
+
 		[flatCopy flattenIntoLines:lines
 				  conditionalLines:conditionalLines
 						 triangles:triangles
@@ -1681,7 +1681,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 				  currentTransform:combinedTransform
 				   normalTransform:normalTransform
 						 recursive:recursive ];
-		
+
 	}
 
 }//end flattenIntoLines:conditionalLines:triangles:quadrilaterals:other:...
@@ -1689,8 +1689,8 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 
 //========== collectPartReport: ================================================
 //
-// Purpose:		Collects a report on this part. If this is really an MPD 
-//				reference, we want to get a report on the submodel and not this 
+// Purpose:		Collects a report on this part. If this is really an MPD
+//				reference, we want to get a report on the submodel and not this
 //				actual part.
 //
 //==============================================================================
@@ -1701,13 +1701,13 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 		[cacheModel collectPartReport:report];
 	else if(cacheType == LDrawPartTypeLibrary)
 		[report registerPart:self];
-	
-	//There's a bug here: -referencedMPDSubmodel doesn't necessarily tell you if 
-	// this actually *is* a submodel reference. It may actually resolve to 
-	// something in the part library. In this case, we would draw the library 
-	// part, but report the submodel! I'm going to let this ride, because the 
+
+	//There's a bug here: -referencedMPDSubmodel doesn't necessarily tell you if
+	// this actually *is* a submodel reference. It may actually resolve to
+	// something in the part library. In this case, we would draw the library
+	// part, but report the submodel! I'm going to let this ride, because the
 	// specification explicitly says the behavior in such a case is undefined.
-	
+
 }//end collectPartReport:
 
 
@@ -1725,17 +1725,17 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 
 //========== registerUndoActions ===============================================
 //
-// Purpose:		Registers the undo actions that are unique to this subclass, 
+// Purpose:		Registers the undo actions that are unique to this subclass,
 //				not to any superclass.
 //
 //==============================================================================
 - (void) registerUndoActions:(NSUndoManager *)undoManager
 {
 	[super registerUndoActions:undoManager];
-	
+
 	[[undoManager prepareWithInvocationTarget:self] setTransformComponents:[self transformComponents]];
 	[[undoManager prepareWithInvocationTarget:self] setDisplayName:[self displayName]];
-	
+
 	[undoManager setActionName:[LDrawLocalization stringForKey:@"UndoAttributesPart"]];
 
 }//end registerUndoActions:
@@ -1755,7 +1755,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 - (void) addedMPDModel:(NSNotification *)notification
 {
 	NSString *addedName = [[notification userInfo] objectForKey:LDrawMPDSubModelAddedNameKey];
-	
+
 	if(cacheType == LDrawPartTypeNotFound
 	   && (addedName == nil || [addedName isEqualToString:referenceName]))
 	{
@@ -1766,8 +1766,8 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 
 //========== resolvePart =======================================================
 //
-// Purpose:		Find the object this part references and record the way in which 
-//				it was found. 
+// Purpose:		Find the object this part references and record the way in which
+//				it was found.
 //
 //==============================================================================
 - (void) resolvePart
@@ -1780,24 +1780,24 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 			cacheModel = mdpModel;
 			cacheDrawable = mdpModel;
 			cacheType = LDrawPartTypeSubmodel;
-			
+
 			[self invalCache:CacheFlagBounds];
 			[cacheModel addObserver:self];
 		}
-		else 
+		else
 		{
 			// Try the part library first for speed - sub-paths will thrash the modelmanager.
 			cacheModel = [[LDrawPartLibrary sharedPartLibrary] modelForName:referenceName];
 			if(cacheModel != nil)
 			{
-				// Intentional: do not observe library parts - they are immutable so 
+				// Intentional: do not observe library parts - they are immutable so
 				// we don't need observations, and messing with the lib parts set is expensive.
 				// [cacheModel addObserver:self];
 
-				// WE DO NOT LOOK UP THE DRAWABLE VBO HERE!!!  Do that in -optimizeOpenGL 
-				// instead. 
+				// WE DO NOT LOOK UP THE DRAWABLE VBO HERE!!!  Do that in -optimizeOpenGL
+				// instead.
 				cacheDrawable = nil;
-				[self invalCache:CacheFlagBounds];					
+				[self invalCache:CacheFlagBounds];
 				cacheType = LDrawPartTypeLibrary;
 			}
 			else
@@ -1808,7 +1808,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 					cacheType = LDrawPartTypePeerFile;
 					cacheDrawable = cacheModel;
 					[self invalCache:CacheFlagBounds];
-					[cacheModel addObserver:self];				
+					[cacheModel addObserver:self];
 				}
 				else
 				{
@@ -1818,8 +1818,8 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 					[self invalCache:CacheFlagBounds];
 					// If we are not found, listen to the "sub-model-added" notification; ideally this would be on our enclosing LDrawFile but for
 					// now listen to all instances.
-					[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(addedMPDModel:) name:LDrawMPDSubModelAdded object:nil];					
-				}			
+					[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(addedMPDModel:) name:LDrawMPDSubModelAdded object:nil];
+				}
 			}
 		}
 	}
@@ -1831,7 +1831,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 // Purpose:		This method is called when something potentially breaks the link
 //				between a part and the underlying model that represents it.
 //				Typical events include: renaming the part (new name, new model),
-//				putting the part in a new container (new container, new MPD 
+//				putting the part in a new container (new container, new MPD
 //				peers) or deallocing a directive tree in use by the observer
 //				(since parts have weak references to their models, this can in
 //				theory happen).
@@ -1846,12 +1846,12 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 			//printf("Part %p telling observer/cache %p to forget us.\n",self,cacheModel);
 			[cacheModel removeObserver:self];
 		}
-		
+
 		if(cacheType == LDrawPartTypeNotFound)
 		{
-			[[NSNotificationCenter defaultCenter] removeObserver:self name:LDrawMPDSubModelAdded object:nil];	
+			[[NSNotificationCenter defaultCenter] removeObserver:self name:LDrawMPDSubModelAdded object:nil];
 		}
-		
+
 		cacheType = LDrawPartTypeUnresolved;
 		cacheDrawable = nil;
 		cacheModel = nil;
@@ -1873,7 +1873,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 {
 	if(cacheType == LDrawPartTypeLibrary || cacheType == LDrawPartTypeNotFound)
 		[self unresolvePart];
-		
+
 }//end unresolvePartIfPartLibrary
 
 
@@ -1902,7 +1902,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 		// part - it has a completely flattened soup of triangles, so that we
 		// don't have to walk a giant part tree to draw using the library.  So we
 		// can't use our cacheModel or drawable to figure out what the substitution is.
-		
+
 		// Instead we do it the low level way: we directly go load the original part
 		// from disk so we can see its direct contents.  We keep the part manager out
 		// of this - this is just a one-time look at a file for a one-time migration
@@ -1910,7 +1910,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 		NSString    *partPath       = [[LDrawPaths sharedPaths] pathForPartName:referenceName];
 		NSString *  fileContents    = [LDrawUtilities stringFromFile:partPath];
 		NSArray * 	lines           = [fileContents separateByLine];
-		
+
 		LDrawFile * parsedFile      = [[LDrawFile alloc] initWithLines:lines
 															   inRange:NSMakeRange(0, [lines count])
 														   parentGroup:NULL];
@@ -1936,7 +1936,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 					return;
 			}
 		}
-		
+
 		if(redirect != nil)
 		{
 			// We found exactly one part.  Unresolve and copy out its names for future use.
@@ -1948,7 +1948,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 			Matrix4 new_loc = Matrix4Multiply([redirect transformationMatrix], [self transformationMatrix]);
 			Matrix4GetDoubles(new_loc, transformation);
 		}
-		
+
 	}
 }// end followRedirectionAndUpdate
 
@@ -1959,19 +1959,19 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 
 //========== dealloc ===========================================================
 //
-// Purpose:		It's time to go home to that great Lego room in the sky--where 
-//				all teeth marks on secondhand bricks are healed, where the gold 
-//				print never rubs off the classic spacemen, and where the white 
+// Purpose:		It's time to go home to that great Lego room in the sky--where
+//				all teeth marks on secondhand bricks are healed, where the gold
+//				print never rubs off the classic spacemen, and where the white
 //				bricks never discolor.
 //
 //==============================================================================
 - (void) dealloc
 {
 	[self unresolvePart];
-	
+
 	cacheDrawable = nil;
 	cacheModel = nil;
-	
+
 }//end dealloc
 
 @end

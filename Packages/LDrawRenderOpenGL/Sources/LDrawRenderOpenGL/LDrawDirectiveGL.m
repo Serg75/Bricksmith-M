@@ -67,7 +67,7 @@
 			my_bounds.min.x,	my_bounds.max.y,	my_bounds.max.z,
 			my_bounds.max.x,	my_bounds.max.y,	my_bounds.max.z,
 			my_bounds.max.x,	my_bounds.max.y,	my_bounds.min.z };
-		
+
 		glVertexPointer(3, GL_FLOAT, 0, verts);
 		glDrawArrays(GL_QUADS,0,24);
 	}

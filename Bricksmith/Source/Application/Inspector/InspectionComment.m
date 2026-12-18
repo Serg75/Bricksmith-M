@@ -23,16 +23,16 @@
 - (id) init
 {
     self = [super init];
-	
+
     NSArray *nibObjects = nil;
     if ([[NSBundle mainBundle] loadNibNamed:@"InspectorComment" owner:self topLevelObjects:&nibObjects]) {
 		topLevelObjects = nibObjects;
     } else {
 		NSLog(@"Couldn't load InspectorComment.nib");
     }
-	
+
     return self;
-	
+
 }//end init
 
 
@@ -48,21 +48,21 @@
 - (void) commitChanges:(id)sender
 {
 	LDrawComment *representedObject = [self object];
-	
+
 	NSString *newCommand = [commandField stringValue];
-	
+
 	[representedObject setCommandString:newCommand];
-	
+
 	[super commitChanges:sender];
-	
+
 }//end commitChanges:
 
 
 //========== revert ============================================================
 //
 // Purpose:		Restores the palette to reflect the state of the object.
-//				This method is called automatically when the object to inspect 
-//				is set. Subclasses should override this method to populate 
+//				This method is called automatically when the object to inspect
+//				is set. Subclasses should override this method to populate
 //				the data in their inspector palettes.
 //
 //==============================================================================
@@ -71,9 +71,9 @@
 	LDrawComment *representedObject = [self object];
 
 	[commandField setStringValue:[representedObject commandString]];
-	
+
 	[super revert:sender];
-	
+
 }//end revert:
 
 
@@ -88,11 +88,11 @@
 {
 	NSString *newComment	= [commandField stringValue];
 	NSString *oldComment	= [[self object] commandString];
-	
+
 	//If the values really did change, then update.
 	if([newComment isEqualToString:oldComment] == NO)
 		[self finishedEditing:sender];
-		
+
 }//end commandFieldChanged:
 
 
@@ -108,7 +108,7 @@
 - (void) dealloc
 {
 	topLevelObjects = nil;
-	
+
 }//end dealloc
 
 

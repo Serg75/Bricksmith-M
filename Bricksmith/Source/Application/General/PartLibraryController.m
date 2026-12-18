@@ -69,19 +69,19 @@ static const NSUInteger OutdatedAlertVisibleLines = 10;
 
 //========== init ==============================================================
 //
-// Purpose:		Initialize a controller for a part library (also initialize the 
-//				library itself). 
+// Purpose:		Initialize a controller for a part library (also initialize the
+//				library itself).
 //
 //==============================================================================
 - (id) init
 {
 	self = [super init];
-	
+
 	// Create the part library
 	LDrawPartLibrary *library = [LDrawPartLibrary sharedPartLibrary];
 	[library setCatalogVersion:[LDrawPartLibrary catalogVersionInBundle:[NSBundle mainBundle]]];
 	[library setDelegate:self];
-	
+
 	return self;
 
 }//end init
@@ -93,7 +93,7 @@ static const NSUInteger OutdatedAlertVisibleLines = 10;
 
 //========== loadPartCatalog ===================================================
 //
-// Purpose:		Reads the part catalog out of the LDraw folder. Returns YES upon 
+// Purpose:		Reads the part catalog out of the LDraw folder. Returns YES upon
 //				success.
 //
 //==============================================================================
@@ -102,12 +102,12 @@ static const NSUInteger OutdatedAlertVisibleLines = 10;
 	LDrawPartLibrary *library    = [LDrawPartLibrary sharedPartLibrary];
 	NSArray          *favorites  = [[NSUserDefaults standardUserDefaults] objectForKey:FAVORITE_PARTS_KEY];
 	BOOL             success     = NO;
-	
+
 	// Try loading an existing library first.
 	[library setFavorites:favorites];
 	[self noteLibraryRelease];
 	success = [library load];
-	
+
 	if(success == NO)
 	{
 		// loading failed; try reloading (generates a new part list)
@@ -117,13 +117,13 @@ static const NSUInteger OutdatedAlertVisibleLines = 10;
 	{
 		completionHandler(success);
 	}
-	
+
 }//end loadPartCatalog
 
 
 //========== reloadPartCatalog =================================================
 //
-// Purpose:		Scans the contents of the LDraw/ folder and produces a 
+// Purpose:		Scans the contents of the LDraw/ folder and produces a
 //				Mac-friendly index of parts, displaying a progress bar. Then
 //				reads again the loaded parts whose files changed.
 //
@@ -131,12 +131,12 @@ static const NSUInteger OutdatedAlertVisibleLines = 10;
 - (void) reloadPartCatalog:(void (^)(BOOL success))completionHandler
 {
 	AMSProgressPanel* progressPanel	= [AMSProgressPanel progressPanel];
-	
+
 	[self noteLibraryRelease];
 	self->catalogLoads++;
 	[progressPanel setMessage:@"Loading Parts"];
 	[progressPanel showProgressPanel];
-	
+
 	[[LDrawPartLibrary sharedPartLibrary] reloadPartsWithMaxLoadCountHandler:
 	 ^(NSUInteger maxPartCount)
 	{
@@ -164,7 +164,7 @@ static const NSUInteger OutdatedAlertVisibleLines = 10;
 			[self reloadChangedParts];
 		});
 	}];
-	
+
 	// To print out a list of all categories. For debugging !CATEGORY coverage.
 //	NSArray *categories = [[[LDrawPartLibrary sharedPartLibrary] categories] sortedArrayUsingSelector:@selector(compare:)];
 //	NSMutableString* list = [NSMutableString string];
@@ -174,7 +174,7 @@ static const NSUInteger OutdatedAlertVisibleLines = 10;
 //		[list appendString:@"\n"];
 //	}
 //	NSLog(@"%@", list);
-	
+
 }//end reloadPartCatalog
 
 
@@ -197,29 +197,29 @@ static const NSUInteger OutdatedAlertVisibleLines = 10;
 
 //========== validateLDrawFolderWithMessage: ===================================
 //
-// Purpose:		Checks to see that the folder at path is indeed a valid LDraw 
+// Purpose:		Checks to see that the folder at path is indeed a valid LDraw
 //				folder and contains the vital Parts and P directories.
 //
 //==============================================================================
 - (BOOL) validateLDrawFolderWithMessage:(NSString *) folderPath
 {
 	BOOL folderIsValid = [[LDrawPaths sharedPaths] validateLDrawFolder:folderPath];
-	
+
 	if(folderIsValid == NO)
 	{
 		NSAlert *error = [[NSAlert alloc] init];
 		[error setAlertStyle:NSAlertStyleCritical];
 		[error addButtonWithTitle:NSLocalizedString([LDrawEditorStrings okButtonNameKey], nil)];
-		
-		
+
+
 		[error setMessageText:NSLocalizedString([LDrawPaths ldrawFolderChooserErrorMessageKey], nil)];
 		[error setInformativeText:NSLocalizedString([LDrawPaths ldrawFolderChooserErrorInformativeKey], nil)];
-		
+
 		[error runModal];
 	}
-	
+
 	return folderIsValid;
-	
+
 }//end validateLDrawFolder
 
 
@@ -651,7 +651,7 @@ static const NSUInteger OutdatedAlertVisibleLines = 10;
 - (void) partLibrary:(LDrawPartLibrary *)partLibrary didChangeFavorites:(NSArray *)newFavorites
 {
 	NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
-	
+
 	[userDefaults setObject:newFavorites forKey:FAVORITE_PARTS_KEY];
 }
 

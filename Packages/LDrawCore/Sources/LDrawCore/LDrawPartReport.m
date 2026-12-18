@@ -48,35 +48,35 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 
 //---------- partReportForContainer: ---------------------------------[static]--
 //
-// Purpose:		Returns an empty part report object, ready to be passed to a 
+// Purpose:		Returns an empty part report object, ready to be passed to a
 //				model to be filled up with information.
 //
 //------------------------------------------------------------------------------
 + (LDrawPartReport *)partReportForContainer:(LDrawContainer *)container
 {
 	LDrawPartReport *partReport = [LDrawPartReport new];
-	
+
 	[partReport setLDrawContainer:container];
-	
+
 	return partReport;
-	
+
 } // end partReportForContainer
 
 
 //========== init ==============================================================
 //
-// Purpose:		Creates a new part report object, ready to be passed to a model 
+// Purpose:		Creates a new part report object, ready to be passed to a model
 //				to be filled up with information.
 //
 //==============================================================================
 - (id)init
 {
 	self = [super init];
-	
+
 	partsReport = [NSMutableDictionary new];
-	
+
 	return self;
-	
+
 } // end init
 
 
@@ -92,7 +92,7 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 - (void)setLDrawContainer:(LDrawContainer *)newContainer
 {
 	self->reportedObject = newContainer;
-	
+
 } // end setLDrawContainer:
 
 
@@ -104,18 +104,18 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 //==============================================================================
 - (void)getPieceCountReport
 {
-	// Unfortunately, the reporting responsibility falls on the container 
-	// itself. The reason is that the parts we are reporting might wind up being 
-	// MPD references, in which case we need to merge the report for the 
-	// referenced submodel into *this* report. 
+	// Unfortunately, the reporting responsibility falls on the container
+	// itself. The reason is that the parts we are reporting might wind up being
+	// MPD references, in which case we need to merge the report for the
+	// referenced submodel into *this* report.
 	[reportedObject collectPartReport:self];
-	
+
 } // end getPieceCountReport
 
 
 //========== getMissingPiecesReport ============================================
 //
-// Purpose:		Collects information about all the parts in the model which 
+// Purpose:		Collects information about all the parts in the model which
 //				can't be found or have been moved.
 //
 //==============================================================================
@@ -128,23 +128,23 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 	NSString		*category			= nil;
 	NSUInteger		 elementCount		= [elements count];
 	NSUInteger		 counter			= 0;
-	
+
 	self->missingParts  = [[NSMutableArray alloc] init];
 	self->movedParts    = [[NSMutableArray alloc] init];
-	
+
 	for (counter = 0; counter < elementCount; counter++)
 	{
 		currentElement = [elements objectAtIndex:counter];
-		
+
 		if ([currentElement isKindOfClass:[LDrawPart class]])
 		{
 			// Missing?  Ask the part - it now knows everything about its own resolution.
 			if ([currentElement partIsMissing])
 				[missingParts addObject:currentElement];
-			
+
 			// Moved?
 			category = [partLibrary categoryForPartName:[currentElement referenceName]];
-			if ([category isEqualToString:LDRAW_MOVED_CATEGORY]) 
+			if ([category isEqualToString:LDRAW_MOVED_CATEGORY])
 			   [movedParts addObject:currentElement];
 		}
 	}
@@ -154,9 +154,9 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 //========== registerPart ======================================================
 //
 // Purpose:		We are being told to the add the specified part into our report.
-//				
+//
 //				Our partReport dictionary is arranged as follows:
-//				
+//
 //				Keys: Part Numbers <NSString>
 //				Values: NSMutableDictionaries.
 //					|
@@ -169,29 +169,29 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 {
 	NSString			*partName			= [part referenceName];
 	LDrawColor			*partColor			= [part LDrawColor];
-	
+
 	NSMutableDictionary	*partRecord			= [self->partsReport objectForKey:partName];
 	NSUInteger			 numberColoredParts	= 0;
 
-	
+
 	if (partRecord == nil)
 	{
 		// We haven't encountered one of these parts yet. Start counting!
 		partRecord = [NSMutableDictionary dictionary];
 		[self->partsReport setObject:partRecord forKey:partName];
 	}
-	
-	// Now let's see how many parts with this color we have so far. If we don't 
-	// have any, this call will conveniently return 0. 
+
+	// Now let's see how many parts with this color we have so far. If we don't
+	// have any, this call will conveniently return 0.
 	numberColoredParts = [[partRecord objectForKey:partColor] integerValue];
-	
+
 	// Update our tallies.
 	self->totalNumberOfParts += 1;
 	numberColoredParts += 1;
-	
+
 	[partRecord setObject:@(numberColoredParts)
 				   forKey:partColor];
-				   
+
 } // end registerPart:
 
 
@@ -211,26 +211,26 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 	NSUInteger		 elementCount		= [elements count];
 	NSUInteger		 counter			= 0;
 	NSMutableArray	*parts				= [NSMutableArray array];
-	
+
 	// Find all LDrawPart instances in the contained elements
 	for (counter = 0; counter < elementCount; counter++)
 	{
 		currentElement = [elements objectAtIndex:counter];
-		
+
 		if ([currentElement isKindOfClass:[LDrawPart class]])
 		{
 			[parts addObject:currentElement];
 		}
 	}
-	
+
 	return parts;
-	
+
 } // end allParts
 
 
 //========== flattenedReport ===================================================
 //
-// Purpose:		Returns an array a part records ideally suited for displaying in 
+// Purpose:		Returns an array a part records ideally suited for displaying in
 //				a table view.
 //
 //				Each entry in the array is a dictionary containing the keys:
@@ -243,35 +243,35 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 	NSArray         *allPartNames           = [partsReport allKeys];
 	NSDictionary    *quantitiesForPart      = nil;
 	NSArray         *allColors              = nil;
-	
+
 	LDrawPartLibrary *partLibrary           = [LDrawPartLibrary sharedPartLibrary];
-	
+
 	NSDictionary    *currentPartRecord      = nil;
 	NSString        *currentPartNumber      = nil;
 	LDrawColor      *currentPartColor       = nil;
 	NSNumber        *currentPartQuantity    = nil;
 	NSString        *currentPartName        = nil; //for convenience.
 	NSString        *currentColorName       = nil;
-	
+
 	NSUInteger      counter                 = 0;
 	NSUInteger      colorCounter            = 0;
-	
+
 	// Loop through every type of part in the report
 	for (counter = 0; counter < [allPartNames count]; counter++)
 	{
 		currentPartNumber	= [allPartNames objectAtIndex:counter];
 		quantitiesForPart	= [partsReport objectForKey:currentPartNumber];
 		allColors			= [quantitiesForPart allKeys];
-		
+
 		// For each type of part, find each color/quantity pair recorded for it.
 		for (colorCounter = 0; colorCounter < [allColors count]; colorCounter++)
 		{
 			currentPartColor	= [allColors objectAtIndex:colorCounter];
 			currentPartQuantity	= [quantitiesForPart objectForKey:currentPartColor];
-			
+
 			currentPartName		= [partLibrary descriptionForPartName:currentPartNumber];
 			currentColorName	= [currentPartColor localizedName];
-			
+
 			// Now we have all the information we need. Flatten it into a single
 			// record.
 			currentPartRecord = @{
@@ -284,7 +284,7 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 			[flattenedReport addObject:currentPartRecord];
 		} // end loop for color/quantity pairs within each part
 	} // end part loop
-	
+
 	return flattenedReport;
 
 } // end flattenedReport
@@ -292,7 +292,7 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 
 //========== missingParts ======================================================
 //
-// Purpose:		Returns an array of the LDrawParts in this file which are 
+// Purpose:		Returns an array of the LDrawParts in this file which are
 //				~Moved aliases to new files.
 //
 //==============================================================================
@@ -301,15 +301,15 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 	// haven't gotten the report yet; get it.
 	if (self->missingParts == nil)
 		[self getMissingPiecesReport];
-	
+
 	return self->missingParts;
-	
+
 } // end missingParts
 
 
 //========== movedParts ========================================================
 //
-// Purpose:		Returns an array of the LDrawParts in this file which are 
+// Purpose:		Returns an array of the LDrawParts in this file which are
 //				~Moved aliases to new files.
 //
 //==============================================================================
@@ -318,9 +318,9 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 	// haven't gotten the report yet; get it.
 	if (self->movedParts == nil)
 		[self getMissingPiecesReport];
-		
+
 	return self->movedParts;
-	
+
 } // end movedParts
 
 
@@ -332,21 +332,21 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 - (NSUInteger)numberOfParts
 {
 	return self->totalNumberOfParts;
-	
+
 } // end numberOfParts
 
 
 //========== textualRepresentation =============================================
 //
-// Purpose:		Returns a string containing the part report as tab-delimited 
+// Purpose:		Returns a string containing the part report as tab-delimited
 //				plain text. Output appears as follows:
-//				
+//
 //					Part		Description		Quantity	Color
 //					3001.dat	Brick 2 x 4		5			Red
 //					3710.dat	Plate 1 x 4		17			Blue
 //
-// Parameters:	sortDescriptors	- sort order of the data columns. Part reports 
-//								  have no intrinsic sorting, so we must impose 
+// Parameters:	sortDescriptors	- sort order of the data columns. Part reports
+//								  have no intrinsic sorting, so we must impose
 //								  it from the outside.
 //
 // Notes:		We should also (or instead) support Bricklink XML format.
@@ -361,7 +361,7 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 	NSUInteger      counter             = 0;
 	NSString		*partNumber			= nil;
 	NSString		*colorCode			= nil;
-	
+
 	// rely on someone outside us providing a sort order
 	if (sortDescriptors != nil)
 		flattenedReport = [flattenedReport sortedArrayUsingDescriptors:sortDescriptors];
@@ -378,16 +378,16 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 		partRecord	= [flattenedReport objectAtIndex:counter];
 		partNumber 	= [[partRecord objectForKey:PART_REPORT_NUMBER_KEY] stringByDeletingPathExtension];
 		colorCode	= [@([[partRecord objectForKey:PART_REPORT_LDRAW_COLOR] colorCode]) stringValue];
-		
+
 		[text appendFormat: lineFormat,
 									[partRecord objectForKey:PART_REPORT_PART_QUANTITY],
 									partNumber,
 									colorCode,
 									[partRecord objectForKey:PART_REPORT_NAME_KEY] ];
 	}
-	
+
 	return text;
-	
+
 } // end textualRepresentationWithSortDescriptors:
 
 

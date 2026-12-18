@@ -22,9 +22,9 @@
 
 //========== nudgeVectorForMatrix: =============================================
 //
-// Purpose:		Returns the direction of a keyboard part nudge. The target of 
-//				our nudgeAction queries this method to find how to nudge the 
-//				selection. 
+// Purpose:		Returns the direction of a keyboard part nudge. The target of
+//				our nudgeAction queries this method to find how to nudge the
+//				selection.
 //
 // Notes:		the nudge is aligned to the axes of the partMatrix passed in.
 //				This lets us nudge in part space; the client can pass the
@@ -285,9 +285,9 @@
 
 //========== nudgeSelectionBy: =================================================
 //
-// Purpose:		Nudges all selected (and nudgeable) directives in the direction 
-//				indicated by nudgeVector, which should be normalized. The exact 
-//				amount nudged is dependent on the directives themselves, but we 
+// Purpose:		Nudges all selected (and nudgeable) directives in the direction
+//				indicated by nudgeVector, which should be normalized. The exact
+//				amount nudged is dependent on the directives themselves, but we
 //				give them our best estimate based on the grid granularity.
 //
 //==============================================================================

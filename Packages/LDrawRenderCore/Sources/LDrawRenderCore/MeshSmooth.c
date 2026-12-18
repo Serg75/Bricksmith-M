@@ -37,7 +37,7 @@ void MeshSmoothSetHasQuads(int hasQuads)
 //==============================================================================
 //	BASIC DATASTRUCTURES
 //==============================================================================
-//	
+//
 //	MeshSmooth uses a linked face-and-vertex mesh structure:
 //
 //	- A face has pointers to its vertices.  (A line triangle and quad are all
@@ -49,12 +49,12 @@ void MeshSmoothSetHasQuads(int hasQuads)
 //    end of processing!
 //
 //	The mesh contains an array of all faces and an array of all vertices.   The
-//	vertices are sorted in lexicographical position order, and thus all 
+//	vertices are sorted in lexicographical position order, and thus all
 //	colocated vertices have an equal range and are adjacent in the array.  The
 //	sort also makes vertex location by XYZ log(N).
 //
 //	We number the adjacent side index by the index of the "source" vertex for
-//	a side in a CCW circulation.  In other words, going from vertex 1 to 
+//	a side in a CCW circulation.  In other words, going from vertex 1 to
 //	vertex 2, the directed edge 1->2 has its triangle on its left and neighbor
 //	index "1" on the right side.
 //
@@ -63,7 +63,7 @@ void MeshSmoothSetHasQuads(int hasQuads)
 struct	Vertex;
 
 //       2
-//      / \			Edge and vertex numbering scheme: 
+//      / \			Edge and vertex numbering scheme:
 //     e2  e1		Vertices are numbered in counter-clockwise order.
 //    /     \		Edges are numbered by their source vertex - that is,
 //   /       \		the directed edge from 1 to 2 has index 1.
@@ -87,7 +87,7 @@ struct VertexInsert {
 
 // A single face in our mesh.
 struct Face {
-	int					degree	   ;		// Number of vertices - this defines whether we are a line, tri or quad.  
+	int					degree	   ;		// Number of vertices - this defines whether we are a line, tri or quad.
 											// Set to 0 after export to null out the face.
 	struct Vertex *		vertex  [4];		// Vertices - 0,1,2 is CCW traversal
 	struct Face *		neighbor[4];		// Neighbors - numbered by SOURCE vertex, or NULL if no smooth neighbor or -1L if not yet determined.
@@ -107,10 +107,10 @@ struct Vertex {
 	float			location[3];			// Actual vertex location
 	float			normal[3];				// Smooth normal at this vertex - starts as face normal but can be changed by smoothing.
 	float			color[4];				// Color for my face.
-	
+
 	int				index;					// Index of us within our owning face.
 	struct Face *	face;					// Our owning face.
-	
+
 	struct Vertex *	next;					// For snapping: when we are snapping vertices, we build them into a doubly-linked list.  These point to the other vertices
 	struct Vertex * prev;					// in our snap list (or is null if we are not snapped with anyone.)
 };
@@ -122,7 +122,7 @@ struct Mesh {
 	int					vertex_capacity;	// Number of vertices we have storage for in our vertex array.
 	int					unique_vertex_count;// Number of actual unique vertices after merging for export.
 	struct Vertex *		vertices;			// malloc'd array of vertices.
-	
+
 	int					face_count;			// Number of total faces so far.
 	int					tri_count;			// Number of triangle faces≥
 	int					quad_count;			// Number of quad faces.
@@ -131,7 +131,7 @@ struct Mesh {
 	int					cond_line_count;	// Number of conditional line faces.  Lines must be AFTER quads and tris.
 	int					face_capacity;		// Face capacity reserved in array.
 	struct Face *		faces;				// Malloc'd face memory.
-	
+
 	struct RTree_node *	index;				// Root node of r-tree that indexes vertices.
 	#if DEBUG
 	int					flags;				// For debugging, we can flag various conditions that aren't errors but are strange (due to LDraw precision issues).
@@ -149,7 +149,7 @@ struct Mesh {
 //
 // Our R-tree stores vertices by their 3-d AABBs; for internal nodes, we store a
 // pair of child nodes; for leaf nodes we store up to 8 individual vertices.
-// Because the R-tree has diminishing returns as we get to a small scale, it makes 
+// Because the R-tree has diminishing returns as we get to a small scale, it makes
 // sense to store more than one triangle per leaf - it cuts down nodes and gets us
 // better memory access patterns.
 //
@@ -212,15 +212,15 @@ struct RTree_leaf {
     #define MAX(A,B)	({ __typeof__(A) __a = (A); __typeof__(B) __b = (B); __a < __b ? __b : __a; })
 #endif
 
-// Ptr for a neighbor that isn't 
+// Ptr for a neighbor that isn't
 #define UNKNOWN_FACE ((struct Face *) -1)
 
-// 
+//
 #define WANT_CREASE 1
 
 // This causes us to smooth normals against BFC-flipped tris.
 // An app like BrickSmith that ignores BFC and just draws two-sided
-// pretty much has to 
+// pretty much has to
 #define WANT_INVERTS 1
 
 // This puts the normals into the color of each part - useful for
@@ -256,7 +256,7 @@ static int compare_points(const float * __restrict p1, const float * __restrict 
 
 	if (p1[2] < p2[2])	return -1;
 	if (p1[2] > p2[2])	return  1;
-	
+
 	return 0;
 }
 
@@ -285,13 +285,13 @@ static int compare_vertices(const struct Vertex * __restrict v1, const struct Ve
 	if (v1->color[2] < v2->color[2])	return -1;
 	if (v1->color[2] > v2->color[2])	return  1;
 	if (v1->color[3] < v2->color[3])	return -1;
-	if (v1->color[3] > v2->color[3])	return  1;	
-	
+	if (v1->color[3] > v2->color[3])	return  1;
+
 	return 0;
-	
+
 }
 
-// Compare only the "Nth" location field, e.g. only x, y, or z.  
+// Compare only the "Nth" location field, e.g. only x, y, or z.
 // Used to organize points along a single axis.
 static int compare_nth(const struct Vertex * __restrict v1, const struct Vertex * __restrict v2, int n)
 {
@@ -313,13 +313,13 @@ static void swap_blocks(void * __restrict a, void * __restrict b, int num_words)
 		*bb = t;
 		++aa;
 		++bb;
-	}	
+	}
 }
 
 // 10-coordinate bubble sort - in other words, the array of vertices is sorted
 // lexicographically based on all 10 coords (position, normal, and color).
 // WHY a bubble sort??!  Well, it turns out that when we run this, we are already
-// sorted by location, and thus the 'disturbance' of orders are very localized 
+// sorted by location, and thus the 'disturbance' of orders are very localized
 // and small.  So it is faster to run bubble sort - while its worst case time is
 // really quite bad, it gets fast when we are nearly sorted.
 static void bubble_sort_10(struct Vertex * items, int count)
@@ -339,7 +339,7 @@ static void bubble_sort_10(struct Vertex * items, int count)
 	} while (swapped);
 }
 
-// sort APIs are wrapped in functions that don't have an algo, e.g. "just sort by 
+// sort APIs are wrapped in functions that don't have an algo, e.g. "just sort by
 // 10 coords" so we can easily try different algos and see which is fastest.
 static void sort_vertices_10(struct Vertex * base, int count)
 {
@@ -347,18 +347,18 @@ static void sort_vertices_10(struct Vertex * base, int count)
 }
 
 // 3-coordinate quick-sort.  The range of arr from [left to right] (inclusive!!)
-// is sorted using quick-sort.  For totally unsorted data, this is a good sort 
+// is sorted using quick-sort.  For totally unsorted data, this is a good sort
 // choice.  Only location is used to sort.
-static void quickSort_3(struct Vertex * arr, int left, int right) 
+static void quickSort_3(struct Vertex * arr, int left, int right)
 {
 	int i = left, j = right;
 
 	struct Vertex * pivot_ptr = arr + (left + right) / 2;
 	float pivot[3] = { pivot_ptr->location[0], pivot_ptr->location[1], pivot_ptr->location[2] };
-	
+
 	/* partition */
 
-	while (i <= j) 
+	while (i <= j)
 	{
 
 		while (compare_points(arr[i].location,pivot) < 0)
@@ -367,7 +367,7 @@ static void quickSort_3(struct Vertex * arr, int left, int right)
 		while (compare_points(arr[j].location,pivot) > 0)
 			--j;
 
-		if (i <= j) 
+		if (i <= j)
 		{
 			if (i != j)
 				swap_blocks(arr+i,arr+j,sizeof(struct Vertex) / sizeof(int));
@@ -388,16 +388,16 @@ static void quickSort_3(struct Vertex * arr, int left, int right)
 // sort by x, y, or z.  We want quicksort because changing the sort axis
 // is likely to radically change the order, and thus we are not near-sorted
 // to begin with.
-static void quickSort_n(struct Vertex ** arr, int left, int right, int n) 
+static void quickSort_n(struct Vertex ** arr, int left, int right, int n)
 {
 	int i = left, j = right;
 
 	struct Vertex ** pivot_ptr = arr + (left + right) / 2;
 	struct Vertex * pivot = *pivot_ptr;
-	
+
 	/* partition */
 
-	while (i <= j) 
+	while (i <= j)
 	{
 
 		while (compare_nth(arr[i],pivot,n) < 0)
@@ -406,7 +406,7 @@ static void quickSort_n(struct Vertex ** arr, int left, int right, int n)
 		while (compare_nth(arr[j],pivot,n) > 0)
 			--j;
 
-		if (i <= j) 
+		if (i <= j)
 		{
 			if (i != j)
 			{
@@ -449,7 +449,7 @@ static void range_for_point(struct Vertex * base, int count, struct Vertex ** be
 	{
 		int half = len >> 1;
 		struct Vertex * middle = first + half;
-		
+
 		int res = compare_points(middle->location,p);
 
 		if (res < 0)
@@ -463,7 +463,7 @@ static void range_for_point(struct Vertex * base, int count, struct Vertex ** be
 	}
 
 	*begin = first;
-	
+
 	while (first < stop && compare_points(first->location,p) == 0)
 		++first;
 	*end = first;
@@ -484,7 +484,7 @@ static void range_for_vertex(struct Vertex * base, struct Vertex * stop, struct 
 	assert(b <= q);
 	assert(e > q);
 	*begin = b;
-	*end = e;	
+	*end = e;
 
 }
 
@@ -523,7 +523,7 @@ struct RTree_node * index_vertices_recursive(struct Vertex ** begin, struct Vert
 			l->max_bounds[1] = MAX(l->max_bounds[1],(*begin)->location[1]);
 			l->min_bounds[2] = MIN(l->min_bounds[2],(*begin)->location[2]);
 			l->max_bounds[2] = MAX(l->max_bounds[2],(*begin)->location[2]);
-		
+
 			l->vertices[i] = *begin;
 		}
 		return (struct RTree_node *) ((intptr_t) l| 1);
@@ -532,17 +532,17 @@ struct RTree_node * index_vertices_recursive(struct Vertex ** begin, struct Vert
 	{
 		// Intermediate node case.  We will sort the nodes by X, Y, or Z depending
 		// on the axis - by changing the axis we naturally isolate vertices in N dimensions.
-		
-		// Optimization: avoid one full sort of all vertices since we know our source 
+
+		// Optimization: avoid one full sort of all vertices since we know our source
 		// input is passed in in X-sorted order!
 		if (depth > 0)
 			quickSort_n(begin, 0, count - 1, depth % 3);
 		int split = count / 2;
-		
+
 		// Now recurse on each half of the vertices to get our two child nodes.
 		struct RTree_node * left = index_vertices_recursive(begin,begin+split,depth+1);
 		struct RTree_node * right = index_vertices_recursive(begin+split,end,depth+1);
-				
+
 		// Build our node around our two child nodes; our bounds are the union of our
 		// child bounds.  (We don't want to re-check the bounds of all of our vertices.)
 		struct RTree_node * n = (struct RTree_node *) malloc(sizeof(struct RTree_node));
@@ -556,7 +556,7 @@ struct RTree_node * index_vertices_recursive(struct Vertex ** begin, struct Vert
 			n->max_bounds[i] = MAX(left->max_bounds[i],right->max_bounds[i]);
 		}
 		return n;
-	}		
+	}
 }
 
 // Top-level call to index nodes.  Returns the root node of our r-tree.  See note
@@ -566,9 +566,9 @@ struct RTree_node * index_vertices(struct Vertex * base, int count)
 	struct Vertex ** arr = (struct Vertex **) malloc(count * sizeof(struct Vertex *));
 	int i;
 	struct RTree_node * return_node;
-	
+
 	struct Vertex ** p = arr;
-	
+
 	// We only R-tree the FIRST of a RANGE of points that are mathematically equal.
 	// Code doing the query can re-construct the rest of the range by walking forward.
 	// This cuts our R-tree down a LOT - in the case of the 48x48 baseplate as a whole,
@@ -580,11 +580,11 @@ struct RTree_node * index_vertices(struct Vertex * base, int count)
 	{
 		*p++ = base+i;
 	}
-	
+
 	return_node = index_vertices_recursive(arr,p,0);
 
 	free(arr);
-	
+
 	return return_node;
 }
 
@@ -601,7 +601,7 @@ void destroy_rtree(struct RTree_node * n)
 	{
 		destroy_rtree(n->left);
 		destroy_rtree(n->right);
-		free(n);		
+		free(n);
 	}
 }
 
@@ -727,7 +727,7 @@ static inline void vec3_cross(float * __restrict dst, const float * __restrict v
 {
 	dst[0] = (v1[1] * v2[2]) - (v1[2] * v2[1]);
 	dst[1] = (v1[2] * v2[0]) - (v1[0] * v2[2]);
-	dst[2] = (v1[0] * v2[1]) - (v1[1] * v2[0]);	
+	dst[2] = (v1[0] * v2[1]) - (v1[1] * v2[0]);
 }
 
 // Returns true if the projection of B onto the line AC is in between (but not on) A and C.
@@ -746,10 +746,10 @@ static inline void proj_onto_line(float * __restrict proj, const float * __restr
 	float op[3];
 	vec3f_diff(op,o,p);
 	float scalar = vec3f_dot(op,v) / vec3f_dot(v,v);
-	
+
 	proj[0] = o[0] + scalar * v[0];
 	proj[1] = o[1] + scalar * v[1];
-	proj[2] = o[2] + scalar * v[2];	
+	proj[2] = o[2] + scalar * v[2];
 }
 
 #pragma mark -
@@ -757,7 +757,7 @@ static inline void proj_onto_line(float * __restrict proj, const float * __restr
 //	TRIANGLE MESH UTILS
 //==============================================================================
 
-// Utilities to return the next vertex index of a face from i, in either the clock-wise 
+// Utilities to return the next vertex index of a face from i, in either the clock-wise
 // or counter-clockwise direction.
 int CCW(const struct Face * f, int i) { assert(i >= 0 && i < f->degree); return (i          +1)%f->degree; }
 int CW (const struct Face * f, int i) { assert(i >= 0 && i < f->degree); return (i+f->degree-1)%f->degree; }
@@ -771,20 +771,20 @@ int is_crease(const float n1[3], const float n2[3], int flip)
 	{
 		return (dot > -0.5);
 	}
-	else	
+	else
 		return (dot < 0.5);
 }
 
 #define mirror(f,n) ((f)->index[(n)])
 
 // Given a vertex, this routine returns a colocated vertex from the neighboring triangle
-// if the mesh is circulated around V counter-clockwise. 
+// if the mesh is circulated around V counter-clockwise.
 //
 // NULL is returned if there is no adjacent triangle to V's triangle in the CCW direction.
 // Note that when a line 'creases' the mesh, the triangles are _not_ connected, so we
 // get back NULL.
 //
-// the int pointed to by did_reverse is set to 0 if v's and the return vertex's triangle 
+// the int pointed to by did_reverse is set to 0 if v's and the return vertex's triangle
 // have the same winding direction; it is set to 1 if the winding direction of the two
 // tris is opposite.
 static struct Vertex *		circulate_ccw(struct Vertex * v, int * did_reverse)
@@ -793,18 +793,18 @@ static struct Vertex *		circulate_ccw(struct Vertex * v, int * did_reverse)
 	//   \     / \		Conveniently, "M" is the defining vertex for edge X as defined by 2.
 	//    \ 1 x   \		So 1->neigbhor(cw(v)) is M's index.
 	//	   \ /  2  \	One special case: if we are flipped, we need to go CCW from 'M'.
-	//	   cw-------.	
-	
+	//	   cw-------.
+
 	struct Face * face_1 = v->face;
 	int cw = CW(face_1,v->index);
 	struct Face * face_2 = face_1->neighbor[cw];
 	assert(face_2 != UNKNOWN_FACE);
-	if (face_2 == NULL)					
-		return NULL;					
+	if (face_2 == NULL)
+		return NULL;
 	int M = v->face->index[cw];
-	
+
 	*did_reverse = face_1->flip[cw];
-	struct Vertex * ret = (face_1->flip[cw]) ? face_2->vertex[CCW(face_2,M)] : face_2->vertex[M];	
+	struct Vertex * ret = (face_1->flip[cw]) ? face_2->vertex[CCW(face_2,M)] : face_2->vertex[M];
 	assert(compare_points(v->location,ret->location)==0);
 	assert(ret != v);
 	return ret;
@@ -813,28 +813,28 @@ static struct Vertex *		circulate_ccw(struct Vertex * v, int * did_reverse)
 // Same as above, but the circulation is done in the clockwise direction.
 static struct Vertex *		circulate_cw(struct Vertex * v, int * did_reverse)
 {
-	//	.-------V		V itself defines the edge we want to traverse, but M is out of position - to 
+	//	.-------V		V itself defines the edge we want to traverse, but M is out of position - to
 	//   \     / \		recover V we want CCW(M).  But if we are flipped, we just need M itself.
 	//    \ 2 x   \		...
 	//	   \ /  1  \	...
 	//	    M-------.
-	
+
 	struct Face * face_1 = v->face;
 	struct Face * face_2 = face_1->neighbor[v->index];
-	assert(face_2 != UNKNOWN_FACE);	
-	if (face_2 == NULL)					
-		return NULL;					
+	assert(face_2 != UNKNOWN_FACE);
+	if (face_2 == NULL)
+		return NULL;
 	int M = v->face->index[v->index];
 	*did_reverse = face_1->flip[v->index];
-	struct Vertex * ret = (face_1->flip[v->index]) ? face_2->vertex[M] : face_2->vertex[CCW(face_2,M)];	
+	struct Vertex * ret = (face_1->flip[v->index]) ? face_2->vertex[M] : face_2->vertex[CCW(face_2,M)];
 	assert(compare_points(v->location,ret->location)==0);
 	assert(ret != v);
 	return ret;
 }
 
 // This routine circulates V in the CCW direction if *dir is 1, and CW
-// if *dir is 0.  Return semantics match the circulators above. 
-// If the next triangle reverses winding, *dir is negated so that an 
+// if *dir is 0.  Return semantics match the circulators above.
+// If the next triangle reverses winding, *dir is negated so that an
 // additional call with *dir's new value will have the same _effective_
 // direction.
 static struct Vertex * circulate_any(struct Vertex * v, int * dir)
@@ -874,7 +874,7 @@ void validate_vertex_sort_10(struct Mesh * mesh)
 	}
 }
 
-// Validates that the meshes are sorted in ascending order according to 
+// Validates that the meshes are sorted in ascending order according to
 // position, ignoring normal and color.
 void validate_vertex_sort_3(struct Mesh * mesh)
 {
@@ -901,10 +901,10 @@ void validate_vertex_links(struct Mesh * mesh)
 	for (j = 0; j < mesh->faces[i].degree; ++j)
 	{
 		assert(mesh->faces[i].vertex[j]->face == mesh->faces+i);
-	}	
+	}
 }
 
-// This validates that all neighboring triangles share the same 
+// This validates that all neighboring triangles share the same
 // located vertices on their shared edge, the shared edge index
 // number is sane, and that the "reversed" flag is set only when
 // the winding order really is reversed.
@@ -916,30 +916,30 @@ void validate_neighbors(struct Mesh * mesh)
 	{
 		struct Face * face = mesh->faces+f;
 		if (face->neighbor[i] && face->neighbor[i] != UNKNOWN_FACE)
-		{			
+		{
 			struct Face * n = face->neighbor[i];
-			int ni = face->index[i];			
+			int ni = face->index[i];
 			assert(n->neighbor[ni] == face);
-		
+
 			assert(face->flip[i] == n->flip[ni]);
-					
+
 			struct Vertex * p1 = face->vertex[         i ];
 			struct Vertex * p2 = face->vertex[CCW(face,i)];
 
 			struct Vertex * n1 = n->vertex[      ni ];
 			struct Vertex * n2 = n->vertex[CCW(n,ni)];
-			
-			int okay_fwd = 			
+
+			int okay_fwd =
 				(compare_points(n1->location,p2->location) == 0) &&
 				(compare_points(n2->location,p1->location) == 0);
 
-			int okay_rev = 			
+			int okay_rev =
 				(compare_points(n1->location,p1->location) == 0) &&
 				(compare_points(n2->location,p2->location) == 0);
-			
+
 			assert(!okay_fwd || face->flip[i] == 0);
 			assert(!okay_rev || face->flip[i] == 1);
-			
+
 			assert(okay_fwd != okay_rev);
 			#if WANT_CREASE
 			assert(!okay_fwd || vec3f_dot(face->normal,n->normal) > 0.0);
@@ -963,7 +963,7 @@ struct Mesh *		create_mesh(int tri_count, int quad_count, int line_count, int co
 	ret->vertex_count = 0;
 	ret->vertex_capacity = tri_count * 3 + quad_count * 4 + line_count * 2 + cond_line_count * 4;
 	ret->vertices = (struct Vertex *) malloc(sizeof(struct Vertex) * ret->vertex_capacity);
-	
+
 	ret->face_count = 0;
 	ret->face_capacity = tri_count + quad_count + line_count + cond_line_count;
 	ret->poly_count = tri_count + quad_count;
@@ -971,7 +971,7 @@ struct Mesh *		create_mesh(int tri_count, int quad_count, int line_count, int co
 	ret->cond_line_count = cond_line_count;
 	ret->tri_count = tri_count;
 	ret->quad_count = quad_count;
-	
+
 	ret->faces = (struct Face *) malloc(sizeof(struct Face) * ret->face_capacity);
 	#if DEBUG
 	ret->flags = 0;
@@ -980,7 +980,7 @@ struct Mesh *		create_mesh(int tri_count, int quad_count, int line_count, int co
 	return ret;
 }
 
-// Add one face to the mesh.  Quads and tris can be added in any order but all 
+// Add one face to the mesh.  Quads and tris can be added in any order but all
 // quads and tris (polygons) must be added before all lines.
 // When passing a face, simply pass NULL for any 'extra' vertices - that is,
 // to create a line, pass NULL for p3 and p4; to create a triangle, pass NULL for
@@ -988,8 +988,8 @@ struct Mesh *		create_mesh(int tri_count, int quad_count, int line_count, int co
 // computed for you.
 //
 // tid is the 'texture ID', a 0-based counted number identifying which texture
-// state this face gets.  Texture IDs must be consecutive, zero based and 
-// positive, but do not need to be submitted in any particular order, and the 
+// state this face gets.  Texture IDs must be consecutive, zero based and
+// positive, but do not need to be submitted in any particular order, and the
 // highest TID does not have to be pre-declared; the library simply watches
 // the TIDs on input.
 //
@@ -1015,12 +1015,12 @@ void				add_face(struct Mesh * mesh, const float p1[3], const float p2[3], const
 	}
 	#endif
 	int i;
-	
-	
+
+
 	// grab a new face, grab verts for it
 	struct Face * f = mesh->faces + mesh->face_count++;
 	f->tid = tid;
-	if (tid > mesh->highest_tid) 
+	if (tid > mesh->highest_tid)
 		mesh->highest_tid = tid;
 
 	bool is_polygon;
@@ -1041,15 +1041,15 @@ void				add_face(struct Mesh * mesh, const float p1[3], const float p2[3], const
 		f->normal[0] = f->normal[2] = 0.0f;
 		f->normal[1] = 1.0f;
 	}
-	
+
 	f->degree = p4 ? 4 : (p3 ? 3 : 2);
-	
+
 	f->vertex[0] = mesh->vertices + mesh->vertex_count++;
 	f->vertex[1] = mesh->vertices + mesh->vertex_count++;
 	f->vertex[2] = p3 ? mesh->vertices + mesh->vertex_count++ : NULL;
 	f->vertex[3] = p4 ? (mesh->vertices + mesh->vertex_count++) : NULL;
 
-	f->neighbor[0] = f->neighbor[1] = f->neighbor[2] = f->neighbor[3] = UNKNOWN_FACE;		
+	f->neighbor[0] = f->neighbor[1] = f->neighbor[2] = f->neighbor[3] = UNKNOWN_FACE;
 	f->t_list[0] = f->t_list[1] = f->t_list[2] = f->t_list[3] = NULL;
 
 	f->index[0] = f->index[1] = f->index[2] = f->index[3] = -1;
@@ -1063,7 +1063,7 @@ void				add_face(struct Mesh * mesh, const float p1[3], const float p2[3], const
 		vec3f_copy(f->vertex[i]->normal,f->normal);
 		vec4f_copy(f->vertex[i]->color,color);
 		f->vertex[i]->prev = f->vertex[i]->next = NULL;
-	}	
+	}
 
 	vec3f_copy(f->vertex[0]->location,p1);
 	vec3f_copy(f->vertex[1]->location,p2);
@@ -1079,7 +1079,7 @@ void				add_face(struct Mesh * mesh, const float p1[3], const float p2[3], const
 	if (f->vertex[3])
 	f->vertex[3]->index = 3;
 
-	f->vertex[0]->face = 
+	f->vertex[0]->face =
 	f->vertex[1]->face = f;
 	if (f->vertex[2])
 	f->vertex[2]->face = f;
@@ -1097,25 +1097,25 @@ static void visit_vertex_to_snap(struct Vertex * v, void * ref)
 	if (o != v)
 	{
 		assert(!vec3f_eq(o->location,v->location));
-		
+
 		if (vec3f_length2(o->location, v->location) < EPSI2)
 		{
-			
+
 			// Check if o is already in v's sybling list BEFORE v.  If so, bail.
 			for (n = v->prev; n; n = n->prev)
 			if (n == o)
 				return;
-			
-			// Scan forward to find last node in v's list.  
+
+			// Scan forward to find last node in v's list.
 			n = v;
 			assert(n != o);
 			while (n->next)
 			{
 				n = n->next;
 				if (n == o)		// Already connected to o?  Eject!
-					return;	
+					return;
 			}
-			
+
 			p = o;
 			assert(p != v);
 			while (p->prev)
@@ -1123,11 +1123,11 @@ static void visit_vertex_to_snap(struct Vertex * v, void * ref)
 				p = p->prev;
 				assert(p != v);	// this would imply our linkage is not doubly linked.
 			}
-			
+
 			assert(n->next == NULL);
 			assert(p->prev == NULL);
 			n->next = p;
-			p->prev = n;		
+			p->prev = n;
 		}
 	}
 }
@@ -1136,7 +1136,7 @@ static void visit_vertex_to_snap(struct Vertex * v, void * ref)
 // 1. It sorts the vertices in XYZ order for correct indexing.  This
 // forces colocated vertices together in the list.
 // 2. It indexes vertices into an R-tree.
-// 3. It performs a two-step snapping process by 
+// 3. It performs a two-step snapping process by
 // 3a. Locating rings of too-close vertices and
 // 3b. Setting each member of the ring to the ring's centroid location.
 // 4. Vertices are resorted AGAIN.
@@ -1145,8 +1145,8 @@ static void visit_vertex_to_snap(struct Vertex * v, void * ref)
 //
 // Notes:
 // 2 and 4 are BOTH necessary - the first sort is needed to pre-sorted
-// the data for the R-tree interface.  
-// The second sort is needed because the order of sort is ruined by 
+// the data for the R-tree interface.
+// The second sort is needed because the order of sort is ruined by
 // changing XYZ geometry locations.
 //
 // Re: 6, we don't want to delete degenerate quads (a degen quad
@@ -1162,12 +1162,12 @@ void				finish_faces_and_sort(struct Mesh * mesh)
 	sort_vertices_3(mesh->vertices,mesh->vertex_count);
 
 	mesh->index = index_vertices(mesh->vertices,mesh->vertex_count);
-	
+
 	#if DEBUG
 	validate_vertex_sort_3(mesh);
 	#endif
-	
-	
+
+
 	for (v = 0; v < mesh->vertex_count; ++v)
 	{
 		if (v == 0 || compare_points(mesh->vertices[v-1].location,mesh->vertices[v].location) != 0)
@@ -1179,7 +1179,7 @@ void				finish_faces_and_sort(struct Mesh * mesh)
 			scan_rtree(mesh->index, mib, mab, visit_vertex_to_snap, vi);
 		}
 	}
-	
+
 	for (v = 0; v < mesh->vertex_count; ++v)
 	if (v == 0 || compare_points(mesh->vertices[v-1].location,mesh->vertices[v].location) != 0)
 	if (mesh->vertices[v].prev == NULL)
@@ -1196,13 +1196,13 @@ void				finish_faces_and_sort(struct Mesh * mesh)
 				p[1] += i->location[1];
 				p[2] += i->location[2];
 			}
-			
+
 			assert(count > 0.0f);
 			count = 1.0f / count;
 			p[0] *= count;
 			p[1] *= count;
 			p[2] *= count;
-			
+
 			i = mesh->vertices+v;
 			while (i)
 			{
@@ -1211,21 +1211,21 @@ void				finish_faces_and_sort(struct Mesh * mesh)
 				i = i->next;
 				do
 				{
-					has_more = 
+					has_more =
 						(k+1) < mesh->vertices+mesh->vertex_count &&
 							compare_points(k->location,(k+1)->location) == 0;
-										
+
 					k->location[0] = p[0];
 					k->location[1] = p[1];
 					k->location[2] = p[2];
 					k->prev = NULL;
-					k->next = NULL;			
+					k->next = NULL;
 					++k;
 				} while (has_more);
 
 			}
 		}
-		
+
 		++total_after;
 	}
 	// printf("BEFORE: %d, AFTER: %d\n", total_before, total_after);
@@ -1237,7 +1237,7 @@ void				finish_faces_and_sort(struct Mesh * mesh)
 	{
 		mesh->vertices[v].face->vertex[mesh->vertices[v].index] = mesh->vertices+v;
 	}
-	
+
 	for (f = 0; f < mesh->face_count; ++f)
 	{
 		if (mesh->faces[f].degree == 3)
@@ -1249,9 +1249,9 @@ void				finish_faces_and_sort(struct Mesh * mesh)
 				compare_points(p2,p3)==0 ||
 				compare_points(p1,p3)==0)
 			{
-				mesh->faces[f].neighbor[0] = 
-				mesh->faces[f].neighbor[1] = 
-				mesh->faces[f].neighbor[2] = 
+				mesh->faces[f].neighbor[0] =
+				mesh->faces[f].neighbor[1] =
+				mesh->faces[f].neighbor[2] =
 				mesh->faces[f].neighbor[3] = NULL;
 			}
 
@@ -1270,9 +1270,9 @@ void				finish_faces_and_sort(struct Mesh * mesh)
 				compare_points(p2,p4)==0 ||
 				compare_points(p1,p4)==0)
 			{
-				mesh->faces[f].neighbor[0] = 
-				mesh->faces[f].neighbor[1] = 
-				mesh->faces[f].neighbor[2] = 
+				mesh->faces[f].neighbor[0] =
+				mesh->faces[f].neighbor[1] =
+				mesh->faces[f].neighbor[2] =
 				mesh->faces[f].neighbor[3] = NULL;
 			}
 		}
@@ -1281,7 +1281,7 @@ void				finish_faces_and_sort(struct Mesh * mesh)
 	#if DEBUG
 	validate_vertex_sort_3(mesh);
 	validate_vertex_links(mesh);
-	
+
 	#if SLOW_CHECKING
 	{
 		int i, j;
@@ -1291,14 +1291,14 @@ void				finish_faces_and_sort(struct Mesh * mesh)
 			if (!vec3f_eq(mesh->vertices[i].location,mesh->vertices[j].location))
 			{
 				if (vec3f_length2(mesh->vertices[i].location,mesh->vertices[j].location) <= CHECK_EPSI2)
-					mesh->flags |= TINY_RESULTING_GEOM;					
+					mesh->flags |= TINY_RESULTING_GEOM;
 			}
 		}
 	}
 	#endif
-	
+
 	#endif
-	
+
 }
 
 // Utility function: this marks one edge as a crease - the edge is identified by its
@@ -1306,7 +1306,7 @@ void				finish_faces_and_sort(struct Mesh * mesh)
 static void				add_crease(struct Mesh * mesh, const float p1[3], const float p2[3])
 {
 	struct Vertex * begin, * end, *v;
-	
+
 	float pp1[3] = { p1[0], p1[1],p1[2] };
 	float pp2[3] = { p2[0], p2[1],p2[2] };
 
@@ -1314,18 +1314,18 @@ static void				add_crease(struct Mesh * mesh, const float p1[3], const float p2[
 	for (v = begin; v < end; ++v)
 	{
 		struct Face * f = v->face;
-		
+
 		//       CCW		The index of neighbor "A" is index; the index of neighbor b is CCW.
 		//      /   \		The index of neighbor C is CW.
-		//     b     a		So...if CW=p2 we found c; 
+		//     b     a		So...if CW=p2 we found c;
 		//	  /       \		if CCW=p2 we found a.
 		//	CW---c---INDEX
 		//
 		//
-		// 		// 		// 		
+		// 		// 		//
 		int ccw = CCW(f,v->index);
 		int cw  = CW (f,v->index);
-		
+
 		if (compare_points(f->vertex[cw]->location,pp2)==0)
 		{
 			// We found "C" - nuke at 'cw'
@@ -1349,7 +1349,7 @@ void add_creases(struct Mesh * mesh)
 {
 	int fi;
 	struct Face * f;
-	
+
 	for (fi = mesh->poly_count; fi < mesh->face_count; ++fi)
 	{
 		f = mesh->faces+fi;
@@ -1357,7 +1357,7 @@ void add_creases(struct Mesh * mesh)
 			continue;	// skip conditional lines
 		}
 		assert(f->degree == 2);
-		add_crease(mesh, f->vertex[0]->location, f->vertex[1]->location);		
+		add_crease(mesh, f->vertex[0]->location, f->vertex[1]->location);
 	}
 }
 
@@ -1372,7 +1372,7 @@ void				finish_creases_and_join(struct Mesh * mesh)
 	int fi;
 	int i;
 	struct Face * f;
-	
+
 	for (fi = 0; fi < mesh->poly_count; ++fi)
 	{
 		f = mesh->faces+fi;
@@ -1396,22 +1396,22 @@ void				finish_creases_and_join(struct Mesh * mesh)
 				{
 					if (v->face == f)
 						continue;
-						
+
 					//	P1/v-----x		Normal case - Since p1->p2 is the ideal direction of our
 					//    \     /		neighbor, p2 = ccw(v).  Thus p1(v) names our edge.
-					//     v   /		
+					//     v   /
 					//      \ /
 					//     P2/CCW(V)
-					
+
 					//	P1/v-----x		Backward winding case - thus p2 is CW from P1,
 					//    \     /		and P2 (cw(v) names our edge.
-					//   cw(v) /		
+					//   cw(v) /
 					//      \ /
 					//     P2/CW(V)
 
-					
+
 					assert(compare_points(p1->location,v->location)==0);
-					
+
 					struct Face * n = v->face;
 					if (!g_mesh_smooth_has_quads && n->degree == 4) {
 						continue;	// skip conditional lines
@@ -1426,7 +1426,7 @@ void				finish_creases_and_join(struct Mesh * mesh)
 						int ni = v->index;
 						assert(f->neighbor[i] == UNKNOWN_FACE);
 						if (n->neighbor[ni] == UNKNOWN_FACE)
-						{	
+						{
 							#if WANT_CREASE
 							if (is_crease(f->normal,n->normal,false))
 							{
@@ -1448,9 +1448,9 @@ void				finish_creases_and_join(struct Mesh * mesh)
 								f->flip[i] = 0;
 								n->flip[ni] = 0;
 								break;
-							}							
+							}
 						}
-					}				
+					}
 					#if WANT_INVERTS
 					if (inv->face->degree > 2)
 					if (compare_points(inv->location,p2->location)==0)
@@ -1458,7 +1458,7 @@ void				finish_creases_and_join(struct Mesh * mesh)
 						int ni = CW(v->face,v->index);
 						assert(f->neighbor[i] == UNKNOWN_FACE);
 						if (n->neighbor[ni] == UNKNOWN_FACE)
-						{	
+						{
 							#if WANT_CREASE
 							if (is_crease(f->normal,n->normal,true))
 							{
@@ -1480,12 +1480,12 @@ void				finish_creases_and_join(struct Mesh * mesh)
 								f->flip[i] = 1;
 								n->flip[ni] = 1;
 								break;
-							}							
-						} 
-					}				
+							}
+						}
+					}
 					#endif
 
-				}			
+				}
 			}
 			if (f->neighbor[i] == UNKNOWN_FACE)
 			{
@@ -1500,7 +1500,7 @@ void				finish_creases_and_join(struct Mesh * mesh)
 	#endif
 }
 
-// Utility function: given a vertex (for a specific face) this 
+// Utility function: given a vertex (for a specific face) this
 // returns a relative weighting for smoothing based on the normal
 // of this tri.  This is doen using trig - the angle that the triangle
 // circulates around the vertex defines its contribution to smoothing.
@@ -1517,7 +1517,7 @@ static float weight_for_vertex(struct Vertex * v)
 	vec3f_diff(v2,v->location,next->location);
 	vec3f_normalize(v1);
 	vec3f_normalize(v2);
-	
+
 	d=vec3f_dot(v1,v2);
 	if (d > 1.0f) d = 1.0f;
 	if (d < -1.0f) d = -1.0f;
@@ -1548,12 +1548,12 @@ void				smooth_vertices(struct Mesh * mesh)
 	for (i = 0; i < mesh->faces[f].degree; ++i)
 	{
 		// For each vertex, we are going to circulate around attached faces, averaging up our normals.
-	
+
 		struct Vertex * v = mesh->faces[f].vertex[i];
-		
+
 		// First, go clock-wise around, starting at ourselves, until we loop back on ourselves (a closed smooth
 		// circuite - the center vert on a stud top is like this) or we run out of vertices.
-		
+
 		struct Vertex * c = v;
 		float N[3] = { 0 };
 		int ctr = 0;
@@ -1562,9 +1562,9 @@ void				smooth_vertices(struct Mesh * mesh)
 		do {
 			++ctr;
 			//printf("\tAdd: %f,%f,%f\n",c->normal[0],c->normal[1],c->normal[2]);
-			
+
 			w = weight_for_vertex(c);
-			
+
 			if (vec3f_dot(v->face->normal,c->face->normal) > 0.0)
 			{
 				N[0] += w*c->face->normal[0];
@@ -1577,15 +1577,15 @@ void				smooth_vertices(struct Mesh * mesh)
 				N[1] -= w*c->face->normal[1];
 				N[2] -= w*c->face->normal[2];
 			}
-		
+
 			c = circulate_any(c,&circ_dir);
 
 		} while (c != NULL && c != v);
-		
+
 		// Now if we did NOT make it back to ourselves it means we are a disconnected circulation.  For example
 		// a semi-circle fan's center will do this if we start from a middle tri.
 		// Circulate in the OTHER direction, skipping ourselves, until we run out.
-		
+
 		if (c != v)
 		{
 			circ_dir = 1;
@@ -1607,15 +1607,15 @@ void				smooth_vertices(struct Mesh * mesh)
 					N[1] -= w*c->face->normal[1];
 					N[2] -= w*c->face->normal[2];
 				}
-		
-				c = circulate_any(c,&circ_dir);		
-				
+
+				c = circulate_any(c,&circ_dir);
+
 				// Invariant: if we did NOT close-loop up top, we should NOT close-loop down here - that would imply
 				// a triangulation where our neighbor info was assymetric, which would be "bad".
-				assert(c != v);		
+				assert(c != v);
 			}
 		}
-		
+
 		vec3f_normalize(N);
 		//printf("Final: %f %f %f\t%f %f %f (%d)\n",v->location[0],v->location[1], v->location[2], N[0],N[1],N[2], ctr);
 		v->normal[0] = N[0];
@@ -1627,7 +1627,7 @@ void				smooth_vertices(struct Mesh * mesh)
 		v->color[2] = N[2] * 0.5 + 0.5;
 		v->color[3] = 1.0f;
 		#endif
-		
+
 	}
 }
 
@@ -1645,13 +1645,13 @@ void				merge_vertices(struct Mesh * mesh)
 	// together.
 	//
 	// Then (having moved our vertices) we need to rebuild the face->vertex
-	// pointers...when we do this, we simply use the FIRST vertex among 
+	// pointers...when we do this, we simply use the FIRST vertex among
 	// equals for every face.
 	//
-	// The result is that for every redundent vertex, every face will 
+	// The result is that for every redundent vertex, every face will
 	// agree on which ptr to use.  This means that we can build an indexed
 	// mesh off of the ptrs and get maximum sharing.
-	
+
 	int v;
 
 	int unique = 0;
@@ -1659,7 +1659,7 @@ void				merge_vertices(struct Mesh * mesh)
 
 	// Resort according ot our xyz + normal + color
 	sort_vertices_10(mesh->vertices,mesh->vertex_count);
-	
+
 	// Re-set the tri ptrs again, but...for each IDENTICAL source vertex, use the FIRST of them as the ptr
 	for (v = 0; v < mesh->vertex_count; ++v)
 	{
@@ -1699,15 +1699,15 @@ void				destroy_mesh(struct Mesh * mesh)
 	int f,i;
 	#if DEBUG
 	#if SLOW_CHECKING
-		if (mesh->flags & TINY_INITIAL_TRIANGLE)	
+		if (mesh->flags & TINY_INITIAL_TRIANGLE)
 			printf("ERROR: TINY INITIAL TRIANGLE.\n");
-		if (mesh->flags & TINY_RESULTING_GEOM)		
+		if (mesh->flags & TINY_RESULTING_GEOM)
 			printf("ERROR: TINY RESULTING GEOMETRY.\n");
 	#endif
 	#endif
 
 	destroy_rtree(mesh->index);
-	
+
 	for (f = 0; f < mesh->face_count; ++f)
 	{
 		struct Face * fp = mesh->faces+f;
@@ -1723,7 +1723,7 @@ void				destroy_mesh(struct Mesh * mesh)
 			}
 		}
 	}
-	
+
 	free(mesh->vertices);
 	free(mesh->faces);
 	free(mesh);
@@ -1733,7 +1733,7 @@ void				destroy_mesh(struct Mesh * mesh)
 // - Buffer space for the vertex table (10x floats per vertex)
 // - Buffer space for the indices (1 uint per index)
 // - Pointers to variable-sized arrays to take the start/count for
-// each kind of primitive for each TID.  
+// each kind of primitive for each TID.
 // In other words, out_line_starts[0] contains the offset into our
 // index buffer of the lines for TID 0.  out_quad_counts[2] contains
 // the number of indices for all quads in TID 2.
@@ -1747,7 +1747,7 @@ void				destroy_mesh(struct Mesh * mesh)
 void				write_indexed_mesh(
 							struct Mesh *			mesh,
 							int						vertex_table_size,
-							volatile float *		io_vertex_table,							
+							volatile float *		io_vertex_table,
 							int						index_table_size,
 							volatile unsigned int *	io_index_table,
 							int						index_base,
@@ -1789,12 +1789,12 @@ void				write_indexed_mesh(
 	volatile float * vert_stop = io_vertex_table + (vertex_table_size * 10);
 	#endif
 	volatile unsigned int * index_ptr = io_index_table;
-	#if DEBUG	
+	#if DEBUG
 	volatile unsigned int * index_stop = io_index_table + index_table_size;
 	#endif
-	
+
 	int cur_idx = index_base;
-	
+
 	int d, i, vi, ti;
 	struct Vertex * v, *vv;
 	struct Face * f;
@@ -1806,7 +1806,7 @@ void				write_indexed_mesh(
 	for (d = 2; d <= 4; ++d)
 	{
 		starts[d][ti] = (int)(index_ptr - io_index_table);
-		
+
 		for (vi = 0; vi < mesh->vertex_count; ++vi)
 		{
 			v = mesh->vertices+vi;
@@ -1828,7 +1828,7 @@ void				write_indexed_mesh(
 					if (vv->index == -1)
 					{
 						vv->index = cur_idx++;
-						
+
 						*vert_ptr++ = vv->location[0];
 						*vert_ptr++ = vv->location[1];
 						*vert_ptr++ = vv->location[2];
@@ -1840,28 +1840,28 @@ void				write_indexed_mesh(
 						*vert_ptr++ = vv->color[0];
 						*vert_ptr++ = vv->color[1];
 						*vert_ptr++ = vv->color[2];
-						*vert_ptr++ = vv->color[3];						
+						*vert_ptr++ = vv->color[3];
 					}
-					
+
 					assert(vv->index >= 0);
-					
+
 					*index_ptr++ = vv->index;
 				}
-				
-				// when the face is done, we mark it via degree = 0 so we 
+
+				// when the face is done, we mark it via degree = 0 so we
 				// don't hit it again when we hit one of its vertices due to
 				// sharing.
 				f->degree = 0;
 
 			} // end of face write-out for matched faces
-			
+
 		} // end of linear vertex walk
 
 		counts[d][ti] = (int)(index_ptr - io_index_table) - starts[d][ti];
-	
+
 
 	} // end of primitve sort
-	
+
 	#if DEBUG
 	assert(vert_ptr == vert_stop);
 	assert(index_ptr == index_stop);
@@ -1877,7 +1877,7 @@ void				write_indexed_mesh(
 //	T JUNCTION REMOVAL
 //==============================================================================
 
-// This code attempts to remove "T" junctions from a mesh.  Since an ASCII 
+// This code attempts to remove "T" junctions from a mesh.  Since an ASCII
 // picture is worth 1000 words...
 //
 //    B            B
@@ -1889,14 +1889,14 @@ void				write_indexed_mesh(
 //    D            D
 //
 // Given 3 triangles ADB, BCE, and CDE, we have a T junction at "C" - the vertex C
-// is colinear with the edge DB (as part of ADB), and this is bad.  This is bad 
+// is colinear with the edge DB (as part of ADB), and this is bad.  This is bad
 // because: (1) C's normal contributions won't include ADB (since C is not a vertex
 // of ADB) and (2) we may get a cracking artifact at C from the graphics card.
 //
 // We try to fix this by subdividing DB at C to produce two triangles ADC and ACB.
 //
 // IMHO: T junction removal sucks.  It's hard to set up the heuristics to get good
-// junction removal, huge numbers of tiny triangles can be added, and the models 
+// junction removal, huge numbers of tiny triangles can be added, and the models
 // that need it are usually problematic enough that it doesn't work, while slowing
 // down smoothing and increasing vertex count.  I recommend that clients _not_ use
 // this functionality - rather T junctions should probably be addressed by:
@@ -1909,9 +1909,9 @@ void				write_indexed_mesh(
 // When we are looking for T junctions, we use this structure to 'remember' which
 // edge we are working on from the R-tree visitor.
 
-struct t_finder_info_t { 
-	int split_quads;			// The number of quads that have been split.  Each quad with a 
-								// subdivision must be triangulated, changing our face count, so 
+struct t_finder_info_t {
+	int split_quads;			// The number of quads that have been split.  Each quad with a
+								// subdivision must be triangulated, changing our face count, so
 								// we have to track this.
 	int inserted_pts;			// Number of points inserted into edges - this increases triangle
 								// count so we must track it.
@@ -1923,7 +1923,7 @@ struct t_finder_info_t {
 };
 
 
-// This is the call back that gets called once for each vertex V that _might_ be near an edge (e.g. 
+// This is the call back that gets called once for each vertex V that _might_ be near an edge (e.g.
 // via a bounding box test).  We project the point onto the line and see how far the intruding point
 // is from the projection on the line.  If the point is close, it's a T junction and we record it
 // on a linked list ƒor this side, in order of distanec along the line.
@@ -1943,7 +1943,7 @@ void visit_possible_t_junc(struct Vertex * v, void * ref)
 
 		float dist2_lat = vec3f_length2(v->location, proj_p);
 		float dist2_lon = vec3f_length2(v->location, info->v1->location);
-					
+
 		if (dist2_lat < EPSI2)
 		{
 			assert(info->f->degree == 4 || info->f->degree == 3);
@@ -1955,16 +1955,16 @@ void visit_possible_t_junc(struct Vertex * v, void * ref)
 			++info->split_quads;
 			++info->inserted_pts;
 			struct VertexInsert ** prev = &info->f->t_list[info->i];
-			
+
 			while (*prev && (*prev)->dist < dist2_lon)
 				prev = &(*prev)->next;
-				
+
 			struct VertexInsert * vi = (struct VertexInsert *) malloc(sizeof(struct VertexInsert));
 			vi->dist = dist2_lon;
 			vi->vert = v;
 			vi->next = *prev;
 			*prev = vi;
-			
+
 //			printf("possible T %f: %f,%f,%f (%f,%f,%f -> %f,%f,%f)\n",
 //				sqrtf(dist2_lon),
 //				v->location[0],v->location[1],v->location[2],
@@ -1976,7 +1976,7 @@ void visit_possible_t_junc(struct Vertex * v, void * ref)
 
 // Given a convex polygon (specified by an interleaved XYZ array "poly" and pt_count points, this routine
 // cuts down the degree of the polygon by cutting off an 'ear' (that is, a non-reflex vertex).  The ear is
-// added as a triangle, and the polygon loses a vertex.  This is done by cutting off the sharpest corners 
+// added as a triangle, and the polygon loses a vertex.  This is done by cutting off the sharpest corners
 // first.
 //
 // BEFORE:     AFTER
@@ -2000,18 +2000,18 @@ void add_ear_and_remove(float * poly, int pt_count, struct Mesh * target_mesh, c
 		float * p1, * p2, * p3;
 		float v1[3], v2[3];
 		float dot;
-		
+
 		p = (i + pt_count - 1) % pt_count;
 		n = (i + 1) % pt_count;
 		p1 = poly + 3 * p;
 		p2 = poly + 3 * i;
 		p3 = poly + 3 * n;
-		
+
 		vec3f_diff(v1,p2,p1);
 		vec3f_diff(v2,p2,p3);
 		vec3f_normalize(v1);
 		vec3f_normalize(v2);
-		
+
 		dot = vec3f_dot(v1,v2);
 		if (dot > best_dot || b == -1)
 		{
@@ -2019,20 +2019,20 @@ void add_ear_and_remove(float * poly, int pt_count, struct Mesh * target_mesh, c
 			b = i;
 		}
 	}
-	
+
 	assert(b >= 0);
 	assert(b < pt_count);
-	
+
 	p = (b + pt_count - 1) % pt_count;
 	n = (b + 1) % pt_count;
-	
+
 	add_face(target_mesh,poly+3*p,poly+3*b,poly+3*n,NULL,color,tid);
-	
+
 	if (b != pt_count-1)
 	{
 		memmove(poly+3*b,poly+3*b+3,(pt_count-b-1)*3*sizeof(float));
 	}
-	
+
 }
 
 
@@ -2042,7 +2042,7 @@ void add_ear_and_remove(float * poly, int pt_count, struct Mesh * target_mesh, c
 //
 // Then we build a brand new copy of our mesh and peel off ears for each interference
 // as new triangles.  When done, we're left with triangles that we also add.
-// 
+//
 // Finall we redo a bunch of processing we already did, now that we have a new mesh.
 void find_and_remove_t_junctions(struct Mesh * mesh)
 {
@@ -2053,7 +2053,7 @@ void find_and_remove_t_junctions(struct Mesh * mesh)
 	info.inserted_pts = 0;
 	info.split_quads = 0;
 
-	
+
 	for (fi = 0; fi < mesh->poly_count; ++fi)
 	{
 		info.f = mesh->faces+fi;
@@ -2063,28 +2063,28 @@ void find_and_remove_t_junctions(struct Mesh * mesh)
 			// Sad -- this is not a win - this info is not yet available. :-(
 			if (info.f->neighbor[info.i] == NULL)
 				continue;
-				
+
 			info.v1 = info.f->vertex[ info.i					 ];
 			info.v2 = info.f->vertex[(info.i+1)%info.f->degree];
-			
+
 			if (vec3f_eq(info.v1->location,info.v2->location))
 				continue;
-			
+
 			info.line_dir[0] = info.v2->location[0] - info.v1->location[0];
 			info.line_dir[1] = info.v2->location[1] - info.v1->location[1];
 			info.line_dir[2] = info.v2->location[2] - info.v1->location[2];
 //			vec3f_normalize(info.line_dir);
-			
-			float mib[3] = { 
+
+			float mib[3] = {
 								MIN(info.v1->location[0],info.v2->location[0]) - EPSI,
 								MIN(info.v1->location[1],info.v2->location[1]) - EPSI,
 								MIN(info.v1->location[2],info.v2->location[2]) - EPSI };
 
-			float mab[3] = { 
+			float mab[3] = {
 								MAX(info.v1->location[0],info.v2->location[0]) + EPSI,
 								MAX(info.v1->location[1],info.v2->location[1]) + EPSI,
 								MAX(info.v1->location[2],info.v2->location[2]) + EPSI };
-								
+
 			scan_rtree(mesh->index, mib, mab, visit_possible_t_junc, &info);
 		}
 	}
@@ -2136,7 +2136,7 @@ void find_and_remove_t_junctions(struct Mesh * mesh)
 					for (vp = fp->t_list[i]; vp; vp = vp->next)
 						++total_pts;
 				}
-				
+
 				poly = (float *) malloc(sizeof(float) * 3 * total_pts);
 				write_ptr = poly;
 
@@ -2151,15 +2151,15 @@ void find_and_remove_t_junctions(struct Mesh * mesh)
 						write_ptr += 3;
 					}
 				}
-				
+
 				while (total_pts > 3)
 				{
 					add_ear_and_remove(poly,total_pts,new_mesh,fp->color, fp->tid);
 					--total_pts;
 				}
-				
+
 				add_face(new_mesh,poly,poly+3,poly+6,NULL,fp->color, fp->tid);
-				free(poly);				
+				free(poly);
 			}
 		}
 
@@ -2168,16 +2168,16 @@ void find_and_remove_t_junctions(struct Mesh * mesh)
 
 		finish_faces_and_sort(new_mesh);
 		add_creases(new_mesh);
-		
+
 		struct Mesh temp;
-		
+
 		memcpy(&temp,mesh,sizeof(struct Mesh));
 		memcpy(mesh,new_mesh,sizeof(struct Mesh));
 		memcpy(new_mesh,&temp,sizeof(struct Mesh));
-		
+
 		destroy_mesh(new_mesh);
-		
-		
+
+
 	}
 }
 

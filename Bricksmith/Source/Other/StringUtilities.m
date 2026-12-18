@@ -30,7 +30,7 @@
 
 //---------- nextCopyPathForFilePath: --------------------------------[static]--
 //
-// Purpose:		Returns the next path or file name (in sequence) for a copy of 
+// Purpose:		Returns the next path or file name (in sequence) for a copy of
 //				the given name. Correctly handles file extensions.
 //
 //------------------------------------------------------------------------------

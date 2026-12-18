@@ -4,8 +4,8 @@
 //
 // Purpose:		Miscellaneous utility methods for the Bricksmith application.
 //
-// Notes:		Utility methods specific to LDraw syntax, manipulation, or 
-//				display or found in LDrawUtilities. 
+// Notes:		Utility methods specific to LDraw syntax, manipulation, or
+//				display or found in LDrawUtilities.
 //
 // Modified:	02/07/2011 Allen Smith. Creation Date.
 //

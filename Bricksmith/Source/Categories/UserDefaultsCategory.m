@@ -20,9 +20,9 @@
 - (void)setColor:(NSColor *)aColor forKey:(NSString *)aKey
 {
     NSData	*theData = [NSKeyedArchiver archivedDataWithRootObject:aColor requiringSecureCoding:NO error:nil];
-	
+
     [self setObject:theData forKey:aKey];
-	
+
 }//end setColor:forKey:
 
 
@@ -36,13 +36,13 @@
 {
 	NSColor	*theColor	= nil;
     NSData	*theData	= [self dataForKey:aKey];
-	
+
     if (theData != nil) {
         NSError *unarchiveError = nil;
         theColor = [NSKeyedUnarchiver unarchivedObjectOfClass:[NSColor class] fromData:theData error:&unarchiveError];
         if (unarchiveError != nil) {
             NSLog(@"Failed to unarchive NSColor for key %@: %@", aKey, unarchiveError);
-            
+
             // Try legacy NSUnarchiver for old archived colors
 			// TODO: remove in the future
             @try {
@@ -61,9 +61,9 @@
             }
         }
     }
-	
+
     return theColor;
-	
+
 }//end colorForKey:
 
 

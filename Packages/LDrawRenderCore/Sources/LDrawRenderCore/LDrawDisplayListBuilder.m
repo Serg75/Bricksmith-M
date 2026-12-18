@@ -46,10 +46,10 @@ struct LDrawDLBuilder * LDrawDLBuilderCreate(void)
 
 	struct LDrawDLBuilder * bld = (struct LDrawDLBuilder *) LDrawPoolAllocate(alloc,sizeof(struct LDrawDLBuilder));
 	bld->cur = bld->head = untex;
-	
+
 	bld->alloc = alloc;
 	bld->flags = 0;
-	
+
 	return bld;
 
 } // end LDrawDLBuilderCreate
@@ -63,7 +63,7 @@ struct LDrawDLBuilder * LDrawDLBuilderCreate(void)
 void LDrawDLBuilderSetTex(struct LDrawDLBuilder * ctx, struct LDrawTextureSpec * spec)
 {
 	struct LDrawDLBuilderPerTex * prev = ctx->head;
-	
+
 	// Walk "cur" down our texture list, stopping if we have a hit.
 	for (ctx->cur = ctx->head; ctx->cur; ctx->cur = ctx->cur->next)
 	{
@@ -71,7 +71,7 @@ void LDrawDLBuilderSetTex(struct LDrawDLBuilder * ctx, struct LDrawTextureSpec *
 			break;
 		prev = ctx->cur;
 	}
-	
+
 	if (ctx->cur == NULL)
 	{
 		// If we get here, we have never seen this texture before in this builder and
@@ -82,7 +82,7 @@ void LDrawDLBuilderSetTex(struct LDrawDLBuilder * ctx, struct LDrawTextureSpec *
 		prev->next = new_tex;
 		ctx->cur = new_tex;
 	}
-	
+
 } // end LDrawDLBuilderSetTex
 
 
@@ -112,7 +112,7 @@ static void flag_color(struct LDrawDLBuilder * ctx, const float c[4])
 void LDrawDLBuilderAddTri(struct LDrawDLBuilder * ctx, const float v[9], float n[3], float c[4])
 {
 	flag_color(ctx, c);
-	
+
 	int i;
 	struct LDrawDLBuilderVertexLink * nl = (struct LDrawDLBuilderVertexLink *) LDrawPoolAllocate(ctx->alloc, sizeof(struct LDrawDLBuilderVertexLink) + sizeof(float) * VERT_STRIDE * 3);
 	nl->next = NULL;
@@ -123,7 +123,7 @@ void LDrawDLBuilderAddTri(struct LDrawDLBuilder * ctx, const float v[9], float n
 		copy_vec3(nl->data+VERT_STRIDE*i+3,n    );	// But color and norm are for the whole tri, for now.  So we replicate it out to get
 		copy_vec4(nl->data+VERT_STRIDE*i+6,c    );	// a uniform DL.
 	}
-	
+
 	if (ctx->cur->tri_tail)
 	{
 		ctx->cur->tri_tail->next = nl;
@@ -156,7 +156,7 @@ static void add_quad_as_tris(struct LDrawDLBuilder * ctx, const float v[12], flo
 		copy_vec3(nl->data+VERT_STRIDE*i+3,n    );	// But color and norm are for the whole tri, for now.  So we replicate it out to get
 		copy_vec4(nl->data+VERT_STRIDE*i+6,c    );	// a uniform DL.
 	}
-	
+
 	if (ctx->cur->tri_tail)
 	{
 		ctx->cur->tri_tail->next = nl;
@@ -180,7 +180,7 @@ static void add_quad_as_tris(struct LDrawDLBuilder * ctx, const float v[12], flo
 	copy_vec3(nl->data+VERT_STRIDE*0  ,v  );	// Vertex data is per vertex.
 	copy_vec3(nl->data+VERT_STRIDE*1  ,v+6);	// Vertex data is per vertex.
 	copy_vec3(nl->data+VERT_STRIDE*2  ,v+9);	// Vertex data is per vertex.
-	
+
 	if (ctx->cur->tri_tail)
 	{
 		ctx->cur->tri_tail->next = nl;
@@ -215,7 +215,7 @@ static void add_quad_as_quad(struct LDrawDLBuilder * ctx, const float v[12], flo
 		copy_vec3(nl->data+VERT_STRIDE*i+3,n    );
 		copy_vec4(nl->data+VERT_STRIDE*i+6,c    );
 	}
-	
+
 	if (ctx->cur->quad_tail)
 	{
 		ctx->cur->quad_tail->next = nl;
@@ -266,7 +266,7 @@ void LDrawDLBuilderAddLine(struct LDrawDLBuilder * ctx, const float v[6], float 
 		copy_vec3(nl->data+VERT_STRIDE*i+3,n    );
 		copy_vec4(nl->data+VERT_STRIDE*i+6,c    );
 	}
-	
+
 	if (ctx->cur->line_tail)
 	{
 		ctx->cur->line_tail->next = nl;
@@ -277,7 +277,7 @@ void LDrawDLBuilderAddLine(struct LDrawDLBuilder * ctx, const float v[6], float 
 		ctx->cur->line_head = nl;
 		ctx->cur->line_tail = nl;
 	}
-	
+
 } // end LDrawDLBuilderAddLine
 
 
@@ -307,7 +307,7 @@ void LDrawDLBuilderAddCondLine(struct LDrawDLBuilder * ctx, const float v[12], f
 		copy_vec3(nl->data+VERT_STRIDE*i+3,n    );
 		copy_vec4(nl->data+VERT_STRIDE*i+6,c    );
 	}
-	
+
 	if (ctx->cur->cond_line_tail)
 	{
 		ctx->cur->cond_line_tail->next = nl;
@@ -318,5 +318,5 @@ void LDrawDLBuilderAddCondLine(struct LDrawDLBuilder * ctx, const float v[12], f
 		ctx->cur->cond_line_head = nl;
 		ctx->cur->cond_line_tail = nl;
 	}
-	
+
 } // end LDrawDLBuilderAddCondLine

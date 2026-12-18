@@ -10,20 +10,20 @@
 
 #import <LDrawRenderCore/LDrawPoolAllocator.h>
 
-/* 
+/*
 	BDP implementation: the pool consists of one or more large "pages" of memory, consisting of
 	a header and payload.  The header keeps track of how much of the page has been given out.
 	The pool is a linked list of pages.
-	
-	Most pages will be the 'standard' size, used for small sub-allocations.  If the client 
+
+	Most pages will be the 'standard' size, used for small sub-allocations.  If the client
 	requests a large allocation, we make a custom page to contain that one allocation and
 	string it into the pool list.  This is slightly less efficient than the system allocator
 	but lets client code not have to worry about maximum page size.
-	
+
 	Allocations are first fit: when we run out of space, we open a new page and we do not worry
-	about wasted space.  So it is important that the typical allocation be much smaller than the 
-	page size.  
-	
+	about wasted space.  So it is important that the typical allocation be much smaller than the
+	page size.
+
 	The page size should be at least 1 VM page.
 */
 
@@ -36,7 +36,7 @@ struct	BDPPageHeader {
 	char *				end;		// Ptr to end of this page's payload - we could eliminate that if we hard code fixed size pages.
 };
 
-#define BDP_PAGE_SIZE 4096			// Tune this based on real app use someday?  
+#define BDP_PAGE_SIZE 4096			// Tune this based on real app use someday?
 
 #define BDP_PAYLOAD_SIZE (BDP_PAGE_SIZE - sizeof(struct BDPPageHeader))
 
@@ -46,7 +46,7 @@ struct	BDPPage {
 };
 
 struct LDrawPool {
-	struct BDPPage *	first;		// Head of the linked list of pages, 
+	struct BDPPage *	first;		// Head of the linked list of pages,
 	struct BDPPage *	cur;		// Tail - the current "open" page to grab data from.
 };
 
@@ -61,7 +61,7 @@ struct LDrawPool {
 //
 //================================================================================
 static struct	BDPPage *	get_new_page(void)
-{	
+{
 	struct	BDPPage * ptr = (struct	BDPPage *) calloc(1, sizeof(struct	BDPPage));
 	ptr->header.cur = ptr->data;
 	ptr->header.end = ptr->data + BDP_PAYLOAD_SIZE;
@@ -109,7 +109,7 @@ void					LDrawPoolDestroy(struct LDrawPool * pool)
 // Purpose:		Allocate a fixed amount of memory from the pool.
 //
 // Notes:		This routine will create a new page if the current page is full,
-//				or allocate a custom huge-sized page if the amount of memory 
+//				or allocate a custom huge-sized page if the amount of memory
 //				requested is large.
 //
 //================================================================================
@@ -132,7 +132,7 @@ void *					LDrawPoolAllocate(struct LDrawPool * pool, size_t sz)
 		struct BDPPageHeader * h = (struct BDPPageHeader *) raw_buf;
 		h->next = pool->first;
 		h->cur = h->end = raw_buf + sizeof(struct BDPPageHeader) + sz;
-		pool->first = (struct BDPPage *) h;		
+		pool->first = (struct BDPPage *) h;
 		return raw_buf + sizeof(struct BDPPageHeader);
 	}
 	else

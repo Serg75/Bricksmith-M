@@ -2,17 +2,17 @@
 //
 // File:		LDrawView.m
 //
-// Purpose:		This is the intermediary between the operating system (events 
+// Purpose:		This is the intermediary between the operating system (events
 //				and view hierarchy) and the LDrawRenderer (responsible for all
-//				platform-independent drawing logic). 
+//				platform-independent drawing logic).
 //
-//				Certain interactions must be handed off to an LDrawDocument in 
-//				order for them to effect the object being drawn. 
+//				Certain interactions must be handed off to an LDrawDocument in
+//				order for them to effect the object being drawn.
 //
-//				This class also provides for a number of mouse-based viewing 
-//				tools triggered by hotkeys. However, we don't track them here! 
+//				This class also provides for a number of mouse-based viewing
+//				tools triggered by hotkeys. However, we don't track them here!
 //				(We want *all* LDrawViews to respond to hotkeys at once.) So
-//				there is a symbiotic relationship with ToolPalette to track 
+//				there is a symbiotic relationship with ToolPalette to track
 //				which tool mode we're in; we get notifications when it changes.
 //
 //  Created by Allen Smith on 4/17/05.
@@ -75,22 +75,22 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== isFlipped =========================================================
 //
-// Purpose:		This lets us appear in the upper-left of scroll views rather 
-//				than the bottom. The view should draw just fine whether or not 
+// Purpose:		This lets us appear in the upper-left of scroll views rather
+//				than the bottom. The view should draw just fine whether or not
 //				it is flipped, though.
 //
 //==============================================================================
 - (BOOL) isFlipped
 {
 	return YES;
-	
+
 }//end isFlipped
 
 
 //========== isOpaque ==========================================================
 //
-// Note:		Our content completely covers this view. (This is just here as a 
-//				reminder; NSOpenGLViews are opaque by default.) 
+// Note:		Our content completely covers this view. (This is just here as a
+//				reminder; NSOpenGLViews are opaque by default.)
 //
 //==============================================================================
 - (BOOL) isOpaque
@@ -111,7 +111,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 - (BOOL)acceptsFirstResponder
 {
 	return self->acceptsFirstResponder;
-	
+
 }//end acceptsFirstResponder
 
 
@@ -136,15 +136,15 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 - (LDrawDirective *) LDrawDirective
 {
 	return [self->renderer LDrawDirective];
-	
+
 }//end LDrawDirective
 
 
 //========== nudgeVectorForMatrix: =============================================
 //
-// Purpose:		Returns the direction of a keyboard part nudge. The target of 
-//				our nudgeAction queries this method to find how to nudge the 
-//				selection. 
+// Purpose:		Returns the direction of a keyboard part nudge. The target of
+//				our nudgeAction queries this method to find how to nudge the
+//				selection.
 //
 // Notes:		the nudge is aligned to the axes of the partMatrix passed in.
 //				This lets us nudge in part space; the client can pass the
@@ -232,32 +232,32 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 - (void) setAcceptsFirstResponder:(BOOL)flag
 {
 	self->acceptsFirstResponder = flag;
-}//end 
+}//end
 
 
 //========== setAutosaveName: ==================================================
 //
-// Purpose:		Sets the name under which this view saves its viewing 
+// Purpose:		Sets the name under which this view saves its viewing
 //				configuration. Pass nil for no saving.
 //
 //==============================================================================
 - (void) setAutosaveName:(NSString *)newName
 {
 	self->autosaveName = newName;
-	
+
 }//end setAutosaveName:
 
 
 //========== setLDrawDelegate: =================================================
 //
-// Purpose:		Sets the object that acts as the delegate for the receiver. 
+// Purpose:		Sets the object that acts as the delegate for the receiver.
 //
-// Notes:		This object acts in tandem with two different "delegate" 
-//				concepts: the delegate and the document. The delegate is 
-//				responsible for more high-level, general activity, as described 
-//				in the LDrawGLViewDelegate category. The document is an actual 
-//				LDrawDocument, used for the nitty-gritty manipulation of the 
-//				model this view supports. 
+// Notes:		This object acts in tandem with two different "delegate"
+//				concepts: the delegate and the document. The delegate is
+//				responsible for more high-level, general activity, as described
+//				in the LDrawGLViewDelegate category. The document is an actual
+//				LDrawDocument, used for the nitty-gritty manipulation of the
+//				model this view supports.
 //
 //==============================================================================
 - (void) setLDrawDelegate:(id)object
@@ -266,14 +266,14 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 	// weak link.
 	self->ldrawDelegate = object;
-	
-	// Drag and Drop support. We only accept drags if we have a document to add 
-	// them to. 
+
+	// Drag and Drop support. We only accept drags if we have a document to add
+	// them to.
 	if([self->ldrawDelegate respondsToSelector:@selector(LDrawView:acceptDrop:directives:)])
 		[self registerForDraggedTypes:[LDrawClipboard viewportRegisteredDragTypes]];
 	else
 		[self unregisterDraggedTypes];
-		
+
 	if([self->ldrawDelegate respondsToSelector:@selector(LDrawView:wantsToSelectDirective:byExtendingSelection:)])
 	{
 		[self->renderer setAllowsEditing:YES];
@@ -282,59 +282,59 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 	{
 		[self->renderer setAllowsEditing:NO];
 	}
-	
+
 }//end setLDrawDelegate:
 
 
 //========== setBackAction: ====================================================
 //
-// Purpose:		Sets the method called on the target when a backward swipe is 
-//				received. 
+// Purpose:		Sets the method called on the target when a backward swipe is
+//				received.
 //
 //==============================================================================
 - (void) setBackAction:(SEL)newAction
 {
 	self->backAction = newAction;
-	
+
 }//end setBackAction:
 
 
 //========== setDragEndedInOurDocument: ========================================
 //
-// Purpose:		When a dragging operation we initiated ends outside the 
-//				originating document, we need to know about it so that we can 
-//				tell the document to completely delete the directives it started 
-//				dragging. (They are merely hidden during the drag.) However, 
-//				each document can be represented by multiple views, so it is 
-//				insufficient to simply test whether the drag ended within this 
-//				view. 
+// Purpose:		When a dragging operation we initiated ends outside the
+//				originating document, we need to know about it so that we can
+//				tell the document to completely delete the directives it started
+//				dragging. (They are merely hidden during the drag.) However,
+//				each document can be represented by multiple views, so it is
+//				insufficient to simply test whether the drag ended within this
+//				view.
 //
 //				So, when a drag ends in any LDrawView, it inspects the
-//				dragging source to see if it represents the same document. If it 
-//				does, it sends the source this message. If this message hasn't 
-//				been received by the time the drag ends, this view will 
-//				automatically instruct its document to purge the source 
-//				directives, since the directives were actually dragged out of 
-//				their document. 
+//				dragging source to see if it represents the same document. If it
+//				does, it sends the source this message. If this message hasn't
+//				been received by the time the drag ends, this view will
+//				automatically instruct its document to purge the source
+//				directives, since the directives were actually dragged out of
+//				their document.
 //
 //==============================================================================
 - (void) setDragEndedInOurDocument:(BOOL)flag
 {
 	self->dragEndedInOurDocument = flag;
-	
+
 }//end setDragEndedInOurDocument:
 
 
 //========== setForwardAction: =================================================
 //
-// Purpose:		Sets the method called on the target when a forward swipe is 
-//				received. 
+// Purpose:		Sets the method called on the target when a forward swipe is
+//				received.
 //
 //==============================================================================
 - (void) setForwardAction:(SEL)newAction
 {
 	self->forwardAction = newAction;
-	
+
 }//end setForwardAction:
 
 
@@ -409,8 +409,8 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== setNeedsDisplay: ==================================================
 //
-// Purpose:		Request redraw. This is here for debugging to track down extra 
-//				draws. 
+// Purpose:		Request redraw. This is here for debugging to track down extra
+//				draws.
 //
 //==============================================================================
 - (void) setNeedsDisplay:(BOOL)flag
@@ -423,14 +423,14 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 //
 // Purpose:		Sets the action sent when the GLView wants to nudge a part.
 //
-//				You get the nudge vector by calling -nudgeVector within the body 
-//				of the action method. 
+//				You get the nudge vector by calling -nudgeVector within the body
+//				of the action method.
 //
 //==============================================================================
 - (void) setNudgeAction:(SEL)newAction
 {
 	self->nudgeAction = newAction;
-	
+
 }//end setNudgeAction:
 
 
@@ -483,14 +483,14 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== setTarget: ========================================================
 //
-// Purpose:		Sets the object which is the receiver of this view's action 
-//				methods. 
+// Purpose:		Sets the object which is the receiver of this view's action
+//				methods.
 //
 //==============================================================================
 - (void) setTarget:(id)newTarget
 {
 	self->target = newTarget;
-	
+
 }//end setTarget:
 
 
@@ -661,25 +661,25 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== becomeFirstResponder ==============================================
 //
-// Purpose:		This view is to become the first responder; we need to inform 
+// Purpose:		This view is to become the first responder; we need to inform
 //				the rest of the file's views about this event.
 //
 //==============================================================================
 - (BOOL) becomeFirstResponder
 {
 	BOOL success = [super becomeFirstResponder];
-	
+
 	if(success == YES)
 	{
 		if(self->ldrawDelegate != nil && [self->ldrawDelegate respondsToSelector:@selector(LDrawViewBecameFirstResponder:)])
 		{
 			[self->ldrawDelegate LDrawViewBecameFirstResponder:self];
 		}
-		
+
 		//need to draw the focus ring now
 		[self->focusRingView setNeedsDisplay:YES];
 	}
-	
+
 	return success;
 }//end becomeFirstResponder
 
@@ -692,57 +692,57 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 - (BOOL) resignFirstResponder
 {
 	BOOL success = [super resignFirstResponder];
-	
+
 	if(success == YES)
 	{
 		//need to lose the focus ring
 		[self->focusRingView setNeedsDisplay:YES];
 	}
-	
+
 	return success;
-	
+
 }//end resignFirstResponder
 
 
 //========== resetCursor =======================================================
 //
-// Purpose:		Force a mouse-cursor update. We call this whenever a significant 
+// Purpose:		Force a mouse-cursor update. We call this whenever a significant
 //				event occurs, such as a click or keypress.
 //
 //==============================================================================
 - (void) resetCursor
-{	
-	//It seems -invalidateCursorRectsForView: only causes -resetCursorRects to 
+{
+	//It seems -invalidateCursorRectsForView: only causes -resetCursorRects to
 	// get called if there is currently a cursor in force. So we oblige it.
 	[self addCursorRect:[self visibleRect] cursor:[NSCursor arrowCursor]];
-	
-	[[self window] invalidateCursorRectsForView:self];	
-	
+
+	[[self window] invalidateCursorRectsForView:self];
+
 }//end resetCursor
 
 
 //========== resetCursorRects ==================================================
 //
-// Purpose:		Update the document cursor to reflect the current state of 
+// Purpose:		Update the document cursor to reflect the current state of
 //				events.
 //
-//				To simplify, we set a single cursor for the entire view. 
-//				Whenever the mouse enters our frame, the AppKit automatically 
-//				takes care of adjusting the cursor. This method itself is called 
-//				by the AppKit when necessary. We also coax it into happening 
+//				To simplify, we set a single cursor for the entire view.
+//				Whenever the mouse enters our frame, the AppKit automatically
+//				takes care of adjusting the cursor. This method itself is called
+//				by the AppKit when necessary. We also coax it into happening
 //				more frequently by invalidating. See -resetCursor.
 //
 //==============================================================================
 - (void) resetCursorRects
 {
 	[super resetCursorRects];
-	
+
 	NSRect		 visibleRect	= [self visibleRect];
 	BOOL		 isClicked		= NO; /*[[NSApp currentEvent] type] == NSLeftMouseDown;*/ //not enough; overwhelmed by repeating key events
 	NSCursor	*cursor			= nil;
 	NSImage		*cursorImage	= nil;
 	LDrawToolMode toolMode		= [self effectiveToolMode];
-	
+
 	switch(toolMode)
 	{
 		case LDrawToolModeRotateSelect:
@@ -766,17 +766,17 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 				cursor = [[NSCursor alloc] initWithImage:cursorImage
 												 hotSpot:NSMakePoint(8, 8)];
 			}
-			else			
+			else
 				cursor = [NSCursor arrowCursor];
 			break;
-		
+
 		case LDrawToolModePanScroll:
 			if([self->renderer isTrackingDrag] == YES || isClicked == YES)
 				cursor = [NSCursor closedHandCursor];
 			else
 				cursor = [NSCursor openHandCursor];
 			break;
-			
+
 		case LDrawToolModeSmoothZoom:
 			if([self->renderer isTrackingDrag] == YES)
 			{
@@ -787,19 +787,19 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 			else
 				cursor = [NSCursor crosshairCursor];
 			break;
-			
+
 		case LDrawToolModeZoomIn:
 			cursorImage = [NSImage imageNamed:@"ZoomInCursor"];
 			cursor = [[NSCursor alloc] initWithImage:cursorImage
 											 hotSpot:NSMakePoint(7, 10)];
 			break;
-			
+
 		case LDrawToolModeZoomOut:
 			cursorImage = [NSImage imageNamed:@"ZoomOutCursor"];
 			cursor = [[NSCursor alloc] initWithImage:cursorImage
 											 hotSpot:NSMakePoint(7, 10)];
 			break;
-		
+
 		case LDrawToolModeSpin:
 			if(self.locksTurning)
 			{
@@ -810,20 +810,20 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 			cursor = [[NSCursor alloc] initWithImage:cursorImage
 											 hotSpot:NSMakePoint(7, 10)];
 			break;
-			
+
 		case LDrawToolModeEraser:
 			//just use the standard arrow cursor.
 			cursor = [NSCursor arrowCursor];
 			break;
 	}
-	
+
 	//update the cursor based on the tool mode.
 	if(cursor != nil)
 	{
 		//Make this cursor active over the entire document.
 		[self addCursorRect:visibleRect cursor:cursor];
 	}
-		
+
 }//end resetCursorRects
 
 
@@ -864,19 +864,19 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== worksWhenModal ====================================================
 //
-// Purpose:		Due to buggy or at least undocumented behavior in Cocoa, this 
-//				method must be implemented in order for objects of this class to 
-//				be the target of menu actions when the instance resides in a 
+// Purpose:		Due to buggy or at least undocumented behavior in Cocoa, this
+//				method must be implemented in order for objects of this class to
+//				be the target of menu actions when the instance resides in a
 //				modal dialog.
 //
-//				This was discovered experimentally by some enterprising soul on 
+//				This was discovered experimentally by some enterprising soul on
 //				Cocoa-dev.
 //
 //==============================================================================
 - (BOOL) worksWhenModal
 {
 	return YES;
-	
+
 }//end worksWhenModal
 
 
@@ -885,19 +885,19 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== keyDown: ==========================================================
 //
-// Purpose:		Certain key event have editorial significance. Like arrow keys, 
-//				for instance. We need to assemble a sensible move request based 
+// Purpose:		Certain key event have editorial significance. Like arrow keys,
+//				for instance. We need to assemble a sensible move request based
 //				on the arrow key pressed.
 //
 //==============================================================================
 - (void)keyDown:(NSEvent *)theEvent
 {
 	NSString		*characters	= [theEvent charactersIgnoringModifiers];
-	
+
 //		[self interpretKeyEvents:[NSArray arrayWithObject:theEvent]];
-	//We are circumventing the AppKit's key processing system here, because we 
-	// may want to extend our keys to mean different things with different 
-	// modifiers. It is easier to do that here than to pass it off to 
+	//We are circumventing the AppKit's key processing system here, because we
+	// may want to extend our keys to mean different things with different
+	// modifiers. It is easier to do that here than to pass it off to
 	// -interpretKeyEvent:. But beware of no-character keypresses like deadkeys.
 	if([characters length] > 0)
 	{
@@ -913,7 +913,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 				if(self.locksParts == NO)
 					[self nudgeKeyDown:theEvent];
 				break;
-			
+
 			// handled by menu item
 //			case NSDeleteCharacter: //regular delete character, apparently.
 //			case NSDeleteFunctionKey: //forward delete--documented! My gosh!
@@ -932,7 +932,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 //
 //				NSArray *searchPaths = NSSearchPathForDirectoriesInDomains(NSDesktopDirectory, NSUserDomainMask, YES);
 //				NSString *path = [searchPaths objectAtIndex:0];
-//				
+//
 //				path = [path stringByAppendingPathComponent:@"Front"];
 //				path = [path stringByAppendingPathExtension:@"tiff"];
 //				[self saveImageToPath:path];
@@ -946,7 +946,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 //
 //				NSArray *searchPaths = NSSearchPathForDirectoriesInDomains(NSDesktopDirectory, NSUserDomainMask, YES);
 //				NSString *path = [searchPaths objectAtIndex:0];
-//				
+//
 //				path = [path stringByAppendingPathComponent:@"Back"];
 //				path = [path stringByAppendingPathExtension:@"tiff"];
 //				[self saveImageToPath:path];
@@ -954,8 +954,8 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 //				break;
 
 			case ' ':
-				// Swallow the spacebar, since it is a special tool-palette key. 
-				// If we pass it up to super, it will cause a beep. 
+				// Swallow the spacebar, since it is a special tool-palette key.
+				// If we pass it up to super, it will cause a beep.
 				break;
 
 			//viewing angle
@@ -978,12 +978,12 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 				}
 				break;
 			}
-				
+
 			default:
 				[super keyDown:theEvent];
 				break;
 		}
-		
+
 	}
 
 }//end keyDown:
@@ -1361,37 +1361,37 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== menuForEvent: =====================================================
 //
-// Purpose:		Customize the contextual menu for the given mouse-down event. 
+// Purpose:		Customize the contextual menu for the given mouse-down event.
 //
-//				Calls to this method are filtered by the events the system 
-//				considers acceptible for invoking a contextual menu; namely, 
-//				right-clicks and control-clicks. 
+//				Calls to this method are filtered by the events the system
+//				considers acceptible for invoking a contextual menu; namely,
+//				right-clicks and control-clicks.
 //
 //==============================================================================
 - (NSMenu *) menuForEvent:(NSEvent *)theEvent
 {
 	NSEventModifierFlags modifiers = [theEvent modifierFlags] & NSEventModifierFlagDeviceIndependentFlagsMask;
-	
-	// Only display contextual menus for pure control- or right-clicks. By 
-	// default, the system permits control+<any other modifiers> to trigger 
-	// contextual menus. We want to use control/modifier combos to activate 
-	// other mouse tools, so we filter out those events. 
+
+	// Only display contextual menus for pure control- or right-clicks. By
+	// default, the system permits control+<any other modifiers> to trigger
+	// contextual menus. We want to use control/modifier combos to activate
+	// other mouse tools, so we filter out those events.
 	if ((modifiers == NSEventModifierFlagControl) // and nothing else!
 	    || ([theEvent type] == NSEventTypeRightMouseDown))
 		return [self menu];
 	else
 		return nil;
-		
+
 }//end menuForEvent:
 
 
 //========== otherMouseDown: ===================================================
 //
-// Purpose:		A mouse button other than left or right was clicked. My, the 
-//				things Mighty Mice make possible. 
+// Purpose:		A mouse button other than left or right was clicked. My, the
+//				things Mighty Mice make possible.
 //
-//				We use the middle mouse button as a more convenient way to 
-//				activate the spin tool. 
+//				We use the middle mouse button as a more convenient way to
+//				activate the spin tool.
 //
 //==============================================================================
 - (void) otherMouseDown:(NSEvent *)theEvent
@@ -1399,19 +1399,19 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 	// button 3
 	if([theEvent buttonNumber] == 2)
 	{
-		// The Tool Palette is responsible for assessing the current mode based 
-		// on event state. 
+		// The Tool Palette is responsible for assessing the current mode based
+		// on event state.
 		[[ToolPalette sharedToolPalette] mouseButton3DidChange:theEvent];
-		
+
 		[self mouseDown:theEvent];
 	}
-	
+
 }//end otherMouseDown:
 
 
 //========== otherMouseDragged: ================================================
 //
-// Purpose:		A mouse button other than left or right was dragged. My, the 
+// Purpose:		A mouse button other than left or right was dragged. My, the
 //				things Mighty Mice make possible.
 //
 //==============================================================================
@@ -1439,9 +1439,9 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 	{
 		// reset normal state while the tool mode is still LDrawToolModeSpin
 		[self mouseUp:theEvent];
-		
-		// The Tool Palette is responsible for assessing the current mode based on 
-		// event state. 
+
+		// The Tool Palette is responsible for assessing the current mode based on
+		// event state.
 		[[ToolPalette sharedToolPalette] mouseButton3DidChange:theEvent];
 	}
 
@@ -1508,8 +1508,8 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== directInteractionDragged: =========================================
 //
-// Purpose:		This is a mouseDragged intended to directly modify onscreen 
-//				objects, by moving, deforming, or transforming them. 
+// Purpose:		This is a mouseDragged intended to directly modify onscreen
+//				objects, by moving, deforming, or transforming them.
 //
 //==============================================================================
 - (void) directInteractionDragged:(NSEvent *)theEvent
@@ -1755,8 +1755,8 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== cancelClickAndHoldTimer ===========================================
 //
-// Purpose:		Something has happened which interrupts a click-and-hold, such 
-//				as maybe a mouseUp. 
+// Purpose:		Something has happened which interrupts a click-and-hold, such
+//				as maybe a mouseUp.
 //
 //==============================================================================
 - (void) cancelClickAndHoldTimer
@@ -1767,7 +1767,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 		self->mouseDownTimer = nil;
 	}
 	self->canBeginDragAndDrop	= NO;
-	
+
 }//end cancelClickAndHoldTimer
 
 
@@ -1793,9 +1793,9 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== autoscrollTimerFired: ===========================================
 //
-// Purpose:		If we got here, it means the user has successfully executed a 
-//				click-and-hold, which means that the mouse button was clicked, 
-//				held down, and not moved for a certain period of time. 
+// Purpose:		If we got here, it means the user has successfully executed a
+//				click-and-hold, which means that the mouse button was clicked,
+//				held down, and not moved for a certain period of time.
 //
 //==============================================================================
 - (void) autoscrollTimerFired:(NSTimer*)theTimer
@@ -1812,9 +1812,9 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== clickAndHoldTimerFired: ===========================================
 //
-// Purpose:		If we got here, it means the user has successfully executed a 
-//				click-and-hold, which means that the mouse button was clicked, 
-//				held down, and not moved for a certain period of time. 
+// Purpose:		If we got here, it means the user has successfully executed a
+//				click-and-hold, which means that the mouse button was clicked,
+//				held down, and not moved for a certain period of time.
 //
 //				We use this action to initiate a drag-and-drop.
 //
@@ -1823,17 +1823,17 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 {
 	NSEvent	*clickEvent	= [theTimer userInfo];
 
-	// the timer has expired; nil it out so nobody tries to message it after 
-	// it's been released. 
+	// the timer has expired; nil it out so nobody tries to message it after
+	// it's been released.
 	self->mouseDownTimer = nil;
-	
+
 	[self mousePartSelection:clickEvent];
-	
-	// Actual Mac Drag-and-Drop can only be initiated upon a mouseDown or 
-	// mouseDragged. So we wait until one of those actually happens to do 
+
+	// Actual Mac Drag-and-Drop can only be initiated upon a mouseDown or
+	// mouseDragged. So we wait until one of those actually happens to do
 	// anything, and set this flag to tell us what to do when the moment comes.
 	self->canBeginDragAndDrop	= YES;
-	
+
 }//end clickAndHoldTimerFired:
 
 
@@ -1938,8 +1938,8 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== swipeWithEvent: ===================================================
 //
-// Purpose:		User is doing the three-finger swipe (forward and back) trackpad 
-//				gesture. 
+// Purpose:		User is doing the three-finger swipe (forward and back) trackpad
+//				gesture.
 //
 //==============================================================================
 - (void) swipeWithEvent:(NSEvent *)theEvent
@@ -1950,16 +1950,16 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 			// vertical swipe; we don't recognize them.
 			break;
 		case LDrawSwipeStepForward:
-			// On the MacBook Air (1st generation), -1 means forward. That seems 
-			// wrong and contradictory to a certain release note *ahem*; I guess I'm 
-			// going with actual behavior right now. 
+			// On the MacBook Air (1st generation), -1 means forward. That seems
+			// wrong and contradictory to a certain release note *ahem*; I guess I'm
+			// going with actual behavior right now.
 			[NSApp sendAction:self->forwardAction to:self->target from:self];
 			break;
 		case LDrawSwipeStepBack:
 			[NSApp sendAction:self->backAction to:self->target from:self];
 			break;
 	}
-	
+
 }//end swipeWithEvent:
 
 
@@ -2016,8 +2016,8 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== draggingUpdated: ==================================================
 //
-// Purpose:		As the mouse moves around the screen, we need to update the 
-//			    location of the parts being drug. 
+// Purpose:		As the mouse moves around the screen, we need to update the
+//			    location of the parts being drug.
 //
 //==============================================================================
 - (NSDragOperation) draggingUpdated:(id <NSDraggingInfo>)info
@@ -2029,7 +2029,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 	NSPoint 		viewPoint			= [self convertPoint:dragPointInWindow fromView:nil];
 	BOOL			constrainDragAxis	= NO;
 	NSDragOperation dragOperation		= NSDragOperationNone;
-	
+
 	// Autoscroll?
 	// Drag point is always inside view. But if it's close to the edges, we
 	// autoscroll. This matches the out-of-box behavior provided by AppKit for
@@ -2041,18 +2041,18 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 	{
 		[self->renderer autoscrollPoint:V2Make(viewPoint.x, viewPoint.y) relativeToRect:NSRectToBox2(noAutoscrollZone)];
 	}
-	
+
 	// local drag?
 	if([LDrawClipboard viewportDragKindFromSource:sourceView destination:self] == LDrawViewportDragKindMove)
 		dragOperation = NSDragOperationMove;
 	else
 		dragOperation = NSDragOperationCopy;
-	
-	// If the shift key is down, only allow dragging along one axis as is 
-	// conventional in graphics programs. Cocoa gives us no way to get at 
-	// the event that initiated this call, so we have to hack. 
+
+	// If the shift key is down, only allow dragging along one axis as is
+	// conventional in graphics programs. Cocoa gives us no way to get at
+	// the event that initiated this call, so we have to hack.
 	constrainDragAxis = ([[NSApp currentEvent] modifierFlags] & NSEventModifierFlagShift) != 0;
-	
+
 	[self->sceneController updateDragWithPosition:V2Make(viewPoint.x, viewPoint.y)
 									constrainAxis:constrainDragAxis];
 
@@ -2063,7 +2063,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
     }
 
 	return dragOperation;
-	
+
 }//end draggingUpdated:
 
 
@@ -2156,10 +2156,10 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 //
 // Purpose:		The drag ended somewhere. Maybe it was here, maybe it wasn't.
 //
-//				If it ended in some other file, we need to instruct our delegate 
-//				to actually delete the dragged directives. When they are written 
-//				to the pasteboard, they are only hidden so that they can be 
-//				modified when the drag ends. 
+//				If it ended in some other file, we need to instruct our delegate
+//				to actually delete the dragged directives. When they are written
+//				to the pasteboard, they are only hidden so that they can be
+//				modified when the drag ends.
 //
 //==============================================================================
 - (void)draggingSession:(NSDraggingSession *)session
@@ -2170,19 +2170,19 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 	{
 		[self->ldrawDelegate LDrawViewPartDragEnded:self];
 	}
-	
-	// If the drag didn't wind up in one of the GPU views belonging to this 
+
+	// If the drag didn't wind up in one of the GPU views belonging to this
 	// document, then we need to delete the part's ghost from our model.
 	if(self->dragEndedInOurDocument == NO)
 	{
 		if([self->ldrawDelegate respondsToSelector:@selector(LDrawViewPartsWereDraggedIntoOblivion:)])
 			[self->ldrawDelegate LDrawViewPartsWereDraggedIntoOblivion:self];
 	}
-	
-	// When nobody else received the drag and nobody cares, the part is just 
-	// deleted and is gone forever. We bring the solemnity of this sad and 
-	// otherwise obscure passing to the user's attention by running that cute 
-	// little poof animation. 
+
+	// When nobody else received the drag and nobody cares, the part is just
+	// deleted and is gone forever. We bring the solemnity of this sad and
+	// otherwise obscure passing to the user's attention by running that cute
+	// little poof animation.
 	if (	operation == NSDragOperationNone
 		&&	[self->ldrawDelegate respondsToSelector:@selector(LDrawViewPartsWereDraggedIntoOblivion:)] )
 	{
@@ -2194,13 +2194,13 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== wantsPeriodicDraggingUpdates ======================================
 //
-// Purpose:		By default, Cocoa gives us dragging updates even when nothing 
-//				updates. We don't want that. 
+// Purpose:		By default, Cocoa gives us dragging updates even when nothing
+//				updates. We don't want that.
 //
-//				By refusing periodic updates, we achieve deterministic dragging 
-//				behavior. Otherwise, parts can oscillate between two positions 
-//				when the mouse is held exactly halfway between two grid 
-//				positions. 
+//				By refusing periodic updates, we achieve deterministic dragging
+//				behavior. Otherwise, parts can oscillate between two positions
+//				when the mouse is held exactly halfway between two grid
+//				positions.
 //
 //==============================================================================
 - (BOOL) wantsPeriodicDraggingUpdates
@@ -2216,17 +2216,17 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== validateMenuItem: =================================================
 //
-// Purpose:		We control our own contextual menu. Since all its actions point 
+// Purpose:		We control our own contextual menu. Since all its actions point
 //				into this class, this is where we manage the menu items.
 //
 //==============================================================================
 - (BOOL) validateMenuItem:(NSMenuItem *)menuItem
 {
 	[self makeCurrentContext];
-	
-	// Check the appropriate item for the viewing angle. We have to check the 
-	// action selector here so as not to start checking other items like zoomIn: 
-	// that happen to have a tag which matches one of the viewing angles.) 
+
+	// Check the appropriate item for the viewing angle. We have to check the
+	// action selector here so as not to start checking other items like zoomIn:
+	// that happen to have a tag which matches one of the viewing angles.)
 	if([menuItem action] == @selector(viewOrientationSelected:))
 	{
 		if([menuItem tag] == [self->renderer viewOrientation])
@@ -2236,7 +2236,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 		return (self.locksTurning == NO);
 	}
-	
+
 	return YES;
 }//end validateMenuItem:
 
@@ -2288,21 +2288,21 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 //
 // Purpose:		Returns a preferred transform for new parts.
 //
-// Notes:		Returns the identity if we don't have a supporting delegate. Our 
-//				renderer won't be aware if our delegate doesn't support this 
-//				message. Double-delegate indirection is not a directly-supported 
-//				feature! 
+// Notes:		Returns the identity if we don't have a supporting delegate. Our
+//				renderer won't be aware if our delegate doesn't support this
+//				message. Double-delegate indirection is not a directly-supported
+//				feature!
 //
 //==============================================================================
 - (TransformComponents) LDrawRendererPreferredPartTransform:(LDrawRenderer*)renderer
 {
 	TransformComponents components = IdentityComponents;
-	
+
 	if([self->ldrawDelegate respondsToSelector:@selector(LDrawViewPreferredPartTransform:)])
 	{
 		components = [self->ldrawDelegate LDrawViewPreferredPartTransform:self];
 	}
-	
+
 	return components;
 }
 
@@ -2359,8 +2359,8 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== LDrawRenderer:willBeginDraggingHandle: ============================
 //
-// Purpose:		Pass the drag-begin notification on to the operating system 
-//				interface that can do something with it. 
+// Purpose:		Pass the drag-begin notification on to the operating system
+//				interface that can do something with it.
 //
 //==============================================================================
 - (void)   LDrawRenderer:(LDrawRenderer*)renderer
@@ -2375,8 +2375,8 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== LDrawRenderer:dragHandleDidMove: ==================================
 //
-// Purpose:		Pass the drag notification on to the operating system interface 
-//				that can do something with it. 
+// Purpose:		Pass the drag notification on to the operating system interface
+//				that can do something with it.
 //
 //==============================================================================
 - (void) LDrawRenderer:(LDrawRenderer*)renderer
@@ -2396,20 +2396,20 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== backgroundColorDidChange: =========================================
 //
-// Purpose:		The global preference for the LDraw views' background color has 
+// Purpose:		The global preference for the LDraw views' background color has
 //				been changed. We need to update our display accordingly.
 //
 //==============================================================================
 - (void) backgroundColorDidChange:(NSNotification *)notification
 {
 	[self takeBackgroundColorFromUserDefaults];
-	
+
 }//end backgroundColorDidChange:
 
 
 //========== mouseToolDidChange: ===============================================
 //
-// Purpose:		Someone (likely our file) has notified us that it has changed, 
+// Purpose:		Someone (likely our file) has notified us that it has changed,
 //				and thus we need to redraw.
 //
 //				We also use this opportunity to grow the canvas if necessary.
@@ -2418,7 +2418,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 - (void) mouseToolDidChange:(NSNotification *)notification
 {
 	[self resetCursor];
-	
+
 }//end mouseToolDidChange
 
 
@@ -2429,8 +2429,8 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 //========== restoreConfiguration ==============================================
 //
-// Purpose:		Restores the viewing configuration (such as camera location and 
-//				projection mode) based on data found in persistent storage. Only 
+// Purpose:		Restores the viewing configuration (such as camera location and
+//				projection mode) based on data found in persistent storage. Only
 //				has effect if an autosave name has been specified.
 //
 //==============================================================================
@@ -2443,14 +2443,14 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 		NSString            *projectionModeKey  = [LDrawPreferences projectionModePreferenceKeyForAutosaveName:self->autosaveName];
 		LDrawViewOrientation    orientation     = (LDrawViewOrientation)[userDefaults integerForKey:viewingAngleKey];
 		LDrawProjectionMode projection          = (LDrawProjectionMode)[userDefaults integerForKey:projectionModeKey];
-		
-		// It's imperative to read the modes from defaults prior to calling this 
-		// methods, since -setViewOrientation automatically saves current values 
-		// back into defaults! 
+
+		// It's imperative to read the modes from defaults prior to calling this
+		// methods, since -setViewOrientation automatically saves current values
+		// back into defaults!
 		[self setViewOrientation:orientation];
 		[self setProjectionMode:projection];
 	}
-	
+
 }//end restoreConfiguration
 
 
@@ -2681,7 +2681,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 {
 	NSUserDefaults	*userDefaults	= [NSUserDefaults standardUserDefaults];
 	NSColor			*newColor		= [userDefaults colorForKey:LDRAW_VIEWER_BACKGROUND_COLOR_KEY];
-	
+
 	if(newColor == nil)
 	{
 		switch([LDrawHostChrome colorFallbackForPreferenceKey:LDRAW_VIEWER_BACKGROUND_COLOR_KEY])
@@ -2692,22 +2692,22 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 				break;
 		}
 	}
-	
+
 	return newColor;
-	
+
 }//end backgroundColorFromUserDefaults
 
 
 //========== takeBackgroundColorFromUserDefaults ===============================
 //
-// Purpose:		The user gets to choose a background color used throughout the 
+// Purpose:		The user gets to choose a background color used throughout the
 //				application. Read and use it here, unless a page color is set.
 //
 //==============================================================================
 - (void) takeBackgroundColorFromUserDefaults
 {
 	[self setBackgroundColor:self.pageBackgroundColor ?: [LDrawView backgroundColorFromUserDefaults]];
-	
+
 }//end takeBackgroundColorFromUserDefaults
 
 
@@ -2868,7 +2868,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 	}
 
 	LDrawViewerContainer* enclosingContainer = nil;
-	
+
 	NSView* superview = self.superview;
 	while(superview != nil)
 	{
@@ -2879,7 +2879,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 		}
 		superview = superview.superview;
 	}
-	
+
 	// The container has the opportunity to display scroll bars to reflect our
 	// document position. This should not result in ANY changes to the viewport.
 	[enclosingContainer reflectLogicalDocumentRect:newDocumentRect visibleRect:visibleRect];
@@ -2897,7 +2897,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 //
 //				(For all pratical purposes, scaling down the doc makes the size
 //				of our scrolled content smaller - but the frame of the actual
-//				GL view does not change because it is always in model 
+//				GL view does not change because it is always in model
 //				coordinates.)
 //
 //==============================================================================
@@ -2905,7 +2905,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 {
 	assert(newScaleFactor > 0.0);
 	assert(!isnan(newScaleFactor));
-	
+
 	// update KVO
 	[self willChangeValueForKey:@"zoomPercentage"];
 	[self didChangeValueForKey:@"zoomPercentage"];
@@ -2924,13 +2924,13 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 - (void) dealloc
 {
 	[self saveConfiguration];
-	
+
 	[[NSNotificationCenter defaultCenter] removeObserver:self];
-	
+
 	[focusRingView	setFocusSource:nil];
-	
+
 	topLevelObjects = nil;
-	
+
 }//end dealloc
 
 

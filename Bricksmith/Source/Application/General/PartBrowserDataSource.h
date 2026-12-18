@@ -34,7 +34,7 @@ extern NSString * const PartBrowserSelectionDidChangeNotification;
 	__weak IBOutlet NSButton		*searchAllCategoriesButton;
 	__weak IBOutlet NSButton		*searchSelectedCategoryButton;
 	__weak IBOutlet NSSearchField	*searchField;
-	
+
 	__weak IBOutlet NSOutlineView	*categoryTable;
 	__weak IBOutlet NSTableView		*partsTable;
 	__weak IBOutlet LDrawView		*partPreview;

@@ -61,7 +61,7 @@
 		}
 	}
 	return nil;
-	
+
 } // end similarDirective:amongObjects:
 
 

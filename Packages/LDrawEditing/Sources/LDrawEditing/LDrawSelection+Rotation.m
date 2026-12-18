@@ -21,8 +21,8 @@
 
 //========== rotateSelectionAround:extraFine:aroundOrigin: =====================
 //
-// Purpose:		Rotates all selected parts in a clockwise direction around the 
-//				specified axis. The rotationAxis should be either 
+// Purpose:		Rotates all selected parts in a clockwise direction around the
+//				specified axis. The rotationAxis should be either
 //				+/- i, +/- j or +/- k.
 //
 //				If extraFine is YES, the rotation angle is reduced in 5 times.
@@ -126,8 +126,8 @@
 		// presumably what the part's author intended to be the rotation point.
 		return LDrawRotateAroundPartPositions;
 	}
-	// More than one part selected. We now must make a "best guess" about 
-	// what to rotate around. So we will go with the center of the bounding 
+	// More than one part selected. We now must make a "best guess" about
+	// what to rotate around. So we will go with the center of the bounding
 	// box of the selection.
 	return LDrawRotateAroundSelectionCenter;
 }
@@ -138,7 +138,7 @@
 //
 // Parameters:	rotation	= degrees x,y,z to rotate
 //				mode		= how to derive the rotation centerpoint
-//				fixedCenter	= explicit centerpoint, or NULL if mode not equal to 
+//				fixedCenter	= explicit centerpoint, or NULL if mode not equal to
 //							  LDrawRotateAroundFixedPoint
 //
 //==============================================================================

@@ -43,18 +43,18 @@
 
 //========== init ==============================================================
 //
-// Purpose:		Start me up. This should be called before any other subclass 
+// Purpose:		Start me up. This should be called before any other subclass
 //				initialization code.
 //
 //==============================================================================
 - (id)init
 {
 	self = [super init];
-	
+
     iconName = @"";
 	observers = [[LDrawFastSet alloc] init];
 	return self;
-	
+
 } // end init
 
 
@@ -67,22 +67,22 @@
 			inRange:(NSRange)range
 {
 	LDrawDirective      *directive  = nil;
-	
+
 	directive = [self initWithLines:lines inRange:range parentGroup:NULL];
-	
-	
+
+
 	return directive;
-	
+
 } // end initWithLines:inRange:
 
 
 //========== initWithLines:inRange:parentGroup: ================================
 //
-// Purpose:		Returns the LDraw directive based on lineFromFile, a single line 
+// Purpose:		Returns the LDraw directive based on lineFromFile, a single line
 //				of LDraw code from a file.
 //
 //				This method is intended to be overridden by subclasses.
-//				LDrawDirective's implementation simply returns a useless empty 
+//				LDrawDirective's implementation simply returns a useless empty
 //				directive.
 //
 //				A subclass implementation would look something like:
@@ -97,21 +97,21 @@
 		parentGroup:(dispatch_group_t)parentGroup
 {
 	self = [self init]; // call basic initializer
-	
+
 	if ([lines count] == 0)
 	{
 		self = nil;
 	}
-	
+
 	return self;
-	
+
 } // end initWithLines:inRange:
 
 
 //========== initWithCoder: ====================================================
 //
 // Purpose:		Reads a representation of this object from the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
@@ -120,35 +120,35 @@
 	// The superclass doesn't support NSCoding. So we just call the default init.
 	self = [super init];
 	observers = [[LDrawFastSet alloc] init];
-	
+
 	[self setEnclosingDirective:[decoder decodeObjectForKey:@"enclosingDirective"]];
-	
+
 	return self;
-	
+
 } // end initWithCoder:
 
 
 //========== encodeWithCoder: ==================================================
 //
 // Purpose:		Writes a representation of this object to the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (void)encodeWithCoder:(NSCoder *)encoder
 {
 	// self = [super encodeWithCoder:encoder]; //super doesn't implement this method.
-	
-	// We encode the parent conditionally--it won't actually get encoded unless 
+
+	// We encode the parent conditionally--it won't actually get encoded unless
 	// someone else encodes the parent unconditionally.
 	[encoder encodeConditionalObject:enclosingDirective forKey:@"enclosingDirective"];
-	
+
 } // end encodeWithCoder:
 
 
 //========== copyWithZone: =====================================================
 //
-// Purpose:		Returns a duplicate of this object. 
+// Purpose:		Returns a duplicate of this object.
 //				This thing has issues. Note caveats in LDrawContainer.
 //
 //==============================================================================
@@ -156,15 +156,15 @@
 {
 	// Allocate a new instance because we don't inherit -copy: from anybody.
 	// Note the code to ensure that the correct subclass is allocated!
-	// Since LDrawDirective is the root LDraw class, all [subclass copy] 
+	// Since LDrawDirective is the root LDraw class, all [subclass copy]
 	// messages wind up here.
 	LDrawDirective *copied = [[[self class] allocWithZone:zone] init];
-	
+
 	[copied setEnclosingDirective:nil]; //if that is to be copied, then it should be assigned via accessors.
 	[copied setSelected:self->isSelected];
-	
+
 	return copied;
-	
+
 } // end copyWithZone:
 
 
@@ -172,21 +172,21 @@
 
 //---------- rangeOfDirectiveBeginningAtIndex:inLines:maxIndex: ------[static]--
 //
-// Purpose:		Returns the range from the first to the last LDraw line of the 
-//				directive which starts at index. 
+// Purpose:		Returns the range from the first to the last LDraw line of the
+//				directive which starts at index.
 //
-//				This is a core method of the LDraw parser. It allows supporting 
-//				multiline directives and parallelization in parsing. 
+//				This is a core method of the LDraw parser. It allows supporting
+//				multiline directives and parallelization in parsing.
 //
 // Parameters:	index	- Index of first line to be considered for the directive
-//				lines	- (Potentially) All the lines of the enclosing file. The 
-//						  directive is represented by a subset of the lines in 
-//						  the range between index and maxIndex. 
-//				maxIndex- Index of the last line which could possibly be part of 
-//						  the directive. 
+//				lines	- (Potentially) All the lines of the enclosing file. The
+//						  directive is represented by a subset of the lines in
+//						  the range between index and maxIndex.
+//				maxIndex- Index of the last line which could possibly be part of
+//						  the directive.
 //
-// Notes:		Subclasses of LDrawDirective override this method. You should 
-//				ALWAYS call this method on a subclass. Find the subclass using 
+// Notes:		Subclasses of LDrawDirective override this method. You should
+//				ALWAYS call this method on a subclass. Find the subclass using
 //				+[LDrawUtilities classForDirectiveBeginningWithLine:].
 //
 //------------------------------------------------------------------------------
@@ -194,10 +194,10 @@
 									inLines:(NSArray *)lines
 								   maxIndex:(NSUInteger)maxIndex
 {
-	// Most LDraw directives are only one line. For those that aren't the 
-	// subclass should override this method and perform its own parsing. 
+	// Most LDraw directives are only one line. For those that aren't the
+	// subclass should override this method and perform its own parsing.
 	return NSMakeRange(index, 1);
-	
+
 } // end rangeOfDirectiveBeginningAtIndex:inLines:maxIndex:
 
 
@@ -212,10 +212,10 @@
 //
 // Notes:		This routine is cached - the observers have a flag for whether
 //				bounding box is invalidated.  Thus implementations that have a
-//				sane bounding box should call revalCache before returning a 
+//				sane bounding box should call revalCache before returning a
 //				value.
 //
-//				Directives that don't have spatial meaning (e.g. hidden 
+//				Directives that don't have spatial meaning (e.g. hidden
 //				directives and comments) can return InvalidBox.
 //
 //==============================================================================
@@ -227,19 +227,19 @@
 
 //========== hitTest:transform:viewScale:boundsOnly:creditObject:hits: =======
 //
-// Purpose:		Tests the directive and any of its children for intersections 
-//				between the pickRay and the directive's drawn content. 
+// Purpose:		Tests the directive and any of its children for intersections
+//				between the pickRay and the directive's drawn content.
 //
 // Parameters:	pickRay - in world coordinates
-//				transform - transformation to apply to directive points to get 
-//						to world coordinates 
+//				transform - transformation to apply to directive points to get
+//						to world coordinates
 //				scaleFactor - the window zoom level (1.0 == 100%)
-//				boundsOnly - test the bounding box, rather than the 
-//						fully-detailed geometry 
-//				creditObject - object which should get credit if the 
-//						current object has been hit. (Used to credit nested 
-//						geometry to its parent.) If nil, the hit object credits 
-//						itself. 
+//				boundsOnly - test the bounding box, rather than the
+//						fully-detailed geometry
+//				creditObject - object which should get credit if the
+//						current object has been hit. (Used to credit nested
+//						geometry to its parent.) If nil, the hit object credits
+//						itself.
 //				hits - keys are hit objects. Values are NSNumbers of hit depths.
 //
 //==============================================================================
@@ -251,29 +251,29 @@
 		   hits:(NSMutableDictionary *)hits
 {
 	// subclasses should override this with hit-detection code
-	
+
 } // end hitTest:transform:viewScale:boundsOnly:creditObject:hits:
 
 
 //========== boxTest:transform:boundsOnly:creditObject:hits: ===================
 //
-// Purpose:		Tests the directive and any of its children for intersections 
+// Purpose:		Tests the directive and any of its children for intersections
 //				between the directive's drawn form and the bounding box in the
 //				XY plane, after perspective divide.
 //
 // Parameters:	bounds - the box to test against, in post-projection (clip)
 //						coordinates
-//				transform - transformation to apply to directive points to get 
+//				transform - transformation to apply to directive points to get
 //						to clip coordinates - perspective divide is required!
-//				creditObject - object which should get credit if the 
-//						current object has been hit. (Used to credit nested 
-//						geometry to its parent.) If nil, the hit object credits 
-//						itself. 
+//				creditObject - object which should get credit if the
+//						current object has been hit. (Used to credit nested
+//						geometry to its parent.) If nil, the hit object credits
+//						itself.
 //				hits - a set of hit directives that we have accumulated so far
 //						this routine adds more as found.
 //
-// Return:		This function returns true if the _credit object_ was added to 
-//				the set.  This allows hierarchies below the credit object to 
+// Return:		This function returns true if the _credit object_ was added to
+//				the set.  This allows hierarchies below the credit object to
 //				early-exit.
 //
 // Notes:		This test is used to do marquee selection - the marquee is
@@ -281,16 +281,16 @@
 //				the primitive is forward-transformed to clip coordinates, for a
 //				simple 2-d screen-space test.
 //
-//				My original attempt to implement this used world-space clip 
-//				planes but it is surprisingly expensive to intersect two 3-d 
+//				My original attempt to implement this used world-space clip
+//				planes but it is surprisingly expensive to intersect two 3-d
 //				polygons in arbitrary space.  By working in screen space we
 //				ensure that the selection box is an axis-aligned bounding box,
 //				which greatly simplifies the algorithm.
 //
 //				(To catch the case where the marquee is fully inside the interior
-//				of the primitive, in screen space, but using 3-d primitives, we 
+//				of the primitive, in screen space, but using 3-d primitives, we
 //				have to calculate the union of two convex polyhedra.  That's not
-//				that hard but it requires memory allocations...2-d is much 
+//				that hard but it requires memory allocations...2-d is much
 //				simpler.)
 //
 //==============================================================================
@@ -308,7 +308,7 @@
 
 //========== depthTest:inBox:transform:creditObject:bestObject:bestDepth:=======
 //
-// Purpose:		depthTest finds the closest primitive (in screen space) 
+// Purpose:		depthTest finds the closest primitive (in screen space)
 //				overlapping a given point, as well as its device coordinate
 //				depth.
 //
@@ -331,11 +331,11 @@
 //				return results; thus bestDepth should be initialized to point
 //				to 1.0f (the far clip plane) before being called.  The bounding
 //				box needs to be enough bigger than the hit point to provide a
-//				few pixels of slop.  The depth should be measured at the hit 
+//				few pixels of slop.  The depth should be measured at the hit
 //				point.
 //
 //==============================================================================
-- (void)depthTest:(Point2) pt 
+- (void)depthTest:(Point2) pt
 			inBox:(Box2)bounds
 		transform:(Matrix4)transform
 	 creditObject:(id)creditObject
@@ -349,7 +349,7 @@
 
 //========== write =============================================================
 //
-// Purpose:		Returns the LDraw code for this directive, which can then be 
+// Purpose:		Returns the LDraw code for this directive, which can then be
 //				written out to a LDraw file and read by any LDraw interpreter.
 //
 //				This method is intended to be overridden by subclasses.
@@ -360,7 +360,7 @@
 {
 	// Returns a representation of the line which can be written out to a file.
 	return [NSString string]; //empty string; subclasses should override this method.
-	
+
 } // end write
 
 
@@ -370,20 +370,20 @@
 
 //========== browsingDescription ===============================================
 //
-// Purpose:		Returns a representation of the directive as a short string 
+// Purpose:		Returns a representation of the directive as a short string
 //				which can be presented to the user.
 //
 //==============================================================================
 - (NSString *)browsingDescription
 {
 	return [NSString stringWithFormat:@"%@", [self class]];
-	
+
 } // end browsingDescription
 
 
 //========== iconName ==========================================================
 //
-// Purpose:		Returns the name of image file used to display this kind of 
+// Purpose:		Returns the name of image file used to display this kind of
 //				object.
 //
 //==============================================================================
@@ -393,7 +393,7 @@
         return self->iconName;
     }
     return @""; //Nothing.
-	
+
 } // end iconName
 
 
@@ -404,7 +404,7 @@
 
 //========== ancestors =========================================================
 //
-// Purpose:		Returns the ancestors enclosing this directive (as well as the 
+// Purpose:		Returns the ancestors enclosing this directive (as well as the
 //				directive itself), with the oldest ancestor (highest node) at
 //				the first index.
 //
@@ -413,14 +413,14 @@
 {
 	NSMutableArray *ancestors		= [NSMutableArray arrayWithCapacity:3];
 	LDrawDirective *currentAncestor = self;
-	
+
 	while (currentAncestor != nil){
 		[ancestors insertObject:currentAncestor atIndex:0];
 		currentAncestor = [currentAncestor enclosingDirective];
 	}
-	
+
 	return ancestors;
-	
+
 } // end ancestors
 
 
@@ -440,9 +440,9 @@
 //											|
 //											|-----> LDrawMetaCommands
 //
-//				With the exception of LDrawFile at the root, all directives 
-//				must be enclosed within another directive. This method returns 
-//				the directive in which this one is stored. 
+//				With the exception of LDrawFile at the root, all directives
+//				must be enclosed within another directive. This method returns
+//				the directive in which this one is stored.
 //
 // Notes:		LDrawFiles return nil.
 //
@@ -450,13 +450,13 @@
 - (LDrawContainer *)enclosingDirective
 {
 	return enclosingDirective;
-	
+
 } // end enclosingDirective
 
 
 //========== enclosingFile =====================================================
 //
-// Purpose:		Returns the highest LDrawFile which contains this directive, or 
+// Purpose:		Returns the highest LDrawFile which contains this directive, or
 //				nil if the directive is not in the hierarchy of an LDrawFile.
 //
 //==============================================================================
@@ -464,7 +464,7 @@
 {
 	LDrawDirective	*currentAncestor	= self;
 	BOOL			foundIt 			= NO;
-	
+
 	while (currentAncestor != nil)
 	{
 		if ([currentAncestor isKindOfClass:[LDrawFile class]])
@@ -474,18 +474,18 @@
 		}
 		currentAncestor = [currentAncestor enclosingDirective];
 	}
-	
+
 	if (foundIt == YES)
 		return (LDrawFile *)currentAncestor;
 	else
 		return nil;
-	
+
 } // end enclosingFile
 
 
 //========== enclosingModel ====================================================
 //
-// Purpose:		Returns the highest LDrawModel which contains this directive, or 
+// Purpose:		Returns the highest LDrawModel which contains this directive, or
 //				nil if the directive is not in the hierarchy of an LDrawModel.
 //
 //==============================================================================
@@ -493,7 +493,7 @@
 {
 	LDrawDirective	*currentAncestor	= self;
 	BOOL			foundIt 			= NO;
-	
+
 	while (currentAncestor != nil)
 	{
 		if ([currentAncestor isKindOfClass:[LDrawModel class]])
@@ -503,18 +503,18 @@
 		}
 		currentAncestor = [currentAncestor enclosingDirective];
 	}
-	
+
 	if (foundIt == YES)
 		return (LDrawModel *)currentAncestor;
 	else
 		return nil;
-	
+
 } // end enclosingModel
 
 
 //========== enclosingStep =====================================================
 //
-// Purpose:		Returns the highest LDrawStep which contains this directive, or 
+// Purpose:		Returns the highest LDrawStep which contains this directive, or
 //				nil if the directive is not in the hierarchy of an LDrawStep.
 //
 //==============================================================================
@@ -522,7 +522,7 @@
 {
 	LDrawDirective	*currentAncestor	= self;
 	BOOL			foundIt 			= NO;
-	
+
 	while (currentAncestor != nil)
 	{
 		if ([currentAncestor isKindOfClass:[LDrawStep class]])
@@ -532,12 +532,12 @@
 		}
 		currentAncestor = [currentAncestor enclosingDirective];
 	}
-	
+
 	if (foundIt == YES)
 		return (LDrawStep *)currentAncestor;
 	else
 		return nil;
-	
+
 } // end enclosingStep
 
 
@@ -557,7 +557,7 @@
 
 //========== setEnclosingDirective: ============================================
 //
-// Purpose:		Just about all directives can be nested inside another one, so 
+// Purpose:		Just about all directives can be nested inside another one, so
 //				this is where this method landed.
 //
 //==============================================================================
@@ -568,7 +568,7 @@
 	if (newParent || enclosingDirective) {
 		enclosingDirective = newParent;
 	}
-	
+
 } // end setEnclosingDirective:
 
 
@@ -580,7 +580,7 @@
 - (void)setSelected:(BOOL)flag
 {
 	self->isSelected = flag;
-	
+
 } // end setSelected:
 
 //========== setIconName: ======================================================
@@ -600,8 +600,8 @@
 
 //========== containsReferenceTo: ==============================================
 //
-// Purpose:		Overridden by subclasses to indicate if the object (or any of 
-//				its potential children) references a model with the given name. 
+// Purpose:		Overridden by subclasses to indicate if the object (or any of
+//				its potential children) references a model with the given name.
 //
 //==============================================================================
 - (BOOL)containsReferenceTo:(NSString *)name
@@ -612,28 +612,28 @@
 
 //========== description =======================================================
 //
-// Purpose:		Overrides NSObject method to get a more meaningful description 
+// Purpose:		Overrides NSObject method to get a more meaningful description
 //				suitable for printing to the console.
 //
 //==============================================================================
 - (NSString *)description
 {
 	return [NSString stringWithFormat:@"%@\n%@", [self class], [self write]];
-	
+
 } // end description
 
 
 //==== flattenIntoLines:conditionalLines:triangles:quadrilaterals:other:... ====
 //
-// Purpose:		Appends the directive (or a copy of the directive) into the 
-//				appropriate container. 
+// Purpose:		Appends the directive (or a copy of the directive) into the
+//				appropriate container.
 //
-// Notes:		This is used to flatten a complicated hiearchy of primitives and 
-//				part references to files containing yet more primitives into a 
-//				single flat list, which may be drawn to produce a shape visually 
-//				identical to the original structure. The flattened structure, 
-//				however, has the advantage that it is much faster to traverse 
-//				during drawing. 
+// Notes:		This is used to flatten a complicated hiearchy of primitives and
+//				part references to files containing yet more primitives into a
+//				single flat list, which may be drawn to produce a shape visually
+//				identical to the original structure. The flattened structure,
+//				however, has the advantage that it is much faster to traverse
+//				during drawing.
 //
 //				This is the core of -[LDrawModel optimizeStructure].
 //
@@ -648,21 +648,21 @@
 		 normalTransform:(Matrix3)normalTransform
 			   recursive:(BOOL)recursive
 {
-	// By default, a directive does not add itself to the list, an indication 
-	// that it is not drawn. Subclasses override this routine to add themselves 
-	// to the appropriate list. 
+	// By default, a directive does not add itself to the list, an indication
+	// that it is not drawn. Subclasses override this routine to add themselves
+	// to the appropriate list.
 
 } // end flattenIntoLines:conditionalLines:triangles:quadrilaterals:other:...
 
 
 //========== isAncestorInList: =================================================
 //
-// Purpose:		Given a list of LDrawContainers, returns YES if any of the 
-//				containers is a direct ancestor of the receiver. An ancestor is 
-//				specified by enclosingDirective; each enclosingDirective can 
+// Purpose:		Given a list of LDrawContainers, returns YES if any of the
+//				containers is a direct ancestor of the receiver. An ancestor is
+//				specified by enclosingDirective; each enclosingDirective can
 //				also have an ancestor. This method searchs the whole chain.
 //
-// Note:		I think this method is potentially buggy. Shouldn't we be doing 
+// Note:		I think this method is potentially buggy. Shouldn't we be doing
 //				pointer equality tests?
 //
 //==============================================================================
@@ -670,23 +670,23 @@
 {
 	LDrawDirective	*ancestor		= self;
 	BOOL			 foundInList	= NO;
-	
+
 	do
 	{
 		ancestor = [ancestor enclosingDirective];
 		foundInList = [containers containsObject:ancestor];
-		
+
 	} while (ancestor != nil && foundInList == NO);
-	
+
 	return foundInList;
-	
+
 } // end isAncestorInList:
 
 
 //========== noteNeedsDisplay ==================================================
 //
-// Purpose:		An object can certainly be displayed in multiple views, and we 
-//				don't really care to find out which ones here. So we just post 
+// Purpose:		An object can certainly be displayed in multiple views, and we
+//				don't really care to find out which ones here. So we just post
 //				a notification, and anyone can pick that up.
 //
 //==============================================================================
@@ -700,15 +700,15 @@
 
 //========== registerUndoActions: ==============================================
 //
-// Purpose:		Registers the undo actions that are unique to this subclass, 
+// Purpose:		Registers the undo actions that are unique to this subclass,
 //				not to any superclass.
 //
 //==============================================================================
 - (void)registerUndoActions:(NSUndoManager *)undoManager
 {
-	// LDrawDirectives are fairly abstract, so all undoable attributes come 
+	// LDrawDirectives are fairly abstract, so all undoable attributes come
 	// from subclasses.
-	
+
 } // end registerUndoActions:
 
 
@@ -726,7 +726,7 @@
 
 //========== addObserver: ========================================================
 //
-// Purpose:		Removes an observer that was watching us for notifications. 
+// Purpose:		Removes an observer that was watching us for notifications.
 //				Implements the observable protocol.
 //
 //================================================================================
@@ -738,7 +738,7 @@
 
 //========== drawSelf: ===========================================================
 //
-// Purpose:		Draw this directive and its subdirectives by calling APIs on 
+// Purpose:		Draw this directive and its subdirectives by calling APIs on
 //				the passed in renderer, then calling drawSelf on children.
 //
 // Notes:		The drawSelf API draws existing DLs and changes GL state; some
@@ -758,13 +758,13 @@
 //
 // Purpose:		Collect self is called on each directive by its parents to
 //				accumulate _mesh_ data into a display list for later drawing.
-//				The collector protocol passed in is some object capable of 
+//				The collector protocol passed in is some object capable of
 //				remembering the collectable data.
 //
 // Notes:		As a general rule, directives that participate in display lists
-//				need to re-validate their display list cache bit when this is 
-//				called so that the next data edit can move the DL state to 
-//				invalid.  (Once data is invalid, further invalidations are 
+//				need to re-validate their display list cache bit when this is
+//				called so that the next data edit can move the DL state to
+//				invalid.  (Once data is invalid, further invalidations are
 //				ignored.)
 //
 //				This requirement falls on both real mesh-participants like
@@ -805,7 +805,7 @@
 
 //============ sendMessageToObservers ==========================================
 //
-// Purpose:		This is a utility to send a message to every observer.  
+// Purpose:		This is a utility to send a message to every observer.
 //				Subclasses use it to reach observers since the observer
 //				set is private.
 //
@@ -826,9 +826,9 @@
 //				given subset of flags.  If the flags were not already dirty,
 //				observers are notified.
 //
-// Usage:		Observables should call invalCache with the flag for a bit of 
+// Usage:		Observables should call invalCache with the flag for a bit of
 //				data EVERY TIME that data changes.  Most of the time this will
-//				result in a no-op or a small quantity of messages.  The 
+//				result in a no-op or a small quantity of messages.  The
 //				internals take care of tracking cached state.
 //
 //==============================================================================
@@ -848,7 +848,7 @@
 
 //============== revalCache ====================================================
 //
-// Purpose:		This is a utility that clears out cache flags.  Clients call 
+// Purpose:		This is a utility that clears out cache flags.  Clients call
 //				this when they rebuild their own cached data as it is queried
 //				by clients.
 //
@@ -862,7 +862,7 @@
 //
 // Usage 2:		For an observable that uses a cache with lazy rebuilding for a
 //				property:
-//				The observer should call revalCache with the flag for the 
+//				The observer should call revalCache with the flag for the
 //				property.  Then IF the return is the flag passed in, it should
 //				rebuild the cache.  finally, it should return the cache.
 //

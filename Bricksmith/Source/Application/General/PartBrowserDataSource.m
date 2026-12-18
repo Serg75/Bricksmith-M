@@ -4,18 +4,18 @@
 //
 // Purpose:		Provides a standardized data source for part browser interface.
 //
-//				A part browser consists of a table which displays part numbers 
-//				and descriptions, and a combo box to choose part categories. If 
-//				you wish to make a part browser, you must lay out the UI in a 
-//				manner appropriate to its setting, and then connect all the 
-//				outlets specified by this class. 
+//				A part browser consists of a table which displays part numbers
+//				and descriptions, and a combo box to choose part categories. If
+//				you wish to make a part browser, you must lay out the UI in a
+//				manner appropriate to its setting, and then connect all the
+//				outlets specified by this class.
 //
-// Usage:		An instance of this class should exist in each Nib file which 
-//				contains a part browser, and the browser widgets and actions 
-//				should be connected to it. This class will then take care of 
+// Usage:		An instance of this class should exist in each Nib file which
+//				contains a part browser, and the browser widgets and actions
+//				should be connected to it. This class will then take care of
 //				managing those widgets.
 //
-//				Clients wishing to know about part insertions should implement 
+//				Clients wishing to know about part insertions should implement
 //				the action -insertLDrawPart:.
 //
 //  Created by Allen Smith on 2/17/05.
@@ -77,21 +77,21 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	NSMenu          *searchMenuTemplate = nil;
 	NSMenuItem      *recentsItem        = nil;
 	NSMenuItem      *noRecentsItem      = nil;
-	
+
 	// Loading main nib (the one in which this helper controller was allocated)
-	// By the time this is called, our accessory nib has already been loaded in 
+	// By the time this is called, our accessory nib has already been loaded in
 	// -init.
 	if(self->partsTable != nil)
 	{
 		//---------- Widget Setup ----------------------------------------------
-		
+
 		if(partPreview == nil)
 		{
 			partPreview = partPreviewViewport.glView;
 		}
-		
+
 		// - Category Table
-		
+
 		[self->categoryTable setStyle:NSTableViewStyleSourceList];
 		[self->categoryTable setAllowsTypeSelect:YES];
 		[self->categoryTable setFocusRingType:NSFocusRingTypeNone];
@@ -100,73 +100,73 @@ static const NSInteger CurrentColorFilterTag	= 1;
 		self->categoryTable.floatsGroupRows = NO;
 		self->categoryTable.rowSizeStyle = NSTableViewRowSizeStyleSmall;
 		[[self->categoryTable window] makeFirstResponder:self->categoryTable];
-		
+
 		// - Parts Table
-		
+
 		[self->partsTable setTarget:self];
 		[self->partsTable setDoubleAction:@selector(doubleClickedInPartTable:)];
 		[self->partsTable setFocusRingType:NSFocusRingTypeNone];
-		
+
 		// - Part preview
-		
+
 		[self->partPreview setAcceptsFirstResponder:NO];
 		[self->partPreview setLDrawDelegate:self];
 
 		[self->zoomInButton setTarget:self->partPreview];
 		[self->zoomInButton setAction:@selector(zoomIn:)];
 		[self->zoomInButton setToolTip:NSLocalizedString([LDrawPartBrowserModel zoomInTooltipLocalizationKey], nil)];
-		
+
 		[self->zoomOutButton setTarget:self->partPreview];
 		[self->zoomOutButton setAction:@selector(zoomOut:)];
 		[self->zoomOutButton setToolTip:NSLocalizedString([LDrawPartBrowserModel zoomOutTooltipLocalizationKey], nil)];
 
 		[self->addRemoveFavoriteButton setTarget:self];
 		[self->addRemoveFavoriteButton setToolTip:NSLocalizedString([LDrawPartBrowserModel addRemoveFavoritesTooltipLocalizationKey], nil)];
-		
+
 		[self->insertButton setTarget:self];
 		[self->insertButton setAction:@selector(addPartClicked:)];
-		
+
 		// Scope bar
 		[searchAllCategoriesButton setTarget:self];
 		[searchAllCategoriesButton setAction:@selector(searchAllCategoriesButtonClicked:)];
-		
+
 		[searchSelectedCategoryButton setTarget:self];
 		[searchSelectedCategoryButton setAction:@selector(searchSelectedCategoryButtonClicked:)];
-		
+
 		[searchField setTarget:self];
 		[searchField setAction:@selector(searchFieldChanged:)];
-		
+
 		// Configure the search field's menu
 		searchMenuTemplate = [[NSMenu alloc] initWithTitle:@"Search template"];
-		
+
 		noRecentsItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString([LDrawPartBrowserModel noRecentSearchesLocalizationKey], nil)
 												   action:NULL
 											keyEquivalent:@"" ];
 		[noRecentsItem setTag:NSSearchFieldNoRecentsMenuItemTag];
-		
+
 		recentsItem = [[NSMenuItem alloc] initWithTitle:@"recent items placeholder"
 												 action:NULL
 										  keyEquivalent:@"" ];
 		[recentsItem setTag:NSSearchFieldRecentsMenuItemTag];
-		
+
 		[searchMenuTemplate insertItem:noRecentsItem atIndex:0];
 		[searchMenuTemplate insertItem:recentsItem atIndex:1];
-		
+
 		[[self->searchField cell] setSearchMenuTemplate:searchMenuTemplate];
-		
+
 		// If there is no sort order yet, define one.
 		if([[self->partsTable sortDescriptors] count] == 0)
 		{
 			NSTableColumn		*descriptionColumn	= [self->partsTable tableColumnWithIdentifier:PART_NAME_KEY];
 			NSSortDescriptor	*sortDescriptor		= [descriptionColumn sortDescriptorPrototype];
-			
+
 			if(sortDescriptor != nil)
 				[self->partsTable setSortDescriptors:[NSArray arrayWithObject:sortDescriptor]];
 		}
-		
+
 		[self->partsTable setMenu:self->contextualMenu];
-		
-		
+
+
 		//---------- Parts limit -----------------------------------------------
 
 		self->showsAllParts = [userDefaults boolForKey:PARTS_LIMIT_BROWSER_SHOWS_ALL_KEY];
@@ -174,19 +174,19 @@ static const NSInteger CurrentColorFilterTag	= 1;
 
 
 		//---------- Set Data --------------------------------------------------
-		
+
 		[self setPartLibrary:[LDrawPartLibrary sharedPartLibrary]];
 		[self loadCategory:startingCategory];
-		
+
 		[partsTable scrollRowToVisible:startingRow];
 		[partsTable selectRowIndexes:[NSIndexSet indexSetWithIndex:startingRow]
 				byExtendingSelection:NO];
 		[self syncSelectionAndPartDisplayed];
 		[self->partPreview scrollCenterToModelPoint:ZeroPoint3];
-		
-		
+
+
 		//---------- Notifications ---------------------------------------------
-		
+
 		//We also want to know if the part catalog changes while the program is running.
 		[[NSNotificationCenter defaultCenter] addObserver: self
 												 selector: @selector(sharedPartCatalogDidChange:)
@@ -217,20 +217,20 @@ static const NSInteger CurrentColorFilterTag	= 1;
 - (id) init
 {
 	self = [super init];
-	
+
 	// Load the accessories from our private nib file.
 	NSArray *nibObjects = nil;
 	[[NSBundle mainBundle] loadNibNamed:@"PartBrowserAccessories" owner:self topLevelObjects:&nibObjects];
 	topLevelObjects = nibObjects;
-	
+
 	// Not displaying anything yet.
 	categoryList	= [NSArray array];
 	tableDataSource	= [NSMutableArray array];
 	searchMode		= (LDrawPartBrowserSearchMode)[[NSUserDefaults standardUserDefaults] integerForKey:PART_BROWSER_SEARCH_MODE];
 	swatches		= [NSMutableDictionary dictionary];
-	
+
 	return self;
-	
+
 }//end init
 
 
@@ -246,7 +246,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 - (NSString *) category
 {
 	return self->selectedCategory;
-	
+
 }//end category
 
 
@@ -259,7 +259,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 - (NSString *) selectedPartName
 {
 	return [[self selectedRecord] objectForKey:PART_NUMBER_KEY];
-	
+
 }//end selectedPartName
 
 
@@ -313,18 +313,18 @@ static const NSInteger CurrentColorFilterTag	= 1;
 
 //========== loadCategory: =====================================================
 //
-// Purpose:		Causes the parts browser to display all the parts in 
-//				newCategory. 
+// Purpose:		Causes the parts browser to display all the parts in
+//				newCategory.
 //
 //==============================================================================
 - (BOOL) loadCategory:(NSString *)newCategory
 {
 	BOOL success = [self->browserModel hasCategory:newCategory];
-	
+
 	// Assign instance variable
 	self->selectedCategory = newCategory;
 	[self->searchField setStringValue:@""];
-	
+
 	if(success == YES)
 	{
 		[self reloadRows];
@@ -335,24 +335,24 @@ static const NSInteger CurrentColorFilterTag	= 1;
 		[self setTableDataSource:[NSMutableArray array]];
 		[self updateLimitControls];
 	}
-	
+
 	[self setConstraints];
-	
+
 	return success;
-	
+
 }//end loadCategory:
 
 
 //========== setPartCatalog: ===================================================
 //
-// Purpose:		A new part catalog has been read out of the LDraw folder. Now we 
+// Purpose:		A new part catalog has been read out of the LDraw folder. Now we
 //				set up the data sources to reflect it.
 //
 //==============================================================================
 - (void) setPartLibrary:(LDrawPartLibrary *)partLibraryIn
 {
 	NSArray         *categories         = nil;
-	
+
 	// Assign ivar
 	self->partLibrary = partLibraryIn;
 	if(self->browserModel == nil)
@@ -364,20 +364,20 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	{
 		self->browserModel.partLibrary = partLibraryIn;
 	}
-	
+
 	// Get all the categories, and the sets.
 	categories = [self->browserModel categoryHierarchy];
 	[self setCategoryList:categories];
-	
+
 	//And set the current category to show everything
 	[self loadCategory:Category_All];
-	
+
 }//end setPartCatalog:
 
 
 //========== setCategoryList: ==================================================
 //
-// Purpose:		Sets the complete list of all the categories avaibaled; used as 
+// Purpose:		Sets the complete list of all the categories avaibaled; used as
 //				the category combo box's data source.
 //
 //==============================================================================
@@ -385,10 +385,10 @@ static const NSInteger CurrentColorFilterTag	= 1;
 {
 	//swap the variable
 	categoryList = newCategoryList;
-	
+
 	//Update the category chooser
 	[categoryTable reloadData];
-	
+
 	// Source lists should be presented expanded
 	for(id item in categoryList)
 	{
@@ -401,7 +401,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 //========== setTableDataSource: ===============================================
 //
 // Purpose:		The table displays a list of the parts in a category. The array
-//				here is an array of part records containg names and 
+//				here is an array of part records containg names and
 //				descriptions.
 //
 //				The new parts are then displayed in the table.
@@ -413,21 +413,21 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	NSUInteger      newSelectedIndex            = NSNotFound;
 
 	[allPartRecords sortUsingDescriptors:[partsTable sortDescriptors]];
-	
+
 	// Swap out the variable
 	self->tableDataSource = allPartRecords;
 	[partsTable reloadData];
-	
-	// Attempt to restore the original selection (happens especially if clearing 
-	// the search field) 
+
+	// Attempt to restore the original selection (happens especially if clearing
+	// the search field)
 	newSelectedIndex = [LDrawPartBrowserModel indexOfRecord:originalSelectedRecord
 												  inRecords:self->tableDataSource];
 	newSelectedIndex = [LDrawPartBrowserModel tableSelectionIndexPreferring:newSelectedIndex];
-	
+
 	// Scroll to the new selection
 	[partsTable selectRowIndexes:[NSIndexSet indexSetWithIndex:newSelectedIndex] byExtendingSelection:NO];
 	[partsTable scrollRowToVisible:newSelectedIndex];
-	
+
 }//end setTableDataSource
 
 
@@ -458,15 +458,15 @@ static const NSInteger CurrentColorFilterTag	= 1;
 {
 	self->searchMode = LDrawPartBrowserSearchSelectedCategory;
 	[[NSUserDefaults standardUserDefaults] setInteger:LDrawPartBrowserSearchSelectedCategory forKey:PART_BROWSER_SEARCH_MODE];
-	
+
 	[self performSearch];
 }
 
 
 //========== addPartClicked: ===================================================
 //
-// Purpose:		Need to add the selected part to whoever is interested in that. 
-//				This is dispatched as a nil-targeted action, and will most 
+// Purpose:		Need to add the selected part to whoever is interested in that.
+//				This is dispatched as a nil-targeted action, and will most
 //				likely be picked up by the foremost document.
 //
 //==============================================================================
@@ -486,16 +486,16 @@ static const NSInteger CurrentColorFilterTag	= 1;
 
 //========== addFavoriteClicked: ===============================================
 //
-// Purpose:		Adds the currently-selected part to the library's list of 
-//				"favorite" parts. It seems users like to have a list like this. 
+// Purpose:		Adds the currently-selected part to the library's list of
+//				"favorite" parts. It seems users like to have a list like this.
 //
 //==============================================================================
 - (IBAction) addFavoriteClicked:(id)sender
 {
 	NSString *selectedPartName = [self selectedPartName];
-	
+
 	[self->partLibrary addPartNameToFavorites:selectedPartName];
-	
+
 	[self setConstraints];
 
 }//end addFavoriteClicked:
@@ -509,37 +509,37 @@ static const NSInteger CurrentColorFilterTag	= 1;
 - (void) doubleClickedInPartTable:(id)sender
 {
 	[self addPartClicked:sender];
-	
+
 }//end doubleClickedInPartTable:
 
 
 //========== removeFavoriteClicked: ============================================
 //
-// Purpose:		Removes the currently-selected part from the library's 
-//				"favorites" list, if it happens to be in it. 
+// Purpose:		Removes the currently-selected part from the library's
+//				"favorites" list, if it happens to be in it.
 //
 //==============================================================================
 - (IBAction) removeFavoriteClicked:(id)sender
 {
 	NSString *selectedPartName = [self selectedPartName];
-	
+
 	[self->partLibrary removePartNameFromFavorites:selectedPartName];
-	
+
 	[self setConstraints];
-	
+
 }//end removeFavoriteClicked:
 
 
 //========== searchFieldChanged: ===============================================
 //
-// Purpose:		The search string has been changed. We do a search on the entire 
+// Purpose:		The search string has been changed. We do a search on the entire
 //				part library.
 //
 //==============================================================================
 - (IBAction) searchFieldChanged:(id)sender
 {
 	[self performSearch];
-	
+
 }//end searchFieldChanged:
 
 
@@ -642,14 +642,14 @@ static const NSInteger CurrentColorFilterTag	= 1;
 //**** NSTableDataSource ****
 //========== numberOfRowsInTableView: ==========================================
 //
-// Purpose:		Should return the number of parts in the category currently 
+// Purpose:		Should return the number of parts in the category currently
 //				being browsed.
 //
 //==============================================================================
 - (NSInteger) numberOfRowsInTableView:(NSTableView *)tableView
 {
 	return [tableDataSource count];
-	
+
 }//end numberOfRowsInTableView
 
 
@@ -666,9 +666,9 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	NSDictionary	*partRecord			= [self->tableDataSource objectAtIndex:rowIndex];
 	NSString		*columnIdentifier	= [tableColumn identifier];
 	NSNumber		*colorCode			= [partRecord objectForKey:LDrawPartBrowserColorCodeKey];
-	
+
 	NSString		*cellValue			= [partRecord objectForKey:columnIdentifier];
-	
+
 	if([columnIdentifier isEqualToString:LimitColorColumn])
 		return (colorCode != nil) ? [self swatchForColorCode:(LDrawColorT)[colorCode intValue]] : nil;
 
@@ -683,9 +683,9 @@ static const NSInteger CurrentColorFilterTag	= 1;
 
 		cellValue = [cellValue stringByDeletingPathExtension] ?: legoNumber;
 	}
-	
+
 	return cellValue;
-	
+
 }//end tableView:objectValueForTableColumn:row:
 
 
@@ -711,7 +711,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 		[tableView selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
 		[tableView scrollRowToVisible:row];
 	}
-	
+
 }//end tableView:sortDescriptorsDidChange:
 
 
@@ -722,8 +722,8 @@ static const NSInteger CurrentColorFilterTag	= 1;
 //
 //				This method adds LDraw parts to the pasteboard.
 //
-// Notes:		We can have but one part selected in the browser, so the rows 
-//				parameter is irrelevant. 
+// Notes:		We can have but one part selected in the browser, so the rows
+//				parameter is irrelevant.
 //
 //==============================================================================
 - (BOOL)     tableView:(NSTableView *)aTableView
@@ -731,14 +731,14 @@ static const NSInteger CurrentColorFilterTag	= 1;
 		  toPasteboard:(NSPasteboard *)pasteboard
 {
 	BOOL	success = NO;
-	
-	// Select the dragged row (it may not have been selected), then write it to 
-	// the pasteboard. 
+
+	// Select the dragged row (it may not have been selected), then write it to
+	// the pasteboard.
 	[self->partsTable selectRowIndexes:rowIndexes byExtendingSelection:NO];
 	success = [self writeSelectedPartToPasteboard:pasteboard];
-	
+
 	return success;
-		
+
 }//end tableView:writeRowsWithIndexes:toPasteboard:
 
 
@@ -750,8 +750,8 @@ static const NSInteger CurrentColorFilterTag	= 1;
 
 //========== LDrawView:writeDirectivesToPasteboard:asCopy: =====================
 //
-// Purpose:		Begin a drag-and-drop part insertion initiated in the directive 
-//				view. 
+// Purpose:		Begin a drag-and-drop part insertion initiated in the directive
+//				view.
 //
 //==============================================================================
 - (BOOL)           LDrawView:(LDrawView *)glView
@@ -759,9 +759,9 @@ static const NSInteger CurrentColorFilterTag	= 1;
 					  asCopy:(BOOL)copyFlag
 {
 	BOOL	success = [self writeSelectedPartToPasteboard:pasteboard];
-	
+
 	return success;
-	
+
 }//end LDrawView:writeDirectivesToPasteboard:asCopy:
 
 
@@ -772,8 +772,8 @@ static const NSInteger CurrentColorFilterTag	= 1;
 //
 // Purpose:		Get the Apple-defined group heading style by magic.
 //
-//				Source lists automatically get a different color font. (You are 
-//				then responsible for capitalizing the text elsewhere.) 
+//				Source lists automatically get a different color font. (You are
+//				then responsible for capitalizing the text elsewhere.)
 //
 //				Regular outline views get a gray bar across the cell.
 //
@@ -781,7 +781,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 - (BOOL)outlineView:(NSOutlineView *)outlineView isGroupItem:(id)item
 {
 	NSUInteger childCount = [self outlineView:outlineView numberOfChildrenOfItem:item];
-	
+
 	return (childCount > 0);
 }
 
@@ -791,7 +791,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 - (BOOL)outlineView:(NSOutlineView *)outlineView shouldSelectItem:(id)item
 {
 	BOOL isGroupHeading = [self outlineView:outlineView isGroupItem:item];
-	
+
 	return (isGroupHeading == NO);
 }
 
@@ -818,13 +818,13 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	NSDictionary	*categoryRecord	= [self->categoryTable itemAtRow:[categoryTable selectedRow]];
 	NSString		*newCategory	= [categoryRecord objectForKey:CategoryNameKey];
 	BOOL			 success		= NO;
-	
+
 	//Clear the search field
 	[self->searchField setStringValue:@""];
-	
+
 	success = [self loadCategory:newCategory];
 	[self syncSelectionAndPartDisplayed];
-	
+
 	if(success == YES)
 		[userDefaults setObject:newCategory forKey:PART_BROWSER_PREVIOUS_CATEGORY];
 }
@@ -876,21 +876,21 @@ static const NSInteger CurrentColorFilterTag	= 1;
 {
 	NSUserDefaults  *userDefaults   = [NSUserDefaults standardUserDefaults];
 	NSInteger       newRow          = [self->partsTable selectedRow];
-	
+
 	//Redisplay preview.
 	[self syncSelectionAndPartDisplayed];
 	[self setConstraints];
-	
+
 	// The Colors window narrows its list to the selected part.
 	[[NSNotificationCenter defaultCenter] postNotificationName:PartBrowserSelectionDidChangeNotification
 														object:self];
-	
+
 	//save for posterity.
 	if(newRow != -1)
 	{
 		[userDefaults setInteger:newRow forKey:PART_BROWSER_PREVIOUS_SELECTED_ROW];
 	}
-	
+
 }//end tableViewSelectionDidChange
 
 
@@ -1014,7 +1014,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 
 //========== sharedPartCatalogDidChange: =======================================
 //
-// Purpose:		The application has loaded a new part catalog from the LDraw 
+// Purpose:		The application has loaded a new part catalog from the LDraw
 //				folder. Data sources must be updated accordingly.
 //
 //==============================================================================
@@ -1024,19 +1024,19 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	NSString	*originalSelectedCategory	= self->selectedCategory;
 	NSString	*originalSearch				= [self->searchField stringValue];
 	NSInteger	selectedRow 				= [self->partsTable selectedRow];
-	
+
 	[self setPartLibrary:newLibrary];
-	
+
 	// Restore the original selection (setting the part library wipes it out)
-	
+
 	[self loadCategory:originalSelectedCategory];
-	
+
 	if([originalSearch length] > 0)
 	{
 		[self->searchField setStringValue:originalSearch];
 		[self performSearch];
 	}
-	
+
 	[partsTable scrollRowToVisible:selectedRow];
 	[partsTable selectRowIndexes:[NSIndexSet indexSetWithIndex:selectedRow]
 			byExtendingSelection:NO];
@@ -1160,8 +1160,8 @@ static const NSInteger CurrentColorFilterTag	= 1;
 
 //========== indexOfPartNamed: =================================================
 //
-// Purpose:		Returns the index of the part with the given name in the current 
-//				found set. 
+// Purpose:		Returns the index of the part with the given name in the current
+//				found set.
 //
 //==============================================================================
 - (NSUInteger) indexOfPartNamed:(NSString *)searchName
@@ -1233,8 +1233,8 @@ static const NSInteger CurrentColorFilterTag	= 1;
 
 //========== setConstraints ====================================================
 //
-// Purpose:		Sets the enabled or disabled state of controls in the part 
-//				browser. 
+// Purpose:		Sets the enabled or disabled state of controls in the part
+//				browser.
 //
 //==============================================================================
 - (void) setConstraints
@@ -1248,25 +1248,25 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	BOOL		showAddFavorite		= (partIsInFavorites == NO);
 	BOOL		showRemoveFavorite	= (partIsInFavorites == YES);
 	NSString	*colorProblem		= [self colorProblemForSelectedPart];
-	
+
 	//---------- Set constraints -----------------------------------------------
-	
+
 	[self->searchAllCategoriesButton	setHidden:(showSearchScopeButtons == NO)];
 	[self->searchSelectedCategoryButton	setHidden:(showSearchScopeButtons == NO)];
-	
+
 	[self->searchAllCategoriesButton	setState:(self->searchMode == LDrawPartBrowserSearchAllCategories)];
 	[self->searchSelectedCategoryButton	setState:(self->searchMode == LDrawPartBrowserSearchSelectedCategory)];
-	
+
 	[self->searchSelectedCategoryButton setTitle:[self->browserModel displayNameForCategory:self->selectedCategory]];
 	[self->searchSelectedCategoryButton sizeToFit];
 
 	// Insert stays off while the part is not made in the current color.
 	[self->insertButton				setEnabled:(partActionsEnabled && colorProblem == nil)];
 	[self->insertButton				setToolTip:colorProblem];
-	
+
 	// Favorites Add/Remove button
 	[self->addRemoveFavoriteButton	setEnabled:partActionsEnabled];
-	
+
 	if(showAddFavorite == NO)
 	{
 		[self->addRemoveFavoriteButton	setAction:@selector(removeFavoriteClicked:)];
@@ -1277,25 +1277,25 @@ static const NSInteger CurrentColorFilterTag	= 1;
 		[self->addRemoveFavoriteButton	setAction:@selector(addFavoriteClicked:)];
 		[self->addRemoveFavoriteButton	setImage:[NSImage imageNamed:[LDrawPartBrowserModel favoriteButtonImageNameWhenShowingAdd:YES]]];
 	}
-	
+
 	// Hide inapplicable menu items.
 	[[self->contextualMenu itemWithTag:LDrawPartBrowserAddFavoriteTag]		setHidden:(showAddFavorite == NO)];
 	[[self->contextualMenu itemWithTag:LDrawPartBrowserRemoveFavoriteTag]	setHidden:(showRemoveFavorite == NO)];
-	
+
 }//end setConstraints
 
 
 //========== scrollSelectedCategoryToCenter ====================================
 //
-// Purpose:		Scroll the current category selection to the center of the 
-//				table. This only works if the enclosing window/split view has 
-//				been already been resized to its final height. 
+// Purpose:		Scroll the current category selection to the center of the
+//				table. This only works if the enclosing window/split view has
+//				been already been resized to its final height.
 //
 //==============================================================================
 - (void) scrollSelectedCategoryToCenter
 {
 	NSInteger selectedRow = [self->categoryTable selectedRow];
-	
+
 	[categoryTable scrollRowToCenter:selectedRow];
 }
 
@@ -1316,7 +1316,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 
 //========== syncSelectionAndPartDisplayed =====================================
 //
-// Purpose:		Makes the current part displayed match the part selected in the 
+// Purpose:		Makes the current part displayed match the part selected in the
 //				table.
 //
 //==============================================================================
@@ -1324,7 +1324,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 {
 	NSString    *selectedPartName   = [self selectedPartName];
 	LDrawPart   *newPart            = nil;
-		
+
 	if(selectedPartName != nil)
 	{
 		// Not this simple anymore. We have to make sure to draw the optimized
@@ -1342,7 +1342,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	}
 	[partPreview setLDrawDirective:newPart];
 	[self updateColorStrip];
-	
+
 }//end syncSelectionAndPartDisplayed
 
 
@@ -1377,7 +1377,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	}
 
 	return NO;
-	
+
 }//end writeSelectedPartToPasteboard:
 
 
@@ -1678,7 +1678,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	//Remove notifications
 	[[NSNotificationCenter defaultCenter] removeObserver:self];
 	topLevelObjects = nil;
-	
+
 }//end dealloc
 
 

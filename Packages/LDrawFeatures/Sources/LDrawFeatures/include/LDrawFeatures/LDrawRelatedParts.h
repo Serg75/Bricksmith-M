@@ -103,7 +103,7 @@ typedef NS_ENUM(NSInteger, LDrawRelatedPartsMenuStyle) {
 /// @abstract   Related-parts database loaded from related.ldr.
 ///
 //------------------------------------------------------------------------------
-@interface LDrawRelatedParts : NSObject 
+@interface LDrawRelatedParts : NSObject
 {
 	NSArray *		relatedParts;
 

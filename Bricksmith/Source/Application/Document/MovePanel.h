@@ -17,7 +17,7 @@
 	float			movementX;
 	float			movementY;
 	float			movementZ;
-	
+
 	__weak IBOutlet NSFormatter		*formatterPoints;
 }
 

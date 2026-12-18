@@ -240,7 +240,7 @@
 {
 	NSArray *keys = [[self class] colorKeys];
 	if (index >= [keys count]) return 0;
-    
+
 	return [[self valueForKey:[keys objectAtIndex:index]] integerValue];
 }
 
@@ -268,7 +268,7 @@
 {
 	NSArray *keys = [[self class] partNameKeys];
 	if (index >= [keys count]) return nil;
-    
+
 	return [self valueForKey:[keys objectAtIndex:index]];
 }
 

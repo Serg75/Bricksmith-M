@@ -49,7 +49,7 @@
 #define MLCAD_SECTION_MINIFIGURE_LEG_LEFT				@"RLEG"
 #define MLCAD_SECTION_MINIFIGURE_LEG_LEFT_ACCESSORY		@"RLEGA"
 #define MLCAD_SECTION_MINIFIGURE_LEG_RIGHT				@"LLEG"
-#define MLCAD_SECTION_MINIFIGURE_LEG_RIGHT_ACCESSORY	@"LLEGA"          
+#define MLCAD_SECTION_MINIFIGURE_LEG_RIGHT_ACCESSORY	@"LLEGA"
 
 @implementation LDrawMLCadIni
 
@@ -95,8 +95,8 @@
 - (id) init
 {
 	self = [super init];
-	
-	//these are mutable simply so I can fill them easier. Their mutability is 
+
+	//these are mutable simply so I can fill them easier. Their mutability is
 	// not exposed via the accessors.
 	minifigureHats					= [[NSMutableArray alloc] init];
 	minifigureHeads					= [[NSMutableArray alloc] init];
@@ -124,9 +124,9 @@
 
 //========== lsynthVisibleTypes ================================================
 //
-// Purpose:		Returns the type names of LSynth elements which we should show 
-//				in the UI. The LSynth.mpd configuration file includes 
-//				definitions for a number of deprecated names that we don't want 
+// Purpose:		Returns the type names of LSynth elements which we should show
+//				in the UI. The LSynth.mpd configuration file includes
+//				definitions for a number of deprecated names that we don't want
 //				to show, so this list should be the authoritative filter.
 //
 //==============================================================================
@@ -137,196 +137,196 @@
 
 //========== minifigureHats ====================================================
 //
-// Purpose:		Returns the specified list of parts for the minifigure 
+// Purpose:		Returns the specified list of parts for the minifigure
 //				generator.
 //
 //==============================================================================
 - (NSArray *) minifigureHats
 {
 	return minifigureHats;
-	
+
 }//end minifigureHats
 
 
 //========== minifigureHeads ===================================================
 //
-// Purpose:		Returns the specified list of parts for the minifigure 
+// Purpose:		Returns the specified list of parts for the minifigure
 //				generator.
 //
 //==============================================================================
 - (NSArray *) minifigureHeads
 {
 	return minifigureHeads;
-	
+
 }//end minifigureHeads
 
 
 //========== minifigureNecks ===================================================
 //
-// Purpose:		Returns the specified list of parts for the minifigure 
+// Purpose:		Returns the specified list of parts for the minifigure
 //				generator.
 //
 //==============================================================================
 - (NSArray *) minifigureNecks
 {
 	return minifigureNecks;
-	
+
 }//end minifigureNecks
 
 
 //========== minifigureTorsos ==================================================
 //
-// Purpose:		Returns the specified list of parts for the minifigure 
+// Purpose:		Returns the specified list of parts for the minifigure
 //				generator.
 //
 //==============================================================================
 - (NSArray *) minifigureTorsos
 {
 	return minifigureTorsos;
-	
+
 }//end minifigureTorsos
 
 
 //========== minifigureHips ====================================================
 //
-// Purpose:		Returns the specified list of parts for the minifigure 
+// Purpose:		Returns the specified list of parts for the minifigure
 //				generator.
 //
 //==============================================================================
 - (NSArray *) minifigureHips
 {
 	return minifigureHips;
-	
+
 }//end minifigureHips
 
 
 //========== minifigureArmsLeft ================================================
 //
-// Purpose:		Returns the specified list of parts for the minifigure 
+// Purpose:		Returns the specified list of parts for the minifigure
 //				generator.
 //
 //==============================================================================
 - (NSArray *) minifigureArmsLeft
 {
 	return minifigureArmsLeft;
-	
+
 }//end minifigureArmsLeft
 
 
 //========== minifigureArmsRight ===============================================
 //
-// Purpose:		Returns the specified list of parts for the minifigure 
+// Purpose:		Returns the specified list of parts for the minifigure
 //				generator.
 //
 //==============================================================================
 - (NSArray *) minifigureArmsRight
 {
 	return minifigureArmsRight;
-	
+
 }//end minifigureArmsRight
 
 
 //========== minifigureHandsLeft ===============================================
 //
-// Purpose:		Returns the specified list of parts for the minifigure 
+// Purpose:		Returns the specified list of parts for the minifigure
 //				generator.
 //
 //==============================================================================
 - (NSArray *) minifigureHandsLeft
 {
 	return minifigureHandsLeft;
-	
+
 }//end minifigureHandsLeft
 
 
 //========== minifigureHandsLeftAccessories ====================================
 //
-// Purpose:		Returns the specified list of parts for the minifigure 
+// Purpose:		Returns the specified list of parts for the minifigure
 //				generator.
 //
 //==============================================================================
 - (NSArray *) minifigureHandsLeftAccessories
 {
 	return minifigureHandsLeftAccessories;
-	
+
 }//end minifigureHandsLeftAccessories
 
 
 //========== minifigureHandsRight ==============================================
 //
-// Purpose:		Returns the specified list of parts for the minifigure 
+// Purpose:		Returns the specified list of parts for the minifigure
 //				generator.
 //
 //==============================================================================
 - (NSArray *) minifigureHandsRight
 {
 	return minifigureHandsRight;
-	
+
 }//end minifigureHandsRight
 
 
 //========== minifigureHandsRightAccessories ===================================
 //
-// Purpose:		Returns the specified list of parts for the minifigure 
+// Purpose:		Returns the specified list of parts for the minifigure
 //				generator.
 //
 //==============================================================================
 - (NSArray *) minifigureHandsRightAccessories
 {
 	return minifigureHandsRightAccessories;
-	
+
 }//end minifigureHandsRightAccessories
 
 
 //========== minifigureLegsLeft ================================================
 //
-// Purpose:		Returns the specified list of parts for the minifigure 
+// Purpose:		Returns the specified list of parts for the minifigure
 //				generator.
 //
 //==============================================================================
 - (NSArray *) minifigureLegsLeft
 {
 	return minifigureLegsLeft;
-	
+
 }//end minifigureLegsLeft
 
 
 //========== minifigureLegsLeftAccessories =====================================
 //
-// Purpose:		Returns the specified list of parts for the minifigure 
+// Purpose:		Returns the specified list of parts for the minifigure
 //				generator.
 //
 //==============================================================================
 - (NSArray *) minifigureLegsLeftAccessories
 {
 	return minifigureLegsLeftAccessories;
-	
+
 }//end minifigureLegsLeftAccessories
 
 
 //========== minifigureLegsRight ===============================================
 //
-// Purpose:		Returns the specified list of parts for the minifigure 
+// Purpose:		Returns the specified list of parts for the minifigure
 //				generator.
 //
 //==============================================================================
 - (NSArray *) minifigureLegsRight
 {
 	return minifigureLegsRight;
-	
+
 }//end minifigureLegsRight
 
 
 //========== minifigureLegsRightAccessories ====================================
 //
-// Purpose:		Returns the specified list of parts for the minifigure 
+// Purpose:		Returns the specified list of parts for the minifigure
 //				generator.
 //
 //==============================================================================
 - (NSArray *) minifigureLegsRightAccessories
 {
 	return minifigureLegsRightAccessories;
-	
+
 }//end minifigureLegsRightAccessories
 
 
@@ -334,10 +334,10 @@
 
 //========== armAngleForTorsoName: =============================================
 //
-// Purpose:		Returns the absolute value of the angle at which arms should be 
+// Purpose:		Returns the absolute value of the angle at which arms should be
 //				rotated in order to fit on the torso.
 //
-// Notes:		If I had my way, this information would be part of MLCad.ini so 
+// Notes:		If I had my way, this information would be part of MLCad.ini so
 //				I didn't need to do this cheezy hard-coding.
 //
 //==============================================================================
@@ -351,11 +351,11 @@
 	}
 	else
 	{
-		// Regular torso. 
+		// Regular torso.
 		//		-- this value is derived from a little trig on the torso surface.
 		return 9.791;
 	}
-		
+
 }//end armAngleForTorsoName:
 
 
@@ -365,7 +365,7 @@
 //
 // Purpose:		Assigns the partList variable to the new list of parts.
 //
-// Notes:		This is me being lazy rather than writing 15 set-methods that 
+// Notes:		This is me being lazy rather than writing 15 set-methods that
 //				all do exactly the same thing.
 //
 //==============================================================================
@@ -374,7 +374,7 @@
 {
 	[partList removeAllObjects];
 	[partList addObjectsFromArray:parts];
-	
+
 }//end setParts:intoMinifigurePartList:
 
 
@@ -392,7 +392,7 @@
 	NSString		*fileString 		= nil;
 	NSArray 		*rawLines			= nil;
 	NSDictionary	*sections			= 0;
-	
+
 	NSDictionary	*listsForSections	= nil;
 	NSArray 		*sectionKeys		= nil;
 	NSString		*currentSectionKey	= nil;
@@ -409,13 +409,13 @@
 	rawLines = [fileString separateByLine];
 
 	//---------- cull out all the comments and blank lines ---------------------
-	
+
 	sections = [self sectionsFromLines:rawLines];
 
-	
+
 	//---------- Parse Minifigure Sections -------------------------------------
 
-					//this array associates the key for each section with the list 
+					//this array associates the key for each section with the list
 					// into which its parts should be stored.
 	listsForSections = @{
 		MLCAD_SECTION_MINIFIGURE_HATS:                  minifigureHats,
@@ -435,18 +435,18 @@
 		MLCAD_SECTION_MINIFIGURE_LEG_RIGHT_ACCESSORY:   minifigureLegsRightAccessories,
 	};
 	sectionKeys		= [listsForSections allKeys];
-	
+
 	for(currentSectionKey in sectionKeys)
 	{
 		sectionLines		= [sections objectForKey:currentSectionKey];
 		sectionParts		= [self partsFromMinifigureLines:sectionLines];
-		
+
 		[self				setParts:sectionParts
 			  intoMinifigurePartList:[listsForSections objectForKey:currentSectionKey]];
 	}
-	
+
 	//---------- Parse LSynth Section ------------------------------------------
-	
+
 	sectionLines = [sections objectForKey:MLCAD_SECTION_LSYNTH];
 	self->lsynthVisibleTypes = [self lsynthTypesFromLines:sectionLines];
 
@@ -457,7 +457,7 @@
 
 //========== sectionsFromLines: ================================================
 //
-// Purpose:		Returns a dictionary with each section name as a keys, and lines 
+// Purpose:		Returns a dictionary with each section name as a keys, and lines
 //				as values.
 //
 //==============================================================================
@@ -468,7 +468,7 @@
 	NSString			*currentSectionName 	= nil;
 	NSMutableArray		*currentSectionLines	= nil;
 	NSMutableDictionary *sections				= [NSMutableDictionary dictionary];
-	
+
 	for(currentLine in lines)
 	{
 		// cull out all the comments and blank lines
@@ -481,7 +481,7 @@
 				// Finish previous section
 				if(currentSectionName)
 					[sections setObject:currentSectionLines forKey:currentSectionName];
-				
+
 				// Start new section
 				NSScanner *scanner = [NSScanner scannerWithString:currentLine];
 				[scanner scanString:@"[" intoString:NULL];
@@ -494,26 +494,26 @@
 			}
 		}
 	}
-	
+
 	// Finish last section
 	if(currentSectionName)
 		[sections setObject:currentSectionLines forKey:currentSectionName];
-	
+
 	return sections;
 }
 
 
 //========== lsynthTypesFromLines: =============================================
 //
-// Purpose:		Reads LSynth types out of the LSynth info block. Lines have the 
-//				following format: 
+// Purpose:		Reads LSynth types out of the LSynth info block. Lines have the
+//				following format:
 //				02 - ELECTRIC_NXT_CABLE = SYNTH BEGIN ELECTRIC_NXT_CABLE 16
 //
 //				We return the type name after SYNTH BEGIN.
 //
-// Notes:		There are a few other things in the MLCad.ini [LSYNTH] section 
-//				that we don't care about. This method current returns only those 
-//				lines which start with a number, denoting supported synthesis 
+// Notes:		There are a few other things in the MLCad.ini [LSYNTH] section
+//				that we don't care about. This method current returns only those
+//				lines which start with a number, denoting supported synthesis
 //				types.
 //
 //==============================================================================
@@ -527,11 +527,11 @@
 	NSString		*actualName 	= nil;
 	NSCharacterSet	*whitespaceSet	= [NSCharacterSet whitespaceCharacterSet];
 	BOOL			success 		= NO;
-	
+
 	for(currentLine in lines)
 	{
 		scanner		= [NSScanner scannerWithString:currentLine];
-		
+
 		success = [scanner scanInteger:&typeNumber];
 		if(success)
 		{
@@ -541,36 +541,36 @@
 			if(success) // ignore 00 - VERSION 3.1 line
 			{
 				[scanner scanUpToCharactersFromSet:whitespaceSet intoString:&actualName];
-				
+
 				[namesInList addObject:actualName];
 			}
 		}
 	}
-	
+
 	return namesInList;
-	
+
 }//end lsynthTypesFromLines:
 
 
 //========== partsFromMinifigureLines: =========================================
 //
-// Purpose:		Reads LDrawParts out of an array of strings specifying elements 
-//				for MLCad's minifigure generator. 
+// Purpose:		Reads LDrawParts out of an array of strings specifying elements
+//				for MLCad's minifigure generator.
 //
 //				Each line has the following format:
 //				"<Display name>" "<DAT/LDR file name>" <Flags> <Matrix> <Offset>
 //
-//				<Display name>		The name of the element as it is displayed 
-//									in the element list. We ignore this 
+//				<Display name>		The name of the element as it is displayed
+//									in the element list. We ignore this
 //									name!
-//				<DAT/LDR file name>	The file name of the element or "" for 
-//									hidden element 
+//				<DAT/LDR file name>	The file name of the element or "" for
+//									hidden element
 //				<Flags>				always 0 reserved for future use
-//				<Matrix>			a rotation matrix a11 a12 a13 ... a33 for 
+//				<Matrix>			a rotation matrix a11 a12 a13 ... a33 for
 //									optimal appearance at 0 degree rotation angle
 //				<Offset>			The offset of the part to be in place
 //
-// Note:		The position of the matrix and the offset is reversed from the 
+// Note:		The position of the matrix and the offset is reversed from the
 //				standard order of a type 1 part line.
 //
 //==============================================================================
@@ -580,41 +580,41 @@
 	NSMutableArray	*namesInList	= [NSMutableArray arrayWithCapacity:[lines count]];
 	NSString		*currentLine	= nil;
 	NSScanner		*scanner		= nil;
-	
+
 	NSString		*partName		= nil;
 	NSString		*flags			= nil;
 	Matrix4			transformation  = IdentityMatrix4;
 	LDrawPart		*currentPart	= nil;
-	
+
 	NSCharacterSet	*quoteSet		= [NSCharacterSet characterSetWithCharactersInString:@"\""];
 	NSCharacterSet	*whitespaceSet	= [NSCharacterSet whitespaceCharacterSet];
 	NSUInteger		lineCount		= [lines count];
 	BOOL			gotName			= NO;
 	NSUInteger		counter			= 0;
-	
+
 	for(counter = 0; counter< lineCount; counter++)
 	{
 		//---------- Extract the textual part info -----------------------------
-		
+
 		currentLine	= [lines objectAtIndex:counter];
 		scanner		= [NSScanner scannerWithString:currentLine];
-		
+
 		//skip the display name. We just don't care.
 		[scanner scanUpToCharactersFromSet:quoteSet intoString:NULL];
 		[scanner scanString:@"\""					intoString:NULL];
 		[scanner scanUpToCharactersFromSet:quoteSet intoString:NULL];
 		[scanner scanString:@"\""					intoString:NULL]; //so we scan "" as two separate characters
-		
+
 		//scan the part name, skipping the first quote.
 		[scanner scanUpToCharactersFromSet:quoteSet intoString:NULL];
 		[scanner scanString:@"\""					intoString:NULL];
 		gotName = [scanner scanUpToCharactersFromSet:quoteSet intoString:&partName];
 		[scanner scanString:@"\""					intoString:NULL];
-		
+
 		//skip the flags; they don't mean anything yet anyway
 		[scanner scanUpToCharactersFromSet:whitespaceSet intoString:&flags];
-		
-		//the rest is the transformation matrix, but in a different order from 
+
+		//the rest is the transformation matrix, but in a different order from
 		// an LDraw type 1 part line.
 		[scanner scanDouble:&transformation.element[0][0]];
 		[scanner scanDouble:&transformation.element[1][0]];
@@ -629,26 +629,26 @@
 		[scanner scanDouble:&transformation.element[3][0]];
 		[scanner scanDouble:&transformation.element[3][1]];
 		[scanner scanDouble:&transformation.element[3][2]];
-		
-		
+
+
 		//---------- Create an LDrawPart for the line --------------------------
-		
-		// Some entries have an empty string for a part name. Stupidly, NSScanner 
-		// only indicates this by returning NO when scanning through ""; the 
+
+		// Some entries have an empty string for a part name. Stupidly, NSScanner
+		// only indicates this by returning NO when scanning through ""; the
 		// string pointer still points to whatever it did before the scan call.
 		// In any event, we want to discard these non-entries.
 		if(gotName == YES)
 		{
 			currentPart = [[LDrawPart alloc] init];
-			
+
 			[currentPart setTransformationMatrix:&transformation];
 			[currentPart setDisplayName:partName parse:NO inGroup:NULL];
-		
+
 			if(currentPart != nil)
 			{
-				//add the part-- but don't allow duplicate names, even if they 
-				// are specified in the ini file. Not only is it bad form, but 
-				// it seriously messes up binding the array to an NSPopUpButton, 
+				//add the part-- but don't allow duplicate names, even if they
+				// are specified in the ini file. Not only is it bad form, but
+				// it seriously messes up binding the array to an NSPopUpButton,
 				// which filters out identically-named menu items.
 				if([namesInList containsObject:[currentPart referenceName]] == NO)
 				{
@@ -660,14 +660,14 @@
 			}
 		}
 	}
-	
+
 	//---------- Sort list by part name ----------------------------------------
-	
+
 	NSSortDescriptor *sortDescriptor = [[NSSortDescriptor alloc] initWithKey:@"browsingDescription" ascending:YES];
 	[parts sortUsingDescriptors:@[sortDescriptor]];
-	
+
 	return parts;
-	
+
 }//end partsFromMinifigureLines:
 
 

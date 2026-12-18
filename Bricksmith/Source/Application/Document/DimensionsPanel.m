@@ -28,18 +28,18 @@
 
 //---------- dimensionPanelForFile: ----------------------------------[static]--
 //
-// Purpose:		Creates a panel which displays the dimensions for the specified 
-//				file. 
+// Purpose:		Creates a panel which displays the dimensions for the specified
+//				file.
 //
 //------------------------------------------------------------------------------
 + (DimensionsPanel *) dimensionPanelForFile:(LDrawFile *)fileIn
 {
 	DimensionsPanel *dimensions = nil;
-	
+
 	dimensions = [[DimensionsPanel alloc] initWithFile:fileIn];
-	
+
 	return dimensions;
-	
+
 }//end dimensionPanelForFile:
 
 
@@ -47,20 +47,20 @@
 //
 // Purpose:		Make us an object. Load us our window.
 //
-// Notes:		Memory management is a bit tricky here. The receiver here is a 
-//				throwaway object that exists soley to load a Nib file. We then 
-//				junk the receiver and return a reference to the panel it loaded 
+// Notes:		Memory management is a bit tricky here. The receiver here is a
+//				throwaway object that exists soley to load a Nib file. We then
+//				junk the receiver and return a reference to the panel it loaded
 //				in the Nib. Tricky, huh?
 //
 //==============================================================================
 - (id) initWithFile:(LDrawFile *)fileIn
 {
 	self = [super init];
-	
+
 	[self setFile:fileIn];
-	
+
 	return self;
-	
+
 }//end initWithFile:
 
 
@@ -70,14 +70,14 @@
 
 //========== activeModel =======================================================
 //
-// Purpose:		Returns the name of the submodel in the file whose dimensions we 
+// Purpose:		Returns the name of the submodel in the file whose dimensions we
 //				are currently analyzing.
 //
 //==============================================================================
 - (LDrawMPDModel *) activeModel
 {
 	return self->activeModel;
-	
+
 }//end activeModel
 
 
@@ -89,20 +89,20 @@
 - (LDrawFile *) file
 {
 	return self->file;
-	
+
 }//end file
 
 
 //========== panelNibName ======================================================
 //
-// Purpose:		For the benefit of our superclass, we need to identify the name 
+// Purpose:		For the benefit of our superclass, we need to identify the name
 //				of the Nib where my dialog comes from.
 //
 //==============================================================================
 - (NSString *) panelNibName
 {
 	return @"Dimensions";
-	
+
 }//end panelNibName
 
 
@@ -110,16 +110,16 @@
 
 //========== setActiveModel: ===================================================
 //
-// Purpose:		Sets the name of the submodel in the file whose dimensions we 
+// Purpose:		Sets the name of the submodel in the file whose dimensions we
 //				are currently analyzing and updates the data view.
 //
 //==============================================================================
 - (void) setActiveModel:(LDrawMPDModel *)newModel
 {
 	self->activeModel = newModel;
-	
+
 	[dimensionsTable reloadData];
-	
+
 }//end setActiveModel:
 
 
@@ -132,7 +132,7 @@
 {
 	file = newFile;
 	[self setActiveModel:[newFile activeModel]];
-	
+
 }//end setFile:
 
 
@@ -148,7 +148,7 @@
 - (IBAction) legonianRulerButtonClicked:(id)sender
 {
 	NSString *path = [[NSBundle mainBundle] pathForResource:@"Legonian Ruler" ofType:@"pdf"];
-	
+
 	[[NSWorkspace sharedWorkspace] openURL:[NSURL fileURLWithPath:path]];
 }
 
@@ -168,7 +168,7 @@
 - (NSInteger) numberOfRowsInTableView:(NSTableView *)aTableView
 {
 	return LDrawDimensionUnitCount;
-	
+
 }//end numberOfRowsInTableView:
 
 
@@ -177,8 +177,8 @@
 //
 // Purpose:		Return the appropriate dimensions.
 //
-//				This is downright ugly. Studs are different depending on whether 
-//				they are horizontal or vertical. Oh yeah, and we want to display 
+//				This is downright ugly. Studs are different depending on whether
+//				they are horizontal or vertical. Oh yeah, and we want to display
 //				integers, floats, and strings in one table.
 //
 //==============================================================================
@@ -194,7 +194,7 @@
 	double              value           = 0;
 	LDrawDimensionUnitT unit            = (LDrawDimensionUnitT)rowIndex;
 	BOOL                isHeight        = [[tableColumn identifier] isEqualToString:HEIGHT_COLUMN];
-	
+
 	//If we got valid bounds, analyze them.
 	if(V3EqualBoxes(bounds, InvalidBox) == NO)
 	{
@@ -219,15 +219,15 @@
 			value = length;
 		else if([[tableColumn identifier] isEqualToString:HEIGHT_COLUMN])
 			value = height;
-			
+
 		object = [LDrawUtilities formattedDimensionDisplayFromLDU:value
 															 unit:unit
 														 isHeight:isHeight
 										feetAndInchesFormatString:NSLocalizedString([LDrawUtilities feetAndInchesFormatKey], nil)];
 	}
-		
+
 	return object;
-	
+
 }//end tableView:objectValueForTableColumn:row:
 
 

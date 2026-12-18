@@ -70,7 +70,7 @@
 - (id) init
 {
     self = [super init];
-	
+
     NSArray *nibObjects = nil;
     if ([[NSBundle mainBundle] loadNibNamed:@"InspectorPart" owner:self topLevelObjects:&nibObjects]) {
 		self.topLevelObjects = nibObjects;
@@ -83,9 +83,9 @@
 											 selector:@selector(partsLimitDidCheck:)
 												 name:PartsLimitDidCheckNotification
 											   object:nil];
-	
+
     return self;
-	
+
 }//end init
 
 
@@ -120,24 +120,24 @@
 	Point3				 position			= [self coordinateValueFromFields:@[_locationXField, _locationYField, _locationZField]];
 	Vector3				 scaling			= [self coordinateValueFromFields:@[_scaleXField, _scaleYField, _scaleZField]];
 	Tuple3				 shear				= [self coordinateValueFromFields:@[_shearXYField, _shearXZField, _shearYZField]];
-	
+
 	[representedObject setDisplayName:[_partNameField stringValue]];
-	
+
 	[representedObject setTransformComponents:[LDrawInspection inspectorComponentsFromPosition:position
 																				scalingPercent:scaling
 																						 shear:shear
 																				 oldComponents:oldComponents]];
-	
+
 	[super commitChanges:sender];
-	
+
 }//end commitChanges:
 
 
 //========== revert ============================================================
 //
 // Purpose:		Restores the palette to reflect the state of the object.
-//				This method is called automatically when the object to inspect 
-//				is set. Subclasses should override this method to populate 
+//				This method is called automatically when the object to inspect
+//				is set. Subclasses should override this method to populate
 //				the data in their inspector palettes.
 //
 //==============================================================================
@@ -149,33 +149,33 @@
 	Point3				 position			= ZeroPoint3;
 	Vector3				 scaling			= ZeroPoint3;
 	Tuple3				 shear				= ZeroPoint3;
-	
-	
+
+
 	[self showDescription:description];
 	[_partNameField setStringValue:[representedObject displayName]];
-	
+
 	[_colorWell setLDrawColor:[representedObject LDrawColor]];
 
 	[LDrawInspection inspectorFieldsFromComponents:components
 										  position:&position
 									scalingPercent:&scaling
 											 shear:&shear];
-	
+
 	[self setCoordinateValue:position onFields:@[_locationXField, _locationYField, _locationZField]];
 	[self setCoordinateValue:scaling onFields:@[_scaleXField, _scaleYField, _scaleZField]];
 	[self setCoordinateValue:shear onFields:@[_shearXYField, _shearXZField, _shearYZField]];
-	
-	//Rotation is a bit trickier since we have two different modes for the data 
-	// entered. An absolute rotation means that the actual rotation angles for 
+
+	//Rotation is a bit trickier since we have two different modes for the data
+	// entered. An absolute rotation means that the actual rotation angles for
 	// the part are displayed and edited. A relative rotation means that what-
 	// ever we enter in is added to the current angles.
  	[self setRotationAngles];
-	
+
 	[super revert:sender];
 
     // Someone else might care that the part's changed
     [representedObject sendMessageToObservers:LDrawObserverObservedChanged];
-	
+
 }//end revert:
 
 
@@ -184,8 +184,8 @@
 // Purpose:		Fills in the rotation angles based on the data-entry mode:
 //				absolute or relative.
 //
-//				An absolute rotation means that the actual rotation angles for 
-//				the part are displayed and edited. A relative rotation means 
+//				An absolute rotation means that the actual rotation angles for
+//				the part are displayed and edited. A relative rotation means
 //				that whatever we enter in is *added to* the current angles.
 //
 //
@@ -197,7 +197,7 @@
 	LDrawPartInspectorRotationT	 rotationType		= (LDrawPartInspectorRotationT)[[_rotationTypePopUp selectedItem] tag];
 	Tuple3						 rotation			= [LDrawInspection partInspectorRotationDegreesForComponents:components
 																									rotationType:rotationType];
-	
+
 	[_rotationXField setDoubleValue:rotation.x];
 	[_rotationYField setDoubleValue:rotation.y];
 	[_rotationZField setDoubleValue:rotation.z];
@@ -208,11 +208,11 @@
 
 //========== applyRotationClicked: =============================================
 //
-// Purpose:		The user has entered new rotation values and now wants them to 
-//				take effect. I set up this apply mechanism because it seemed 
+// Purpose:		The user has entered new rotation values and now wants them to
+//				take effect. I set up this apply mechanism because it seemed
 //				like it would be odd for the rotations to take effect instantly.
 //
-//				This method is something like an alternate form of 
+//				This method is something like an alternate form of
 //				-finishedEditing: which modifies a different set of values.
 //
 //==============================================================================
@@ -221,18 +221,18 @@
 	LDrawPart					*representedObject  = [self object];
 	LDrawDocument				*currentDocument    = [[NSDocumentController sharedDocumentController] currentDocument];
 	LDrawPartInspectorRotationT	 rotationType       = (LDrawPartInspectorRotationT)[[_rotationTypePopUp selectedItem] tag];
-	
+
 	//Save out the current state.
 	[currentDocument preserveDirectiveState:representedObject];
-	
+
 	if(rotationType == LDrawPartInspectorRotationRelative)
 	{
 		Tuple3 additiveRotation;
-		
+
 		additiveRotation.x = [_rotationXField doubleValue];
 		additiveRotation.y = [_rotationYField doubleValue];
 		additiveRotation.z = [_rotationZField doubleValue];
-		
+
 		[representedObject rotateByDegrees:additiveRotation];
 	}
 	//An absolute rotation.
@@ -242,28 +242,28 @@
 		rotationDegrees.x = [_rotationXField doubleValue];
 		rotationDegrees.y = [_rotationYField doubleValue];
 		rotationDegrees.z = [_rotationZField doubleValue];
-		
+
 		[representedObject setTransformComponents:[LDrawInspection componentsByApplyingAbsoluteRotationDegrees:rotationDegrees
 																								  toComponents:components]];
 	}
-	
+
 	//Note that the part has changed.
 	[representedObject noteNeedsDisplay];
-	
-	//For a relative rotation, prepare for the next additive rotation by 
+
+	//For a relative rotation, prepare for the next additive rotation by
 	// resetting the rotations values to zero
 	[self setRotationAngles];
 
     // Someone else might care that the part's orientation has changed
     [representedObject sendMessageToObservers:LDrawObserverObservedChanged];
-	
+
 }//end applyRotationClicked:
 
 
 //========== locationEndedEditing: =============================================
 //
-// Purpose:		The user had been editing the coordinate; now he has stopped. 
-//				We need to find out if he actually changed something. If so, 
+// Purpose:		The user had been editing the coordinate; now he has stopped.
+//				We need to find out if he actually changed something. If so,
 //				update the object.
 //
 //==============================================================================
@@ -271,20 +271,20 @@
 {
 	Point3				formContents	= [self coordinateValueFromFields:@[_locationXField, _locationYField, _locationZField]];
 	TransformComponents	components		= [[self object] transformComponents];
-	
+
 	//If the values really did change, then update.
 	if([LDrawInspection inspectorPoint:formContents differsFromPoint:components.translate])
 	{
 		[self finishedEditing:sender];
 	}
-	
+
 }//end locationEndedEditing:
 
 
 //========== partNameEndedEditing: =============================================
 //
-// Purpose:		The user had been editing the part name; now he has stopped. 
-//				We need to find out if he actually changed something. If so, 
+// Purpose:		The user had been editing the part name; now he has stopped.
+//				We need to find out if he actually changed something. If so,
 //				update the object.
 //
 //==============================================================================
@@ -292,12 +292,12 @@
 {
 	NSString *newName = [_partNameField stringValue];
 	NSString *oldName = [[self object] displayName];
-	
+
 	if([oldName isEqualToString:newName] == NO){
 		[self finishedEditing:sender];
 		[self revert:sender];
 	}
-	
+
 }//end partNameEndedEditing:
 
 
@@ -326,17 +326,17 @@
 //==============================================================================
 - (IBAction) rotationTypeChanged:(id)sender
 {
-	
+
 	[self setRotationAngles];
-		
+
 }//end rotationTypeChanged:
 
 
 //========== scalingEndedEditing: ==============================================
 //
-// Purpose:		The user had been editing the scaling percentages; now he has 
-//				stopped. 
-//				We need to find out if he actually changed something. If so, 
+// Purpose:		The user had been editing the scaling percentages; now he has
+//				stopped.
+//				We need to find out if he actually changed something. If so,
 //				update the object.
 //
 //==============================================================================
@@ -350,15 +350,15 @@
 	{
 		[self finishedEditing:sender];
 	}
-		
+
 }//end scalingEndedEditing:
 
 
 //========== shearEndedEditing: ================================================
 //
-// Purpose:		The user had been editing the scaling percentages; now he has 
-//				stopped. 
-//				We need to find out if he actually changed something. If so, 
+// Purpose:		The user had been editing the scaling percentages; now he has
+//				stopped.
+//				We need to find out if he actually changed something. If so,
 //				update the object.
 //
 //==============================================================================
@@ -366,14 +366,14 @@
 {
 	Vector3				formContents	= [self coordinateValueFromFields:@[_shearXYField, _shearXZField, _shearYZField]];
 	TransformComponents	components		= [[self object] transformComponents];
-	
+
 	//If the values really did change, then update.
 	// (please disregard the meaningless x, y, and z tags in the formContents.)
 	if([LDrawInspection inspectorShear:formContents differsFromComponents:components])
 	{
 		[self finishedEditing:sender];
 	}
-		
+
 }//end shearEndedEditing:
 
 
@@ -495,7 +495,7 @@
 - (void) dealloc
 {
 	self.topLevelObjects = nil;
-	
+
 }//end dealloc
 
 

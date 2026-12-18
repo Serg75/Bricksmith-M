@@ -55,7 +55,7 @@ static PartBrowserPanelController *sharedPartBrowserPanel = nil;
 		sharedPartBrowserPanel = [[PartBrowserPanelController alloc] init];
 
 	return sharedPartBrowserPanel;
-	
+
 }//end sharedPartBrowserPanel
 
 
@@ -65,11 +65,11 @@ static PartBrowserPanelController *sharedPartBrowserPanel = nil;
 //
 //==============================================================================
 - (id) init
-{	
+{
 	self = [super initWithWindowNibName:@"PartBrowser"];
-	
+
 	return self;
-	
+
 }//end init
 
 
@@ -79,14 +79,14 @@ static PartBrowserPanelController *sharedPartBrowserPanel = nil;
 
 //========== partBrowser =======================================================
 //
-// Purpose:		Returns the Part Browser for the panel. It contains handy 
-//			    information such as the currently-selected part. 
+// Purpose:		Returns the Part Browser for the panel. It contains handy
+//			    information such as the currently-selected part.
 //
 //==============================================================================
 - (PartBrowserDataSource *) partBrowser
 {
 	return self->partsBrowser;
-	
+
 }//end partBrowser
 
 
@@ -97,37 +97,37 @@ static PartBrowserPanelController *sharedPartBrowserPanel = nil;
 //**** NSWindow ****
 //========== windowWillClose: ==================================================
 //
-// Purpose:		There is a known bug in NSOpenGLView whereby a GLView will 
-//				destroy its graphics context when its enclosing window is 
-//			    closed. The trouble is, if that window is repopened again, the 
+// Purpose:		There is a known bug in NSOpenGLView whereby a GLView will
+//				destroy its graphics context when its enclosing window is
+//			    closed. The trouble is, if that window is repopened again, the
 //			    GL context won't regenerate.
 //
-//				As a workaround, we release the entire window each time it is 
-//			    closed. If reopened, the window will be reallocated from 
-//			    scratch. 
+//				As a workaround, we release the entire window each time it is
+//			    closed. If reopened, the window will be reallocated from
+//			    scratch.
 //
 //==============================================================================
 - (void)windowWillClose:(NSNotification *)notification
 {
 	//Make sure our memory is all released.
 	sharedPartBrowserPanel = nil;
-	
+
 }//end windowWillClose:
 
 
 //**** NSWindow ****
 //========== windowWillReturnUndoManager: ======================================
 //
-// Purpose:		Allows Undo to keep working transparently through this window by 
+// Purpose:		Allows Undo to keep working transparently through this window by
 //				allowing the undo request to forward on to the active document.
 //
 //==============================================================================
 - (NSUndoManager *) windowWillReturnUndoManager:(NSWindow *)sender
 {
 	NSDocument *currentDocument = [[NSDocumentController sharedDocumentController] currentDocument];
-	
+
 	return [currentDocument undoManager];
-	
+
 }//end windowWillReturnUndoManager:
 
 
@@ -139,7 +139,7 @@ static PartBrowserPanelController *sharedPartBrowserPanel = nil;
 - (CGFloat)splitView:(NSSplitView *)sender constrainMinCoordinate:(CGFloat)proposedMin ofSubviewAt:(NSInteger)offset
 {
 	return [LDrawHostChrome partBrowserSplitMinCoordinate];
-	
+
 }//end splitView:constrainMinCoordinate:ofSubviewAt:
 
 

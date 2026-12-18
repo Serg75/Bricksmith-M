@@ -26,16 +26,16 @@
 - (id) init
 {
     self = [super init];
-	
+
     NSArray *nibObjects = nil;
     if ([[NSBundle mainBundle] loadNibNamed:@"InspectorMPDModel" owner:self topLevelObjects:&nibObjects]) {
 		topLevelObjects = nibObjects;
     } else {
 		NSLog(@"Couldn't load InspectorMPDModel.nib");
     }
-	
+
     return self;
-	
+
 }//end init
 
 
@@ -52,38 +52,38 @@
 {
 	LDrawMPDModel	*representedObject	= [self object];
 	LDrawFile		*enclosingFile		= [representedObject enclosingFile];
-	
+
 	NSString				*oldName		= [representedObject modelName];
 	NSString				*newName		= [modelNameField	stringValue];
 	NSString				*newDescription	= [descriptionField	stringValue];
 	NSString				*newAuthor		= [authorField		stringValue];
-	
-	// For the sake of simplicity, we group these similar fields of the MPD and 
+
+	// For the sake of simplicity, we group these similar fields of the MPD and
 	// regular model together.
 	[representedObject setFileName:newName];
-	
+
 	[representedObject setModelDescription:newDescription];
 	[representedObject setAuthor:newAuthor];
-	
-	// When renaming the model, also update all references to this submodel 
-	// within the entire file (in an undo-friendly way). 
+
+	// When renaming the model, also update all references to this submodel
+	// within the entire file (in an undo-friendly way).
 	if([oldName isEqualToString:newName] == NO)
 	{
-		// The file object is the one responsible for coordinating model 
-		// renames, because it has to update references in other submodels. 
+		// The file object is the one responsible for coordinating model
+		// renames, because it has to update references in other submodels.
 		[enclosingFile renameModel:representedObject toName:newName];
 	}
-	
+
 	[super commitChanges:sender];
-	
+
 }//end commitChanges:
 
 
 //========== revert ============================================================
 //
 // Purpose:		Restores the palette to reflect the state of the object.
-//				This method is called automatically when the object to inspect 
-//				is set. Subclasses should override this method to populate 
+//				This method is called automatically when the object to inspect
+//				is set. Subclasses should override this method to populate
 //				the data in their inspector palettes.
 //
 //==============================================================================
@@ -94,12 +94,12 @@
 	[modelNameField			setStringValue:[representedObject modelName]		];
 	[descriptionField		setStringValue:[representedObject modelDescription]	];
 	[authorField			setStringValue:[representedObject author]			];
-	
+
 	[numberElementsField setIntegerValue:[representedObject numberElements]];
 	[numberStepsField setIntegerValue:[[representedObject steps] count]];
-	
+
 	[super revert:sender];
-	
+
 }//end revert:
 
 
@@ -109,8 +109,8 @@
 //
 // Purpose:		The user has changed the model name.
 //
-//				They may have tried to do something un-kosher with their 
-//				modelname too. Beware! 
+//				They may have tried to do something un-kosher with their
+//				modelname too. Beware!
 //
 //==============================================================================
 - (IBAction) modelNameFieldChanged:(id)sender
@@ -118,7 +118,7 @@
 	NSString *newValue			= [sender stringValue];
 	NSString *oldValue			= [[self object] modelName];
 	NSString *compliantValue	= [LDrawMPDModel ldrawCompliantNameForName:newValue];
-	
+
 	//---------- Adding extension if user deleted it ---------------------------
 
 	NSString *correctedValue = [self fixExtensionForName:newValue oldName:oldValue];
@@ -126,45 +126,45 @@
 		newValue = correctedValue;
 		[self->modelNameField setStringValue:newValue];
 	}
-	
+
 	//---------- Error Checking ------------------------------------------------
-	
+
 	// They may have entered a name the spec claims is invalid. #@$!@%!
 	// But life goes on, we will fix it for them.
 	if([newValue isEqualToString:compliantValue] == NO)
 	{
-		// Use the compliant name, show it in the UI and beep to complain. (I'm 
-		// too lazy to write a dialog here.) 
+		// Use the compliant name, show it in the UI and beep to complain. (I'm
+		// too lazy to write a dialog here.)
 		newValue = compliantValue;
 		[self->modelNameField setStringValue:newValue];
 		NSBeep();
 	}
-	
-	// Duplicate model names are not allowed, because they cause nasty things to 
-	// happen when automatically renaming references to them. 
+
+	// Duplicate model names are not allowed, because they cause nasty things to
+	// happen when automatically renaming references to them.
 	if([LDrawStructure shouldRejectDuplicateModelRenameFrom:oldValue
 														 to:newValue
 										whenModelNameExists:[[[self object] enclosingFile] modelWithName:newValue] != nil])
 	{
 		NSAlert		*alert		= [[NSAlert alloc] init];
 		NSString	*message	= nil;
-		
+
 		message = [NSString stringWithFormat:NSLocalizedString([LDrawStructure duplicateModelNameMessageFormatKey], nil), newValue];
-		
+
 		[alert setMessageText:message];
 		[alert setInformativeText:NSLocalizedString([LDrawStructure duplicateModelNameInformativeKey], nil)];
-		
+
 		[alert runModal];
-		
-		// Revert the change; it's not very nice to throw out the user's 
+
+		// Revert the change; it's not very nice to throw out the user's
 		// changes, but that's what the Finder does! (And it's easy.)
 		newValue = oldValue;
 		[self->modelNameField setStringValue:newValue];
 	}
-	
-	
+
+
 	//---------- Apply Change --------------------------------------------------
-	
+
 	// If the values really *did* change, then update.
 	if([newValue isEqualToString:oldValue] == NO)
 	{
@@ -175,7 +175,7 @@
 
 		[self finishedEditing:sender];
 	}
-		
+
 }//end modelNameFieldChanged:
 
 
@@ -188,11 +188,11 @@
 {
 	NSString *newValue	= [sender stringValue];
 	NSString *oldValue	= [[self object] modelDescription];
-	
+
 	//If the values really did change, then update.
 	if([newValue isEqualToString:oldValue] == NO)
 		[self finishedEditing:sender];
-		
+
 }//end descriptionFieldChanged:
 
 
@@ -205,11 +205,11 @@
 {
 	NSString *newValue	= [sender stringValue];
 	NSString *oldValue	= [[self object] author];
-	
+
 	//If the values really did change, then update.
 	if([newValue isEqualToString:oldValue] == NO)
 		[self finishedEditing:sender];
-		
+
 }//end authorFieldChanged:
 
 
@@ -225,12 +225,12 @@
 	if (oldExt.length == 0) {
 		return newName;
 	}
-	
+
 	NSString *newExt = [newName pathExtension];
 	if (newExt.length > 0) {
 		return newName;
 	}
-	
+
 	return [newName stringByAppendingPathExtension:oldExt];
 }
 
@@ -272,7 +272,7 @@
 - (void) dealloc
 {
 	topLevelObjects = nil;
-	
+
 }//end dealloc
 
 @end

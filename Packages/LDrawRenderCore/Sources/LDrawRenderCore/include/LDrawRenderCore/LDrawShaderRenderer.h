@@ -54,7 +54,7 @@ struct	LDrawDragHandleInstance {
 
 
 // Stack depths for renderer.
-#define COLOR_STACK_DEPTH 64		
+#define COLOR_STACK_DEPTH 64
 #define TEXTURE_STACK_DEPTH 128
 #define TRANSFORM_STACK_DEPTH 64
 #define DL_STACK_DEPTH 64

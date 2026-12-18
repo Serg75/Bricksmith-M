@@ -2,9 +2,9 @@
 //
 // File:		DialogPanel.m
 //
-// Purpose:		Abstract superclass which facilitates creating dialogs that 
-//				extend NSPanel. This handles the weirdo memory management 
-//				associated with doing that. We also provided memory management 
+// Purpose:		Abstract superclass which facilitates creating dialogs that
+//				extend NSPanel. This handles the weirdo memory management
+//				associated with doing that. We also provided memory management
 //				for an NSObjectController for bindings.
 //
 //				Subclasses must override -panelNibName.
@@ -23,17 +23,17 @@
 
 //========== init ==============================================================
 //
-// Purpose:		Loads the panel from the Nib file specified by the subclass and 
+// Purpose:		Loads the panel from the Nib file specified by the subclass and
 //				returns it.
 //
 // Notes:		Subclasses MUST call this method by writing
 //					self = [super init];
-//				Because the object returned by this method will ALWAYS be 
+//				Because the object returned by this method will ALWAYS be
 //				different from the receiver.
-//				
-//				Yes, memory management is tricky here. The receiver is a 
-//				throwaway object that exists soley to load a Nib file. We then 
-//				junk the receiver and return a reference to the panel it loaded 
+//
+//				Yes, memory management is tricky here. The receiver is a
+//				throwaway object that exists soley to load a Nib file. We then
+//				junk the receiver and return a reference to the panel it loaded
 //				in the Nib. Tricky, huh?
 //
 //==============================================================================
@@ -46,14 +46,14 @@
 		NSLog(@"Couldn't load %@.nib", [self panelNibName]);
 		return nil;
 	}
-	
+
 	//this don't look good, but it works.
 	//this takes the place of calling [super init]
-	// Note that connections in the Nib file must be made 
+	// Note that connections in the Nib file must be made
 	// to the PieceCountPanel, not to the File's Owner!
-	
+
 	return dialogPanel;
-	
+
 }//end init
 
 
@@ -63,20 +63,20 @@
 
 //========== panelNibName ======================================================
 //
-// Purpose:		Subclasses must override this method to return the name of the 
+// Purpose:		Subclasses must override this method to return the name of the
 //				Nib which contains the desired panel.
 //
-// Notes:		The Nib should have this object as the File's Owner, but should 
-//				also contain another instance of this class to which all other 
+// Notes:		The Nib should have this object as the File's Owner, but should
+//				also contain another instance of this class to which all other
 //				connections are made.
 //
 //==============================================================================
 - (NSString *) panelNibName
 {
 	NSLog(@"No Nib name has been specified for this panel!");
-	
+
 	return nil;
-	
+
 }//end panelNibName
 
 
@@ -93,11 +93,11 @@
 {
 	[NSApp endSheet:self];
 	[self close];
-	
-	//The object controller apparently retains its content. We must break that 
+
+	//The object controller apparently retains its content. We must break that
 	// cycle in order to fully deallocate.
 	[objectController setContent:nil];
-	
+
 }//end okButtonClicked:
 
 
@@ -113,7 +113,7 @@
 - (void) dealloc
 {
 	topLevelObjects = nil;
-	
+
 }//end dealloc
 
 @end

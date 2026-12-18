@@ -27,16 +27,16 @@
 {
 	NSBezierPath	*trianglePath	= [NSBezierPath bezierPath];
 	NSRect			frame			= NSInsetRect([self bounds], 2, 2);
-	
+
 	[trianglePath moveToPoint:NSMakePoint( NSMinX(frame), NSMinY(frame) )];
 	[trianglePath lineToPoint:NSMakePoint( NSMaxX(frame), NSMinY(frame) )];
 	[trianglePath lineToPoint:NSMakePoint( NSMidX(frame), NSMaxY(frame) )];
 	[trianglePath closePath];
-	
+
 	[[NSColor grayColor] set];
 	[trianglePath setLineWidth:1.5];
 	[trianglePath stroke];
-	
+
 }//end drawRect:
 
 
@@ -76,16 +76,16 @@
 - (id) init
 {
     self = [super init];
-	
+
     NSArray *nibObjects = nil;
     if ([[NSBundle mainBundle] loadNibNamed:@"InspectorTriangle" owner:self topLevelObjects:&nibObjects]) {
 		self.topLevelObjects = nibObjects;
     } else {
 		NSLog(@"Couldn't load InspectorTriangle.nib");
     }
-	
+
     return self;
-	
+
 }//end init
 
 
@@ -124,7 +124,7 @@
 - (void) commitChanges:(id)sender
 {
 	LDrawTriangle *representedObject = [self object];
-	
+
 	Point3	vertex1 = [self coordinateValueFromFields:[self vertex1Fields]];
 	Point3	vertex2 = [self coordinateValueFromFields:[self vertex2Fields]];
 	Point3	vertex3 = [self coordinateValueFromFields:[self vertex3Fields]];
@@ -132,9 +132,9 @@
 	[representedObject setVertex1:vertex1];
 	[representedObject setVertex2:vertex2];
 	[representedObject setVertex3:vertex3];
-	
+
 	[super commitChanges:sender];
-	
+
 }//end commitChanges:
 
 
@@ -155,13 +155,13 @@
 	Point3 vertex1 = [representedObject vertex1];
 	Point3 vertex2 = [representedObject vertex2];
 	Point3 vertex3 = [representedObject vertex3];
-	
+
 	[self setCoordinateValue:vertex1 onFields:[self vertex1Fields]];
 	[self setCoordinateValue:vertex2 onFields:[self vertex2Fields]];
 	[self setCoordinateValue:vertex3 onFields:[self vertex3Fields]];
 
 	[super revert:sender];
-	
+
 }//end revert:
 
 
@@ -178,13 +178,13 @@
 {
 	Point3 formContents	= [self coordinateValueFromFields:[self vertex1Fields]];
 	Point3 vertex1		= [[self object] vertex1];
-	
+
 	//If the values really did change, then update.
 	if([LDrawInspection inspectorPoint:formContents differsFromPoint:vertex1])
 	{
 		[self finishedEditing:sender];
 	}
-		
+
 }//end vertex1EndedEditing:
 
 
@@ -199,13 +199,13 @@
 {
 	Point3 formContents	= [self coordinateValueFromFields:[self vertex2Fields]];
 	Point3 vertex2		= [[self object] vertex2];
-	
+
 	//If the values really did change, then update.
 	if([LDrawInspection inspectorPoint:formContents differsFromPoint:vertex2])
 	{
 		[self finishedEditing:sender];
 	}
-		
+
 }//end vertex2EndedEditing:
 
 
@@ -220,13 +220,13 @@
 {
 	Point3 formContents	= [self coordinateValueFromFields:[self vertex3Fields]];
 	Point3 vertex3		= [[self object] vertex3];
-	
+
 	//If the values really did change, then update.
 	if([LDrawInspection inspectorPoint:formContents differsFromPoint:vertex3])
 	{
 		[self finishedEditing:sender];
 	}
-		
+
 }//end vertex3EndedEditing:
 
 
@@ -242,7 +242,7 @@
 - (void) dealloc
 {
 	self.topLevelObjects = nil;
-	
+
 }//end dealloc
 
 

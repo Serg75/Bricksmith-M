@@ -2,13 +2,13 @@
 //
 // File:        OverlayViewCategory.m
 //
-// Purpose:		Provides methods to add or remove "overlay" views to 
-//				hardware-accelerated views such as NSOpenGLView. The overlay is 
-//				visually indistinguishable from a subview, except that it has 
-//				major performance advantages. 
+// Purpose:		Provides methods to add or remove "overlay" views to
+//				hardware-accelerated views such as NSOpenGLView. The overlay is
+//				visually indistinguishable from a subview, except that it has
+//				major performance advantages.
 //
-//				There are three methods for drawing Cocoa content overtop of 
-//				OpenGL: 
+//				There are three methods for drawing Cocoa content overtop of
+//				OpenGL:
 //
 //				Method     Performance          Ease of Implementation
 //						   Considerations
@@ -28,12 +28,12 @@
 //						   drawn independently  and you get to track the
 //						   of OpenGL.           clipping region yourself.
 //
-//				Since the first two methods come with unacceptable performance 
-//				impacts, we go with door #3. 
+//				Since the first two methods come with unacceptable performance
+//				impacts, we go with door #3.
 //
 // Notes:		Adapted from Apple sample code "GLChildWindowDemo".
-//				By implementing this as a category, we produce fully generic and 
-//				portable code not dependent on any particular view class. 
+//				By implementing this as a category, we produce fully generic and
+//				portable code not dependent on any particular view class.
 //
 // Modified:	11/22/2009 Allen Smith. Creation Date.
 //
@@ -48,24 +48,24 @@
 
 //========== addOverlayView: ===================================================
 //
-// Purpose:		Adds theView as a subview of a transparent window which is 
-//				attached to hover overtop of the receiver. 
+// Purpose:		Adds theView as a subview of a transparent window which is
+//				attached to hover overtop of the receiver.
 //
-//				The result is something that looks like a subview, but is 
-//				actually composited in a separate window. The result is 
-//				drastically improved performance over other methods for adding 
+//				The result is something that looks like a subview, but is
+//				actually composited in a separate window. The result is
+//				drastically improved performance over other methods for adding
 //				subviews to hardware-backed views such as OpenGL views.
 //
 //==============================================================================
 - (void) addOverlayView:(NSView *)overlayView
 {
 	OverlayHelperView   *helperView = nil;
-	
+
 	// Add a special NSView to the parent so we can track a few things...
 	helperView  = [[OverlayHelperView alloc] initWithOverlayView:overlayView];
-	
+
 	[self addSubview:helperView];
-	
+
 }//end addOverlayView:ordered:
 
 
@@ -73,9 +73,9 @@
 //
 // Purpose:		Removes the pseudo-subview.
 //
-// Notes:		You only need to call this if you wish to remove the overlay 
-//				prior to natural deallocation. Otherwise, it will be removed 
-//				automatically. 
+// Notes:		You only need to call this if you wish to remove the overlay
+//				prior to natural deallocation. Otherwise, it will be removed
+//				automatically.
 //
 //==============================================================================
 - (void) removeOverlayView:(NSView *)overlayViewIn
@@ -90,7 +90,7 @@
 		if([currentView respondsToSelector:@selector(overlayView)])
 		{
 			currentOverlay = [(OverlayHelperView*)currentView overlayView];
-			
+
 			if(currentOverlay == overlayViewIn)
 			{
 				overlayHelper = currentView;
@@ -98,7 +98,7 @@
 			}
 		}
 	}
-	
+
 	if(overlayHelper)
 	{
 		// Hide the overlay window first. Dropping the helper detaches the

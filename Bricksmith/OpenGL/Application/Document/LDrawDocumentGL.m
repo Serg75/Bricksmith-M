@@ -73,7 +73,7 @@
 	id              lastSelectedItem    = [outlineView itemAtRow:[outlineView selectedRow]];
 	LDrawMPDModel   *selectedModel      = [self selectedModel];
 	NSInteger       counter             = 0;
-	
+
 	// This method can be called from LDrawOpenGLView (in which case we already
 	// have a context we want to use) or it might be called on its own. Since
 	// selecting parts can trigger OpenGL commands, we should make sure we have
@@ -81,17 +81,17 @@
 	// we're done.
 	NSOpenGLContext *originalContext = [NSOpenGLContext currentContext];
 	[[LDrawApplication sharedOpenGLContext] makeCurrentContext];
-	
+
 	//Deselect all the previously-selected directives
 	// (clears the internal directive flag used for drawing)
 	for(counter = 0; counter < [self->selectedDirectives count]; counter++)
 		[[selectedDirectives objectAtIndex:counter] setSelected:NO];
-	
+
 	//Tell the newly-selected directives that they just got selected.
 	selectedDirectives = selectedObjects;
 	for(counter = 0; counter < [self->selectedDirectives count]; counter++)
 		[[selectedDirectives objectAtIndex:counter] setSelected:YES];
-	
+
 	// Update things which need to take into account the entire selection.
 	// The order matters: the search panel unregisters itself as the active colorwell
 	// before the inspector or color panel do their thing.
@@ -101,7 +101,7 @@
 	}
 	[[LDrawApplication sharedInspector] inspectObjects:selectedObjects];
 	[[LDrawColorPanelController sharedColorPanel] updateSelectionWithObjects:selectedObjects];
-	
+
 	if(selectedModel != nil)
 	{
 		// Put the selection on screen (if we need to)
@@ -109,7 +109,7 @@
 		[self showStepOfSelection];
 	}
 	[[self documentContents] noteNeedsDisplay];
-	
+
 	//See if we just selected a new part; if so, we must remember it.
 	if ([lastSelectedItem isKindOfClass:[LDrawPart class]] ||
 		[lastSelectedItem isKindOfClass:[LDrawLSynth class]])
@@ -117,7 +117,7 @@
 
 	[self buildRelatedPartsMenus];
 	[originalContext makeCurrentContext];
-	
+
 }//end outlineViewSelectionDidChange:
 
 

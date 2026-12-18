@@ -77,7 +77,7 @@ static NSOpenGLContext *SharedGLContext = nil;
 + (NSOpenGLContext *) sharedOpenGLContext
 {
 	return SharedGLContext;
-	
+
 }//end sharedOpenGLContext
 
 
@@ -93,7 +93,7 @@ static NSOpenGLContext *SharedGLContext = nil;
 {
 	NSOpenGLPixelFormat *pixelFormat	= [LDrawApplication openGLPixelFormat];
 	SharedGLContext						= [[NSOpenGLContext alloc] initWithFormat:pixelFormat shareContext:nil];
-	
+
 	[SharedGLContext makeCurrentContext];
 }
 

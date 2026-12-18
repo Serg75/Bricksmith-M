@@ -46,17 +46,17 @@
 		return [[LDrawComment alloc] init];
 	}
 	return nil;
-	
+
 }//end metaCommandInstanceByMarker:scanner:
 
 
 //========== finishParsing: ====================================================
 //
-// Purpose:		-[LDrawMetaCommand initWithLines:inRange:] is 
-//				responsible for parsing out the line code and comment command 
-//				(i.e., "0 //"); now we just have to finish the comment-command 
-//				specific syntax. As it happens, that is everything after the 
-//				comment command. 
+// Purpose:		-[LDrawMetaCommand initWithLines:inRange:] is
+//				responsible for parsing out the line code and comment command
+//				(i.e., "0 //"); now we just have to finish the comment-command
+//				specific syntax. As it happens, that is everything after the
+//				comment command.
 //
 //==============================================================================
 - (BOOL) finishParsing:(NSScanner *)scanner
@@ -65,9 +65,9 @@
 
 	remainder = [[scanner string] substringFromIndex:[scanner scanLocation]];
 	[self setCommandString:remainder];
-	
+
 	return YES;
-	
+
 }//end finishParsing
 
 
@@ -100,27 +100,27 @@
 
 //========== browsingDescription ===============================================
 //
-// Purpose:		Returns a representation of the directive as a short string 
+// Purpose:		Returns a representation of the directive as a short string
 //				which can be presented to the user.
 //
 //==============================================================================
 - (NSString *) browsingDescription
 {
 	return [self commandString];
-	
+
 }//end browsingDescription
 
 
 //========== iconName ==========================================================
 //
-// Purpose:		Returns the name of image file used to display this kind of 
+// Purpose:		Returns the name of image file used to display this kind of
 //				object, or nil if there is no icon.
 //
 //==============================================================================
 - (NSString *) iconName
 {
 	return @"Comment";
-	
+
 }//end iconName
 
 

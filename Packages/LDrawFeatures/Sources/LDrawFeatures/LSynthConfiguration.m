@@ -137,7 +137,7 @@ static LSynthConfiguration* instance = nil;
 {
     // Initialise all arrays, since we may be called after a config file change
     [self initializeArrays];
-    
+
     // Read the file in
    	NSString   *fileContents = [LDrawUtilities stringFromFile:lsynthConfigurationPath];
     NSArray    *lines        = [fileContents componentsSeparatedByCharactersInSet:[NSCharacterSet newlineCharacterSet]];
@@ -147,7 +147,7 @@ static LSynthConfiguration* instance = nil;
     NSRange     range        = {0, [lines count]};
     NSString   *currentLine  = nil;
     NSString   *previousLine = nil;
-    
+
     // LSynth sscanf()-specific line scanning variables
     char        product[126],
                 title[128],
@@ -164,21 +164,21 @@ static LSynthConfiguration* instance = nil;
     while (lineIndex < NSMaxRange(range)) {
         currentLine = [lines objectAtIndex:lineIndex];
         if ([currentLine length] > 0) {
-            
+
             // HOSE CONSTRAINTS, e.g.
             //
             // 0 // LSynth Constraint Part - Type 1 - "Hose"
             // 1 0 0 0 0 1 0 0 0 1 0 0 0 1 LS01.dat
-            
+
             if ([[lines objectAtIndex:lineIndex] isEqualToString:@"0 SYNTH BEGIN DEFINE HOSE CONSTRAINTS"]) {
                 lineIndex++;
-                
-                // Local block line-parsing variables.  TODO: move to top 
+
+                // Local block line-parsing variables.  TODO: move to top
                 int flip;
                 float offset[3];
                 float orient[3][3];
                 char type[128];
-                
+
                 while (! [[lines objectAtIndex:lineIndex] isEqualToString:@"0 SYNTH END"]) {
                     if (sscanf([[lines objectAtIndex:lineIndex] UTF8String],"1 %d %f %f %f %f %f %f %f %f %f %f %f %f %s",
                                &flip,
@@ -187,12 +187,12 @@ static LSynthConfiguration* instance = nil;
                                &orient[1][0], &orient[1][1], &orient[1][2],
                                &orient[2][0], &orient[2][1], &orient[2][2],
                                type) == 14) {
-                        
+
                         // Extract description
                         // Big assumption: that we have useful contents in the previous line
                         // TODO: harden
                         NSString *desc = [[previousLine componentsSeparatedByString:@"- Type "] objectAtIndex:1];
-                        
+
                         NSMutableDictionary *hose_constraint = [@{
                             @"flip": @(flip),
                             @"offset": @[@(offset[0]), @(offset[1]), @(offset[2])],
@@ -217,39 +217,39 @@ static LSynthConfiguration* instance = nil;
                             lineIndex++;
                             continue;
                         }
-                        
+
                         // Use our processed description
                         hose_constraint[@"description"] = description;
-                        
-                        
+
+
                         [hose_constraints addObject:hose_constraint];
                         [quickRefHoseConstraints addObject:[@(type) lowercaseString]];
                     }
-                    
+
                     // The description precedes the constraint definition so save it for the next time round
                     else if ([[lines objectAtIndex:(lineIndex)] length] > 0) {
                         previousLine = [[NSString alloc] initWithString:[lines objectAtIndex:(lineIndex)]];
                     }
-                
+
                     lineIndex++;
                 }
             } // END HOSE CONSTRAINTS
-            
-            
+
+
             // BAND CONSTRAINTS, e.g.
             //
             // 0 // Technic Axle 2 Notched
             // 1 8 0 0 0 0 0 1 0 1 0 -1 0 0 32062.DAT
-            
+
             else if ([[lines objectAtIndex:lineIndex] isEqualToString:@"0 SYNTH BEGIN DEFINE BAND CONSTRAINTS"]) {
                 lineIndex++;
-                
-                // Local block line-parsing variables.  TODO: move to top 
+
+                // Local block line-parsing variables.  TODO: move to top
                 int radius;
                 float offset[3];
                 float orient[3][3];
                 char type[128];
-                
+
                 while (! [[lines objectAtIndex:lineIndex] isEqualToString:@"0 SYNTH END"]) {
                     if (sscanf([[lines objectAtIndex:lineIndex] UTF8String],"1 %d %f %f %f %f %f %f %f %f %f %f %f %f %s",
                                &radius,
@@ -258,12 +258,12 @@ static LSynthConfiguration* instance = nil;
                                &orient[1][0], &orient[1][1], &orient[1][2],
                                &orient[2][0], &orient[2][1], &orient[2][2],
                                type) == 14) {
-                        
+
                         // Extract description
                         // Big assumption: that we have useful contents in the previous line
                         // TODO: harden
                         NSString *desc = [[previousLine componentsSeparatedByString:@"// "] objectAtIndex:1];
-                        
+
                         NSDictionary *band_constraint = @{
                             @"radius": @(radius),
                             @"offset": @[@(offset[0]), @(offset[1]), @(offset[2])],
@@ -280,12 +280,12 @@ static LSynthConfiguration* instance = nil;
                         [band_constraints addObject:band_constraint];
                         [quickRefBandConstraints addObject:[@(type) lowercaseString]];
                     }
-                    
+
                     // The description precedes the constraint definition so save it for the next time round
                     else if ([[lines objectAtIndex:(lineIndex)] length] > 0) {
                         previousLine = [lines objectAtIndex:(lineIndex)];
                     }
-                    
+
                     lineIndex++;
                 }
             } // END BAND CONSTRAINTS
@@ -315,7 +315,7 @@ static LSynthConfiguration* instance = nil;
             // 0 SYNTH BEGIN DEFINE BRICK_ARC HOSE FIXED 1 100 0
             //
             // We don't care about the rest of the definition (LSynth does)
-            
+
             else if (sscanf([[lines objectAtIndex:lineIndex] UTF8String], "0 SYNTH BEGIN DEFINE %s HOSE %s %d %d %f", type, stretch, &d, &st, &t) == 5) {
                 NSString *typeString = @(type);
                 NSDictionary *hose_def = @{
@@ -327,13 +327,13 @@ static LSynthConfiguration* instance = nil;
                 [hose_types addObject:hose_def];
                 [quickRefHoses addObject:typeString];
             }
-            
+
             // BAND DEFINITIONS, e.g.
             //
             // 0 SYNTH BEGIN DEFINE CHAIN BAND FIXED 0.0625 8
             //
             // We don't care about the rest of the definition (LSynth does)
-            
+
             else if (sscanf([[lines objectAtIndex:lineIndex] UTF8String], "0 SYNTH BEGIN DEFINE %s BAND %s %f %f", type, fill, &scale, &thresh) == 4) {
                 NSString *typeString = @(type);
                 NSDictionary *band_def = @{

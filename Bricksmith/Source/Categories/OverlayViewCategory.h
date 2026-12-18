@@ -2,10 +2,10 @@
 //
 // File:		OverlayViewCategory.m
 //
-// Purpose:		Provides methods to add or remove "overlay" views to 
-//				hardware-accelerated views such as NSOpenGLView. The overlay is 
-//				visually indistinguishable from a subview, except that it has 
-//				major performance advantages. 
+// Purpose:		Provides methods to add or remove "overlay" views to
+//				hardware-accelerated views such as NSOpenGLView. The overlay is
+//				visually indistinguishable from a subview, except that it has
+//				major performance advantages.
 //
 // Modified:	11/22/2009 Allen Smith. Creation Date.
 //

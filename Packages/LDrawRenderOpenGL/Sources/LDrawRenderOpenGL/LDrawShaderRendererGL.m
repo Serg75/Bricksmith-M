@@ -67,21 +67,21 @@ static const char * attribs[] = {
 		}
 		GLint u_tex = glGetUniformLocation(prog,"u_tex");
 		glUseProgram(prog);
-		
+
 		// This matches up texture unit 0 with the sampler in the shader.
 		glUniform1i(u_tex, 0);
 	}
 	else
 		glUseProgram(prog);
-	
+
 	self = [super init];
 	if (self == nil) {
 		return nil;
 	}
-	
+
 	self->scale = initial_scale;
 	boundsOnlyDrawing = NO;
-	
+
 	[[[LDrawColorLibrary sharedColorLibrary] colorForCode:LDrawCurrentColor] getColorRGBA:color_now];
 	glVertexAttrib1f(attr_texture_mix,0.0f);
 
@@ -90,19 +90,19 @@ static const char * attribs[] = {
 	glVertexAttrib1f(attr_ghost_alpha,1.0f);
 	glVertexAttrib4f(attr_mark,0.0f,0.0f,0.0f,0.0f);
 	complementColor(color_now, compl_now);
-	
+
 	// Set up the basic transform to be identity - our transform is on top of the MVP matrix.
 	memset(transform_now,0,sizeof(transform_now));
 	transform_now[0] = transform_now[5] = transform_now[10] = transform_now[15] = 1.0f;
-	
+
 	// "Rip" the MVP matrix from OpenGL.  (TODO: does LDraw just have this info?)
 	// We use this for culling.
 	multMatrices(mvp,proj_matrix,mv_matrix);
 	memcpy(cull_now,mvp,sizeof(mvp));
-	
+
 	// Create a DL session to match our lifetime.
 	session = LDrawDLSessionCreate(mv_matrix);
-	
+
 	// Set up GL state for attribute drawing, not the fixed function drawing we used to do.
 	glEnableVertexAttribArray(attr_position);
 	glEnableVertexAttribArray(attr_normal);
@@ -110,9 +110,9 @@ static const char * attribs[] = {
 	glDisableClientState(GL_COLOR_ARRAY);
 	glDisableClientState(GL_NORMAL_ARRAY);
 	glDisableClientState(GL_VERTEX_ARRAY);
-	
+
 	drag_handles = NULL;
-	
+
 	return self;
 } // end init:
 
@@ -132,7 +132,7 @@ static const char * attribs[] = {
 {
 	if (wire_frame_count++ == 0)
 		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-		
+
 } // end pushWireFrame:
 
 
@@ -179,7 +179,7 @@ static const char * attribs[] = {
 
 		int latitudeSections = 8;
 		int longitudeSections = 8;
-		
+
 		float           latitudeRadians     = (M_PI / latitudeSections); // lat. wraps halfway around sphere
 		float           longitudeRadians    = (2*M_PI / longitudeSections); // long. wraps all the way
 		int             vertexCount         = 0;
@@ -188,9 +188,9 @@ static const char * attribs[] = {
 		int             longitudeCount      = 0;
 		float           latitude            = 0;
 		float           longitude           = 0;
-		
+
 		//---------- Generate Sphere -----------------------------------------------
-		
+
 		// Each latitude strip begins with two vertexes at the prime meridian, then
 		// has two more vertexes per segment thereafter.
 		vertexCount = (2 + longitudeSections*2) * latitudeSections;
@@ -199,30 +199,30 @@ static const char * attribs[] = {
 		glBindBuffer(GL_ARRAY_BUFFER, vboTag);
 		glBufferData(GL_ARRAY_BUFFER, vertexCount * 3 * sizeof(GLfloat), NULL, GL_STATIC_DRAW);
 		vertexes = (GLfloat *) glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
-		
+
 		// Calculate vertexes for each strip of latitude.
 		for (latitudeCount = 0; latitudeCount < latitudeSections; latitudeCount += 1 )
 		{
 			latitude = (latitudeCount * latitudeRadians);
-			
+
 			// Include the prime meridian twice; once to start the strip and once to
 			// complete the last triangle of the -1 meridian.
 			for (longitudeCount = 0; longitudeCount <= longitudeSections; longitudeCount += 1 )
 			{
 				longitude = longitudeCount * longitudeRadians;
-			
+
 				// Ben says: when we are "pushing" vertices into a GL_WRITE_ONLY mapped buffer, we should really
 				// never read back from the vertices that we read to - the memory we are writing to often has funky
 				// properties like being uncached which make it expensive to do anything other than what we said we'd
 				// do (and we said: we are only going to write to them).
 				//
 				// Mind you it's moot in this case since we only need to write vertices.
-			
+
 				// Top vertex
 				*vertexes++ =cos(longitude)*sin(latitude);
 				*vertexes++ =sin(longitude)*sin(latitude);
 				*vertexes++ =cos(latitude);
-			
+
 				// Bottom vertex
 				*vertexes++ = cos(longitude)*sin(latitude + latitudeRadians);
 				*vertexes++ = sin(longitude)*sin(latitude + latitudeRadians);
@@ -234,9 +234,9 @@ static const char * attribs[] = {
 		glBindBuffer(GL_ARRAY_BUFFER, 0);
 
 		//---------- Optimize ------------------------------------------------------
-		
+
 		vboVertexCount = vertexCount;
-		
+
 		// Encapsulate in a VAO
 		glGenVertexArraysAPPLE(1, &vaoTag);
 		glBindVertexArrayAPPLE(vaoTag);
@@ -249,17 +249,17 @@ static const char * attribs[] = {
 		// The sphere color is constant - no need to get it from per-vertex data.
 		glBindVertexArrayAPPLE(0);
 		glBindBuffer(GL_ARRAY_BUFFER, 0);
-		
+
 	}
-	
+
 	glDisable(GL_TEXTURE_2D);
-	
+
 	int i;
 	for (i = 0; i < 4; ++i)
 		glVertexAttrib4f(attr_transform_x+i,transform_now[i],transform_now[4+i],transform_now[8+i],transform_now[12+i]);
 
 	glVertexAttrib4f(attr_color,0.50,0.53,1.00,1.00);		// Nice lavendar color for the whole sphere.
-	
+
 	glBindVertexArrayAPPLE(vaoTag);
 	glDrawArrays(GL_TRIANGLE_STRIP, 0, vboVertexCount);
 	glBindVertexArrayAPPLE(0); // Failing to unbind can cause bizarre crashes if other VAOs are in display lists

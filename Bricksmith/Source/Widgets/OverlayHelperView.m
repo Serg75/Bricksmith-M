@@ -2,14 +2,14 @@
 //
 // File:		OverlayHelperView.m
 //
-// Purpose:		Manages a "subview" which is painted over a hardware-accelerated 
-//				surface such as OpenGL. 
+// Purpose:		Manages a "subview" which is painted over a hardware-accelerated
+//				surface such as OpenGL.
 //
-//				This is a companion to OverlayViewCategory. It provides hooks for 
-//				tracking the size of the receiver, which the OverlayViewCategory 
-//				category can't do directly. But by implementing as a category, 
-//				we produce fully generic and portable code not dependent on any 
-//				particular view class. 
+//				This is a companion to OverlayViewCategory. It provides hooks for
+//				tracking the size of the receiver, which the OverlayViewCategory
+//				category can't do directly. But by implementing as a category,
+//				we produce fully generic and portable code not dependent on any
+//				particular view class.
 //
 // Notes:		Adapted from Apple sample code "GLChildWindowDemo".
 //
@@ -38,20 +38,20 @@
 - (id) initWithOverlayView:(NSView *)overlayView
 {
 	self = [super initWithFrame:NSZeroRect];
-	
-	// The overlay content itself is offloaded to a child window (which is 
-	// hardware-composited by the OS for sizzling performance). 
+
+	// The overlay content itself is offloaded to a child window (which is
+	// hardware-composited by the OS for sizzling performance).
 	self->helperWindow = [[OverlayHelperWindow alloc] initWithContentRect:NSMakeRect(-10000,-10000,1,1)
 																styleMask:NSWindowStyleMaskBorderless
 																  backing:NSBackingStoreBuffered
 																	defer:YES
 																  ordered:NSWindowAbove];
-	// The window can get auto-closed by the OS when its parent window is 
+	// The window can get auto-closed by the OS when its parent window is
 	// closed, leaving us with a dangling pointer if we didn't call this.
-	[helperWindow setReleasedWhenClosed:NO]; 
-	
+	[helperWindow setReleasedWhenClosed:NO];
+
 	[helperWindow setContentView:overlayView];
-	
+
 	return self;
 
 }//end initWithFrame:
@@ -63,14 +63,14 @@
 
 //========== overlayView =======================================================
 //
-// Purpose:		Returns the overlay view this window manages (by hosting in a 
-//				child window). 
+// Purpose:		Returns the overlay view this window manages (by hosting in a
+//				child window).
 //
 //==============================================================================
 - (NSView *) overlayView
 {
 	return [self->helperWindow contentView];
-	
+
 }//end overlayView
 
 
@@ -86,7 +86,7 @@
 - (void) viewWillMoveToWindow:(NSWindow *)theWindow
 {
 	[helperWindow parentViewWillMoveToWindow:theWindow];
-	
+
 }//end viewWillMoveToWindow:
 
 
@@ -98,23 +98,23 @@
 - (void) viewDidMoveToWindow
 {
 	[helperWindow parentViewDidMoveToWindow];
-	
+
 }//end viewDidMoveToWindow
 
 
 //========== viewWillMoveToSuperview: ==========================================
 //
-// Purpose:		The view is now being added to its superview. The superview is 
-//				the hardware-accelerated surface which cannot display subviews 
-//				on its own. 
+// Purpose:		The view is now being added to its superview. The superview is
+//				the hardware-accelerated surface which cannot display subviews
+//				on its own.
 //
 //==============================================================================
 - (void) viewWillMoveToSuperview:(NSView *)newSuperview
 {
-	// The child window needs to watch the frame of the hardware-accelerated 
-	// view. 
+	// The child window needs to watch the frame of the hardware-accelerated
+	// view.
 	[helperWindow setParentView:newSuperview];
-	
+
 }//end viewWillMoveToSuperview:
 
 

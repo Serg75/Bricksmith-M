@@ -2,9 +2,9 @@
 //
 // File:		ViewportArranger.h
 //
-// Purpose:		Displays a configurable grid of viewports. The user can add or 
-//				remove viewports by clicking buttons embedded in the scrollers 
-//				of each viewport. 
+// Purpose:		Displays a configurable grid of viewports. The user can add or
+//				remove viewports by clicking buttons embedded in the scrollers
+//				of each viewport.
 //
 // Modified:	10/03/2009 Allen Smith. Creation Date.
 //

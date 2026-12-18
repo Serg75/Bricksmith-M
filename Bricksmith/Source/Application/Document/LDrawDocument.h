@@ -58,10 +58,10 @@
 {
 	__weak IBOutlet DocumentToolbarController	*toolbarController;
 	__weak IBOutlet NSObjectController			*bindingsController;
-	
+
 	// Window satellites
 	__weak IBOutlet PartBrowserDataSource		*partsBrowser;
-	
+
 	// Scope bar
 	__weak IBOutlet NSButton					*viewAllButton;
 	__weak IBOutlet NSButton					*viewStepsButton;
@@ -89,12 +89,12 @@
 	__weak IBOutlet NSView						*scopeStepControlsContainer;
 	__weak IBOutlet NSTextField					*stepField;
 	__weak IBOutlet NSSegmentedControl			*stepNavigator;
-	
+
 	// Window contents
 	__weak IBOutlet ExtendedSplitView			*fileContentsSplitView;
 	__weak IBOutlet LDrawFileOutlineView		*fileContentsOutline;
 	__weak IBOutlet NSPopUpButton				*addReferenceButton;
-	
+
 	// LDraw graphic view
 	__weak IBOutlet ViewportArranger			*viewportArranger;
 	__weak IBOutlet NSTextField					*coordinateLabelX;
@@ -103,7 +103,7 @@
 	__weak IBOutlet NSTextField					*coordinateFieldX;
 	__weak IBOutlet NSTextField					*coordinateFieldY;
 	__weak IBOutlet NSTextField					*coordinateFieldZ;
-	
+
 	@private
 		LDrawView			*mostRecentLDrawView; 	//file graphic view which most recently had focus. Weak link.
 		__weak LDrawView *pageFitViewport;			// viewport whose size the page is kept against. Weak link.

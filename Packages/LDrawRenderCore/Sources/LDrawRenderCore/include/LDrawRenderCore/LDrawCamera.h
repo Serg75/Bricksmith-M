@@ -85,11 +85,11 @@ NS_ASSUME_NONNULL_BEGIN
 - (float*)projection;
 - (float*)modelView;
 
-// Output - camera meta-data for UI/persistence.  The camera outpust perspective/orthographic and a Euler viewing angle; 
+// Output - camera meta-data for UI/persistence.  The camera outpust perspective/orthographic and a Euler viewing angle;
 // the client code creates the "known" views.
 - (CGFloat) zoomPercentage;
 - (LDrawProjectionMode) projectionMode;
-- (LDrawLocationMode) locationMode; 
+- (LDrawLocationMode) locationMode;
 - (Tuple3) viewingAngle;
 - (Point3) rotationCenter;
 

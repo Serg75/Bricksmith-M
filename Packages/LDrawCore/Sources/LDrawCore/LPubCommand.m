@@ -65,7 +65,7 @@ static LPubMetaScope ScopeForKeyword(NSString *keyword)
 	if (self == [LPubCommand class]) {
 		subclasses = [LDrawClassInspector firstLevelSubclassesFor:[self class]];
 	}
-	
+
 }//end initialize
 
 
@@ -81,7 +81,7 @@ static LPubMetaScope ScopeForKeyword(NSString *keyword)
 		[self setLPubCommandString:@""];
 	}
 	return self;
-	
+
 }//end init
 
 
@@ -95,13 +95,13 @@ static LPubMetaScope ScopeForKeyword(NSString *keyword)
 - (id)initWithCoder:(NSCoder *)decoder
 {
 	self = [super initWithCoder:decoder];
-	
+
 	// Go through the setter so a subclass re-derives its properties from the
 	// text. Subclasses that archive properties decode them after this.
 	[self setLPubCommandString:[decoder decodeObjectForKey:LPUB_COMMAND_STRING_KEY] ?: @""];
-	
+
 	return self;
-	
+
 }//end initWithCoder:
 
 
@@ -115,9 +115,9 @@ static LPubMetaScope ScopeForKeyword(NSString *keyword)
 - (void) encodeWithCoder:(NSCoder *)encoder
 {
 	[super encodeWithCoder:encoder];
-	
+
 	[encoder encodeObject:_lPubCommandString forKey:LPUB_COMMAND_STRING_KEY];
-	
+
 }//end encodeWithCoder:
 
 
@@ -200,7 +200,7 @@ static LPubMetaScope ScopeForKeyword(NSString *keyword)
 	self.lPubCommandString = [[scanner string] substringFromIndex:[scanner scanLocation]];
 
 	return YES;
-	
+
 }//end lineWithDirectiveText
 
 
@@ -215,7 +215,7 @@ static LPubMetaScope ScopeForKeyword(NSString *keyword)
 - (NSString *) browsingDescription
 {
 	return self.lPubCommandString;
-	
+
 }//end browsingDescription
 
 
@@ -228,7 +228,7 @@ static LPubMetaScope ScopeForKeyword(NSString *keyword)
 - (NSString *) iconName
 {
 	return @"LPub";
-	
+
 }//end iconName
 
 
@@ -301,7 +301,7 @@ static LPubMetaScope ScopeForKeyword(NSString *keyword)
 			[result addObject:NSStringFromClass(obj)];
 	}];
 	return result;
-	
+
 }//end subclassNames
 
 
@@ -445,12 +445,12 @@ static LPubMetaScope ScopeForKeyword(NSString *keyword)
 - (void) registerUndoActions:(NSUndoManager *)undoManager
 {
 	[super registerUndoActions:undoManager];
-	
+
 	// Setting the text parses it again, which restores a subclass's properties.
 	[[undoManager prepareWithInvocationTarget:self] setLPubCommandString:self.lPubCommandString];
-	
+
 	[undoManager setActionName:[LDrawLocalization stringForKey:[self undoActionKey]]];
-	
+
 }//end registerUndoActions:
 
 

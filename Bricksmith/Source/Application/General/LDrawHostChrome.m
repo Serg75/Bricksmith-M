@@ -240,7 +240,7 @@
 + (void)getTealSyntaxColorRGBA:(float *)outRGBA
 {
 	if (outRGBA == NULL) return;
-	
+
 	outRGBA[0] = 0.0f / 255.0f;
 	outRGBA[1] = 128.0f / 255.0f;
 	outRGBA[2] = 128.0f / 255.0f;
@@ -339,7 +339,7 @@
 {
 	if (isFileContentsSplit && offset == 0)
 		return [self documentFileContentsSplitMinCoordinate];
-	
+
 	return proposedMin;
 }
 
@@ -414,7 +414,7 @@
 	// This method is NEVER called with offset == 1 for the viewport arranger.
 	if (isViewportArranger && offset == 0)
 		return containerMaxX - [self documentDetailColumnMinWidth];
-	
+
 	return proposedMax;
 }
 
@@ -465,7 +465,7 @@
 {
 	if (index == 0)
 		return 1;
-	
+
 	return index - 1;
 }
 

@@ -2,8 +2,8 @@
 //
 // File:		OverlayHelperView.h
 //
-// Purpose:		Manages a "subview" which is painted over a hardware-accelerated 
-//				surface such as OpenGL. 
+// Purpose:		Manages a "subview" which is painted over a hardware-accelerated
+//				surface such as OpenGL.
 //
 // Modified:	11/22/2009 Allen Smith. Creation Date.
 //

@@ -2,7 +2,7 @@
 //
 // File:		DocumentToolbarController.h
 //
-// Purpose:		Repository for methods relating to creating and maintaining the 
+// Purpose:		Repository for methods relating to creating and maintaining the
 //				toolbar for the main document window.
 //
 //  Created by Allen Smith on 5/4/05.
@@ -45,7 +45,7 @@
 	IBOutlet NSView					*nudgeYToolView;
 	IBOutlet NSView					*nudgeZToolView;
 	IBOutlet NSView					*zoomToolView; //enter zoom percentage.
-	
+
 	IBOutlet NSSegmentedControl		*gridSegmentedControl;
 	IBOutlet NSSegmentedControl		*orientationSegmentedControl;
 }

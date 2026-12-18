@@ -28,7 +28,7 @@ NS_ASSUME_NONNULL_BEGIN
 ///
 //------------------------------------------------------------------------------
 @interface LDrawModel : LDrawContainer <NSCoding>
-{	
+{
 	NSString				*modelDescription;
 	NSString				*fileName;
 	NSString				*author;
@@ -51,7 +51,7 @@ NS_ASSUME_NONNULL_BEGIN
 	// Drag and Drop
 	LDrawStep				*draggingDirectives;
 
-	BOOL					isOptimized;			// Were we ever structure-optimized - used to optimize out 
+	BOOL					isOptimized;			// Were we ever structure-optimized - used to optimize out
 													// some drawing on library parts.
 	LDrawMeshHandle			dl;						// Cached DL if we have one.
 	LDrawMeshCleanup_f		dl_dtor;

@@ -43,7 +43,7 @@
 		}
 	}
 	return self;
-	
+
 }//end init
 
 
@@ -61,7 +61,7 @@
 	_groupNames = [LDrawMLCadGroup groupsBeforeStep:command.enclosingStep];
 
 	[super setObject:newObject];
-	
+
 }//end setObject:
 
 
@@ -75,13 +75,13 @@
 - (void) commitChanges:(id)sender
 {
 	LPubRemoveGroup *representedObject = self.object;
-	
+
 	NSString *newName = self.groupNamesComboBox.stringValue;
-	
+
 	representedObject.groupName = newName;
-	
+
 	[super commitChanges:sender];
-	
+
 }//end commitChanges:
 
 
@@ -99,7 +99,7 @@
 
 	// Fill the type dropdown
 	[self populateGroupNames];
-	
+
 	self.groupNamesComboBox.stringValue = representedObject.groupName;
 	self.fullCommandTextField.stringValue = representedObject.commandString;
 
@@ -123,7 +123,7 @@
 			[self.groupNamesComboBox addItemWithObjectValue:name];
 		}
 	}
-	
+
 }//end populateGroupNames
 
 
@@ -142,7 +142,7 @@
 	//If the values really did change, then update.
 	if([newName isEqualToString:oldName] == NO)
 		[self finishedEditing:sender];
-		
+
 }//end groupNamesComboBoxChanged:
 
 

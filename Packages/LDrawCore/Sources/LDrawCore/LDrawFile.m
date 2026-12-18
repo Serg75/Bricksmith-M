@@ -35,7 +35,7 @@
 
 //---------- file ----------------------------------------------------[static]--
 //
-// Purpose:		Creates a new LDraw document ready for editing. It should 
+// Purpose:		Creates a new LDraw document ready for editing. It should
 //				include one submodel with one step inside it.
 //
 //------------------------------------------------------------------------------
@@ -43,55 +43,55 @@
 {
 	LDrawFile       *newFile    = [[LDrawFile alloc] init];
 	LDrawMPDModel   *firstModel = [LDrawMPDModel model];
-	
+
 	//Fill it with one empty model.
 	[newFile addSubmodel:firstModel];
 	[newFile setActiveModel:firstModel];
-	
+
 	return newFile;
-	
+
 }//end file
 
 
 //---------- fileFromContentsAtPath: ---------------------------------[static]--
 //
-// Purpose:		Reads a file from the specified path. 
+// Purpose:		Reads a file from the specified path.
 //
 //------------------------------------------------------------------------------
 + (LDrawFile *) fileFromContentsAtPath:(NSString *)path
 {
 	NSString	*fileContents	= [LDrawUtilities stringFromFile:path];
 	LDrawFile	*parsedFile		= nil;
-	
+
 	if(fileContents != nil)
 	{
 		parsedFile = [LDrawFile parseFromFileContents:fileContents];
 		[parsedFile setPath:path];
 	}
-		
+
 	return parsedFile;
-	
+
 }//end fileFromContentsAtPath:
 
 
 //---------- parseFromFileContents: ----------------------------------[static]--
 //
-// Purpose:		Reads a file out of the raw file contents. 
+// Purpose:		Reads a file out of the raw file contents.
 //
 //------------------------------------------------------------------------------
 + (LDrawFile *) parseFromFileContents:(NSString *) fileContents
 {
 	LDrawFile   *newFile    = nil;
 	NSArray     *lines      = [fileContents separateByLine];
-	
+
 	// The library parts first, several at once, so the parse finds them read.
 	[[LDrawPartLibrary sharedPartLibraryIfRegistered] loadModelsForNames:[self partNamesInLines:lines]];
-	
+
 	newFile = [[LDrawFile alloc] initWithLines:lines
 									   inRange:NSMakeRange(0, [lines count]) ];
-	
+
 	return newFile;
-	
+
 }//end parseFromFileContents:allowThreads:
 
 
@@ -104,23 +104,23 @@
 + (NSArray<NSString *> *) partNamesInLines:(NSArray<NSString *> *)lines
 {
 	NSMutableSet<NSString *> *names = [NSMutableSet set];
-	
+
 	for (NSString *line in lines)
 	{
 		NSString	*rest	= line;
 		NSString	*name	= nil;
-		
+
 		if ([[LDrawUtilities readNextField:line remainder:&rest] integerValue] != 1)
 			continue;
 		for (NSUInteger field = 1; field < 14; field++)
 			[LDrawUtilities readNextField:rest remainder:&rest];
-		
+
 		name = [[rest stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]] lowercaseString];
 		if (name.length > 0)
 			[names addObject:name];
 	}
 	return [names allObjects];
-	
+
 }//end partNamesInLines:
 
 
@@ -133,20 +133,20 @@
 //==============================================================================
 - (id) init
 {
-	self = [super init]; //initializes an empty list of subdirectives--in this 
+	self = [super init]; //initializes an empty list of subdirectives--in this
 	// case, the models in the file.
-	
+
 	activeModel = nil;
-	
+
 	return self;
-	
+
 }//end init
 
 //========== updateModelLookupTable ============================================
 //
 // Purpose:		Rebuilds the optimized lookup table for models.  This is now
 //				an internal method, run when we add or remove a directive,
-//				after coder init, and any time one of our children renames 
+//				after coder init, and any time one of our children renames
 //				itself.
 //
 //==============================================================================
@@ -154,13 +154,13 @@
 {
 	NSArray 		*submodels	= [self submodels];
 	NSMutableArray	*names		= [NSMutableArray arrayWithCapacity:[submodels count]];
-	
+
 	for(LDrawMPDModel *model in submodels)
 	{
 		// always use lowercase for comparison
 		[names addObject:[[model modelName] lowercaseString]];
 	}
-	
+
 	self->nameModelDict = [[NSDictionary alloc] initWithObjects:submodels forKeys:names];
 }
 
@@ -168,8 +168,8 @@
 
 //========== initWithLines:inRange:parentGroup: ================================
 //
-// Purpose:		Parses the MPD models out of the lines. If lines contains a 
-//				single non-MPD model, it will be wrapped in an MPD model. 
+// Purpose:		Parses the MPD models out of the lines. If lines contains a
+//				single non-MPD model, it will be wrapped in an MPD model.
 //
 //==============================================================================
 - (id) initWithLines:(NSArray *)lines
@@ -180,15 +180,15 @@
 	NSUInteger				modelStartIndex = range.location;
 	__strong LDrawMPDModel  **submodels     = NULL;
 	NSUInteger				insertIndex     = 0;
-	
+
 	self = [super initWithLines:lines inRange:range parentGroup:parentGroup];
 	if(self)
 	{
 		// Creation a C array of retained pointers under ARC
 		// (see Transitioning to ARC Release Notes for details)
 		submodels = (__strong LDrawMPDModel **)calloc(range.length, sizeof(LDrawMPDModel *));
-														
-		// Search through all the lines in the file, and separate them out into 
+
+		// Search through all the lines in the file, and separate them out into
 		// submodels.
 		do
 		{
@@ -197,12 +197,12 @@
 																 maxIndex:NSMaxRange(range) - 1];
 			// Parse
 			LDrawMPDModel *newModel    = [[LDrawMPDModel alloc] initWithLines:lines inRange:modelRange parentGroup:NULL];
-			
-			// Store non-retaining, but *thread-safe* container 
-			// (NSMutableArray is NOT). Since it doesn't retain, we mustn't 
-			// autorelease newDirective. 
+
+			// Store non-retaining, but *thread-safe* container
+			// (NSMutableArray is NOT). Since it doesn't retain, we mustn't
+			// autorelease newDirective.
 			submodels[insertIndex] = newModel;
-			
+
 			modelStartIndex = NSMaxRange(modelRange);
 			insertIndex     += 1;
 		}
@@ -210,26 +210,26 @@
 
 		NSUInteger      counter         = 0;
 		LDrawMPDModel   *currentModel   = nil;
-		
+
 		// Add all the models in order
 		for(counter = 0; counter < insertIndex; counter++)
 		{
 			currentModel = submodels[counter];
-			
+
 			[self addSubmodel:currentModel];
-			
+
 			// Tell ARC to release the object
 			submodels[counter] = nil;
 		}
-		
+
 		if([[self submodels] count] > 0)
 			[self setActiveModel:[[self submodels] objectAtIndex:0]];
 
 		free(submodels);
 
 	}
-	
-	
+
+
 	return self;
 
 }//end initWithLines:inRange:
@@ -238,23 +238,23 @@
 //========== initWithCoder: ====================================================
 //
 // Purpose:		Reads a representation of this object from the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (id)initWithCoder:(NSCoder *)decoder
 {
 	self = [super initWithCoder:decoder];
-	
-	//We don't encode the active model; it is just assumed to be the first 
+
+	//We don't encode the active model; it is just assumed to be the first
 	// model each time the file is created.
 	LDrawMPDModel *firstModel = [[self submodels] objectAtIndex:0];
 	[self setActiveModel:firstModel];
-	
+
 	[self updateModelLookupTable];
-	
+
 	return self;
-	
+
 }//end initWithCoder:
 
 
@@ -268,11 +268,11 @@
 	LDrawFile   *copiedFile         = (LDrawFile *)[super copyWithZone:zone];
 	NSInteger   indexOfActiveModel  = [self indexOfDirective:self->activeModel];
 	id          copiedActiveModel   = [[copiedFile subdirectives] objectAtIndex:indexOfActiveModel];
-	
+
 	[copiedFile setActiveModel:copiedActiveModel];
-	
+
 	return copiedFile;
-	
+
 }//end copyWithZone:
 
 
@@ -301,7 +301,7 @@
 
 //========== drawSelf: ===========================================================
 //
-// Purpose:		Draw this directive and its subdirectives by calling APIs on 
+// Purpose:		Draw this directive and its subdirectives by calling APIs on
 //				the passed in renderer, then calling drawSelf on children.
 //
 //================================================================================
@@ -315,10 +315,10 @@
 //
 // Purpose:		Collect self is called on each directive by its parents to
 //				accumulate _mesh_ data into a display list for later drawing.
-//				The collector protocol passed in is some object capable of 
+//				The collector protocol passed in is some object capable of
 //				remembering the collectable data.
 //
-// Notes:		The file should never be 'collected', because parts do not 
+// Notes:		The file should never be 'collected', because parts do not
 //				reference files - rather they reference the models WITHIN
 //				files.  So while we have a release implementation of passing
 //				the message on, we have an assert to catch this case.
@@ -365,9 +365,9 @@
 //
 //==============================================================================
 - (BOOL)    boxTest:(Box2)bounds
-		  transform:(Matrix4)transform 
-		 boundsOnly:(BOOL)boundsOnly 
-	   creditObject:(id)creditObject 
+		  transform:(Matrix4)transform
+		 boundsOnly:(BOOL)boundsOnly
+	   creditObject:(id)creditObject
 	           hits:(NSMutableSet *)hits
 {
 	return [activeModel boxTest:bounds transform:transform boundsOnly:boundsOnly creditObject:creditObject hits:hits];
@@ -376,16 +376,16 @@
 
 //========== depthTest:inBox:transform:creditObject:bestObject:bestDepth:=======
 //
-// Purpose:		depthTest finds the closest primitive (in screen space) 
+// Purpose:		depthTest finds the closest primitive (in screen space)
 //				overlapping a given point, as well as its device coordinate
 //				depth.
 //
 //==============================================================================
-- (void)	depthTest:(Point2) pt 
-				inBox:(Box2)bounds 
-			transform:(Matrix4)transform 
-		 creditObject:(id)creditObject 
-		   bestObject:(id *)bestObject 
+- (void)	depthTest:(Point2) pt
+				inBox:(Box2)bounds
+			transform:(Matrix4)transform
+		 creditObject:(id)creditObject
+		   bestObject:(id *)bestObject
 			bestDepth:(float *)bestDepth
 {
 	[activeModel depthTest:pt inBox:bounds transform:transform creditObject:creditObject bestObject:bestObject bestDepth:bestDepth];
@@ -405,7 +405,7 @@
 	NSArray         *modelsInFile   = [self subdirectives];
 	NSInteger       numberModels    = [modelsInFile count];
 	NSInteger       counter         = 0;
-	
+
 	//If there is only one submodel, this hardly qualifies as an MPD document.
 	// So write out the single model without the MPD FILE/NOFILE wrapper.
 	if(numberModels == 1)
@@ -423,10 +423,10 @@
 			[written appendString:CRLF];
 		}
 	}
-	
+
 	//Trim off any final newline characters.
 	return [written stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-	
+
 }//end write
 
 
@@ -445,7 +445,7 @@
 - (LDrawMPDModel *) activeModel
 {
 	return activeModel;
-	
+
 }//end activeModel
 
 
@@ -458,21 +458,21 @@
 - (LDrawMPDModel *) firstModel
 {
 	return [[self subdirectives] objectAtIndex:0];
-	
+
 }//end firstModel
 
 
 
 //========== draggingDirectives ================================================
 //
-// Purpose:		Returns the objects that are currently being displayed as part 
-//			    of drag-and-drop. 
+// Purpose:		Returns the objects that are currently being displayed as part
+//			    of drag-and-drop.
 //
 //==============================================================================
 - (NSArray *) draggingDirectives
 {
 	return [[self activeModel] draggingDirectives];
-	
+
 }//end draggingDirectives
 
 
@@ -488,21 +488,21 @@
 	LDrawMPDModel   *currentModel   = nil;
 	NSMutableArray  *modelNames     = [NSMutableArray array];
 	NSInteger       counter         = 0;
-	
+
 	for(counter = 0; counter < numberModels; counter++)
 	{
 		currentModel = [submodels objectAtIndex:counter];
 		[modelNames addObject:[currentModel modelName]];
 	}
-	
+
 	return modelNames;
-	
+
 }//end modelNames
 
 
 //========== modelWithName: ====================================================
 //
-// Purpose:		Returns the submodel with the given name, or nil if one couldn't 
+// Purpose:		Returns the submodel with the given name, or nil if one couldn't
 //				be found.
 //
 //==============================================================================
@@ -510,37 +510,37 @@
 {
 	NSString		*referenceName	= [soughtName lowercaseString]; // we standardized on lower-case names for searching.
 	LDrawMPDModel	*foundModel 	= [self->nameModelDict objectForKey:referenceName];
-	
+
 	return foundModel;
-	
+
 }//end modelWithName:
 
 
 //========== path ==============================================================
 //
-// Purpose:		Returns the filesystem path at which this file was resides, or 
-//				nil if that information is undetermined. Only files that are 
-//				read by the user will have their paths set; parts from the 
+// Purpose:		Returns the filesystem path at which this file was resides, or
+//				nil if that information is undetermined. Only files that are
+//				read by the user will have their paths set; parts from the
 //				library disregard this information.
 //
 //==============================================================================
 - (NSString *)path
 {
 	return self->filePath;
-	
+
 }//end path
 
 
 //========== submodels =========================================================
 //
-// Purpose:		Returns an array of the LDrawModels (or more likely, the 
+// Purpose:		Returns an array of the LDrawModels (or more likely, the
 //				LDrawMPDModels) which constitute this file.
 //
 //==============================================================================
 - (NSArray *) submodels
 {
 	return [self subdirectives];
-	
+
 }//end submodels
 
 
@@ -552,14 +552,14 @@
 - (NSArray<LDrawPart *> *) partsWithName:(NSString *)name
 {
 	NSMutableArray<LDrawPart *> *parts = [NSMutableArray array];
-	
+
 	[self applyToAllParts:^(LDrawPart *part) {
 		if ([part.referenceName isEqualToString:name]) {
 			[parts addObject:part];
 		}
 	}];
 	return [parts copy];
-	
+
 }//end partsWithName
 
 
@@ -567,14 +567,14 @@
 
 //========== setActiveModel: ===================================================
 //
-// Purpose:		Sets newModel to be the currently-active model in the file. 
+// Purpose:		Sets newModel to be the currently-active model in the file.
 //				The active model is the only one drawn.
 //
 //==============================================================================
 - (void) setActiveModel:(LDrawMPDModel *)newModel
 {
 	NSNotificationCenter *notificationCenter = [NSNotificationCenter defaultCenter];
-	
+
 	if([[self subdirectives] containsObject:newModel])
 	{
 		//Don't bother doing anything if we aren't really changing models.
@@ -593,81 +593,81 @@
 	}
 	else
 		NSLog(@"Attempted to set the active model to one which is not in the file!");
-		
+
 }//end setActiveModel:
 
 
 //========== setDraggingDirectives: ============================================
 //
-// Purpose:		Sets the parts which are being manipulated in the model via 
-//			    drag-and-drop. 
+// Purpose:		Sets the parts which are being manipulated in the model via
+//			    drag-and-drop.
 //
-// Notes:		This is a convenience method for LDrawView, which might not 
-//			    care to wonder whether it's displaying a model or a file. In 
-//			    either event, we just want to drag-and-drop, and that's defined 
-//			    in the model. 
+// Notes:		This is a convenience method for LDrawView, which might not
+//			    care to wonder whether it's displaying a model or a file. In
+//			    either event, we just want to drag-and-drop, and that's defined
+//			    in the model.
 //
 //==============================================================================
 - (void) setDraggingDirectives:(NSArray *)directives
 {
 	[[self activeModel] setDraggingDirectives:directives];
-	
+
 }//end setDraggingDirectives:
 
 
 //========== setEnclosingDirective: ============================================
 //
-// Purpose:		In other containers, this method would set the object which 
-//				encloses this one. LDrawFiles, however, are intended to be at 
-//				the root of the LDraw container hierarchy, and thus calling this 
+// Purpose:		In other containers, this method would set the object which
+//				encloses this one. LDrawFiles, however, are intended to be at
+//				the root of the LDraw container hierarchy, and thus calling this
 //				method should have no effect.
 //
 //==============================================================================
 - (void) setEnclosingDirective:(LDrawContainer *)newParent
 {
 	// Do Nothing.
-	
+
 }//end setEnclosingDirective:
 
 
 //========== setPath: ==========================================================
 //
-// Purpose:		Sets the filesystem path at which this file was resides. Only 
-//				files that are read by the user will have their paths set; parts 
+// Purpose:		Sets the filesystem path at which this file was resides. Only
+//				files that are read by the user will have their paths set; parts
 //				from the library disregard this information.
 //
 //==============================================================================
 - (void) setPath:(NSString *)newPath
 {
 	self->filePath = newPath;
-	
+
 }//end setPath:
 
 
 //========== removeDirective: ==================================================
 //
-// Purpose:		In other containers, this method would set the object which 
-//				encloses this one. LDrawFiles, however, are intended to be at 
-//				the root of the LDraw container hierarchy, and thus calling this 
+// Purpose:		In other containers, this method would set the object which
+//				encloses this one. LDrawFiles, however, are intended to be at
+//				the root of the LDraw container hierarchy, and thus calling this
 //				method should have no effect.
 //
 //==============================================================================
 - (void) removeDirective:(LDrawDirective *)doomedDirective
 {
 	BOOL removedActiveModel = NO;
-	
+
 	if(doomedDirective == self->activeModel)
 		removedActiveModel = YES;
-		
+
 	[super removeDirective:doomedDirective];
-	
+
 	if(removedActiveModel == YES) {
 		if([[self submodels] count] > 0)
 			[self setActiveModel:[[self submodels] objectAtIndex:0]];
 		else
 			[self setActiveModel:nil]; //this is probably not a good thing.
 	}
-	
+
 }//end removeDirective:
 
 
@@ -677,15 +677,15 @@
 
 //========== addSubmodel: ======================================================
 //
-// Purpose:		Adds a new submodel to the file. This method only accepts MPD 
-//				models, because adding additional submodels is meaningless 
+// Purpose:		Adds a new submodel to the file. This method only accepts MPD
+//				models, because adding additional submodels is meaningless
 //				outside of MPD models.
 //
 //==============================================================================
 - (void) addSubmodel:(LDrawMPDModel *)newSubmodel
 {
 	[self insertDirective:newSubmodel atIndex:[[self subdirectives] count]];
-	
+
 }//end addSubmodel:
 
 
@@ -698,20 +698,20 @@
 {
 	[super insertDirective:directive atIndex:index];
 	[self updateModelLookupTable];
-	
+
 	// Post a notification on ourself that a model was added - missing parts need
 	// to know this to re-check whether they match this model. The name lets
 	// each of them skip a model it does not reference.
 	NSString		*name	= nil;
 	NSDictionary	*info	= nil;
-	
+
 	if([directive isKindOfClass:[LDrawMPDModel class]])
 		name = [[(LDrawMPDModel *)directive modelName] lowercaseString];
 	if(name.length > 0)
 		info = @{LDrawMPDSubModelAddedNameKey: name};
-	
+
 	[[NSNotificationCenter defaultCenter] postNotificationName:LDrawMPDSubModelAdded object:self userInfo:info];
-	
+
 }//end insertDirective:atIndex:
 
 
@@ -724,7 +724,7 @@
 {
 	[super removeDirectiveAtIndex:index];
 	[self updateModelLookupTable];
-	
+
 }//end removeDirectiveAtIndex:
 
 
@@ -749,7 +749,7 @@
 
 //========== boundingBox3 ======================================================
 //
-// Purpose:		Returns the minimum and maximum points of the box which 
+// Purpose:		Returns the minimum and maximum points of the box which
 //				perfectly contains the part of this file being displayed.
 //
 //==============================================================================
@@ -758,14 +758,14 @@
 	[self revalCache:CacheFlagBounds];
 	Box3 ret = [[self activeModel] boundingBox3];
 	return ret;
-	
+
 }//end boundingBox3
 
 
 //========== projectedBoundingBoxWithModelView:projection:view: ================
 //
-// Purpose:		Returns the 2D projection (you should ignore the z) of the 
-//				object's bounds. 
+// Purpose:		Returns the 2D projection (you should ignore the z) of the
+//				object's bounds.
 //
 //==============================================================================
 - (Box3) projectedBoundingBoxWithModelView:(Matrix4)modelView
@@ -775,15 +775,15 @@
 	return [[self activeModel] projectedBoundingBoxWithModelView:modelView
 													  projection:projection
 															view:viewport];
-	
+
 }//end projectedBoundingBoxWithModelView:projection:view:
 
 
 //========== optimizeStructure =================================================
 //
-// Purpose:		Arranges the directives in such a way that the file will be 
-//				drawn faster. This method should *never* be called on files 
-//				which the user has created himself, since it reorganizes the 
+// Purpose:		Arranges the directives in such a way that the file will be
+//				drawn faster. This method should *never* be called on files
+//				which the user has created himself, since it reorganizes the
 //				file contents. It is intended only for parts read from the part
 //				library.
 //
@@ -851,9 +851,9 @@
 
 //========== renameModel:toName: ===============================================
 //
-// Purpose:		Sets the name of the given member submodel to the new name, and 
-//				updates all internal references to the submodel to use the new 
-//				name as well. 
+// Purpose:		Sets the name of the given member submodel to the new name, and
+//				updates all internal references to the submodel to use the new
+//				name as well.
 //
 //==============================================================================
 - (void) renameModel:(LDrawMPDModel *)submodel
@@ -872,25 +872,25 @@
 	{
 		// Update the model name itself
 		[submodel setModelName:newName];
-		
+
 		// Update all references to the old name
 		partReport	= [LDrawPartReport partReportForContainer:self];
 		allParts	= [partReport allParts];
-		
+
 		for(counter = 0; counter < [allParts count]; counter++)
 		{
 			currentPart = [allParts objectAtIndex:counter];
-			
+
 			// If the part points to the old name, change it to the new one.
-			// Since the user can enter these values and lookup is 
-			// case-insensitive, make sure to ignore case. 
+			// Since the user can enter these values and lookup is
+			// case-insensitive, make sure to ignore case.
 			if([[currentPart referenceName] caseInsensitiveCompare:oldName] == NSOrderedSame)
 			{
 				[currentPart setDisplayName:newName];
 			}
 		}
 	}
-	
+
 }//end renameModel:toName:
 
 
@@ -914,7 +914,7 @@
 {
 	if (msg == LDrawObserverNameChanged)
 		[self updateModelLookupTable];
-		
+
 	[super receiveMessage:msg who:observable];
 }
 

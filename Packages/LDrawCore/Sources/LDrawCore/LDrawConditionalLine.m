@@ -40,12 +40,12 @@
 
 //========== initWithLines:inRange:parentGroup: ================================
 //
-// Purpose:		Returns the LDraw directive based on lineFromFile, a single line 
+// Purpose:		Returns the LDraw directive based on lineFromFile, a single line
 //				of LDraw code from a file.
 //
 //				directive should have the format:
 //
-//				5 colour x1 y1 z1 x2 y2 z2 x3 y3 z3 x4 y4 z4 
+//				5 colour x1 y1 z1 x2 y2 z2 x3 y3 z3 x4 y4 z4
 //
 //==============================================================================
 - (id) initWithLines:(NSArray *)lines
@@ -56,12 +56,12 @@
 	NSString                *parsedField            = nil;
 	Point3                  workingVertex           = ZeroPoint3;
 	LDrawColor				*parsedColor			= nil;
-	
-	// Our superclass is LDrawLine, which has its own unique syntax, so we can't 
-	// call -[super initWithLines:inRange:] 
+
+	// Our superclass is LDrawLine, which has its own unique syntax, so we can't
+	// call -[super initWithLines:inRange:]
 	self = [self init];
-	
-	//A malformed part could easily cause a string indexing error, which would 
+
+	//A malformed part could easily cause a string indexing error, which would
 	// raise an exception. We don't want this to happen here.
 	@try
 	{
@@ -77,7 +77,7 @@
 											  remainder: &workingLine ];
 			parsedColor = [LDrawUtilities parseColorFromField:parsedField];
 			[self setLDrawColor:parsedColor];
-			
+
 			//Read Vertex 1.
 			// (x1)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -88,9 +88,9 @@
 			// (z1)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			workingVertex.z = [parsedField doubleValue];
-			
+
 			[self setVertex1:workingVertex];
-				
+
 			//Read Vertex 2.
 			// (x2)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -101,9 +101,9 @@
 			// (z2)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			workingVertex.z = [parsedField doubleValue];
-			
+
 			[self setVertex2:workingVertex];
-			
+
 			//Read Conditonal Vertex 1.
 			// (x3)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -114,9 +114,9 @@
 			// (z3)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			workingVertex.z = [parsedField doubleValue];
-			
+
 			[self setConditionalVertex1:workingVertex];
-			
+
 			//Read Conditonal Vertex 2.
 			// (x4)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -127,63 +127,63 @@
 			// (z4)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			workingVertex.z = [parsedField doubleValue];
-			
+
 			[self setConditionalVertex2:workingVertex];
 		}
 		else
 			@throw [NSException exceptionWithName:@"LDrawParseException" reason:@"Bad conditional line syntax" userInfo:nil];
-	}	
+	}
 	@catch(NSException *exception)
 	{
 		NSLog(@"the conditional line primitive %@ was fatally invalid", [lines objectAtIndex:range.location]);
 		NSLog(@" raised exception %@", [exception name]);
 		self = nil;
 	}
-	
+
 	return self;
-	
+
 }//end initWithLines:inRange:
 
 
 //========== initWithCoder: ====================================================
 //
 // Purpose:		Reads a representation of this object from the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (id) initWithCoder:(NSCoder *)decoder
 {
 	const uint8_t *temporary = NULL; //pointer to a temporary buffer returned by the decoder.
-	
+
 	self		= [super initWithCoder:decoder];
-	
+
 	//Decoding structures is a bit messy.
 	temporary	= [decoder decodeBytesForKey:@"conditionalVertex1" returnedLength:NULL];
 	memcpy(&conditionalVertex1, temporary, sizeof(Point3));
-	
+
 	temporary	= [decoder decodeBytesForKey:@"conditionalVertex2" returnedLength:NULL];
 	memcpy(&conditionalVertex2, temporary, sizeof(Point3));
-	
+
 	return self;
-	
+
 }//end initWithCoder:
 
 
 //========== encodeWithCoder: ==================================================
 //
 // Purpose:		Writes a representation of this object to the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (void) encodeWithCoder:(NSCoder *)encoder
 {
 	[super encodeWithCoder:encoder];
-	
+
 	[encoder encodeBytes:(void *)&conditionalVertex1 length:sizeof(Point3) forKey:@"conditionalVertex1"];
 	[encoder encodeBytes:(void *)&conditionalVertex2 length:sizeof(Point3) forKey:@"conditionalVertex2"];
-	
+
 }//end encodeWithCoder:
 
 
@@ -195,12 +195,12 @@
 - (id) copyWithZone:(NSZone *)zone
 {
 	LDrawConditionalLine *copied = (LDrawConditionalLine *)[super copyWithZone:zone];
-	
+
 	[copied setConditionalVertex1:[self conditionalVertex1]];
 	[copied setConditionalVertex2:[self conditionalVertex2]];
-	
+
 	return copied;
-	
+
 }//end copyWithZone:
 
 
@@ -278,7 +278,7 @@
 //
 // Purpose:		Returns a line that can be written out to a file.
 //				Line format:
-//				5 colour x1 y1 z1 x2 y2 z2 x3 y3 z3 x4 y4 z4 
+//				5 colour x1 y1 z1 x2 y2 z2 x3 y3 z3 x4 y4 z4
 //
 //==============================================================================
 - (NSString *) write
@@ -286,22 +286,22 @@
 	return [NSString stringWithFormat:
 				@"5 %@ %@ %@ %@ %@ %@ %@ %@ %@ %@ %@ %@ %@",
 				[LDrawUtilities outputStringForColor:self->color],
-				
+
 				[LDrawUtilities outputStringForFloat:vertex1.x],
 				[LDrawUtilities outputStringForFloat:vertex1.y],
 				[LDrawUtilities outputStringForFloat:vertex1.z],
-				
+
 				[LDrawUtilities outputStringForFloat:vertex2.x],
 				[LDrawUtilities outputStringForFloat:vertex2.y],
 				[LDrawUtilities outputStringForFloat:vertex2.z],
-				
+
 				[LDrawUtilities outputStringForFloat:conditionalVertex1.x],
 				[LDrawUtilities outputStringForFloat:conditionalVertex1.y],
 				[LDrawUtilities outputStringForFloat:conditionalVertex1.z],
-		
+
 				[LDrawUtilities outputStringForFloat:conditionalVertex2.x],
 				[LDrawUtilities outputStringForFloat:conditionalVertex2.y],
-				[LDrawUtilities outputStringForFloat:conditionalVertex2.z]		
+				[LDrawUtilities outputStringForFloat:conditionalVertex2.z]
 			];
 }//end write
 
@@ -312,27 +312,27 @@
 
 //========== browsingDescription ===============================================
 //
-// Purpose:		Returns a representation of the directive as a short string 
+// Purpose:		Returns a representation of the directive as a short string
 //				which can be presented to the user.
 //
 //==============================================================================
 - (NSString *) browsingDescription
 {
 	return [LDrawLocalization stringForKey:@"ConditionalLine"];
-	
+
 }//end browsingDescription
 
 
 //========== iconName ==========================================================
 //
-// Purpose:		Returns the name of image file used to display this kind of 
+// Purpose:		Returns the name of image file used to display this kind of
 //				object, or nil if there is no icon.
 //
 //==============================================================================
 - (NSString *) iconName
 {
 	return @"ConditionalLinePrimitive";
-	
+
 }//end iconName
 
 
@@ -348,43 +348,43 @@
 - (Point3) conditionalVertex1
 {
 	return conditionalVertex1;
-	
+
 }//end conditionalVertex1
 
 
 //========== conditionalVertex2 ================================================
 //
-// Purpose:		
+// Purpose:
 //
 //==============================================================================
 - (Point3) conditionalVertex2
 {
 	return conditionalVertex2;
-	
+
 }//end conditionalVertex2
 
 
 //========== setconditionalVertex1: ============================================
 //
-// Purpose:		
+// Purpose:
 //
 //==============================================================================
 -(void) setConditionalVertex1:(Point3)newVertex
 {
 	conditionalVertex1 = newVertex;
-	
+
 }//end setconditionalVertex1:
 
 
 //========== setconditionalVertex2: ============================================
 //
-// Purpose:		
+// Purpose:
 //
 //==============================================================================
 -(void) setConditionalVertex2:(Point3)newVertex
 {
 	conditionalVertex2 = newVertex;
-	
+
 }//end setconditionalVertex2:
 
 
@@ -403,11 +403,11 @@
 	conditionalVertex1.x += moveVector.x;
 	conditionalVertex1.y += moveVector.y;
 	conditionalVertex1.z += moveVector.z;
-	
+
 	conditionalVertex2.x += moveVector.x;
 	conditionalVertex2.y += moveVector.y;
 	conditionalVertex2.z += moveVector.z;
-	
+
 }//end moveBy:
 
 
@@ -417,7 +417,7 @@
 
 //==== flattenIntoLines:conditionalLines:triangles:quadrilaterals:other:... ====
 //
-// Purpose:		Appends the directive into the appropriate container. 
+// Purpose:		Appends the directive into the appropriate container.
 //
 //==============================================================================
 - (void) flattenIntoLines:(NSMutableArray *)lines
@@ -454,19 +454,19 @@
 
 //========== registerUndoActions ===============================================
 //
-// Purpose:		Registers the undo actions that are unique to this subclass, 
+// Purpose:		Registers the undo actions that are unique to this subclass,
 //				not to any superclass.
 //
 //==============================================================================
 - (void) registerUndoActions:(NSUndoManager *)undoManager
 {
 	[super registerUndoActions:undoManager];
-	
+
 	[[undoManager prepareWithInvocationTarget:self] setConditionalVertex2:[self conditionalVertex2]];
 	[[undoManager prepareWithInvocationTarget:self] setConditionalVertex1:[self conditionalVertex1]];
-	
+
 	[undoManager setActionName:[LDrawLocalization stringForKey:@"UndoAttributesConditionalLine"]];
-	
+
 }//end registerUndoActions:
 
 

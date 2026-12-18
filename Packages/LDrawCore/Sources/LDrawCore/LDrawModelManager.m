@@ -36,7 +36,7 @@
 
 // Internal API: when the model manager has to open a file to resolve a peer model,
 // it has to start service on THAT model too to make recursive peer files work!
-// The formula for this is a little bit different than the case when a user-edited 
+// The formula for this is a little bit different than the case when a user-edited
 // document is opened.
 - (void) documentSignInInternal:(NSString *) docPath withFile:(LDrawFile *) file;
 
@@ -57,7 +57,7 @@
 
 	// These are the file names present in the same directory as this model.
 	NSMutableSet *			peerFileNames;		// NSString * filename
-	
+
 	// This is each file we are tracking and using as input for this model - the key is a full path on disk.
 	NSMutableDictionary *	trackedFiles;		// NSString * filepath -> LDrawFile* modelfile
 }
@@ -85,22 +85,22 @@
 {
 	//NSLog(@"Starting service on file %p as %@/%@\n",inFile,inParentDir,inFileName);
 	self = [super init];
-	
+
 	//NSLog(@"Init service table %p\n", self);
 	self->file				= inFile;
 	self->fileName			= inFileName;
 	self->parentDirectory	= inParentDir;
-	
+
 	NSFileManager	*fileManager	= [[NSFileManager alloc] init];
 	NSArray 		*partNames		= [fileManager contentsOfDirectoryAtPath:inParentDir error:NULL];
-	
-	// Must use reference-style names. Peer file names are only cached for the 
-	// purposes of finding whether or not a part references a peer file. 
+
+	// Must use reference-style names. Peer file names are only cached for the
+	// purposes of finding whether or not a part references a peer file.
 	partNames = [partNames valueForKey:@"lowercaseString"];
-	
+
 	peerFileNames	= [[NSMutableSet alloc] initWithArray:partNames];
 	trackedFiles	= [[NSMutableDictionary alloc] init];
-	
+
 	//NSLog(@"Found %d peers.\n", [self->peerFileNames count]);
 
 	return self;
@@ -114,16 +114,16 @@
 // Notes:		Open issue: do we really need to send the message-scope-changed
 //				instruction here?  Yes.  Even though in theory the model should
 //				signal when it goes away, in practice the model might be in an
-//				auto-release pool and thus it's lifetime lives on.  We can't 
+//				auto-release pool and thus it's lifetime lives on.  We can't
 //				use obj lifetime for management here, so we manually signal.
 //
 //==============================================================================
 - (void) dealloc
 {
 	//NSLog(@"Nuking sevice table %p\n",self);
-	
+
 	// Go through all tracked files and tell their first model's clients that
-	// they are going away.  
+	// they are going away.
 	for(NSString * partPath in trackedFiles)
 	{
 		LDrawFile * deadFile = [trackedFiles objectForKey:partPath];
@@ -131,7 +131,7 @@
 		[[LDrawModelManager sharedModelManager] documentSignOut:deadFile];
 
 	}
-	
+
 	//NSLog(@"%p Gone\n",self);
 }
 
@@ -153,25 +153,25 @@
 	// Quick check whether the file is still there.
 	if (![fileManager fileExistsAtPath:fullPath])
 		return nil;
-	
+
 	NSString *	fileContents	= [LDrawUtilities stringFromFile:fullPath];
-	NSArray *	lines			= [fileContents separateByLine];		
-	
+	NSArray *	lines			= [fileContents separateByLine];
+
 	LDrawFile * parsedFile = [[LDrawFile alloc] initWithLines:lines
 													  inRange:NSMakeRange(0, [lines count])
 												  parentGroup:NULL];
-	
+
 	if(parsedFile)
 	{
 		[parsedFile setPath:fullPath];
 		[trackedFiles setObject:parsedFile forKey:fullPath];
-		
-		// The model we just opened (to help the user's doc) might in turn refer to yet more 
+
+		// The model we just opened (to help the user's doc) might in turn refer to yet more
 		// peer files, so recursively open service on it.  The "internal" version won't freak
 		// out that another document owns us.
-		[[LDrawModelManager sharedModelManager] documentSignInInternal:fullPath withFile:parsedFile];		
+		[[LDrawModelManager sharedModelManager] documentSignInInternal:fullPath withFile:parsedFile];
 	}
-	
+
 
 	//NSLog(@"   Loaded %p\n", parsedFile);
 	return parsedFile;
@@ -185,9 +185,9 @@
 // Returns:		True if we had that file open and had to close it, false if we
 //				were not using it at all.
 //
-// Notes:		Clients don't announce that they are done with a part.  This 
+// Notes:		Clients don't announce that they are done with a part.  This
 //				call comes from the model manager itself; when a user opens a
-//				second document, the model manager drops any files that 
+//				second document, the model manager drops any files that
 //				duplicate that doc.
 //
 //==============================================================================
@@ -196,7 +196,7 @@
 	LDrawFile * deadFile = [trackedFiles objectForKey:inFilePath];
 	if(deadFile)
 	{
-		//NSLog(@"%p: drop sevice for %@\n", self,inFileName);		
+		//NSLog(@"%p: drop sevice for %@\n", self,inFileName);
 		[[deadFile firstModel] sendMessageToObservers:LDrawObserverScopeChanged];
 
 		// This releases any files that deadFile was in tunr using.
@@ -227,7 +227,7 @@ static LDrawModelManager *SharedModelManager = nil;
 	{
 		SharedModelManager = [[LDrawModelManager alloc] init];
 	}
-	
+
 	return SharedModelManager;
 }
 
@@ -239,8 +239,8 @@ static LDrawModelManager *SharedModelManager = nil;
 //==============================================================================
 - (id) init
 {
-	self = [super init];	
-	serviceTables = [[NSMutableDictionary alloc] init];	
+	self = [super init];
+	serviceTables = [[NSMutableDictionary alloc] init];
 	dirChars = [NSCharacterSet characterSetWithCharactersInString:@"\\/"];
 	return self;
 }
@@ -250,7 +250,7 @@ static LDrawModelManager *SharedModelManager = nil;
 //
 // Purpose:		Begin providing model-finding services for a new file.
 //
-// Notes:		This is the public sign-in method.  It will close the file if 
+// Notes:		This is the public sign-in method.  It will close the file if
 //				it is open to someone else, then swap in the user's doc.
 //
 //==============================================================================
@@ -263,21 +263,21 @@ static LDrawModelManager *SharedModelManager = nil;
 
 	NSString *	docParentDir	= [docPath stringByDeletingLastPathComponent];
 	NSString *	docFileName 	= [docPath lastPathComponent];
-	
+
 	// First: go figure out if we were providing this ldraw file for some other document.
 	// If so, we really need to drop it!
-	
+
 	// Two bits of chaos:
 	// 1. While we walk the service table to see if the document coming in was opened as a peer
 	// to someone else we may close that document.  If we do, we drop that doc's service table
 	// which mutates the collection.  So for now we hack and just restart the search.
 	// 2. This restart is needed anyway, because closing a doc might cause a chain reaction
 	// of service roll-ups.
-	
+
 	bool did_drop = false;
 	do {
 		did_drop = false;
-		
+
 		for(NSValue * key in serviceTables)
 		{
 			ModelServiceTable * table = [serviceTables objectForKey:key];
@@ -290,8 +290,8 @@ static LDrawModelManager *SharedModelManager = nil;
 			}
 		}
 	} while(did_drop);
-	
-	ModelServiceTable * newTable = [[ModelServiceTable alloc] initWithFileName:docFileName parentDir:docParentDir file:file];	
+
+	ModelServiceTable * newTable = [[ModelServiceTable alloc] initWithFileName:docFileName parentDir:docParentDir file:file];
 	[serviceTables setObject:newTable forKey:[NSValue valueWithPointer:(__bridge const void *)(file)]];
 }//end documentSignIn:withFile:
 
@@ -313,8 +313,8 @@ static LDrawModelManager *SharedModelManager = nil;
 
 	NSString *	docParentDir	= [docPath stringByDeletingLastPathComponent];
 	NSString *	docFileName 	= [docPath lastPathComponent];
-	
-	ModelServiceTable * newTable = [[ModelServiceTable alloc] initWithFileName:docFileName parentDir:docParentDir file:file];	
+
+	ModelServiceTable * newTable = [[ModelServiceTable alloc] initWithFileName:docFileName parentDir:docParentDir file:file];
 	[serviceTables setObject:newTable forKey:[NSValue valueWithPointer:(__bridge const void *)(file)]];
 }
 
@@ -332,7 +332,7 @@ static LDrawModelManager *SharedModelManager = nil;
 	if(t)
 	{
 		//NSLog(@"Accepting sign-out for doc %p\n", doc);
-		
+
 		[serviceTables removeObjectForKey:[NSValue valueWithPointer:(__bridge const void *)(doc)]];
 	}
 }
@@ -351,23 +351,23 @@ static LDrawModelManager *SharedModelManager = nil;
 - (LDrawModel *) requestModel:(NSString *) partName withDocument:(LDrawFile *) whoIsAsking
 {
 	ModelServiceTable * table = [serviceTables objectForKey:[NSValue valueWithPointer:(__bridge const void *)(whoIsAsking)]];
-	if(table == nil) 
+	if(table == nil)
 	{
 		//NSLog(@"    ignoring part lookup on part %@ because file %p is unknown.\n", partName, whoIsAsking);
 		return nil;
 	}
 	//NSLog(@"Part check for known file %@/%@ - wants part %@\n", table->parentDirectory, table->fileName, partName);
-	
+
 	NSString *		fullPath	= [table->parentDirectory stringByAppendingPathComponent:partName];
 	fullPath = [fullPath stringByReplacingOccurrencesOfString:@"\\" withString:@"/"];
-	
+
 
 	for(LDrawFile * key in serviceTables)
 	{
 		ModelServiceTable * otherDoc = [serviceTables objectForKey:key];
-		
+
 		NSString * otherFullPath = [otherDoc->parentDirectory stringByAppendingPathComponent:otherDoc->fileName];
-		
+
 		if(		[fullPath isEqualToString:otherFullPath])
 		{
 			//NSLog(@" Part was already loaded - returning.\n");
@@ -378,8 +378,8 @@ static LDrawModelManager *SharedModelManager = nil;
 	LDrawFile * alreadyOpenedFile = [table->trackedFiles objectForKey:fullPath];
 	if (alreadyOpenedFile)
 		return [alreadyOpenedFile firstModel];
-	
-	
+
+
 	if (![table->peerFileNames containsObject:partName])
 	{
 		// Fast case: since we cached our directory, if the part has no relative path
@@ -387,11 +387,11 @@ static LDrawModelManager *SharedModelManager = nil;
 		if([partName rangeOfCharacterFromSet:dirChars].location == NSNotFound)
 			return nil;
 	}
-	
-	
+
+
 	//NSLog(@" Part may exist - trying to open. - returning.\n");
 	LDrawFile * justOpenedNow = [table beginService:partName];
-	
+
 	if(justOpenedNow)
 		return [justOpenedNow firstModel];
 

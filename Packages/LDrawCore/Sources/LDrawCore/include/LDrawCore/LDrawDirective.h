@@ -38,12 +38,12 @@ NS_ASSUME_NONNULL_BEGIN
 // 1. An observer/observable relationship is a pair of _weak_ references.  No
 //	  retain counts are maintained, and it is always possible that either party
 //	  could end the relationship by dying.  Observers who have good reason why
-//	  their observables should not go away (or vice versa) should maintain 
+//	  their observables should not go away (or vice versa) should maintain
 //	  retain counts separately as part of a separate parallel structure; this is
 //	  only for message flow.
 //
 // 2. An observer begins observation by requesting that the observable at it to
-//	  an internal hypothetical observer list.  Observables do not start the 
+//	  an internal hypothetical observer list.  Observables do not start the
 //    relationship.
 //
 //	  Similarly, an observer ends observation by requesting its observable to
@@ -53,8 +53,8 @@ NS_ASSUME_NONNULL_BEGIN
 //	  relationship in the usual way by calling removeObserver on its observable
 //	  with itself as the direct object.
 //
-//	  But if the observable dies first (while being observed) it sends a 
-//	  "goodbye cruel world" message to all observers currently watching it.  
+//	  But if the observable dies first (while being observed) it sends a
+//	  "goodbye cruel world" message to all observers currently watching it.
 //	  Those observers note that the observable is no longer, um, observable but
 //	  they do _not_ need to call back with a removeObservable message.
 //
@@ -62,7 +62,7 @@ NS_ASSUME_NONNULL_BEGIN
 // observing.  This is for one-time, relatively rare, non-deallocation events
 // that happen.
 //
-// Observables maintain a bit-field of flags about the status of cachable 
+// Observables maintain a bit-field of flags about the status of cachable
 // information; an invalidate cache message is sent to all observers once each
 // time cachable info is changed until _any_ external caller reads that property.
 // (When a caller reads the property, the cache is rebuilt and a new invalidate
@@ -113,14 +113,14 @@ typedef NS_OPTIONS(NSInteger, CacheFlagsT) {
 
 	// Ben says: ContainerInvalid is _not_ a good cache flag because it is not truly recursive - it is ONLY
 	// invoked on LDrawLSynth directives and should probably be private to that class.
-	// The flag "works" because the class maps the LDrawObserverObservedChanged message to inval itself, and 
-	// LDrawObserverObservedChanged has been specifically put into LDrawPart, which is the only thing an LSynth 
+	// The flag "works" because the class maps the LDrawObserverObservedChanged message to inval itself, and
+	// LDrawObserverObservedChanged has been specifically put into LDrawPart, which is the only thing an LSynth
 	// actually cares about.
 };
 
 typedef NS_ENUM(NSInteger, LDrawObserverMessage) {
 
-	// The reference name of the MPD model has changed and observers should 
+	// The reference name of the MPD model has changed and observers should
 	// update their string references.
 	LDrawObserverNameChanged = 0,
 

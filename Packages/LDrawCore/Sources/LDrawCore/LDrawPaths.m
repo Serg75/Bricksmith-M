@@ -155,8 +155,8 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 
 //========== internalLDrawPath =================================================
 //
-// Purpose:		References an LDraw folder baked into the host app to distribute 
-//				some unofficial parts. 
+// Purpose:		References an LDraw folder baked into the host app to distribute
+//				some unofficial parts.
 //
 //==============================================================================
 - (NSString *)internalLDrawPath
@@ -357,7 +357,7 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 {
 	NSString	*baseLDrawPath	= nil;
 	NSString	*path			= nil;
-	
+
 	if (domain == LDrawUserOverrides)
 	{
 		return [[self overridesPath] stringByAppendingPathComponent:PARTS_DIRECTORY_NAME];
@@ -380,7 +380,7 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 		path = [baseLDrawPath stringByAppendingPathComponent:UNOFFICIAL_DIRECTORY_NAME];
 		path = [path          stringByAppendingPathComponent:PARTS_DIRECTORY_NAME];
 	}
-	
+
 	return path;
 }
 
@@ -391,7 +391,7 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 {
 	NSString	*baseLDrawPath	= nil;
 	NSString	*path			= nil;
-	
+
 	if (domain == LDrawUserOverrides)
 	{
 		return [[self overridesPath] stringByAppendingPathComponent:PRIMITIVES_DIRECTORY_NAME];
@@ -414,7 +414,7 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 		path = [baseLDrawPath stringByAppendingPathComponent:UNOFFICIAL_DIRECTORY_NAME];
 		path = [path          stringByAppendingPathComponent:PRIMITIVES_DIRECTORY_NAME];
 	}
-	
+
 	return path;
 }
 
@@ -424,19 +424,19 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 - (NSString *)primitives48PathForDomain:(LDrawDomain)domain
 {
 	NSString *path = [self primitivesPathForDomain:domain];
-	
+
 	path = [path stringByAppendingPathComponent:PRIMITIVES_48_DIRECTORY_NAME];
-	
+
 	return path;
 }
 
 
 //========== ldconfigPath ======================================================
 //
-// Purpose:		Returns the path to LDraw/ldconfig.ldr, or maybe our fallback 
-//				internal file. If this method returns a path that doesn't 
-//				actually exist, it means somebody was messing with the 
-//				application bundle. 
+// Purpose:		Returns the path to LDraw/ldconfig.ldr, or maybe our fallback
+//				internal file. If this method returns a path that doesn't
+//				actually exist, it means somebody was messing with the
+//				application bundle.
 //
 //==============================================================================
 - (NSString *)ldconfigPath
@@ -444,10 +444,10 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 	NSFileManager	*fileManager	= [[NSFileManager alloc] init];
 	NSString		*installedPath	= nil;
 	NSString		*ldconfigPath	= nil;
-	
+
 	// Try in the LDraw folder first
 	installedPath	= [[self preferredLDrawPath] stringByAppendingPathComponent:LDCONFIG_FILE_NAME];
-	
+
 	if (installedPath != nil) // could be nil if no LDraw folder is set in prefs
 	{
 		if ([fileManager fileExistsAtPath:installedPath] == YES)
@@ -455,13 +455,13 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 			ldconfigPath = installedPath;
 		}
 	}
-	
+
 	// Try the host-provided bundled copy
 	if (ldconfigPath == nil)
 		ldconfigPath = [self bundledLdconfigPath];
 
 	return ldconfigPath;
-	
+
 } // end ldconfigPath
 
 
@@ -491,8 +491,8 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 
 //========== partCatalogPath ===================================================
 //
-// Purpose:		Returns the path at which the part catalog should exist. (It may 
-//				not actually exist there; this method doesn't check.) 
+// Purpose:		Returns the path at which the part catalog should exist. (It may
+//				not actually exist there; this method doesn't check.)
 //
 //==============================================================================
 - (NSString *)partCatalogPath
@@ -505,7 +505,7 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 	{
 		pathToPartList = [ldrawPath stringByAppendingPathComponent:PART_CATALOG_NAME];
 	}
-	
+
 	return pathToPartList;
 }
 
@@ -515,9 +515,9 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 - (NSString *)subpartsPathForDomain:(LDrawDomain)domain
 {
 	NSString *path = [self partsPathForDomain:domain];
-	
+
 	path = [path stringByAppendingPathComponent:SUBPARTS_DIRECTORY_NAME];
-	
+
 	return path;
 }
 
@@ -598,18 +598,18 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 //				LDraw/unofficial	(unofficial parts root -- Allen's addition)
 //				Overrides/p and Overrides/parts, which win over all of these.
 //
-//				For regular parts and primitives, the partName is simply the 
-//				filename as found in LDraw/parts or LDraw/p. But for subparts, 
+//				For regular parts and primitives, the partName is simply the
+//				filename as found in LDraw/parts or LDraw/p. But for subparts,
 //				partName is "s\partname.dat".
 //
-//				This method automatically converts any occurance of the DOS 
-//				path-separator ('\') found in partName to the UNIX path separator 
-//				('/'), then searches LDraw/parts/partName and LDraw/p/partName 
-//				for the file. Thus, any subfolder can be specified this way, if 
-//				the overlords of LDraw should choose to inflict another naming 
+//				This method automatically converts any occurance of the DOS
+//				path-separator ('\') found in partName to the UNIX path separator
+//				('/'), then searches LDraw/parts/partName and LDraw/p/partName
+//				for the file. Thus, any subfolder can be specified this way, if
+//				the overlords of LDraw should choose to inflict another naming
 //				nightmare like this one.
 //
-// Returns:		The path of the part if it is found in one of the  folders, or 
+// Returns:		The path of the part if it is found in one of the  folders, or
 //				nil if the part is not defined in the LDraw folder.
 //
 //==============================================================================
@@ -922,13 +922,13 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 	NSMutableString *fixedPartName	= [NSMutableString stringWithString:partName];
 	NSString		*partPath		= nil;
 
-	// LDraw references parts in subfolders by their relative pathnames in DOS 
+	// LDraw references parts in subfolders by their relative pathnames in DOS
 	// (e.g., "s\765s01.dat"). Convert to UNIX for simple searching.
 	[fixedPartName replaceOccurrencesOfString:@"\\" //DOS path separator (doubled for escape-sequence)
 								   withString:@"/"
 									  options:0
 										range:NSMakeRange(0, [fixedPartName length]) ];
-	
+
 	// If we pass an empty string, we'll wind up test for directories' existences --
 	// not what we want to do.
 	if ([partName length] == 0)
@@ -1007,24 +1007,24 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 {
 	NSString	*nameInTextureDirectory = [TEXTURES_DIRECTORY_NAME stringByAppendingPathComponent:imageName];
 	NSString	*imagePath				= nil;
-	
+
 	// First follow regular search path with /textures prepended
 	imagePath = [self pathForPartName:nameInTextureDirectory];
-	
+
 	// Follow regular search path.
 	if (imagePath == nil)
 	{
 		imagePath = [self pathForPartName:imageName];
 	}
-	
+
 	return imagePath;
-	
+
 } // end pathForTextureName:
 
 
 //========== validateLDrawFolder: ==============================================
 //
-// Purpose:		Checks to see that the folder at path is indeed a valid LDraw 
+// Purpose:		Checks to see that the folder at path is indeed a valid LDraw
 //				folder and contains the vital Parts and P directories.
 //
 //==============================================================================
@@ -1033,10 +1033,10 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 	// Check and see if this folder is any good.
 	NSString *partsFolderPath		= [folderPath stringByAppendingPathComponent:PARTS_DIRECTORY_NAME];
 	NSString *primitivesFolderPath	= [folderPath stringByAppendingPathComponent:PRIMITIVES_DIRECTORY_NAME];
-	
+
 	NSFileManager	*fileManager = [[NSFileManager alloc] init];
 	BOOL			folderIsValid = NO;
-	
+
 	if (	[fileManager fileExistsAtPath:folderPath]
 		&&	[fileManager fileExistsAtPath:partsFolderPath]
 		&&	[fileManager fileExistsAtPath:primitivesFolderPath]
@@ -1044,9 +1044,9 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 	{
 		folderIsValid = YES;
 	}
-	
+
 	return folderIsValid;
-	
+
 } // end validateLDrawFolder:
 
 

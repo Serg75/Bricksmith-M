@@ -18,7 +18,7 @@
 {
 	LDrawFile		*file;
 	LDrawMPDModel	*activeModel;
-	
+
 	__weak IBOutlet NSTableView		*dimensionsTable;
 }
 

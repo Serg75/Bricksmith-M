@@ -64,7 +64,7 @@ varying vec4	mark_v;
 								dot(normal, transform_x.xyz),
 								dot(normal, transform_y.xyz),
 								dot(normal, transform_z.xyz));
-	
+
 				normal_eye = normalize(gl_NormalMatrix * norm_obj);
 		vec4	eye_pos = gl_ModelViewMatrix * pos_obj;
 		gl_Position = gl_ProjectionMatrix * eye_pos;
@@ -117,11 +117,11 @@ varying vec4	mark_v;
 
 			vec4	eye_plane_s = gl_ObjectPlaneS[0];
 			vec4	eye_plane_t = gl_ObjectPlaneT[0];
-				 
+
 		tex_coord = vec2(
 					dot(eye_plane_s, position),
 					dot(eye_plane_t, position));
-					
+
 		tex_mix = texture_mix;
 	}
 
@@ -303,7 +303,7 @@ varying vec4	mark_v;
 	{
 		vec3 normal = normalize(normal_eye);
 		vec4 final_color = gl_Color;
-		final_color.rgb *= 			
+		final_color.rgb *=
 				(gl_LightSource[0].diffuse.rgb * max(0.0,dot(normal, gl_LightSource[0].position.xyz)) +
 				 gl_LightSource[1].diffuse.rgb * max(0.0,dot(normal, gl_LightSource[1].position.xyz)) +
 				 gl_LightModel.ambient.rgb);

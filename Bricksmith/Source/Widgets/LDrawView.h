@@ -2,8 +2,8 @@
 //
 // File:		LDrawView.h
 //
-// Purpose:		This is the intermediary between the operating system (events 
-//				and view hierarchy) and the LDrawRenderer (responsible for all 
+// Purpose:		This is the intermediary between the operating system (events
+//				and view hierarchy) and the LDrawRenderer (responsible for all
 //				platform-independent drawing logic).
 //
 // Modified:	4/17/05 Allen Smith. Creation Date.
@@ -47,24 +47,24 @@ NS_ASSUME_NONNULL_BEGIN
 #endif
 {
 	// The renderer is responsible for viewport math and OpenGL calls. Because
-	// of the latter, there is NO PUBLIC ACCESS, since each OpenGL call must be 
-	// preceeded by activating the correct context. Thus any renderer-modifying 
-	// calls must pass through the LDrawOpenGLView first. 
+	// of the latter, there is NO PUBLIC ACCESS, since each OpenGL call must be
+	// preceeded by activating the correct context. Thus any renderer-modifying
+	// calls must pass through the LDrawOpenGLView first.
 	LDrawRenderer			*renderer;
 	LDrawSceneController	*sceneController;
-	
+
 @private
 	FocusRingView	*focusRingView;
-	
+
 	__weak IBOutlet id		ldrawDelegate;
 	__weak id				target;
 	SEL						backAction;
 	SEL						forwardAction;
 	SEL						nudgeAction;
-	
+
 	BOOL                    acceptsFirstResponder;	// YES if we can become key
 	NSString                *autosaveName;
-	
+
 	// Event Tracking
 	NSTimer                 *mouseDownTimer;		// countdown to beginning drag-and-drop
 	NSTimer					*autoscrollTimer;		// timer to keep autoscroll going when mouse is stationary in scroll zone
@@ -75,7 +75,7 @@ NS_ASSUME_NONNULL_BEGIN
 	NSEventType				startingGestureType;	// the pinch or twist a trackpad gesture began with
 	NSEventMask				activeGestures;			// the pinches and twists going on
 	Vector3					nudgeVector;			// direction of nudge action (valid only in nudgeAction callback)
-	
+
 	NSArray					*topLevelObjects;		// holds NIB objects
 
 	Box2					lastReportedVisibleRect;	// last camera rect a change notification was posted for
@@ -217,9 +217,9 @@ extern NSString * const LDrawViewCameraDidChangeNotification;
 
 - (TransformComponents) LDrawViewPreferredPartTransform:(LDrawView *)glView;
 
-// Delegate method is called when the user has changed the selection of parts 
-// by clicking in the view. This does not actually do any selecting; that is 
-// left entirely to the delegate. Some may rightly question the design of this 
+// Delegate method is called when the user has changed the selection of parts
+// by clicking in the view. This does not actually do any selecting; that is
+// left entirely to the delegate. Some may rightly question the design of this
 // system.
 - (void) LDrawView:(LDrawView *)glView wantsToSelectDirective:(nullable LDrawDirective *)directiveToSelect byExtendingSelection:(BOOL) shouldExtend;
 - (void) LDrawView:(LDrawView*)glView wantsToSelectDirectives:(NSArray *)directivesToSelect selectionMode:(LDrawSelectionMode) selectionMode;

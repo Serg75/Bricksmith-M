@@ -73,11 +73,11 @@
 - (id) initWithFrame:(NSRect)frameRect pixelFormat:(NSOpenGLPixelFormat *)format
 {
 	self = [super initWithFrame:frameRect pixelFormat:format];
-	
+
 	[self internalInit];
-	
+
 	return self;
-	
+
 }//end initWithFrame:
 
 
@@ -189,9 +189,9 @@
 - (void) prepareOpenGL
 {
 	[super prepareOpenGL];
-	
+
 	[self takeBackgroundColorFromUserDefaults]; //glClearColor()
-	
+
 }//end prepareOpenGL
 
 
@@ -223,7 +223,7 @@
 		[self makeCurrentContext];
 		[self->renderer draw];
 	}];
-	
+
 }//end draw
 
 
@@ -239,10 +239,10 @@
 - (void) setBackgroundColor:(NSColor *)newColor
 {
 	NSColor			*rgbColor		= nil;
-	
+
 	if(newColor == nil)
 		newColor = [NSColor windowBackgroundColor];
-	
+
 	// the new color may not be in the RGB colorspace, so we need to convert.
 	rgbColor = [newColor colorUsingColorSpace:[NSColorSpace deviceRGBColorSpace]];
 
@@ -253,15 +253,15 @@
 		// we only makeCurrentContext if we *need* to.
 		if([NSOpenGLContext currentContext] != [self openGLContext])
 			[[self openGLContext] makeCurrentContext];
-			
+
 		[self->renderer setBackgroundColorRed:[rgbColor redComponent]
 										green:[rgbColor greenComponent]
 										 blue:[rgbColor blueComponent] ];
 	}
 	CGLUnlockContext([[self openGLContext] CGLContextObj]);
-	
+
 	[self setNeedsDisplay:YES];
-	
+
 }//end setBackgroundColor:
 
 
@@ -284,13 +284,13 @@
 		// we only makeCurrentContext if we *need* to.
 		if([NSOpenGLContext currentContext] != [self openGLContext])
 			[[self openGLContext] makeCurrentContext];
-		
+
 		[self->renderer setViewingAngle:newAngle];
-		
+
 		[self setNeedsDisplay:YES];
 	}
 	CGLUnlockContext([[self openGLContext] CGLContextObj]);
-	
+
 }//end setViewingAngle:
 
 
@@ -379,67 +379,67 @@
 - (void) saveImageToPath:(NSString *)path
 {
 	[[self openGLContext] makeCurrentContext];
-	
+
 	GLint   viewport [4]  = {0};
 	NSSize  viewportSize    = NSZeroSize;
 	size_t  byteWidth       = 0;
 	uint8_t *byteBuffer     = NULL;
-	
+
 	glGetIntegerv(GL_VIEWPORT, viewport);
 	viewportSize    = NSMakeSize(viewport[2], viewport[3]);
-	
+
 	byteWidth   = viewportSize.width * 4;	// Assume 4 bytes/pixel for now
 	byteWidth   = (byteWidth + 3) & ~3;    // Align to 4 bytes
-	
+
 	byteBuffer  = malloc(byteWidth * viewportSize.height);
-	
+
 	glPushClientAttrib(GL_CLIENT_PIXEL_STORE_BIT);
 	{
 		glPixelStorei(GL_PACK_ALIGNMENT, 4); // Force 4-byte alignment
 		glPixelStorei(GL_PACK_ROW_LENGTH, 0);
 		glPixelStorei(GL_PACK_SKIP_ROWS, 0);
 		glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
-		
+
 		glReadPixels(0, 0, viewportSize.width, viewportSize.height, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, byteBuffer);
 		NSLog(@"read error = %d", glGetError());
 	}
 	glPopClientAttrib();
-	
-	
+
+
 	//---------- Save to image -------------------------------------------------
-	
+
 	CGColorSpaceRef         cSpace  = NULL;
 	CGContextRef            bitmap  = NULL;
 	CGImageRef              image   = NULL;
 	CGImageDestinationRef   dest    = NULL;
-	
-	
+
+
 	cSpace = CGColorSpaceCreateWithName (kCGColorSpaceGenericRGB);
 	bitmap = CGBitmapContextCreate(byteBuffer, viewportSize.width, viewportSize.height, 8, byteWidth,
 												cSpace,
 												(CGBitmapInfo)kCGImageAlphaNoneSkipFirst | kCGBitmapByteOrder32Host);
-	
+
 	// Make an image out of our bitmap; does a cheap vm_copy of the bitmap
 	image = CGBitmapContextCreateImage(bitmap);
 	NSAssert( image != NULL, @"CGBitmapContextCreate failure");
-	
+
 	// Save the image to the file
 	dest = CGImageDestinationCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:path], CFSTR("public.tiff"), 1, nil);
 	NSAssert( dest != 0, @"CGImageDestinationCreateWithURL failed");
-	
+
 	// Set the image in the image destination to be `image' with
 	// optional properties specified in saved properties dict.
 	CGImageDestinationAddImage(dest, image, nil);
-	
+
 	bool success = CGImageDestinationFinalize(dest);
 	NSAssert( success != 0, @"Image could not be written successfully");
-	
+
 	CFRelease(cSpace);
 	CFRelease(dest);
 	CGImageRelease(image);
 	CFRelease(bitmap);
 	free(byteBuffer);
-	
+
 }//end saveImageToPath:
 
 

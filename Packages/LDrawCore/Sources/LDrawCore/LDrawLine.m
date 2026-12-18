@@ -41,12 +41,12 @@
 
 //========== initWithLines:inRange:parentGroup: ================================
 //
-// Purpose:		Returns the LDraw directive based on lineFromFile, a single line 
+// Purpose:		Returns the LDraw directive based on lineFromFile, a single line
 //				of LDraw code from a file.
 //
 //				directive should have the format:
 //
-//				2 colour x1 y1 z1 x2 y2 z2 
+//				2 colour x1 y1 z1 x2 y2 z2
 //
 //==============================================================================
 - (id) initWithLines:(NSArray *)lines
@@ -57,10 +57,10 @@
 	NSString    *parsedField    = nil;
 	Point3      workingVertex   = ZeroPoint3;
 	LDrawColor  *parsedColor    = nil;
-	
+
 	self = [super initWithLines:lines inRange:range parentGroup:parentGroup];
-	
-	//A malformed part could easily cause a string indexing error, which would 
+
+	//A malformed part could easily cause a string indexing error, which would
 	// raise an exception. We don't want this to happen here.
 	@try
 	{
@@ -76,7 +76,7 @@
 											  remainder: &workingLine ];
 			parsedColor = [LDrawUtilities parseColorFromField:parsedField];
 			[self setLDrawColor:parsedColor];
-			
+
 			//Read Vertex 1.
 			// (x1)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -87,9 +87,9 @@
 			// (z1)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			workingVertex.z = [parsedField doubleValue];
-			
+
 			[self setVertex1:workingVertex];
-				
+
 			//Read Vertex 2.
 			// (x2)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -100,63 +100,63 @@
 			// (z2)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			workingVertex.z = [parsedField doubleValue];
-			
+
 			[self setVertex2:workingVertex];
 		}
 		else
 			@throw [NSException exceptionWithName:@"LDrawParseException" reason:@"Bad line syntax" userInfo:nil];
 	}
 	@catch(NSException *exception)
-	{	
+	{
 		NSLog(@"the line primitive %@ was fatally invalid", [lines objectAtIndex:range.location]);
 		NSLog(@" raised exception %@", [exception name]);
 		self = nil;
 	}
-	
+
 	return self;
-	
+
 }//end initWithLines:inRange:
 
 
 //========== initWithCoder: ====================================================
 //
 // Purpose:		Reads a representation of this object from the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (id) initWithCoder:(NSCoder *)decoder
 {
 	const uint8_t *temporary = NULL; //pointer to a temporary buffer returned by the decoder.
-	
+
 	self		= [super initWithCoder:decoder];
-	
+
 	//Decoding structures is a bit messy.
 	temporary	= [decoder decodeBytesForKey:@"vertex1" returnedLength:NULL];
 	memcpy(&vertex1, temporary, sizeof(Point3));
-	
+
 	temporary	= [decoder decodeBytesForKey:@"vertex2" returnedLength:NULL];
 	memcpy(&vertex2, temporary, sizeof(Point3));
-	
+
 	return self;
-	
+
 }//end initWithCoder:
 
 
 //========== encodeWithCoder: ==================================================
 //
 // Purpose:		Writes a representation of this object to the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (void) encodeWithCoder:(NSCoder *)encoder
 {
 	[super encodeWithCoder:encoder];
-	
+
 	[encoder encodeBytes:(void *)&vertex1 length:sizeof(Point3) forKey:@"vertex1"];
 	[encoder encodeBytes:(void *)&vertex2 length:sizeof(Point3) forKey:@"vertex2"];
-		
+
 }//end encodeWithCoder:
 
 
@@ -168,12 +168,12 @@
 - (id) copyWithZone:(NSZone *)zone
 {
 	LDrawLine *copied = (LDrawLine *)[super copyWithZone:zone];
-	
+
 	[copied setVertex1:[self vertex1]];
 	[copied setVertex2:[self vertex2]];
-	
+
 	return copied;
-	
+
 }//end copyWithZone:
 
 
@@ -183,12 +183,12 @@
 
 //========== drawSelf: ===========================================================
 //
-// Purpose:		Draw this directive and its subdirectives by calling APIs on 
+// Purpose:		Draw this directive and its subdirectives by calling APIs on
 //				the passed in renderer, then calling drawSelf on children.
 //
 // Notes:		Lines use this message to get their drag handles drawn if
 //				needed.  They do not draw their actual GL primitive because that
-//				has already been "collected" by some parent capable of 
+//				has already been "collected" by some parent capable of
 //				accumulating a mesh.
 //
 //================================================================================
@@ -200,7 +200,7 @@
 		if(self->dragHandles)
 		{
 			for(LDrawDragHandle *handle in self->dragHandles)
-			{				
+			{
 				[handle drawSelf:renderer];
 			}
 		}
@@ -212,7 +212,7 @@
 //
 // Purpose:		Collect self is called on each directive by its parents to
 //				accumulate _mesh_ data into a display list for later drawing.
-//				The collector protocol passed in is some object capable of 
+//				The collector protocol passed in is some object capable of
 //				remembering the collectable data.
 //
 //				Real GL primitives participate by passing their color and
@@ -230,10 +230,10 @@
 			vertex2.x, vertex2.y, vertex2.z };
 		float n[3] = { 0, -1, 0 };
 
-		if([self->color colorCode] == LDrawCurrentColor)	
+		if([self->color colorCode] == LDrawCurrentColor)
 			[renderer drawLine:v normal:n color:LDrawRenderCurrentColor];
-		else if([self->color colorCode] == LDrawEdgeColor)	
-			[renderer drawLine:v normal:n color:LDrawRenderComplementColor];		
+		else if([self->color colorCode] == LDrawEdgeColor)
+			[renderer drawLine:v normal:n color:LDrawRenderComplementColor];
 		else
 		{
 			float rgba[4];
@@ -247,8 +247,8 @@
 
 //========== hitTest:transform:viewScale:boundsOnly:creditObject:hits: =======
 //
-// Purpose:		Tests the directive and any of its children for intersections 
-//				between the pickRay and the directive's drawn content. 
+// Purpose:		Tests the directive and any of its children for intersections
+//				between the pickRay and the directive's drawn content.
 //
 //==============================================================================
 - (void) hitTest:(Ray3)pickRay
@@ -266,20 +266,20 @@
 		double      tolerance       = 1.0 / scaleFactor;
 		double      intersectDepth  = 0;
 		bool        intersects      = false;
-		
-		// Lines drawn to 1 pixel regardless of scale, so the pick tolerance must be 
-		// 1 pixel. We approximate this by relying on the view providing a 1 pixel 
-		// to 1 unit correspondence at 100%. 
-		tolerance   = 1.0 / scaleFactor; 
+
+		// Lines drawn to 1 pixel regardless of scale, so the pick tolerance must be
+		// 1 pixel. We approximate this by relying on the view providing a 1 pixel
+		// to 1 unit correspondence at 100%.
+		tolerance   = 1.0 / scaleFactor;
 		tolerance  *= 1.5; // allow a little fudge
 
 		intersects = V3RayIntersectsSegment(pickRay, segment, tolerance, &intersectDepth);
-		
+
 		if(intersects)
 		{
 			[LDrawUtilities registerHitForObject:self depth:intersectDepth creditObject:creditObject hits:hits];
 		}
-		
+
 		if(self->dragHandles)
 		{
 			for(LDrawDragHandle *handle in self->dragHandles)
@@ -297,9 +297,9 @@
 //
 //==============================================================================
 - (BOOL)    boxTest:(Box2)bounds
-		  transform:(Matrix4)transform 
-		 boundsOnly:(BOOL)boundsOnly 
-	   creditObject:(id)creditObject 
+		  transform:(Matrix4)transform
+		 boundsOnly:(BOOL)boundsOnly
+	   creditObject:(id)creditObject
 	           hits:(NSMutableSet *)hits
 {
 	if(self->hidden == NO)
@@ -307,7 +307,7 @@
 		Vector3 worldVertex1    = V3MulPointByProjMatrix(self->vertex1, transform);
 		Vector3 worldVertex2    = V3MulPointByProjMatrix(self->vertex2, transform);
 
-		Point2	line[2] = { 
+		Point2	line[2] = {
 			V2Make(worldVertex1.x,worldVertex1.y),
 			V2Make(worldVertex2.x,worldVertex2.y) };
 
@@ -324,16 +324,16 @@
 
 //========== depthTest:inBox:transform:creditObject:bestObject:bestDepth:=======
 //
-// Purpose:		depthTest finds the closest primitive (in screen space) 
+// Purpose:		depthTest finds the closest primitive (in screen space)
 //				overlapping a given point, as well as its device coordinate
 //				depth.
 //
 //==============================================================================
-- (void)	depthTest:(Point2) pt 
-				inBox:(Box2)bounds 
-			transform:(Matrix4)transform 
-		 creditObject:(id)creditObject 
-		   bestObject:(id *)bestObject 
+- (void)	depthTest:(Point2) pt
+				inBox:(Box2)bounds
+			transform:(Matrix4)transform
+		 creditObject:(id)creditObject
+		   bestObject:(id *)bestObject
 			bestDepth:(float *)bestDepth
 {
 	if(self->hidden == NO)
@@ -352,14 +352,14 @@
 				*bestObject = creditObject ? creditObject : self;
 			}
 		}
-		
+
 		if(self->dragHandles)
 		{
 			for(LDrawDragHandle *handle in self->dragHandles)
 			{
 				[handle depthTest:pt inBox:bounds transform:transform creditObject:creditObject bestObject:bestObject bestDepth:bestDepth];
 			}
-		}		
+		}
 	}
 }//end depthTest:inBox:transform:creditObject:bestObject:bestDepth:
 
@@ -368,7 +368,7 @@
 //
 // Purpose:		Returns a line that can be written out to a file.
 //				Line format:
-//				2 colour x1 y1 z1 x2 y2 z2 
+//				2 colour x1 y1 z1 x2 y2 z2
 //
 //==============================================================================
 - (NSString *) write
@@ -376,14 +376,14 @@
 	return [NSString stringWithFormat:
 				@"2 %@ %@ %@ %@ %@ %@ %@",
 				[LDrawUtilities outputStringForColor:self->color],
-				
+
 				[LDrawUtilities outputStringForFloat:vertex1.x],
 				[LDrawUtilities outputStringForFloat:vertex1.y],
 				[LDrawUtilities outputStringForFloat:vertex1.z],
-				
+
 				[LDrawUtilities outputStringForFloat:vertex2.x],
 				[LDrawUtilities outputStringForFloat:vertex2.y],
-				[LDrawUtilities outputStringForFloat:vertex2.z]				
+				[LDrawUtilities outputStringForFloat:vertex2.z]
 			];
 }//end write
 
@@ -394,27 +394,27 @@
 
 //========== browsingDescription ===============================================
 //
-// Purpose:		Returns a representation of the directive as a short string 
+// Purpose:		Returns a representation of the directive as a short string
 //				which can be presented to the user.
 //
 //==============================================================================
 - (NSString *) browsingDescription
 {
 	return [LDrawLocalization stringForKey:@"Line"];
-	
+
 }//end browsingDescription
 
 
 //========== iconName ==========================================================
 //
-// Purpose:		Returns the name of image file used to display this kind of 
+// Purpose:		Returns the name of image file used to display this kind of
 //				object, or nil if there is no icon.
 //
 //==============================================================================
 - (NSString *) iconName
 {
 	return @"LinePrimitive";
-	
+
 }//end iconName
 
 
@@ -424,7 +424,7 @@
 
 //========== boundingBox3 ======================================================
 //
-// Purpose:		Returns the minimum and maximum points of the box which 
+// Purpose:		Returns the minimum and maximum points of the box which
 //				perfectly contains this object.
 //
 //==============================================================================
@@ -436,22 +436,22 @@
 		return InvalidBox;
 
 	Box3 bounds = V3BoundsFromPoints(vertex1, vertex2);
-	
+
 	return bounds;
-	
+
 }//end boundingBox3
 
 
 //========== position ==========================================================
 //
-// Purpose:		Returns some position for the element. This is used by 
+// Purpose:		Returns some position for the element. This is used by
 //				drag-and-drop. This is not necessarily human-usable information.
 //
 //==============================================================================
 - (Point3) position
 {
 	return self->vertex1;
-	
+
 }//end position
 
 
@@ -463,7 +463,7 @@
 - (Point3) vertex1
 {
 	return vertex1;
-	
+
 }//end vertex1
 
 //========== vertex2 ===========================================================
@@ -474,7 +474,7 @@
 - (Point3) vertex2
 {
 	return vertex2;
-	
+
 }//end vertex2
 
 
@@ -488,25 +488,25 @@
 - (void) setSelected:(BOOL)flag
 {
 	[super setSelected:flag];
-	
+
 	if(flag == YES)
 	{
 		LDrawDragHandle *handle1 = [[LDrawDragHandle alloc] initWithTag:1 position:self->vertex1];
 		LDrawDragHandle *handle2 = [[LDrawDragHandle alloc] initWithTag:2 position:self->vertex2];
-		
+
 		[handle1 setTarget:self];
 		[handle2 setTarget:self];
-		
+
 		[handle1 setAction:@selector(dragHandleChanged:)];
 		[handle2 setAction:@selector(dragHandleChanged:)];
-		
+
 		self->dragHandles = [[NSArray alloc] initWithObjects:handle1, handle2, nil];
 	}
 	else
 	{
 		self->dragHandles = nil;
 	}
-	
+
 }//end setSelected:
 
 
@@ -519,12 +519,12 @@
 {
 	vertex1 = newVertex;
 	[self invalCache:(CacheFlagBounds|DisplayList)];
-	
+
 	if(dragHandles)
 	{
 		[[self->dragHandles objectAtIndex:0] setPosition:newVertex updateTarget:NO];
 	}
-	
+
 }//end setVertex1:
 
 
@@ -537,12 +537,12 @@
 {
 	vertex2 = newVertex;
 	[self invalCache:(CacheFlagBounds|DisplayList)];
-	
+
 	if(dragHandles)
 	{
 		[[self->dragHandles objectAtIndex:1] setPosition:newVertex updateTarget:NO];
 	}
-	
+
 }//end setVertex2:
 
 
@@ -560,7 +560,7 @@
 	LDrawDragHandle *handle         = (LDrawDragHandle *)sender;
 	Point3          newPosition     = [handle position];
 	NSInteger       vertexNumber    = [handle tag];
-	
+
 	switch(vertexNumber)
 	{
 		case 1: [self setVertex1:newPosition]; break;
@@ -578,7 +578,7 @@
 {
 	Point3 newVertex1 = V3Add(self->vertex1, moveVector);
 	Point3 newVertex2 = V3Add(self->vertex2, moveVector);
-	
+
 	[self setVertex1:newVertex1];
 	[self setVertex2:newVertex2];
 
@@ -591,7 +591,7 @@
 
 //==== flattenIntoLines:conditionalLines:triangles:quadrilaterals:other:... ====
 //
-// Purpose:		Appends the directive into the appropriate container. 
+// Purpose:		Appends the directive into the appropriate container.
 //
 //==============================================================================
 - (void) flattenIntoLines:(NSMutableArray *)lines
@@ -613,18 +613,18 @@
 		   currentTransform:transform
 			normalTransform:normalTransform
 				  recursive:recursive];
-	
+
 	self->vertex1 = V3MulPointByProjMatrix(self->vertex1, transform);
 	self->vertex2 = V3MulPointByProjMatrix(self->vertex2, transform);
-	
+
 	[lines addObject:self];
-	
+
 }//end flattenIntoLines:conditionalLines:triangles:quadrilaterals:other:...
 
 
 //========== registerUndoActions ===============================================
 //
-// Purpose:		Registers the undo actions that are unique to this subclass, 
+// Purpose:		Registers the undo actions that are unique to this subclass,
 //				not to any superclass.
 //
 //==============================================================================
@@ -635,9 +635,9 @@
 
 	[[undoManager prepareWithInvocationTarget:self] setVertex2:[self vertex2]];
 	[[undoManager prepareWithInvocationTarget:self] setVertex1:[self vertex1]];
-	
+
 	[undoManager setActionName:[LDrawLocalization stringForKey:@"UndoAttributesLine"]];
-	
+
 }//end registerUndoActions:
 
 

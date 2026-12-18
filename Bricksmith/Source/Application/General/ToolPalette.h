@@ -2,7 +2,7 @@
 //
 // File:		ToolPalette.h
 //
-// Purpose:		Manages the current tool mode in effect when the mouse is used 
+// Purpose:		Manages the current tool mode in effect when the mouse is used
 //				in an LDrawView.
 //
 //  Created by Allen Smith on 1/20/06.

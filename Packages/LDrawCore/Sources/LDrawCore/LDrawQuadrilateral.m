@@ -39,12 +39,12 @@
 
 //========== initWithLines:inRange:parentGroup: ================================
 //
-// Purpose:		Returns the LDraw directive based on lineFromFile, a single line 
+// Purpose:		Returns the LDraw directive based on lineFromFile, a single line
 //				of LDraw code from a file.
 //
 //				directive should have the format:
 //
-//				4 colour x1 y1 z1 x2 y2 z2 x3 y3 z3 x4 y4 z4 
+//				4 colour x1 y1 z1 x2 y2 z2 x3 y3 z3 x4 y4 z4
 //
 //==============================================================================
 - (id) initWithLines:(NSArray *)lines
@@ -55,10 +55,10 @@
 	NSString    *parsedField    = nil;
 	Point3      workingVertex   = ZeroPoint3;
 	LDrawColor  *parsedColor    = nil;
-	
+
 	self = [super initWithLines:lines inRange:range parentGroup:parentGroup];
-	
-	//A malformed part could easily cause a string indexing error, which would 
+
+	//A malformed part could easily cause a string indexing error, which would
 	// raise an exception. We don't want this to happen here.
 	@try
 	{
@@ -74,7 +74,7 @@
 											  remainder: &workingLine ];
 			parsedColor = [LDrawUtilities parseColorFromField:parsedField];
 			[self setLDrawColor:parsedColor];
-			
+
 			//Read Vertex 1.
 			// (x1)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -85,9 +85,9 @@
 			// (z1)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			workingVertex.z = [parsedField doubleValue];
-			
+
 			[self setVertex1:workingVertex];
-				
+
 			//Read Vertex 2.
 			// (x2)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -98,9 +98,9 @@
 			// (z2)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			workingVertex.z = [parsedField doubleValue];
-			
+
 			[self setVertex2:workingVertex];
-			
+
 			//Read Vertex 3.
 			// (x3)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -111,9 +111,9 @@
 			// (z3)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			workingVertex.z = [parsedField doubleValue];
-			
+
 			[self setVertex3:workingVertex];
-			
+
 			//Read Vertex 4.
 			// (x4)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
@@ -124,9 +124,9 @@
 			// (z4)
 			parsedField = [LDrawUtilities readNextField:workingLine  remainder: &workingLine ];
 			workingVertex.z = [parsedField doubleValue];
-			
+
 			[self setVertex4:workingVertex];
-			
+
 			[self fixBowtie];
 		}
 		else
@@ -138,50 +138,50 @@
 		NSLog(@" raised exception %@", [exception name]);
 		self = nil;
 	}
-	
+
 	return self;
-	
+
 }//end initWithLines:inRange:
 
 
 //========== initWithCoder: ====================================================
 //
 // Purpose:		Reads a representation of this object from the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
 - (id) initWithCoder:(NSCoder *)decoder
 {
 	const uint8_t *temporary = NULL; //pointer to a temporary buffer returned by the decoder.
-	
+
 	self = [super initWithCoder:decoder];
-	
+
 	//Decoding structures is a bit messy.
 	temporary = [decoder decodeBytesForKey:@"vertex1" returnedLength:NULL];
 	memcpy(&vertex1, temporary, sizeof(Point3));
-	
+
 	temporary = [decoder decodeBytesForKey:@"vertex2" returnedLength:NULL];
 	memcpy(&vertex2, temporary, sizeof(Point3));
-	
+
 	temporary = [decoder decodeBytesForKey:@"vertex3" returnedLength:NULL];
 	memcpy(&vertex3, temporary, sizeof(Point3));
-	
+
 	temporary = [decoder decodeBytesForKey:@"vertex4" returnedLength:NULL];
 	memcpy(&vertex4, temporary, sizeof(Point3));
-	
+
 	temporary = [decoder decodeBytesForKey:@"normal" returnedLength:NULL];
 	memcpy(&normal, temporary, sizeof(Vector3));
-	
+
 	return self;
-	
+
 }//end initWithCoder:
 
 
 //========== encodeWithCoder: ==================================================
 //
 // Purpose:		Writes a representation of this object to the given coder,
-//				which is assumed to always be a keyed decoder. This allows us to 
+//				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
@@ -194,7 +194,7 @@
 	[encoder encodeBytes:(void *)&vertex3 length:sizeof(Point3) forKey:@"vertex3"];
 	[encoder encodeBytes:(void *)&vertex4 length:sizeof(Point3) forKey:@"vertex4"];
 	[encoder encodeBytes:(void *)&normal length:sizeof(Vector3) forKey:@"normal"];
-	
+
 }//end encodeWithCoder:
 
 
@@ -206,14 +206,14 @@
 - (id) copyWithZone:(NSZone *)zone
 {
 	LDrawQuadrilateral *copied = (LDrawQuadrilateral *)[super copyWithZone:zone];
-	
+
 	[copied setVertex1:[self vertex1]];
 	[copied setVertex2:[self vertex2]];
 	[copied setVertex3:[self vertex3]];
 	[copied setVertex4:[self vertex4]];
-	
+
 	return copied;
-	
+
 }//end copyWithZone:
 
 
@@ -223,12 +223,12 @@
 
 //========== drawSelf: ===========================================================
 //
-// Purpose:		Draw this directive and its subdirectives by calling APIs on 
+// Purpose:		Draw this directive and its subdirectives by calling APIs on
 //				the passed in renderer, then calling drawSelf on children.
 //
 // Notes:		Quads use this message to get their drag handles drawn if
 //				needed.  They do not draw their actual GL primitive because that
-//				has already been "collected" by some parent capable of 
+//				has already been "collected" by some parent capable of
 //				accumulating a mesh.
 //
 //================================================================================
@@ -239,7 +239,7 @@
 		if(self->dragHandles)
 		{
 			for(LDrawDragHandle *handle in self->dragHandles)
-			{				
+			{
 				[handle drawSelf:renderer];
 			}
 		}
@@ -251,7 +251,7 @@
 //
 // Purpose:		Collect self is called on each directive by its parents to
 //				accumulate _mesh_ data into a display list for later drawing.
-//				The collector protocol passed in is some object capable of 
+//				The collector protocol passed in is some object capable of
 //				remembering the collectable data.
 //
 //				Real GL primitives participate by passing their color and
@@ -271,9 +271,9 @@
 
 		float n[3] = { normal.x, normal.y, normal.z };
 
-		if([self->color colorCode] == LDrawCurrentColor)	
+		if([self->color colorCode] == LDrawCurrentColor)
 			[renderer drawQuad:v normal:n color:LDrawRenderCurrentColor];
-		else if([self->color colorCode] == LDrawEdgeColor)	
+		else if([self->color colorCode] == LDrawEdgeColor)
 			[renderer drawQuad:v normal:n color:LDrawRenderComplementColor];
 		else
 		{
@@ -287,8 +287,8 @@
 
 //========== hitTest:transform:viewScale:boundsOnly:creditObject:hits: =======
 //
-// Purpose:		Tests the directive and any of its children for intersections 
-//				between the pickRay and the directive's drawn content. 
+// Purpose:		Tests the directive and any of its children for intersections
+//				between the pickRay and the directive's drawn content.
 //
 //==============================================================================
 - (void) hitTest:(Ray3)pickRay
@@ -308,9 +308,9 @@
 		bool    intersects      = false;
 
 		// Tesselate the quad and test both halves for intersections.
-		// Note: I am intentionally ignoring multiple intersections possible with 
-		//		 non-coplanar quads. Don't make such things! 
-		
+		// Note: I am intentionally ignoring multiple intersections possible with
+		//		 non-coplanar quads. Don't make such things!
+
 		intersects = V3RayIntersectsTriangle(pickRay,
 											 worldVertex1, worldVertex2, worldVertex3,
 											 &intersectDepth, NULL);
@@ -320,7 +320,7 @@
 												 worldVertex3, worldVertex4, worldVertex1,
 												 &intersectDepth, NULL);
 		}
-		
+
 		if(intersects)
 		{
 			[LDrawUtilities registerHitForObject:self depth:intersectDepth creditObject:creditObject hits:hits];
@@ -343,9 +343,9 @@
 //
 //==============================================================================
 - (BOOL)    boxTest:(Box2)bounds
-		  transform:(Matrix4)transform 
-		 boundsOnly:(BOOL)boundsOnly 
-	   creditObject:(id)creditObject 
+		  transform:(Matrix4)transform
+		 boundsOnly:(BOOL)boundsOnly
+	   creditObject:(id)creditObject
 	           hits:(NSMutableSet *)hits
 {
 	if(self->hidden == NO)
@@ -355,23 +355,23 @@
 		Point4 clipVertex3    = V4MulPointByMatrix(V4FromPoint3(self->vertex3), transform);
 		Point4 clipVertex4    = V4MulPointByMatrix(V4FromPoint3(self->vertex4), transform);
 
-		float h_tri1[12] = { 
+		float h_tri1[12] = {
 						clipVertex1.x, clipVertex1.y, clipVertex1.z, clipVertex1.w,
 						clipVertex2.x, clipVertex2.y, clipVertex2.z, clipVertex2.w,
 						clipVertex3.x, clipVertex3.y, clipVertex3.z, clipVertex3.w };
 
-		float h_tri2[12] = { 
+		float h_tri2[12] = {
 						clipVertex3.x, clipVertex3.y, clipVertex3.z, clipVertex3.w,
 						clipVertex4.x, clipVertex4.y, clipVertex4.z, clipVertex4.w,
 						clipVertex1.x, clipVertex1.y, clipVertex1.z, clipVertex1.w };
-						
-		float ndc_tris[36];			
+
+		float ndc_tris[36];
 		int i;
 		int triCount = clipTriangle(h_tri1,ndc_tris);
 		triCount += clipTriangle(h_tri2,ndc_tris+9*triCount);
 		for(i = 0; i < triCount; ++i)
 		{
-			Point2	tri[3] = { 
+			Point2	tri[3] = {
 				V2Make(ndc_tris[i*9+0],ndc_tris[i*9+1]),
 				V2Make(ndc_tris[i*9+3],ndc_tris[i*9+4]),
 				V2Make(ndc_tris[i*9+6],ndc_tris[i*9+7])
@@ -380,7 +380,7 @@
 			if(V2BoxIntersectsPolygon(bounds, tri, 3))
 			{
 				[LDrawUtilities registerHitForObject:self creditObject:creditObject hits:hits];
-				if(creditObject) 
+				if(creditObject)
 					return TRUE;
 			}
 		}
@@ -393,16 +393,16 @@
 
 //========== depthTest:inBox:transform:creditObject:bestObject:bestDepth:=======
 //
-// Purpose:		depthTest finds the closest primitive (in screen space) 
+// Purpose:		depthTest finds the closest primitive (in screen space)
 //				overlapping a given point, as well as its device coordinate
 //				depth.
 //
 //==============================================================================
-- (void)	depthTest:(Point2) pt 
-				inBox:(Box2)bounds 
-			transform:(Matrix4)transform 
-		 creditObject:(id)creditObject 
-		   bestObject:(id *)bestObject 
+- (void)	depthTest:(Point2) pt
+				inBox:(Box2)bounds
+			transform:(Matrix4)transform
+		 creditObject:(id)creditObject
+		   bestObject:(id *)bestObject
 			bestDepth:(float *)bestDepth
 {
 	if(self->hidden == NO)
@@ -413,18 +413,18 @@
 		Point4 clipVertex4    = V4MulPointByMatrix(V4FromPoint3(self->vertex4), transform);
 
 		Point3 probe = { pt.x, pt.y, *bestDepth };
-		
-		float h_tri1[12] = { 
+
+		float h_tri1[12] = {
 						clipVertex1.x, clipVertex1.y, clipVertex1.z, clipVertex1.w,
 						clipVertex2.x, clipVertex2.y, clipVertex2.z, clipVertex2.w,
 						clipVertex3.x, clipVertex3.y, clipVertex3.z, clipVertex3.w };
 
-		float h_tri2[12] = { 
+		float h_tri2[12] = {
 						clipVertex3.x, clipVertex3.y, clipVertex3.z, clipVertex3.w,
 						clipVertex4.x, clipVertex4.y, clipVertex4.z, clipVertex4.w,
 						clipVertex1.x, clipVertex1.y, clipVertex1.z, clipVertex1.w };
-						
-		float ndc_tris[36];			
+
+		float ndc_tris[36];
 		int i;
 		int triCount = clipTriangle(h_tri1,ndc_tris);
 		triCount += clipTriangle(h_tri2,ndc_tris+9*triCount);
@@ -441,8 +441,8 @@
 					*bestDepth = probe.z;
 					*bestObject = creditObject ? creditObject : self;
 				}
-			}			
-		}			
+			}
+		}
 
 		if(self->dragHandles)
 		{
@@ -459,7 +459,7 @@
 //
 // Purpose:		Returns a line that can be written out to a file.
 //				Line format:
-//				4 colour x1 y1 z1 x2 y2 z2 x3 y3 z3 x4 y4 z4 
+//				4 colour x1 y1 z1 x2 y2 z2 x3 y3 z3 x4 y4 z4
 //
 //==============================================================================
 - (NSString *) write
@@ -467,23 +467,23 @@
 	return [NSString stringWithFormat:
 				@"4 %@ %@ %@ %@ %@ %@ %@ %@ %@ %@ %@ %@ %@",
 				[LDrawUtilities outputStringForColor:self->color],
-				
+
 				[LDrawUtilities outputStringForFloat:vertex1.x],
 				[LDrawUtilities outputStringForFloat:vertex1.y],
 				[LDrawUtilities outputStringForFloat:vertex1.z],
-				
+
 				[LDrawUtilities outputStringForFloat:vertex2.x],
 				[LDrawUtilities outputStringForFloat:vertex2.y],
 				[LDrawUtilities outputStringForFloat:vertex2.z],
-				
+
 				[LDrawUtilities outputStringForFloat:vertex3.x],
 				[LDrawUtilities outputStringForFloat:vertex3.y],
 				[LDrawUtilities outputStringForFloat:vertex3.z],
-		
+
 				[LDrawUtilities outputStringForFloat:vertex4.x],
 				[LDrawUtilities outputStringForFloat:vertex4.y],
 				[LDrawUtilities outputStringForFloat:vertex4.z]
-		
+
 			];
 }//end write
 
@@ -494,27 +494,27 @@
 
 //========== browsingDescription ===============================================
 //
-// Purpose:		Returns a representation of the directive as a short string 
+// Purpose:		Returns a representation of the directive as a short string
 //				which can be presented to the user.
 //
 //==============================================================================
 - (NSString *) browsingDescription
 {
 	return [LDrawLocalization stringForKey:@"Quadrilateral"];
-	
+
 }//end browsingDescription
 
 
 //========== iconName ==========================================================
 //
-// Purpose:		Returns the name of image file used to display this kind of 
+// Purpose:		Returns the name of image file used to display this kind of
 //				object, or nil if there is no icon.
 //
 //==============================================================================
 - (NSString *) iconName
 {
 	return @"QuadPrimitive";
-	
+
 }//end iconName
 
 
@@ -524,7 +524,7 @@
 
 //========== boundingBox3 ======================================================
 //
-// Purpose:		Returns the minimum and maximum points of the box which 
+// Purpose:		Returns the minimum and maximum points of the box which
 //				perfectly contains this object.
 //
 //==============================================================================
@@ -536,26 +536,26 @@
 		return InvalidBox;
 
 	Box3 bounds	= InvalidBox;
-	
+
 	bounds = V3BoundsFromPoints(vertex1, vertex2);
 	bounds = V3UnionBoxAndPoint(bounds, vertex3);
 	bounds = V3UnionBoxAndPoint(bounds, vertex4);
-	
+
 	return bounds;
-	
+
 }//end boundingBox3
 
 
 //========== position ==========================================================
 //
-// Purpose:		Returns some position for the element. This is used by 
+// Purpose:		Returns some position for the element. This is used by
 //				drag-and-drop. This is not necessarily human-usable information.
 //
 //==============================================================================
 - (Point3) position
 {
 	return self->vertex1;
-	
+
 }//end position
 
 
@@ -564,7 +564,7 @@
 - (Point3) vertex1
 {
 	return self->vertex1;
-	
+
 }//end vertex1
 
 
@@ -573,7 +573,7 @@
 - (Point3) vertex2
 {
 	return self->vertex2;
-	
+
 }//end vertex2
 
 
@@ -582,7 +582,7 @@
 - (Point3) vertex3
 {
 	return self->vertex3;
-	
+
 }//end vertex3
 
 
@@ -591,7 +591,7 @@
 - (Point3) vertex4
 {
 	return self->vertex4;
-	
+
 }//end vertex4
 
 
@@ -605,7 +605,7 @@
 - (void) setSelected:(BOOL)flag
 {
 	[super setSelected:flag];
-	
+
 	// Create the drag handle objects
 	if(flag == YES)
 	{
@@ -613,24 +613,24 @@
 		LDrawDragHandle *handle2 = [[LDrawDragHandle alloc] initWithTag:2 position:self->vertex2];
 		LDrawDragHandle *handle3 = [[LDrawDragHandle alloc] initWithTag:3 position:self->vertex3];
 		LDrawDragHandle *handle4 = [[LDrawDragHandle alloc] initWithTag:4 position:self->vertex4];
-		
+
 		[handle1 setTarget:self];
 		[handle2 setTarget:self];
 		[handle3 setTarget:self];
 		[handle4 setTarget:self];
-		
+
 		[handle1 setAction:@selector(dragHandleChanged:)];
 		[handle2 setAction:@selector(dragHandleChanged:)];
 		[handle3 setAction:@selector(dragHandleChanged:)];
 		[handle4 setAction:@selector(dragHandleChanged:)];
-		
+
 		self->dragHandles = [[NSArray alloc] initWithObjects:handle1, handle2, handle3, handle4, nil];
 	}
 	else
 	{
 		self->dragHandles = nil;
 	}
-	
+
 }//end setSelected:
 
 
@@ -644,12 +644,12 @@
 	self->vertex1 = newVertex;
 	[self recomputeNormal];
 	[self invalCache:(CacheFlagBounds|DisplayList)];
-	
+
 	if(dragHandles)
 	{
 		[[self->dragHandles objectAtIndex:0] setPosition:newVertex updateTarget:NO];
 	}
-	
+
 }//end setVertex1:
 
 
@@ -663,12 +663,12 @@
 	self->vertex2 = newVertex;
 	[self recomputeNormal];
 	[self invalCache:(CacheFlagBounds|DisplayList)];
-	
+
 	if(dragHandles)
 	{
 		[[self->dragHandles objectAtIndex:1] setPosition:newVertex updateTarget:NO];
 	}
-	
+
 }//end setVertex2:
 
 
@@ -682,12 +682,12 @@
 	self->vertex3 = newVertex;
 	[self recomputeNormal];
 	[self invalCache:(CacheFlagBounds|DisplayList)];
-	
+
 	if(dragHandles)
 	{
 		[[self->dragHandles objectAtIndex:2] setPosition:newVertex updateTarget:NO];
 	}
-	
+
 }//end setVertex3:
 
 
@@ -701,12 +701,12 @@
 	self->vertex4 = newVertex;
 	[self recomputeNormal];
 	[self invalCache:(CacheFlagBounds|DisplayList)];
-	
+
 	if(dragHandles)
 	{
 		[[self->dragHandles objectAtIndex:3] setPosition:newVertex updateTarget:NO];
 	}
-	
+
 }//end setVertex4:
 
 
@@ -724,7 +724,7 @@
 	LDrawDragHandle *handle         = (LDrawDragHandle *)sender;
 	Point3          newPosition     = [handle position];
 	NSInteger       vertexNumber    = [handle tag];
-	
+
 	switch(vertexNumber)
 	{
 		case 1: [self setVertex1:newPosition]; break;
@@ -746,12 +746,12 @@
 	Point3 newVertex2 = V3Add(self->vertex2, moveVector);
 	Point3 newVertex3 = V3Add(self->vertex3, moveVector);
 	Point3 newVertex4 = V3Add(self->vertex4, moveVector);
-	
+
 	[self setVertex1:newVertex1];
 	[self setVertex2:newVertex2];
 	[self setVertex3:newVertex3];
 	[self setVertex4:newVertex4];
-	
+
 }//end moveBy:
 
 
@@ -761,9 +761,9 @@
 
 //========== fixBowtie =========================================================
 //
-// Purpose:		Four points in any order define a quadrilateral, but if you want 
-//				to draw one in OpenGL, you need to be able to trace around the 
-//				edges in order. If two vertices are out of order, you wind up 
+// Purpose:		Four points in any order define a quadrilateral, but if you want
+//				to draw one in OpenGL, you need to be able to trace around the
+//				edges in order. If two vertices are out of order, you wind up
 //				with a "bowtie" shape, which needs to be corrected back into a
 //				quadrilateral.
 //
@@ -789,23 +789,23 @@
 	Vector3 vector3_4, vector3_2;
 	Vector3 vector4_1, vector4_3;
 	Vector3 cross1, cross3, cross4;
-	
+
 	vector1_2 = V3Sub(self->vertex2, self->vertex1);
 	vector1_4 = V3Sub(self->vertex4, self->vertex1);
 	vector3_4 = V3Sub(self->vertex4, self->vertex3);
 	vector3_2 = V3Sub(self->vertex2, self->vertex3);
 	vector4_1 = V3Sub(self->vertex1, self->vertex4);
 	vector4_3 = V3Sub(self->vertex3, self->vertex4);
-	
+
 	cross1 = V3Cross(vector1_2, vector1_4);
 	cross3 = V3Cross(vector3_4, vector3_2);
 	cross4 = V3Cross(vector4_1, vector4_3);
-	
-	//When crosses point different directions, we have a bowtie. To test this, 
+
+	//When crosses point different directions, we have a bowtie. To test this,
 	// recall that cos x = (u • v) / (||u|| ||v||)
-	// cos(180) = -1 and cos(0) = 1. So if u•v is negative, we have opposing 
+	// cos(180) = -1 and cos(0) = 1. So if u•v is negative, we have opposing
 	// vectors (since the denominator is always positive, we can ignore it).
-	
+
 	//If 1 & 4 point opposite directions, we have a case 1 bowtie
 	if(V3Dot(cross1, cross4) < 0)
 	{
@@ -821,13 +821,13 @@
 		vertex2 = vertex3;
 		vertex3 = swapPoint;
 	}
-	
+
 }//end fixBowtie
 
 
 //==== flattenIntoLines:conditionalLines:triangles:quadrilaterals:other:... ====
 //
-// Purpose:		Appends the directive into the appropriate container. 
+// Purpose:		Appends the directive into the appropriate container.
 //
 //==============================================================================
 - (void) flattenIntoLines:(NSMutableArray *)lines
@@ -849,16 +849,16 @@
 		   currentTransform:transform
 			normalTransform:normalTransform
 				  recursive:recursive];
-	
+
 	self->vertex1   = V3MulPointByProjMatrix(self->vertex1, transform);
 	self->vertex2   = V3MulPointByProjMatrix(self->vertex2, transform);
 	self->vertex3   = V3MulPointByProjMatrix(self->vertex3, transform);
 	self->vertex4   = V3MulPointByProjMatrix(self->vertex4, transform);
-	
+
 	self->normal    = V3MulPointByMatrix(self->normal, normalTransform);
-	
+
 	[quadrilaterals addObject:self];
-	
+
 }//end flattenIntoLines:conditionalLines:triangles:quadrilaterals:other:...
 
 
@@ -870,32 +870,32 @@
 - (void) recomputeNormal
 {
 	Vector3 vector1, vector2;
-	
+
 	vector1 = V3Sub(self->vertex2, self->vertex1);
 	vector2 = V3Sub(self->vertex4, self->vertex1);
-	
+
 	self->normal = V3Cross(vector1, vector2);
-	
+
 }//end recomputeNormal
 
 
 //========== registerUndoActions ===============================================
 //
-// Purpose:		Registers the undo actions that are unique to this subclass, 
+// Purpose:		Registers the undo actions that are unique to this subclass,
 //				not to any superclass.
 //
 //==============================================================================
 - (void) registerUndoActions:(NSUndoManager *)undoManager
-{	
+{
 	[super registerUndoActions:undoManager];
-	
+
 	[[undoManager prepareWithInvocationTarget:self] setVertex4:[self vertex4]];
 	[[undoManager prepareWithInvocationTarget:self] setVertex3:[self vertex3]];
 	[[undoManager prepareWithInvocationTarget:self] setVertex2:[self vertex2]];
 	[[undoManager prepareWithInvocationTarget:self] setVertex1:[self vertex1]];
-	
+
 	[undoManager setActionName:[LDrawLocalization stringForKey:@"UndoAttributesQuadrilateral"]];
-	
+
 }//end registerUndoActions:
 
 
