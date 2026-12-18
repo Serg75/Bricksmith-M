@@ -3,3 +3,6 @@
 
 # Remove trailing whitespace from the sources
 4025f6d6516ba15233d80dd3fe8c93421a9b8eed
+
+# Indent the sources with tabs where they used spaces
+4661a618e3776eee073b1594b53613df297953b4
