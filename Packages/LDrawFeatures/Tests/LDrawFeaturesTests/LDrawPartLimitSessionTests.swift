@@ -103,6 +103,50 @@ final class LDrawPartLimitSessionTests {
         #expect(calledAtOnce)
     }
 
+    @Test("A table built off the main thread is kept, and later callers get it at once")
+    @MainActor
+    func preparingATable() async throws {
+        let store = LDrawInventoryStore(folderURL: folder)
+        try store.saveSetInventory(set("42115-1", "3001"))
+        try store.saveRebrickableIdentityData(LDrawPartIdentity.rebrickableData(
+            withPartLinks: nil, colorLinks: [4: 4], relations: nil, knownPartNumbers: nil, rubberPartNumbers: nil))
+        let session = LDrawPartLimitSession(store: store)
+        let limit = LDrawPartLimit.inventory("42115-1")
+
+        let table = await withCheckedContinuation { done in
+            session.prepareTable(for: limit) { done.resume(returning: $0) }
+        }
+        #expect(table.ownedCount(forPartNamed: "3001.dat", colorCode: LDrawColorT(rawValue: 4)!) == 2)
+        #expect(session.table(for: limit) === table)
+
+        var calledAtOnce = false
+        session.prepareTable(for: limit) { calledAtOnce = ($0 === table) }
+        #expect(calledAtOnce)
+    }
+
+    @Test("A table for every year reads the catalog off the main thread, and knows a color never made")
+    @MainActor
+    func preparingACatalogTable() async throws {
+        let store = LDrawInventoryStore(folderURL: folder)
+        try store.saveRebrickableIdentityData(LDrawPartIdentity.rebrickableData(
+            withPartLinks: nil, colorLinks: [1: 1, 4: 4], relations: nil, knownPartNumbers: nil, rubberPartNumbers: nil))
+        let builder = LDrawPartAvailabilityBuilder()
+        builder.notePartNumber("3001", colorID: 4, year: 1990, inDatabaseSet: false)
+        try store.saveAvailability(builder.availability(with: nil))
+
+        // A new store reads the catalog from its file, as after a launch.
+        let session = LDrawPartLimitSession(store: LDrawInventoryStore(folderURL: folder))
+        let everMade = try #require(LDrawPartLimit.availableNow().mutableCopy() as? LDrawMutablePartLimit)
+        everMade.yearsBack = 0
+
+        let table = await withCheckedContinuation { done in
+            session.prepareTable(for: everMade) { done.resume(returning: $0) }
+        }
+        #expect(table.hasData)
+        #expect(table.status(forPartNamed: "3001.dat", colorCode: LDrawColorT(rawValue: 4)!) == .allowed)
+        #expect(table.status(forPartNamed: "3001.dat", colorCode: LDrawColorT(rawValue: 1)!) == .notInColor)
+    }
+
     @Test("The year Available now counts back from can be set")
     func year() {
         let session = LDrawPartLimitSession(store: LDrawInventoryStore(folderURL: folder))

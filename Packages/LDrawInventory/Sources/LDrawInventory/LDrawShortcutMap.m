@@ -244,26 +244,32 @@ static Matrix4 PlacementInFields(NSArray<NSString *> *fields)
 - (NSArray<LDrawShortcutPiece *> *) piecesOfPartNamed:(NSString *)partName
 {
 	NSString	*name	= [LDrawPartIdentity libraryPartName:partName];
-	id			 cached	= (name != nil) ? self->cache[name] : [NSNull null];
+	id			 cached	= nil;
 	NSString	*text	= nil;
 	NSArray		*pieces	= nil;
 
-	if (cached != nil)
-		return (cached == [NSNull null]) ? nil : cached;
-	if ([self->opening containsObject:name])
-		return nil;
+	// A table built off the main thread asks too. The lock lets a shortcut
+	// inside a shortcut be read on the same thread.
+	@synchronized (self)
+	{
+		cached = (name != nil) ? self->cache[name] : [NSNull null];
+		if (cached != nil)
+			return (cached == [NSNull null]) ? nil : cached;
+		if ([self->opening containsObject:name])
+			return nil;
 
-	[self->opening addObject:name];
-	text = self->reader(name);
-	if (text != nil && MayHavePieces(text))
-		pieces = [self piecesInText:text];
-	[self->opening removeObject:name];
+		[self->opening addObject:name];
+		text = self->reader(name);
+		if (text != nil && MayHavePieces(text))
+			pieces = [self piecesInText:text];
+		[self->opening removeObject:name];
 
-	if (text != nil)
-		[self->present addObject:name];
+		if (text != nil)
+			[self->present addObject:name];
 
-	self->cache[name] = pieces ?: [NSNull null];
-	return pieces;
+		self->cache[name] = pieces ?: [NSNull null];
+		return pieces;
+	}
 
 }//end piecesOfPartNamed:
 
@@ -276,8 +282,11 @@ static Matrix4 PlacementInFields(NSArray<NSString *> *fields)
 
 	if (name == nil)
 		return NO;
-	[self piecesOfPartNamed:name];
-	return [self->present containsObject:name];
+	@synchronized (self)
+	{
+		[self piecesOfPartNamed:name];
+		return [self->present containsObject:name];
+	}
 }
 
 

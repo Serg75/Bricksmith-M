@@ -13,6 +13,7 @@
 
 #import <LDrawCore/LDrawPartLibrary.h>
 #import <LDrawInventory/LDrawInventoryStore.h>
+#import <LDrawInventory/LDrawPartAvailability.h>
 #import <LDrawInventory/LDrawPartIdentity.h>
 #import <LDrawInventory/LDrawPartLimit.h>
 #import <LDrawInventory/LDrawPartLimitTable.h>
@@ -34,6 +35,8 @@ NSString * const LDrawPartLimitDidChangeNotification = @"LDrawPartLimitDidChange
 	NSArray<NSDictionary *>									*catalogRecords;
 	NSSet<NSNumber *>										*rubberColorCodes;
 	NSMutableDictionary										*limitTables;			// other limits', until data changes
+	NSUInteger												 tablesGeneration;		// one more each time limitTables is emptied
+	NSMutableDictionary<LDrawPartLimit *, NSMutableArray *>	*tableHandlers;			// waiting for a build, by limit
 	BOOL													 hasRestrictingLimits;	// a model's limit restricts
 
 	// The identity map, and the store's data it was built from.
@@ -309,6 +312,99 @@ NSString * const LDrawPartLimitDidChangeNotification = @"LDrawPartLimitDidChange
 }//end tableForLimit:
 
 
+//========== prepareTableForLimit:then: ========================================
+///
+/// @abstract	Callers that come during a build wait for it. A restricting
+/// 			limit waits for the identity map first.
+///
+//==============================================================================
+- (void) prepareTableForLimit:(LDrawPartLimit *)limit then:(void (^)(LDrawPartLimitTable *table))handler
+{
+	LDrawPartLimit		*key	= [limit copy];
+	LDrawPartLimitTable	*kept	= [key isEqual:self.limit] ? self.table : self->limitTables[key];
+
+	if (kept != nil)
+	{
+		handler(kept);
+		return;
+	}
+	if (self->tableHandlers[key] != nil)
+	{
+		[self->tableHandlers[key] addObject:handler];
+		return;
+	}
+	if (self->tableHandlers == nil)
+		self->tableHandlers = [NSMutableDictionary dictionary];
+	self->tableHandlers[key] = [NSMutableArray arrayWithObject:handler];
+
+	if (key.isRestricting && self->hasRestrictingLimits == NO)
+	{
+		self->hasRestrictingLimits = YES;
+		[self readShortcutsIfNeeded];
+	}
+	if (key.isRestricting)
+		[self prepareIdentityThen:^{ [self buildTableForLimit:key]; }];
+	else
+		[self buildTableForLimit:key];
+
+}//end prepareTableForLimit:then:
+
+
+//========== buildTableForLimit: ===============================================
+///
+/// @abstract	Builds as the store's tableForLimit: does. The inventory's
+/// 			items are read here; the catalog is read on the other thread,
+/// 			which the store allows. A table built from data that changed
+/// 			meanwhile is handed over but not kept.
+///
+//==============================================================================
+- (void) buildTableForLimit:(LDrawPartLimit *)limit
+{
+	LDrawInventoryStore	*store		= self.store;
+	LDrawPartIdentity	*identity	= limit.isRestricting ? (self.preparedIdentity ?: self.identity)
+														  : [LDrawPartIdentity emptyIdentity];
+	LDrawShortcutMap	*shortcuts	= self.shortcuts;
+	NSInteger			 year		= self.currentYear;
+	NSUInteger			 generation	= self->tablesGeneration;
+	LDrawPartLimit		*resolved	= limit;
+	NSArray				*items		= nil;
+
+	if (limit.kind == LDrawPartLimitKindInventory)
+	{
+		items = [store itemsForInventoryIdentifier:limit.inventoryIdentifier];
+		if (items == nil)
+			resolved = [limit limitWithKind:LDrawPartLimitKindNone inventoryIdentifier:nil];
+	}
+
+	dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+		LDrawPartAvailability	*availability	= (resolved.kind == LDrawPartLimitKindAvailableNow) ? [store availability]
+																									: nil;
+		LDrawPartLimitTable		*table			= [LDrawPartLimitTable tableForLimit:resolved
+																	   availability:availability
+																			  items:items
+																		   identity:identity
+																		  shortcuts:shortcuts
+																			   year:year];
+		dispatch_async(dispatch_get_main_queue(), ^{
+			NSArray *waiting = self->tableHandlers[limit];
+
+			[self->tableHandlers removeObjectForKey:limit];
+			if (	generation == self->tablesGeneration
+				&&	[limit isEqual:self.limit] == NO
+				&&	self->limitTables[limit] == nil )
+			{
+				if (self->limitTables == nil)
+					self->limitTables = [NSMutableDictionary dictionary];
+				self->limitTables[limit] = table;
+			}
+			for (void (^each)(LDrawPartLimitTable *) in waiting)
+				each(table);
+		});
+	});
+
+}//end buildTableForLimit:
+
+
 //========== restrictingTableForLimit: =========================================
 //==============================================================================
 - (LDrawPartLimitTable *) restrictingTableForLimit:(LDrawPartLimit *)limit
@@ -359,6 +455,7 @@ NSString * const LDrawPartLimitDidChangeNotification = @"LDrawPartLimitDidChange
 	LDrawPartIdentity	*identity	= limits ? self.identity : [LDrawPartIdentity emptyIdentity];
 
 	self->limitTables		= nil;
+	self->tablesGeneration	+= 1;
 	self.table				= [self.store tableForLimit:self.limit
 											   identity:identity
 											  shortcuts:self.shortcuts

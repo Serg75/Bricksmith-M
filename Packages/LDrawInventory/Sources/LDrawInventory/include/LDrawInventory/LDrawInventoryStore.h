@@ -133,7 +133,7 @@ extern NSString * const LDrawInventoryStoreDidChangeNotification;
 
 // MARK: - Catalog and identity
 
-/// Nil until a catalog is saved.
+/// Nil until a catalog is saved. Safe on any thread.
 - (nullable LDrawPartAvailability *) availability;
 
 /// Whether a catalog is saved. Cheap, since it does not read the catalog.

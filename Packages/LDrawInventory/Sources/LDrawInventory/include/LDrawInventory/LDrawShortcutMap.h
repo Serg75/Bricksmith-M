@@ -53,7 +53,7 @@ NS_ASSUME_NONNULL_BEGIN
 ///             The map reads part files through the host's reader, each once,
 ///             and only up to the end of the header of a part that is not a
 ///             shortcut. A host can read every part on a background thread
-///             first, then hand the map over. Use it on one thread at a time.
+///             first, then hand the map over. Lookups are safe on any thread.
 ///
 //------------------------------------------------------------------------------
 @interface LDrawShortcutMap : NSObject

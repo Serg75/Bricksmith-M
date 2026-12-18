@@ -71,6 +71,13 @@ extern NSString * const LDrawPartLimitDidChangeNotification;
 /// force as no limit. Kept until the data changes.
 - (LDrawPartLimitTable *) tableForLimit:(LDrawPartLimit *)limit NS_SWIFT_NAME(table(for:));
 
+/// Builds a limit's table off the main thread, then calls the handler on the
+/// main thread with it. Calls it at once when the table is kept. The first
+/// table that reads the catalog takes a while, so this keeps the caller free.
+- (void) prepareTableForLimit:(LDrawPartLimit *)limit
+						 then:(void (^)(LDrawPartLimitTable *table))handler
+	NS_SWIFT_NAME(prepareTable(for:then:));
+
 /// The limit's table when it restricts and has the data it needs, else nil.
 /// Only such a table narrows what the editor offers.
 - (nullable LDrawPartLimitTable *) restrictingTableForLimit:(LDrawPartLimit *)limit

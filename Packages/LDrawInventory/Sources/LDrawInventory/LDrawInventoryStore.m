@@ -301,19 +301,23 @@ static NSString * const OverridesKey			= @"links";
 //========== availability ======================================================
 ///
 /// @abstract	The catalog, read once. It is large, so it is not read until
-/// 			something asks.
+/// 			something asks. A table may be built off the main thread, so
+/// 			the read is guarded.
 ///
 //==============================================================================
 - (LDrawPartAvailability *) availability
 {
-	if (self->catalogWasRead == NO)
+	@synchronized (self)
 	{
-		NSDictionary *file = LDrawJSONReadFile([self urlForFile:CatalogFileName]);
+		if (self->catalogWasRead == NO)
+		{
+			NSDictionary *file = LDrawJSONReadFile([self urlForFile:CatalogFileName]);
 
-		self->catalog			= [LDrawPartAvailability availabilityWithDictionary:file];
-		self->catalogWasRead	= YES;
+			self->catalog			= [LDrawPartAvailability availabilityWithDictionary:file];
+			self->catalogWasRead	= YES;
+		}
+		return self->catalog;
 	}
-	return self->catalog;
 }
 
 
@@ -321,8 +325,11 @@ static NSString * const OverridesKey			= @"links";
 //==============================================================================
 - (BOOL) hasAvailability
 {
-	if (self->catalogWasRead)
-		return self->catalog != nil;
+	@synchronized (self)
+	{
+		if (self->catalogWasRead)
+			return self->catalog != nil;
+	}
 	return [[NSFileManager defaultManager] fileExistsAtPath:[[self urlForFile:CatalogFileName] path]];
 }
 
@@ -336,8 +343,11 @@ static NSString * const OverridesKey			= @"links";
 	if (LDrawJSONWriteFile([availability dictionaryRepresentation], url, NO, error) == NO)
 		return NO;
 
-	self->catalog			= availability;
-	self->catalogWasRead	= YES;
+	@synchronized (self)
+	{
+		self->catalog			= availability;
+		self->catalogWasRead	= YES;
+	}
 	[self postChange];
 	return YES;
 
