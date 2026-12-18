@@ -59,6 +59,17 @@ NS_ASSUME_NONNULL_BEGIN
 						   completion:(void (^)(BOOL changed, NSError * _Nullable error))completion
 	NS_SWIFT_NAME(updateCatalog(forcing:completion:));
 
+/// Whether the store has BrickLink's numbers and LEGO's elements.
+@property (nonatomic, readonly) BOOL hasExportNumbers;
+
+/// Fetches the export files when due, or all when forced, then reads and
+/// saves the numbers when a file changed since the last read, or the store
+/// has none. Runs on its own, so a failure here leaves the catalog alone.
+/// `changed` says whether the numbers were saved.
+- (NSProgress *) updateExportNumbersForcing:(BOOL)force
+								 completion:(void (^)(BOOL changed, NSError * _Nullable error))completion
+	NS_SWIFT_NAME(updateExportNumbers(forcing:completion:));
+
 /// Brings the store's Rebrickable data up to date: the shipped color links,
 /// and the rubber parts from the downloads when the data has none. A store
 /// with no Rebrickable data is left alone.

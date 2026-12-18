@@ -10,6 +10,7 @@
 #import <Foundation/Foundation.h>
 
 @class LDrawCombinedInventory;
+@class LDrawExportNumbers;
 @class LDrawInventoryItem;
 @class LDrawPartAvailability;
 @class LDrawPartIdentity;
@@ -40,11 +41,14 @@ extern NSString * const LDrawInventoryStoreDidChangeNotification;
 ///             - `catalog.json`: the availability catalog.
 ///             - `identity.json`: what Rebrickable tells about parts and colors.
 ///             - `identity-overrides.json`: matches the user made by hand.
+///             - `export-numbers.json`: BrickLink's numbers and LEGO's
+///               elements for Rebrickable's parts and colors.
+///             - `bricklink-overrides.json`: BrickLink numbers the user typed.
 ///
 ///             Read and written on one thread. What is read is kept in memory,
 ///             and a save changes the file and the memory together.
 ///
-///             An inventories or overrides file that cannot be read is renamed
+///             A file of the user's own that cannot be read is renamed
 ///             to `<name>.unreadable.json`, so a save cannot write over it.
 ///
 //------------------------------------------------------------------------------
@@ -155,6 +159,27 @@ extern NSString * const LDrawInventoryStoreDidChangeNotification;
 
 /// The identity map from the store's data and the part library's records.
 - (LDrawPartIdentity *) identityWithCatalogRecords:(nullable NSArray<NSDictionary *> *)catalogRecords;
+
+
+// MARK: - Numbers for shops
+
+/// Nil until export numbers are saved, or when they cannot be read.
+- (nullable LDrawExportNumbers *) exportNumbers;
+
+/// Whether export numbers are saved. Cheap, since it does not read them.
+- (BOOL) hasExportNumbers;
+
+/// Replaces the export numbers.
+- (BOOL) saveExportNumbers:(LDrawExportNumbers *)numbers error:(NSError **)error
+	NS_SWIFT_NAME(saveExportNumbers(_:));
+
+/// LDraw part name, as `+[LDrawPartIdentity normalizedPartName:]` gives it,
+/// → a BrickLink number the user typed.
+- (NSDictionary<NSString *, NSString *> *) bricklinkOverrides;
+
+/// Replaces every BrickLink number typed by hand.
+- (BOOL) saveBrickLinkOverrides:(NSDictionary<NSString *, NSString *> *)overrides error:(NSError **)error
+	NS_SWIFT_NAME(saveBrickLinkOverrides(_:));
 
 
 // MARK: - Changes

@@ -37,6 +37,8 @@ static int64_t ApproximateKilobytes(NSString *name)
 {
 	NSDictionary<NSString *, NSNumber *> *sizes = @{
 		@"inventory_parts"		: @14200,
+		@"part_mappings"		: @1440,
+		@"elements"				: @1140,
 		@"parts"				: @1060,
 		@"sets"					: @520,
 		@"minifigs"				: @300,
@@ -44,6 +46,7 @@ static int64_t ApproximateKilobytes(NSString *name)
 		@"part_relationships"	: @200,
 		@"inventory_minifigs"	: @100,
 		@"inventory_sets"		: @20,
+		@"color_mappings"		: @8,
 		@"colors"				: @5,
 		@"themes"				: @5,
 	};
@@ -102,6 +105,14 @@ static NSError *CanceledError(void)
 {
 	return @[@"themes", @"colors", @"parts", @"part_relationships", @"sets", @"minifigs",
 			 @"inventories", @"inventory_sets", @"inventory_minifigs", @"inventory_parts"];
+}
+
+
+//---------- exportFileNames -----------------------------------------[static]--
+//------------------------------------------------------------------------------
++ (NSArray<NSString *> *) exportFileNames
+{
+	return @[@"color_mappings", @"part_mappings", @"elements"];
 }
 
 

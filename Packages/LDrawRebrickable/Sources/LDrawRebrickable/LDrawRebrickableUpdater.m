@@ -18,6 +18,7 @@
 #import <LDrawRebrickable/LDrawRebrickableCatalog.h>
 #import <LDrawRebrickable/LDrawRebrickableColors.h>
 #import <LDrawRebrickable/LDrawRebrickableDownloads.h>
+#import <LDrawRebrickable/LDrawRebrickableMappings.h>
 #import <LDrawRebrickable/LDrawRebrickableSetImporter.h>
 #import <LDrawRebrickable/LDrawRebrickableSetList.h>
 
@@ -142,6 +143,62 @@
 	}];
 
 }//end updateCatalogForcing:completion:
+
+
+// MARK: - EXPORT NUMBERS -
+
+
+//========== hasExportNumbers ==================================================
+//==============================================================================
+- (BOOL) hasExportNumbers
+{
+	return [self.store hasExportNumbers];
+}
+
+
+//========== updateExportNumbersForcing:completion: ============================
+///
+/// @abstract	Downloads the mapping files, then reads and saves the numbers
+/// 			when there is something new.
+///
+//==============================================================================
+- (NSProgress *) updateExportNumbersForcing:(BOOL)force completion:(void (^)(BOOL changed, NSError *error))completion
+{
+	NSArray *names = [LDrawRebrickableDownloads exportFileNames];
+
+	return [self.downloads updateFilesNamed:names
+									  force:force
+							completionQueue:dispatch_get_main_queue()
+								 completion:^(NSArray<NSString *> *changedNames, NSError *error) {
+		BOOL needsNumbers = ([self.store exportNumbers] == nil || [self.downloads hasNewFilesNamed:names]);
+
+		if (error != nil || needsNumbers == NO || [self.downloads hasFilesNamed:names] == NO)
+		{
+			completion(NO, error);
+			return;
+		}
+
+		dispatch_async(self->workQueue, ^{
+			NSError						*readError	= nil;
+			LDrawRebrickableMappings	*mappings	= [LDrawRebrickableMappings mappingsFromDownloads:self.downloads
+																							 error:&readError];
+			dispatch_async(dispatch_get_main_queue(), ^{
+				NSError	*saveError	= nil;
+				BOOL	 saved		= NO;
+
+				if (mappings != nil)
+					saved = [self.store saveExportNumbers:mappings.exportNumbers error:&saveError];
+				if (saved)
+					[self.downloads markFilesNamedAsUsed:names];
+				completion(saved, readError ?: saveError);
+			});
+		});
+	}];
+
+}//end updateExportNumbersForcing:completion:
+
+
+// MARK: - IDENTITY -
 
 
 //========== updateIdentityData: ===============================================

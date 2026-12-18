@@ -1,0 +1,15 @@
+part_num,ext_system,ext_id,is_export_id,is_import_id
+3001,BO,771344,True,True
+3001,BL,3001,True,True
+3001,LD,3001,True,True
+3068bpr0092,BL,3068px92,True,True
+3068bpr0092,LD,3068bpf0,True,True
+4585st,BL,709stk02,True,False
+4585st,BL,540.2stk01,False,False
+4585st,BL,644.2stk01,False,False
+801,BL,801bpb03,False,False
+801,BL,801bpb02,False,True
+3626c,LD,3626c,False,True
+3626cpr0001,LD,3626c,True,True
+3626b,LD,3626c,False,False
+32006,LE,32006,True,True

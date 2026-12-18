@@ -40,6 +40,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// The files the catalog, the set list and set imports read.
 + (NSArray<NSString *> *) catalogFileNames;
 
+/// The files BrickLink's numbers and LEGO's elements come from. A list of
+/// their own, so the catalog keeps updating if Rebrickable drops one.
++ (NSArray<NSString *> *) exportFileNames;
+
 /// Where a file is kept, e.g. `<folder>/sets.csv.gz`.
 - (NSURL *) localURLForFileNamed:(NSString *)name;
 

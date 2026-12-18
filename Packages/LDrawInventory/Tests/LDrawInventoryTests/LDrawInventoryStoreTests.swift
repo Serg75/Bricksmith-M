@@ -58,6 +58,9 @@ final class LDrawInventoryStoreTests {
         #expect(store.availability() == nil)
         #expect(store.rebrickableIdentityData() == nil)
         #expect(store.identityOverrides().isEmpty)
+        #expect(store.exportNumbers() == nil)
+        #expect(store.hasExportNumbers() == false)
+        #expect(store.bricklinkOverrides().isEmpty)
     }
 
     @Test("Sets are saved, read by a new store, and removed")
@@ -186,6 +189,40 @@ final class LDrawInventoryStoreTests {
             #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path))
         }
         #expect(store.identityOverrides() == ["y.dat": "5678"])
+    }
+
+    @Test("Export numbers and typed BrickLink numbers are saved and read back")
+    func exportNumbers() throws {
+        let numbers = LDrawExportNumbers(bricklinkParts: ["3068bpr0092": "3068px92"],
+                                         bricklinkColors: [71: 86],
+                                         bricklinkColorNames: [71: "Light Bluish Gray"],
+                                         elements: ["3001": [4: "300121"]],
+                                         date: Date(timeIntervalSince1970: 1_800_000_000))
+        try store().saveExportNumbers(numbers)
+        try store().saveBrickLinkOverrides(["88704 handle": "88704"])
+
+        let store = store()
+        #expect(store.hasExportNumbers())
+        let read = try #require(store.exportNumbers())
+        #expect(read.bricklinkPartNumber(forPartNumber: "3068bpr0092") == "3068px92")
+        #expect(read.bricklinkColorID(forColorID: 71) == 86)
+        #expect(read.bricklinkColorName(forColorID: 71) == "Light Bluish Gray")
+        #expect(read.elementID(forPartNumber: "3001", colorID: 4) == "300121")
+        #expect(read.date == Date(timeIntervalSince1970: 1_800_000_000))
+        #expect(store.bricklinkOverrides() == ["88704 handle": "88704"])
+    }
+
+    @Test("An unreadable typed BrickLink numbers file is moved aside, not written over")
+    func unreadableBrickLinkOverrides() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("not json".utf8).write(to: folder.appendingPathComponent("bricklink-overrides.json"))
+
+        let store = store()
+        #expect(store.bricklinkOverrides().isEmpty)
+        try store.saveBrickLinkOverrides(["x": "1"])
+        #expect(FileManager.default.fileExists(
+            atPath: folder.appendingPathComponent("bricklink-overrides.unreadable.json").path))
+        #expect(self.store().bricklinkOverrides() == ["x": "1"])
     }
 
     @Test("Saving posts a change")

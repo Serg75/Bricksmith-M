@@ -1,0 +1,9 @@
+id,ext_system,ext_id,ext_descr,is_export_id,is_import_id
+0,BL,11,"[""Black""]",True,True
+0,LD,256,"[""Rubber_Black""]",False,True
+0,LD,0,"[""Black""]",True,True
+4,BL,5,"[""Red""]",True,True
+71,BL,86,"[""Light Bluish Gray"", ""Light Bluish Grey""]",True,True
+72,BL,99,"[""Very Old Name""]",False,False
+72,BL,85,"[""Dark Bluish Gray""]",True,True
+1050,BL,x,"[""Not a number""]",True,True

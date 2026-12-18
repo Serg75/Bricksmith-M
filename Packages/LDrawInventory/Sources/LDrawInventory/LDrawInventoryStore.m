@@ -13,6 +13,7 @@
 #import <LDrawInventory/LDrawInventoryStore.h>
 
 #import <LDrawInventory/LDrawCombinedInventory.h>
+#import <LDrawInventory/LDrawExportNumbers.h>
 #import <LDrawInventory/LDrawInventoryItem.h>
 #import <LDrawInventory/LDrawInventoryPartsFile.h>
 #import <LDrawInventory/LDrawPartAvailability.h>
@@ -30,6 +31,8 @@ static NSString * const SetsFolderName			= @"sets";
 static NSString * const CatalogFileName			= @"catalog.json";
 static NSString * const IdentityFileName		= @"identity.json";
 static NSString * const OverridesFileName		= @"identity-overrides.json";
+static NSString * const ExportNumbersFileName	= @"export-numbers.json";
+static NSString * const BrickLinkFileName		= @"bricklink-overrides.json";
 
 static NSString * const VersionKey				= @"version";
 static NSString * const InventoriesKey			= @"inventories";
@@ -45,6 +48,9 @@ static NSString * const OverridesKey			= @"links";
 	NSDictionary											*identityData;	// nil until read or when there is none
 	BOOL													 identityDataWasRead;
 	NSDictionary<NSString *, NSString *>					*handMatches;	// nil until read
+	LDrawExportNumbers										*exportNumbers;	// nil until read or when there are none
+	BOOL													 exportNumbersWereRead;
+	NSDictionary<NSString *, NSString *>					*bricklinkMatches;	// nil until read
 	NSMutableSet<NSString *>								*lockedFiles;	// unreadable and still in place
 	NSUInteger												 batchDepth;	// -performChanges: calls now running
 	BOOL													 changeIsWaiting;
@@ -418,6 +424,99 @@ static NSString * const OverridesKey			= @"links";
 										 rebrickableData:[self rebrickableIdentityData]
 											   overrides:[self identityOverrides]];
 }
+
+
+// MARK: - NUMBERS FOR SHOPS -
+
+
+//========== exportNumbers =====================================================
+///
+/// @abstract	Read once, when something first asks.
+///
+//==============================================================================
+- (LDrawExportNumbers *) exportNumbers
+{
+	if (self->exportNumbersWereRead == NO)
+	{
+		NSDictionary *file = LDrawJSONReadFile([self urlForFile:ExportNumbersFileName]);
+
+		self->exportNumbers			= [LDrawExportNumbers exportNumbersWithDictionary:file];
+		self->exportNumbersWereRead	= YES;
+	}
+	return self->exportNumbers;
+}
+
+
+//========== hasExportNumbers ==================================================
+//==============================================================================
+- (BOOL) hasExportNumbers
+{
+	if (self->exportNumbersWereRead)
+		return self->exportNumbers != nil;
+	return [[NSFileManager defaultManager] fileExistsAtPath:[[self urlForFile:ExportNumbersFileName] path]];
+}
+
+
+//========== saveExportNumbers:error: ==========================================
+//==============================================================================
+- (BOOL) saveExportNumbers:(LDrawExportNumbers *)numbers error:(NSError **)error
+{
+	NSURL *url = [self urlForFile:ExportNumbersFileName];
+
+	if (LDrawJSONWriteFile([numbers dictionaryRepresentation], url, NO, error) == NO)
+		return NO;
+
+	self->exportNumbers			= numbers;
+	self->exportNumbersWereRead	= YES;
+	[self postChange];
+	return YES;
+
+}//end saveExportNumbers:error:
+
+
+//========== bricklinkOverrides ================================================
+//==============================================================================
+- (NSDictionary<NSString *, NSString *> *) bricklinkOverrides
+{
+	NSDictionary		*file	= nil;
+	NSDictionary		*links	= nil;
+	NSMutableDictionary	*read	= nil;
+
+	if (self->bricklinkMatches != nil)
+		return self->bricklinkMatches;
+
+	file	= [self readUserFile:BrickLinkFileName];
+	links	= LDrawJSONDictionary(file[OverridesKey]);
+	read	= [NSMutableDictionary dictionary];
+	for (id partName in links)
+	{
+		if (LDrawJSONString(partName) != nil && LDrawJSONString(links[partName]) != nil)
+			read[partName] = links[partName];
+	}
+	self->bricklinkMatches = [read copy];
+	return self->bricklinkMatches;
+
+}//end bricklinkOverrides
+
+
+//========== saveBrickLinkOverrides:error: =====================================
+//==============================================================================
+- (BOOL) saveBrickLinkOverrides:(NSDictionary<NSString *, NSString *> *)overrides error:(NSError **)error
+{
+	NSDictionary *file = @{ VersionKey : @(LDrawInventoryFileVersion), OverridesKey : overrides };
+
+	// Reads the file first, so an unreadable one is moved aside or locked
+	// before this save.
+	[self bricklinkOverrides];
+	if (	[self refusesToWriteFile:BrickLinkFileName error:error]
+		||	LDrawJSONWriteFile(file, [self urlForFile:BrickLinkFileName], YES, error) == NO )
+		return NO;
+
+	self->bricklinkMatches = [overrides copy];
+	[self postChange];
+	return YES;
+
+}//end saveBrickLinkOverrides:error:
 
 
 // MARK: - CHANGES -

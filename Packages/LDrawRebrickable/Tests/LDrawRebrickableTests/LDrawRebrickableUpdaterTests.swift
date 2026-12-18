@@ -86,6 +86,54 @@ extension LDrawRebrickableNetworkTests {
         #expect(updater.downloads.hasNewFiles(named: ["themes"]) == false)
     }
 
+    @Test("Export numbers are downloaded and saved apart from the catalog; a second update changes nothing")
+    func updateExportNumbers() async throws {
+        serveFixtures()
+        let updater = updater()
+        #expect(updater.hasExportNumbers == false)
+
+        let (changed, error): (Bool, Error?) = await withCheckedContinuation { continuation in
+            _ = updater.updateExportNumbers(forcing: false) { continuation.resume(returning: ($0, $1)) }
+        }
+        #expect(error == nil)
+        #expect(changed)
+        #expect(updater.hasExportNumbers)
+        #expect(updater.hasCatalog == false)
+        #expect(updater.store.exportNumbers()?.bricklinkPartNumber(forPartNumber: "3068bpr0092") == "3068px92")
+        #expect(LDrawInventoryStore(folderURL: updater.store.folderURL).exportNumbers()?
+            .elementID(forPartNumber: "3001", colorID: 4) == "4161734")
+
+        let (again, _): (Bool, Error?) = await withCheckedContinuation { continuation in
+            _ = updater.updateExportNumbers(forcing: false) { continuation.resume(returning: ($0, $1)) }
+        }
+        #expect(again == false)
+    }
+
+    @Test("A missing export file fails that update alone, and the catalog still updates")
+    func exportFileMissing() async throws {
+        stub.answer { request in
+            let name = request.url!.lastPathComponent.replacingOccurrences(of: ".csv.gz", with: "")
+            guard name != "elements", let body = try? RebrickableFixtures.data(ofDownload: name) else {
+                return .init(status: 404)
+            }
+            return .init(status: 200, headers: ["ETag": "\"\(name)\""], body: body)
+        }
+        let updater = updater()
+
+        let (changed, error): (Bool, Error?) = await withCheckedContinuation { continuation in
+            _ = updater.updateExportNumbers(forcing: false) { continuation.resume(returning: ($0, $1)) }
+        }
+        #expect(changed == false)
+        #expect(error != nil)
+        #expect(updater.hasExportNumbers == false)
+
+        let (built, buildError): (Bool, Error?) = await withCheckedContinuation { continuation in
+            _ = updater.updateCatalog(forcing: false) { continuation.resume(returning: ($0, $1)) }
+        }
+        #expect(buildError == nil)
+        #expect(built)
+    }
+
     @Test("A set is imported from the downloads and saved in the store")
     func importFromDownloads() async throws {
         serveFixtures()
