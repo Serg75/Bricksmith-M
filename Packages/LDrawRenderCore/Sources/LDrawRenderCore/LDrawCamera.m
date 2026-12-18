@@ -660,6 +660,41 @@
 } // end setRotationCenter:
 
 
+//========== takeViewOfCamera: =================================================
+///
+/// @abstract	Looks as the other camera does, keeping this one's surface size.
+///
+/// @discussion	A visible rect is measured from a surface-sized rect centered
+///				on the model origin, so its middle is moved by the difference
+///				of the two surfaces' middles.
+///
+//==============================================================================
+- (void)takeViewOfCamera:(LDrawCamera *)camera
+{
+	Size2	ownSize		= _graphicsSurfaceSize;
+	Size2	otherSize	= camera.graphicsSurfaceSize;
+	Point2	otherMiddle	= V2BoxMid(camera.visibleRect);
+	Point2	middle		= V2Make(otherMiddle.x + (ownSize.width - otherSize.width) / 2.0,
+								 otherMiddle.y + (ownSize.height - otherSize.height) / 2.0);
+	Size2	visibleSize	= V2MakeSize(ownSize.width / (camera->zoomFactor / 100.0),
+									 ownSize.height / (camera->zoomFactor / 100.0));
+
+	memcpy(self->orientation, camera->orientation, sizeof(self->orientation));
+	self->projectionMode	= camera->projectionMode;
+	self->locationMode		= camera->locationMode;
+	self->modelSize			= camera->modelSize;
+	self->zoomFactor		= camera->zoomFactor;
+	self->rotationCenter	= camera->rotationCenter;
+	self.visibleRect		= V2SizeCenteredOnPoint(visibleSize, middle);
+
+	self->mute++;
+	[scroller reflectScaleFactor:(locationMode == LDrawLocationModeWalkthrough) ? 1.0 : self->zoomFactor / 100.0];
+	self->mute--;
+	[self tickle];
+
+} // end takeViewOfCamera:
+
+
 //========== setZoomPercentage: ================================================
 ///
 /// @abstract	Change the zoom of the camera.  This is called by the zoom

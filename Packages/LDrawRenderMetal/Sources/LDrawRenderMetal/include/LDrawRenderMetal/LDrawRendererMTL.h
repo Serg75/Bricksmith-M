@@ -96,6 +96,11 @@ typedef struct LDrawFrameGPUTimes {
 /// it is set.
 - (void) setDrawsPartsPlain:(BOOL)plain;
 
+/// Clears a view to nothing instead of the background color, so what is
+/// behind the view shows where no part is drawn. The view must not be opaque.
+/// Off until it is set.
+- (void) setBackgroundClear:(BOOL)clear;
+
 /// How frames drawn in a view blend transparent parts. Full until it is set.
 /// Pictures always sort them fully where the GPU can.
 - (void) setTransparencySorting:(LDrawTransparencySorting)sorting;

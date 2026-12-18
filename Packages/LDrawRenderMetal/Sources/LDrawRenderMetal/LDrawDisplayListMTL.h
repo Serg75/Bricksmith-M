@@ -30,6 +30,9 @@ struct LDrawDLWideLines {
 	// The most a face is pushed back to keep a line on its edge whole, as a
 	// depth. 0 for no limit.
 	float														face_bias_clamp;
+	// Nonzero: edge lines keep the part's edge color, as thin lines do, and
+	// conditional lines are left out.
+	int															edge_colors;
 };
 
 void LDrawDLSessionSetWideLines(id<MTLRenderCommandEncoder> renderEncoder,

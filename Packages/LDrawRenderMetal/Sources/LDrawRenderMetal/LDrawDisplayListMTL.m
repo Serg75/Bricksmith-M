@@ -785,9 +785,10 @@ static void drawWideLines(id<MTLRenderCommandEncoder>	renderEncoder,
 	struct LDrawDLWideLines *	wide		= &session->wide_lines;
 	struct LineUniform			line		= { .viewport_size	= wide->viewport_size,
 												.width			= wide->width,
-												.conditional	= 0 };
+												.conditional	= 0,
+												.edge_colors	= (wide->edge_colors != 0) };
 	NSUInteger					edgeCount	= tptr->line_count / 2;
-	NSUInteger					condCount	= tptr->cond_quad_count / 4;
+	NSUInteger					condCount	= wide->edge_colors ? 0 : tptr->cond_quad_count / 4;
 	id<MTLBuffer>				quads		= wideLineQuadIndices(MAX(edgeCount, condCount));
 
 	if (edgeCount)

@@ -106,6 +106,13 @@ NS_ASSUME_NONNULL_BEGIN
 
 // These change the camera by sending 'rotation' commands of various kinds to the camera.
 - (void) setViewingAngle:(Tuple3)newAngle;
+
+/// Looks as the other camera does: the same turn, zoom, model size and
+/// modes, with the middle of its view in the middle of this one. This camera
+/// keeps its own surface size, so a smaller one shows the middle of the other's
+/// view at the same scale.
+- (void) takeViewOfCamera:(LDrawCamera *)camera;
+
 - (void) setProjectionMode:(LDrawProjectionMode)newProjectionMode;
 - (void) setLocationMode:(LDrawLocationMode)newLocationMode;
 - (void) rotationDragged:(Vector2)viewDirection;

@@ -574,6 +574,34 @@
 } //end setOutlineWidth:
 
 
+//========== edgeLineWidth =====================================================
+- (CGFloat)edgeLineWidth
+{
+	return self->edgeLineWidth;
+
+} //end edgeLineWidth
+
+
+//========== setEdgeLineWidth: =================================================
+//
+// Purpose:		Draws edge lines this many points wide, in their usual colors.
+//				0 goes back to lines a pixel wide.
+//
+//==============================================================================
+- (void)setEdgeLineWidth:(CGFloat)width
+{
+	if (width == self->edgeLineWidth)
+	{
+		return;
+	}
+
+	self->edgeLineWidth = width;
+
+	[self->delegate LDrawRendererNeedsRedisplay:self];
+
+} //end setEdgeLineWidth:
+
+
 //========== boundsForCamera ===================================================
 - (Box3)boundsForCamera
 {

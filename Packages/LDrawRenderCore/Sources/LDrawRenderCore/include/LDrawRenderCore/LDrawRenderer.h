@@ -123,6 +123,13 @@ typedef NS_ENUM(NSInteger, LDrawDetailMode)
 - (CGFloat)outlineWidth;
 - (void)setOutlineWidth:(CGFloat)width;
 
+/// How wide edge lines are drawn, in points, in their usual colors and with
+/// no conditional lines, so a large picture looks as the screen does. 0 draws
+/// them a pixel wide. An outline width wins over it. The OpenGL renderer
+/// always draws them a pixel wide.
+- (CGFloat)edgeLineWidth;
+- (void)setEdgeLineWidth:(CGFloat)width;
+
 @end
 
 

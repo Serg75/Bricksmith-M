@@ -144,6 +144,11 @@ let package = Package(
             publicHeadersPath: "."
         ),
         .testTarget(
+            name: "LDrawRenderCoreTests",
+            dependencies: ["LDrawRenderCore", "LDrawCore", "LDrawRenderTestStubs"],
+            path: "Packages/LDrawRenderCore/Tests/LDrawRenderCoreTests"
+        ),
+        .testTarget(
             name: "LDrawEditingTests",
             dependencies: ["LDrawEditing", "LDrawCore", "LDrawRenderTestStubs"],
             path: "Packages/LDrawEditing/Tests/LDrawEditingTests"

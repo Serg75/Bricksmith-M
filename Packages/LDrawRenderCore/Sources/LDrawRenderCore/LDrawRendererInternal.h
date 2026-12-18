@@ -43,6 +43,7 @@ NS_ASSUME_NONNULL_BEGIN
 	Box3					cameraBounds;
 
 	CGFloat					outlineWidth;			// in points; 0 for edge lines a pixel wide
+	CGFloat					edgeLineWidth;			// in points; 0 for a pixel wide
 }
 
 - (Matrix4)getInverseMatrix;

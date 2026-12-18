@@ -43,6 +43,8 @@ typedef enum BufferIndex {
 	// The index buffer a wide line reads its ends from, and how it is drawn.
 	BufferIndexLineIndices				= 5,
 	BufferIndexLineUniforms				= 6,
+	// The lights, for wide lines lit as thin lines are.
+	BufferIndexLineLights				= 7,
 	BufferIndexFragmentUniforms 		= 0,
 	// The per-pixel lists of transparent fragments, in the fragment stage.
 	BufferIndexTransparentHeads			= 1,
@@ -131,6 +133,8 @@ typedef struct LineUniform {
 	float			width;				// in pixels
 	unsigned int	conditional;		// nonzero: four indices per line, and drawn only where
 										// both control points are on one side
+	unsigned int	edge_colors;		// nonzero: lines keep the part's edge color and are lit,
+										// as thin lines are
 } LineUniform;
 
 

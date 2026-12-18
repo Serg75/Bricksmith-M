@@ -106,6 +106,9 @@
 // Every part drawn as itself: none faint, banded or marked.
 @property (nonatomic, assign) BOOL						partsPlain;
 
+// A view clears to nothing, in place of the background color.
+@property (nonatomic, assign) BOOL						backgroundClear;
+
 // How far a faint part's color moves toward light gray, 0 to 1.
 @property (nonatomic, assign) float						ghostLightening;
 
@@ -1372,6 +1375,9 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 - (MTLClearColor)clearColor
 {
 	float bgColor[4];
+	if (metalDrawState(self).backgroundClear) {
+		return MTLClearColorMake(0, 0, 0, 0);
+	}
 	if (backgroundColor[3] == 0.0) {
 		// Default color. The host view sets the explicit RGBA via
 		// `-setBackgroundColorRGBA:` (Phase 2g). Until that fires we
@@ -1482,6 +1488,9 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	[renderEncoder setFragmentBuffer:metalDrawState(self).fragmentUniformBuffer
 							  offset:0
 							 atIndex:BufferIndexFragmentUniforms];
+	[renderEncoder setVertexBuffer:metalDrawState(self).fragmentUniformBuffer
+							offset:0
+						   atIndex:BufferIndexLineLights];
 
 	// DRAW!
 
@@ -1794,15 +1803,21 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 //========== applyOutlineToShaderRenderer:pixelSize: ===========================
 //
 // Purpose:		Has the drawing outline its parts -outlineWidth points wide, on
-//				a surface of this many pixels. With a width of 0 it does
-//				nothing, and the usual edge lines are drawn.
+//				a surface of this many pixels, or draw its edge lines
+//				-edgeLineWidth points wide. With both 0 it does nothing, and
+//				the usual edge lines are drawn.
 //
 //==============================================================================
 - (void)applyOutlineToShaderRenderer:(LDrawShaderRenderer *)ren pixelSize:(CGSize)pixelSize
 {
 	CGFloat	width		= [self outlineWidth];
+	BOOL	edgeColors	= NO;
 	Size2	surfaceSize	= [self viewport].size;
 
+	if (width <= 0.0) {
+		width		= [self edgeLineWidth];
+		edgeColors	= YES;
+	}
 	if (width <= 0.0 || surfaceSize.width <= 0.0 || _wideLinePipelineState == nil) {
 		return;
 	}
@@ -1816,6 +1831,7 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	lines.viewport_size		= simd_make_float2(pixelSize.width, pixelSize.height);
 	lines.face_bias_clamp	= [self depthOfFaceAt45DegreesAcross:lines.width * 0.5f
 												  pixelWidth:pixelSize.width];
+	lines.edge_colors		= edgeColors;
 
 	[ren setWideLines:&lines];
 
@@ -1837,7 +1853,9 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	CGFloat	lineWidth	= 1.0;		// in pixels
 
 	if (surfaceSize.width > 0.0) {
-		lineWidth = MAX([self outlineWidth] * pixelSize.width / surfaceSize.width, lineWidth);
+		CGFloat widest = MAX([self outlineWidth], [self edgeLineWidth]);
+
+		lineWidth = MAX(widest * pixelSize.width / surfaceSize.width, lineWidth);
 	}
 
 	CGFloat	margin = lineWidth + 1.0;
@@ -2460,6 +2478,21 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	metalDrawState(self).partsPlain = plain;
 
 } // end setDrawsPartsPlain:
+
+
+//========== setBackgroundClear: ===============================================
+//
+// Purpose:		Clears a view to nothing instead of the background color, so
+//				what is behind the view shows where no part is drawn. Off until
+//				it is set.
+//
+//==============================================================================
+- (void)setBackgroundClear:(BOOL)clear
+{
+	metalDrawState(self).backgroundClear = clear;
+	[self->delegate LDrawRendererNeedsRedisplay:self];
+
+} // end setBackgroundClear:
 
 
 //========== setGhostLightening: ===============================================

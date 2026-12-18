@@ -506,13 +506,33 @@ static float3 outlineColor(float3 color)
 	return color * mix(OUTLINE_KEEP_DARK, OUTLINE_KEEP_LIGHT, brightness);
 }
 
+// A line's color lit by the two lights, as the fragment shader lights a thin
+// line. A line's normal is the same at both ends, so this is the same at every
+// fragment.
+static float3 litAsThinLine(float3 color, float3 normal, device const InstanceInput& part,
+							constant VertexUniform& uni, constant FragmentUniform& lights)
+{
+	float3 normalObj	= float3(dot(normal, part.transform_x.xyz),
+								 dot(normal, part.transform_y.xyz),
+								 dot(normal, part.transform_z.xyz));
+	float3 normalEye	= normalize(uni.normal_matrix * normalObj);
+	float  light0		= dot(normalEye, lights.light_source[0].position.xyz);
+	float  light1		= dot(normalEye, lights.light_source[1].position.xyz);
+
+	return color * (lights.light_source[0].diffuse.rgb * max(0.0, light0) +
+					lights.light_source[1].diffuse.rgb * max(0.0, light1) +
+					lights.light_model.ambient.rgb);
+}
+
 // A corner of a line's quad, so the line can be wider than a pixel. A line
 // takes four vertices, and reads its ends through the index buffer. The part's
-// edge color becomes its outline color. depthAcrossWidth is how much the depth
-// changes along the line over one line width.
+// edge color becomes its outline color, unless the line keeps edge colors.
+// depthAcrossWidth is how much the depth changes along the line over one line
+// width.
 static LineVertexOutput wideLineVertex(device const PackedVertex	*verts,
 									   device const InstanceInput	*inst,
 									   constant VertexUniform&		uni,
+									   constant FragmentUniform&	lights,
 									   float						ghost_alpha,
 									   device const uint			*indices,
 									   constant LineUniform&		line,
@@ -536,7 +556,11 @@ static LineVertexOutput wideLineVertex(device const PackedVertex	*verts,
 	if (color.a == 0.0) {
 		float4 current = part.color_current;
 
-		color = float4(mix(current.rgb, outlineColor(current.rgb), color.r), current.a);
+		if (line.edge_colors) {
+			color = mix(current, part.color_complement, color.r);
+		} else {
+			color = float4(mix(current.rgb, outlineColor(current.rgb), color.r), current.a);
+		}
 	}
 
 	// A line has no finish.
@@ -546,6 +570,10 @@ static LineVertexOutput wideLineVertex(device const PackedVertex	*verts,
 	color.a		*= ghost_alpha;
 	color.rgb	 = lightenedGhost(color.rgb, ghost_alpha, uni);
 	out.color	 = isEdge ? markedEdgeColor(color, part.mark) : color;
+
+	if (line.edge_colors) {
+		out.color.rgb = litAsThinLine(out.color.rgb, float3(end0.normal), part, uni, lights);
+	}
 
 	float4	clip0	= clipPosition(end0, part, uni);
 	float4	clip1	= clipPosition(end1, part, uni);
@@ -600,15 +628,17 @@ vertex LineVertexOutput wideLineVertexShader(
 	constant float&				ghost_alpha	[[buffer(BufferIndexGhostAlpha)]],
 	device const uint			*indices	[[buffer(BufferIndexLineIndices)]],
 	constant LineUniform&		line		[[buffer(BufferIndexLineUniforms)]],
+	constant FragmentUniform&	lights		[[buffer(BufferIndexLineLights)]],
 	uint						vid			[[vertex_id]],
 	uint						iid			[[instance_id]])
 {
 	float depthAcrossWidth;
 
-	return wideLineVertex(verts, inst, uni, ghost_alpha, indices, line, vid, iid, depthAcrossWidth);
+	return wideLineVertex(verts, inst, uni, lights, ghost_alpha, indices, line, vid, iid, depthAcrossWidth);
 }
 
-// Outlines are not lit, so they look the same from every side.
+// Outlines are not lit, so they look the same from every side. Lines in edge
+// colors were lit in the vertex shader.
 fragment float4 wideLineFragmentShader(LineVertexOutput in [[stage_in]])
 {
 	return in.color;
@@ -796,12 +826,13 @@ vertex TransparentLineVertexOutput transparentWideLineVertexShader(
 	constant float&				ghost_alpha	[[buffer(BufferIndexGhostAlpha)]],
 	device const uint			*indices	[[buffer(BufferIndexLineIndices)]],
 	constant LineUniform&		line		[[buffer(BufferIndexLineUniforms)]],
+	constant FragmentUniform&	lights		[[buffer(BufferIndexLineLights)]],
 	uint						vid			[[vertex_id]],
 	uint						iid			[[instance_id]])
 {
 	float						depthAcrossWidth;
-	LineVertexOutput			corner	= wideLineVertex(verts, inst, uni, ghost_alpha, indices, line, vid, iid,
-														 depthAcrossWidth);
+	LineVertexOutput			corner	= wideLineVertex(verts, inst, uni, lights, ghost_alpha, indices, line,
+														 vid, iid, depthAcrossWidth);
 	TransparentLineVertexOutput	out;
 	float						leeway	= depthAcrossWidth * TRANSPARENT_CORNER_WIDTHS * TRANSPARENT_DEPTH_STEPS;
 
