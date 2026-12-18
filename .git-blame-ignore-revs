@@ -6,3 +6,6 @@
 
 # Indent the sources with tabs where they used spaces
 4661a618e3776eee073b1594b53613df297953b4
+
+# Line up the colons of multi-line calls and declarations
+38aa31256daaa6c112ca6f5b72d4bb2724e534e4
