@@ -2394,7 +2394,7 @@ void LDrawDLSessionDrawAndDestroy(id<MTLRenderCommandEncoder> renderEncoder, str
 		id<MTLBuffer> gpuInstanceBuffer = inst_vbo_ring[session->inst_ring];
 
 		// Map our staging instance buffer so we can write instancing data.
-        float * inst_base = (float *) [stagingInstanceBuffer contents];
+		float * inst_base = (float *) [stagingInstanceBuffer contents];
 		float * inst_data = inst_base;
 		int 	inst_count = 0;
 		int		inst_remain = INST_MAX_COUNT;

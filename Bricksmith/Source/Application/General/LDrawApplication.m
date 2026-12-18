@@ -53,8 +53,8 @@
 // The idea here is that the software automatically detects if a 3D mouse is present, but
 // runs just fine if it is not.
 extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandler,
-                                        ConnexionAddedHandlerProc addedHandler,
-                                        ConnexionRemovedHandlerProc removedHandler) __attribute__((weak_import));
+										ConnexionAddedHandlerProc addedHandler,
+										ConnexionRemovedHandlerProc removedHandler) __attribute__((weak_import));
 
 
 @implementation LDrawApplication
@@ -403,15 +403,15 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 	//Create shared objects.
 	self->inspector					= [Inspector new];
 	self->partLibraryController		= [[PartLibraryController alloc] init];
-    self->lsynthConfiguration       = [LSynthConfiguration sharedInstance];
+	self->lsynthConfiguration       = [LSynthConfiguration sharedInstance];
 
-    // LDrawCore is AppKit-free, so it cannot reach into LDrawApplication to
-    // resolve the LSynth configuration or the bundled lsynthcp. Wire the
-    // shared LSynthConfiguration and a defaults-backed runtime here.
-    [LDrawLSynth setConfigSource:self->lsynthConfiguration];
-    [LDrawLSynth setRuntimeSource:[[LDrawLSynthRuntime alloc]
-        initWithUserDefaults:userDefaults
-        bundledExecutablePath:[LDrawLSynthRuntime bundledExecutablePathInBundle:bundle]]];
+	// LDrawCore is AppKit-free, so it cannot reach into LDrawApplication to
+	// resolve the LSynth configuration or the bundled lsynthcp. Wire the
+	// shared LSynthConfiguration and a defaults-backed runtime here.
+	[LDrawLSynth setConfigSource:self->lsynthConfiguration];
+	[LDrawLSynth setRuntimeSource:[[LDrawLSynthRuntime alloc]
+		initWithUserDefaults:userDefaults
+		bundledExecutablePath:[LDrawLSynthRuntime bundledExecutablePathInBundle:bundle]]];
 
 	[self makeSharedContext];
 
@@ -440,15 +440,15 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 		}
 	}];
 
-    // Parse the LSynth config file, using the bundled lsynth.mpd or a custom config file
-    NSString *lsynthConfigPath;
-    if ([[userDefaults stringForKey:LSYNTH_CONFIGURATION_PATH_KEY] length] == 0) {
-        lsynthConfigPath = [LDrawLSynthPanelModel configPathInBundle:[NSBundle mainBundle]];
-    }
-    else {
-        lsynthConfigPath = [userDefaults stringForKey:LSYNTH_CONFIGURATION_PATH_KEY];
-    }
-    [self->lsynthConfiguration parseLsynthConfig:lsynthConfigPath];
+	// Parse the LSynth config file, using the bundled lsynth.mpd or a custom config file
+	NSString *lsynthConfigPath;
+	if ([[userDefaults stringForKey:LSYNTH_CONFIGURATION_PATH_KEY] length] == 0) {
+		lsynthConfigPath = [LDrawLSynthPanelModel configPathInBundle:[NSBundle mainBundle]];
+	}
+	else {
+		lsynthConfigPath = [userDefaults stringForKey:LSYNTH_CONFIGURATION_PATH_KEY];
+	}
+	[self->lsynthConfiguration parseLsynthConfig:lsynthConfigPath];
 
 }//end applicationWillFinishLaunching:
 
@@ -650,10 +650,10 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 //==============================================================================
 - (void) populateLSynthModelMenus
 {
-    NSMenu				*mainMenu       = [NSApp mainMenu];
-    NSMenu				*modelMenu      = [[mainMenu itemWithTag:LDrawModelsMenuTag] submenu];
+	NSMenu				*mainMenu       = [NSApp mainMenu];
+	NSMenu				*modelMenu      = [[mainMenu itemWithTag:LDrawModelsMenuTag] submenu];
 	NSMenu				*lsynthMenu     = [[modelMenu itemWithTag:LDrawLSynthMenuTag] submenu];
-    NSUserDefaults	    *userDefaults   = [NSUserDefaults standardUserDefaults];
+	NSUserDefaults	    *userDefaults   = [NSUserDefaults standardUserDefaults];
 	NSString			*iniPath		= [[LDrawPaths sharedPaths] MLCadIniPathWithBundledPath:[LDrawMLCadIni bundledIniPathInBundle:[NSBundle mainBundle]]];
 	NSArray				*lsynthMLCADDefaults = [[LDrawMLCadIni sharedIniFileWithPath:iniPath] lsynthVisibleTypes];
 
@@ -662,32 +662,32 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 
 	for (NSDictionary *menuSpec in menus)
 	{
-        NSInteger	tag				= [[menuSpec objectForKey:@"tag"] integerValue];
+		NSInteger	tag				= [[menuSpec objectForKey:@"tag"] integerValue];
 		NSMenu		*elementMenu	= [[lsynthMenu itemWithTag:tag] submenu]; // one for each of part, constraint, hose, band etc.
 
-        [elementMenu removeAllItems];
+		[elementMenu removeAllItems];
 
 		// Retrieve the appropriate data for each menu entry
 
-        BOOL showOnlyOfficial = [userDefaults boolForKey:LSYNTH_SHOW_BASIC_PARTS_LIST_KEY];
-        NSArray *entries = [self->lsynthConfiguration entriesForMenuKind:(LDrawLSynthMenuKind)[[menuSpec objectForKey:@"kind"] integerValue]];
-        BOOL shouldFilter = [[menuSpec valueForKey:@"shouldFilter"] boolValue];
+		BOOL showOnlyOfficial = [userDefaults boolForKey:LSYNTH_SHOW_BASIC_PARTS_LIST_KEY];
+		NSArray *entries = [self->lsynthConfiguration entriesForMenuKind:(LDrawLSynthMenuKind)[[menuSpec objectForKey:@"kind"] integerValue]];
+		BOOL shouldFilter = [[menuSpec valueForKey:@"shouldFilter"] boolValue];
 
-        for (NSDictionary *entry in entries)
+		for (NSDictionary *entry in entries)
 		{
-            if([LDrawLSynthPanelModel shouldIncludeMenuEntry:entry
-                                                shouldFilter:shouldFilter
-                                                visibleTypes:lsynthMLCADDefaults
-                                            showOnlyOfficial:showOnlyOfficial])
-            {
-                NSMenuItem *entryMenuItem = [[NSMenuItem alloc] init];
-                [entryMenuItem setTitle:[entry objectForKey:[menuSpec objectForKey:@"entry_key"]]];
-                [entryMenuItem setRepresentedObject:entry];
-                [entryMenuItem setAction:NSSelectorFromString([menuSpec objectForKey:@"action"])];
-                [entryMenuItem setTarget:nil]; // direct to responder chain, e.g. foremost LDrawDocument
-                [entryMenuItem setTag:tag]; // give all items the same tag for validation purposes
-                [elementMenu addItem:entryMenuItem];
-            }
+			if([LDrawLSynthPanelModel shouldIncludeMenuEntry:entry
+												shouldFilter:shouldFilter
+												visibleTypes:lsynthMLCADDefaults
+											showOnlyOfficial:showOnlyOfficial])
+			{
+				NSMenuItem *entryMenuItem = [[NSMenuItem alloc] init];
+				[entryMenuItem setTitle:[entry objectForKey:[menuSpec objectForKey:@"entry_key"]]];
+				[entryMenuItem setRepresentedObject:entry];
+				[entryMenuItem setAction:NSSelectorFromString([menuSpec objectForKey:@"action"])];
+				[entryMenuItem setTarget:nil]; // direct to responder chain, e.g. foremost LDrawDocument
+				[entryMenuItem setTag:tag]; // give all items the same tag for validation purposes
+				[elementMenu addItem:entryMenuItem];
+			}
 		}
 
 		[elementMenu setAutoenablesItems:YES];
@@ -1007,7 +1007,7 @@ void connexionMessageHandler(io_connect_t connection, natural_t messageType, voi
 	NSDocumentController		*documentController	= [NSDocumentController sharedDocumentController];
 	LDrawDocument				*currentDocument = [documentController currentDocument];
 	UInt64 lagThreshold = 1000000000; // 1 second
-    static mach_timebase_info_data_t    sTimebaseInfo;
+	static mach_timebase_info_data_t    sTimebaseInfo;
 
 	UInt64 eventTime, now, deltaT;
 	UInt64 sinceNow;
@@ -1121,7 +1121,7 @@ void connexionMessageHandler(io_connect_t connection, natural_t messageType, voi
 						// but the controller still detects minor motion along others.
 						LDrawGridSpacingMode mode = [currentDocument gridSpacingMode];
 						int translationQuantum = (int)[LDrawGrid spacingForMode:mode
-                                                               fromUserDefaults:[NSUserDefaults standardUserDefaults]];
+															   fromUserDefaults:[NSUserDefaults standardUserDefaults]];
 						if (!controlDown)
 						{
 							translation.x = ((int)(translation.x / translationQuantum)) * translationQuantum;

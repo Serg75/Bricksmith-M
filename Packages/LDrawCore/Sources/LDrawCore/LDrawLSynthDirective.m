@@ -26,12 +26,12 @@
 //==============================================================================
 - (void) setSelected:(BOOL)flag
 {
-    [super setSelected:flag];
+	[super setSelected:flag];
 
-    // would like LDrawContainer to be a protocol.  In its absence, respondsToSelector: works
-    if ([[self enclosingDirective] respondsToSelector:@selector(setSubdirectiveSelected:)]) {
-        [[self enclosingDirective] setSubdirectiveSelected:flag];
-    }
+	// would like LDrawContainer to be a protocol.  In its absence, respondsToSelector: works
+	if ([[self enclosingDirective] respondsToSelector:@selector(setSubdirectiveSelected:)]) {
+		[[self enclosingDirective] setSubdirectiveSelected:flag];
+	}
 
 }//end setSelected:
 
@@ -47,17 +47,17 @@
 //==============================================================================
 - (NSString *) browsingDescription
 {
-    if ([[self commandString] isEqualToString:@"INSIDE"]) {
-        return @"Inside";
-    }
-    else if ([[self commandString] isEqualToString:@"OUTSIDE"]) {
-        return @"Outside";
-    }
-    else if ([[self commandString] isEqualToString:@"CROSS"]) {
-        return @"Cross";
-    }
+	if ([[self commandString] isEqualToString:@"INSIDE"]) {
+		return @"Inside";
+	}
+	else if ([[self commandString] isEqualToString:@"OUTSIDE"]) {
+		return @"Outside";
+	}
+	else if ([[self commandString] isEqualToString:@"CROSS"]) {
+		return @"Cross";
+	}
 
-    return @"Unknown LSynth Direction";
+	return @"Unknown LSynth Direction";
 }//end browsingDescription
 
 //========== iconName ==========================================================
@@ -68,7 +68,7 @@
 //==============================================================================
 - (NSString *) iconName
 {
-    return @"LSynthDirection";
+	return @"LSynthDirection";
 }//end iconName
 
 #pragma mark -
@@ -84,7 +84,7 @@
 //==============================================================================
 - (NSString *) write
 {
-    return [NSString stringWithFormat:	@"0 SYNTH %@", [self commandString]];
+	return [NSString stringWithFormat:	@"0 SYNTH %@", [self commandString]];
 }//end write
 
 @end

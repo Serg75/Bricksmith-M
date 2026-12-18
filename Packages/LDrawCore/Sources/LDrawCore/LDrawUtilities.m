@@ -89,11 +89,11 @@ static NSString				*defaultAuthor		= @"anonymous";
 //------------------------------------------------------------------------------
 + (void)setDefaultAuthor:(NSString *)nameIn
 {
-    // LLW: If the incoming nameIn is nil, leave this alone.
-    if (nameIn != nil)
-    {
-        defaultAuthor = nameIn;
-    }
+	// LLW: If the incoming nameIn is nil, leave this alone.
+	if (nameIn != nil)
+	{
+		defaultAuthor = nameIn;
+	}
 }
 
 
@@ -121,17 +121,17 @@ static NSString				*defaultAuthor		= @"anonymous";
 	// always the first character in the line.
 	switch (lineType)
 	{
-        case 0:
-            {
-                if ([LDrawTexture lineIsTextureBeginning:line])
-                    classForType = [LDrawTexture textureClass];
-                else if ([LDrawLSynth lineIsLSynthBeginning:line]) {
-                    classForType = [LDrawLSynth class];
-                }
-                else
-                    classForType = [LDrawMetaCommand class];
-            }
-            break;
+		case 0:
+			{
+				if ([LDrawTexture lineIsTextureBeginning:line])
+					classForType = [LDrawTexture textureClass];
+				else if ([LDrawLSynth lineIsLSynthBeginning:line]) {
+					classForType = [LDrawLSynth class];
+				}
+				else
+					classForType = [LDrawMetaCommand class];
+			}
+			break;
 		case 1:
 			classForType = [LDrawPart class];
 			break;

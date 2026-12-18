@@ -757,7 +757,7 @@ static void drawDeferredInstance(struct LDrawDLSortedInstanceLink * l)
 	for (i = 0; i < 4; ++i)
 		glVertexAttrib4f(attr_transform_x+i,l->transform[i],l->transform[4+i],l->transform[8+i],l->transform[12+i]);
 
-    glVertexAttrib4fv(attr_color_current, l->color);
+	glVertexAttrib4fv(attr_color_current, l->color);
 	glVertexAttrib4fv(attr_color_complement, l->comp);
 	glVertexAttrib1f(attr_ghost_alpha, l->ghost_alpha);
 	glVertexAttrib4fv(attr_mark, l->mark);

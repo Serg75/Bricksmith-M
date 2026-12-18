@@ -389,7 +389,7 @@
 //==============================================================================
 - (NSMutableDictionary *) catalogInfoForFileAtPath:(NSString *)filepath
 {
-    NSMutableDictionary *catalogInfo        = nil;
+	NSMutableDictionary *catalogInfo        = nil;
 
 	@autoreleasepool {
 

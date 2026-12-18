@@ -38,14 +38,14 @@
 //==============================================================================
 - (id) init
 {
-    self = [super init];
+	self = [super init];
 
-    NSArray *nibObjects = nil;
-    if ([[NSBundle mainBundle] loadNibNamed:@"Inspector" owner:self topLevelObjects:&nibObjects]) {
-        topLevelObjects = nibObjects;
-    } else {
-        NSLog(@"Can't load Inspector nib file");
-    }
+	NSArray *nibObjects = nil;
+	if ([[NSBundle mainBundle] loadNibNamed:@"Inspector" owner:self topLevelObjects:&nibObjects]) {
+		topLevelObjects = nibObjects;
+	} else {
+		NSLog(@"Can't load Inspector nib file");
+	}
 
 	//When the Nib first loads, it contains the view we intend to use for an
 	// empty inspector.
@@ -56,7 +56,7 @@
 	//Display a message appropriate to inspecting nothing.
 	[self inspectObject:nil];
 
-    return self;
+	return self;
 
 }//end init
 

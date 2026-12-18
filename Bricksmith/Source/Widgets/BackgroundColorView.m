@@ -19,13 +19,13 @@
 //==============================================================================
 - (id) initWithFrame:(NSRect)frame
 {
-    self = [super initWithFrame:frame];
-    if (self)
+	self = [super initWithFrame:frame];
+	if (self)
 	{
-        // Initialization code here.
-    }
+		// Initialization code here.
+	}
 
-    return self;
+	return self;
 
 }//end initWithFrame:
 

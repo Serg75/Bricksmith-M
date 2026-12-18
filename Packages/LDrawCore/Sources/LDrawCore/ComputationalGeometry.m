@@ -41,10 +41,10 @@
 
 @interface Circle : NSObject
 {
-    NSInteger x;
-    NSInteger y;
-    NSInteger r;
-    LDrawDirective *directive;
+	NSInteger x;
+	NSInteger y;
+	NSInteger r;
+	LDrawDirective *directive;
 }
 - (void)setX:(NSInteger)x;
 - (void)setY:(NSInteger)y;
@@ -67,13 +67,13 @@
 - (id)initWithX:(NSInteger)X Y:(NSInteger)Y R:(NSInteger)R
 {
 	self = [super init];
-    if (self)
+	if (self)
 	{
-        self.x = X;
-        self.y = Y;
-        self.r = R;
-    }
-    return self;
+		self.x = X;
+		self.y = Y;
+		self.r = R;
+	}
+	return self;
 }
 
 #pragma mark -
@@ -87,7 +87,7 @@
 //==============================================================================
 - (NSInteger)x
 {
-    return self->x;
+	return self->x;
 }
 //========== setX: ============================================================
 //
@@ -96,7 +96,7 @@
 //==============================================================================
 - (void)setX:(NSInteger)X
 {
-    self->x = X;
+	self->x = X;
 }
 //========== y ================================================================
 //
@@ -104,7 +104,7 @@
 //
 //==============================================================================
 - (NSInteger)y {
-    return self->y;
+	return self->y;
 }
 //========== setY: ============================================================
 //
@@ -113,7 +113,7 @@
 //==============================================================================
 - (void)setY:(NSInteger)Y
 {
-    self->y = Y;
+	self->y = Y;
 }
 //========== r ================================================================
 //
@@ -121,7 +121,7 @@
 //
 //==============================================================================
 - (NSInteger)r {
-    return self->r;
+	return self->r;
 }
 //========== setR: ============================================================
 //
@@ -130,7 +130,7 @@
 //==============================================================================
 - (void)setR:(NSInteger)R
 {
-    self->r = R;
+	self->r = R;
 }
 //========== directive ========================================================
 //
@@ -138,7 +138,7 @@
 //
 //==============================================================================
 - (LDrawDirective *)directive {
-    return self->directive;
+	return self->directive;
 }
 
 
@@ -187,66 +187,66 @@
   */
 + (NSArray *)tangentBetweenCircle:(NSMutableDictionary *)circle1 andCircle:(NSMutableDictionary *)circle2
 {
-    // Recast the supplied dictionaries as Circles for clarity in the main algorithm
-    Circle *c1 = [[Circle alloc] initWithX:[[circle1 valueForKey:@"x"] integerValue]
-                                         Y:[[circle1 valueForKey:@"y"] integerValue]
-                                         R:[[circle1 valueForKey:@"r"] integerValue]];
-    Circle *c2 = [[Circle alloc] initWithX:[[circle2 valueForKey:@"x"] integerValue]
-                                         Y:[[circle2 valueForKey:@"y"] integerValue]
-                                         R:[[circle2 valueForKey:@"r"] integerValue]];
+	// Recast the supplied dictionaries as Circles for clarity in the main algorithm
+	Circle *c1 = [[Circle alloc] initWithX:[[circle1 valueForKey:@"x"] integerValue]
+										 Y:[[circle1 valueForKey:@"y"] integerValue]
+										 R:[[circle1 valueForKey:@"r"] integerValue]];
+	Circle *c2 = [[Circle alloc] initWithX:[[circle2 valueForKey:@"x"] integerValue]
+										 Y:[[circle2 valueForKey:@"y"] integerValue]
+										 R:[[circle2 valueForKey:@"r"] integerValue]];
 
-    double d_sq = pow([c1 x] - [c2 x], 2) + pow([c1 y] - [c2 y], 2);
-    if (d_sq <= pow([c1 r] - [c2 r], 2)) {
-        return nil; // empty array
-    }
+	double d_sq = pow([c1 x] - [c2 x], 2) + pow([c1 y] - [c2 y], 2);
+	if (d_sq <= pow([c1 r] - [c2 r], 2)) {
+		return nil; // empty array
+	}
 
-    double d = sqrt(d_sq);
-    double vx = ([c2 x] - [c1 x]) / d;
-    double vy = ([c2 y] - [c1 y]) / d;
+	double d = sqrt(d_sq);
+	double vx = ([c2 x] - [c1 x]) / d;
+	double vy = ([c2 y] - [c1 y]) / d;
 
-    NSMutableArray *results = [NSMutableArray arrayWithCapacity:4];
-    int i = 0;
+	NSMutableArray *results = [NSMutableArray arrayWithCapacity:4];
+	int i = 0;
 
-    // Let A, B be the centers, and C, D be points at which the tangent
-    // touches first and second circle, and n be the normal vector to it.
-    //
-    // We have the system:
-    //   n * n = 1          (n is a unit vector)
-    //   C = A + r1 * n
-    //   D = B +/- r2 * n
-    //   n * CD = 0         (common orthogonality)
-    //
-    // n * CD = n * (AB +/- r2*n - r1*n) = AB*n - (r1 -/+ r2) = 0,  <=>
-    // AB * n = (r1 -/+ r2), <=>
-    // v * n = (r1 -/+ r2) / d,  where v = AB/|AB| = AB/d
-    // This is a linear equation in unknown vector n.
+	// Let A, B be the centers, and C, D be points at which the tangent
+	// touches first and second circle, and n be the normal vector to it.
+	//
+	// We have the system:
+	//   n * n = 1          (n is a unit vector)
+	//   C = A + r1 * n
+	//   D = B +/- r2 * n
+	//   n * CD = 0         (common orthogonality)
+	//
+	// n * CD = n * (AB +/- r2*n - r1*n) = AB*n - (r1 -/+ r2) = 0,  <=>
+	// AB * n = (r1 -/+ r2), <=>
+	// v * n = (r1 -/+ r2) / d,  where v = AB/|AB| = AB/d
+	// This is a linear equation in unknown vector n.
 
-    int sign1;
-    for (sign1 = 1; sign1 >= -1; sign1 -= 2) {
-        double c = ([c1 r] - (sign1 * [c2 r])) / d;
+	int sign1;
+	for (sign1 = 1; sign1 >= -1; sign1 -= 2) {
+		double c = ([c1 r] - (sign1 * [c2 r])) / d;
 
-        if (pow(c, 2) > 1.0) {
-            continue;
-        }
+		if (pow(c, 2) > 1.0) {
+			continue;
+		}
 
-        double h = sqrt(0.0 > 1.0 - pow(c, 2) ? 0.0 : 1.0 - pow(c, 2)); // max of 0 and 1-c^2
+		double h = sqrt(0.0 > 1.0 - pow(c, 2) ? 0.0 : 1.0 - pow(c, 2)); // max of 0 and 1-c^2
 
-        int sign2;
-        for (sign2 = 1; sign2 >= -1; sign2 -= 2) {
-            double nx = (vx * c) - sign2 * h * vy;
-            double ny = (vy * c) - sign2 * h * vx;
-            NSMutableArray *a = [NSMutableArray arrayWithCapacity:4];
-            [a insertObject:@([c1 x] + ([c1 r] * nx)) atIndex:0];
-            [a insertObject:@([c1 y] + ([c1 r] * ny)) atIndex:1];
-            [a insertObject:@([c2 x] + (sign1 * [c2 r] * nx)) atIndex:2];
-            [a insertObject:@([c2 y] + (sign1 * [c2 r] * ny)) atIndex:3];
-            [results insertObject:a atIndex:i];
-            i++;
-        }
-    }
+		int sign2;
+		for (sign2 = 1; sign2 >= -1; sign2 -= 2) {
+			double nx = (vx * c) - sign2 * h * vy;
+			double ny = (vy * c) - sign2 * h * vx;
+			NSMutableArray *a = [NSMutableArray arrayWithCapacity:4];
+			[a insertObject:@([c1 x] + ([c1 r] * nx)) atIndex:0];
+			[a insertObject:@([c1 y] + ([c1 r] * ny)) atIndex:1];
+			[a insertObject:@([c2 x] + (sign1 * [c2 r] * nx)) atIndex:2];
+			[a insertObject:@([c2 y] + (sign1 * [c2 r] * ny)) atIndex:3];
+			[results insertObject:a atIndex:i];
+			i++;
+		}
+	}
 
-    // Return 0, 2 or 4 results.
-    return [results subarrayWithRange:NSMakeRange(0, i)];
+	// Return 0, 2 or 4 results.
+	return [results subarrayWithRange:NSMakeRange(0, i)];
 }
 
 
@@ -268,29 +268,29 @@
 //==============================================================================
 + (void)doJarvisMarch:(NSMutableArray *)preparedData
 {
-    int leftmost;
+	int leftmost;
 
-    // Assign hull membership to the leftmost constraint as the seed point
-    if ([preparedData count] > 2){
-        // NSLog(@"PreparedData in doJarvisMarch: %@", preparedData);
-        leftmost = [ComputationalGeometry leftmost:preparedData];
-        // NSLog(@"LEFTMOST: %i %@", leftmost, [preparedData objectAtIndex:leftmost]);
-        [[preparedData objectAtIndex:leftmost] setValue:@YES forKey:@"inHull"];
+	// Assign hull membership to the leftmost constraint as the seed point
+	if ([preparedData count] > 2){
+		// NSLog(@"PreparedData in doJarvisMarch: %@", preparedData);
+		leftmost = [ComputationalGeometry leftmost:preparedData];
+		// NSLog(@"LEFTMOST: %i %@", leftmost, [preparedData objectAtIndex:leftmost]);
+		[[preparedData objectAtIndex:leftmost] setValue:@YES forKey:@"inHull"];
 
 
-        // main loop - keep finding the next point until it's the starting one
-        bool stopIterating = NO;
-        int pIndex = leftmost;
-        while (!stopIterating) {
-            int qIndex = [ComputationalGeometry nextHullPointWithPoints:preparedData andPointIndex:pIndex];
-            if (qIndex != leftmost) {
-                [[preparedData objectAtIndex:qIndex] setValue:@YES forKey:@"inHull"];
-                pIndex = qIndex;
-            } else {
-                stopIterating = YES;
-            }
-        }
-    }
+		// main loop - keep finding the next point until it's the starting one
+		bool stopIterating = NO;
+		int pIndex = leftmost;
+		while (!stopIterating) {
+			int qIndex = [ComputationalGeometry nextHullPointWithPoints:preparedData andPointIndex:pIndex];
+			if (qIndex != leftmost) {
+				[[preparedData objectAtIndex:qIndex] setValue:@YES forKey:@"inHull"];
+				pIndex = qIndex;
+			} else {
+				stopIterating = YES;
+			}
+		}
+	}
 }
 
 //========== nextHullPointWithPoints:andPointIndex: ============================
@@ -300,24 +300,24 @@
 //==============================================================================
 + (int)nextHullPointWithPoints:(NSArray *)points andPointIndex:(int)pIndex
 {
-    int qIndex = pIndex;
-    int rIndex;
-    for (rIndex=0; rIndex < [points count]; rIndex++) {
-        // TURN_LEFT, TURN_RIGHT, TURN_NONE = (1, -1, 0)
-        int t = [ComputationalGeometry turnWithPoints:points P:pIndex Q:qIndex R:rIndex];
+	int qIndex = pIndex;
+	int rIndex;
+	for (rIndex=0; rIndex < [points count]; rIndex++) {
+		// TURN_LEFT, TURN_RIGHT, TURN_NONE = (1, -1, 0)
+		int t = [ComputationalGeometry turnWithPoints:points P:pIndex Q:qIndex R:rIndex];
 
-        // NSLog(@"next hull point turn: %i", t);
+		// NSLog(@"next hull point turn: %i", t);
 
-        if (t == -1 || (t == 0 &&
-            [ComputationalGeometry distanceBetweenPoints:points P:pIndex Q:rIndex] >
-            [ComputationalGeometry distanceBetweenPoints:points P:pIndex Q:qIndex])) {
-            qIndex = rIndex;
-        }
-    }
+		if (t == -1 || (t == 0 &&
+			[ComputationalGeometry distanceBetweenPoints:points P:pIndex Q:rIndex] >
+			[ComputationalGeometry distanceBetweenPoints:points P:pIndex Q:qIndex])) {
+			qIndex = rIndex;
+		}
+	}
 
-    // NSLog(@"Next hull point: %i", qIndex);
+	// NSLog(@"Next hull point: %i", qIndex);
 
-    return qIndex;
+	return qIndex;
 }
 
 //========== turnWithPoints:P:Q:R: =============================================
@@ -340,26 +340,26 @@
 //==============================================================================
 + (int)turnWithPoints:(NSArray *)points P:(int)pIndex Q:(int)qIndex R:(int)rIndex
 {
-    // NSLog(@"PQR: %i, %i, %i", pIndex, qIndex, rIndex);
+	// NSLog(@"PQR: %i, %i, %i", pIndex, qIndex, rIndex);
 
-    NSInteger px = [[[points objectAtIndex:pIndex] objectForKey:@"x"] integerValue];
+	NSInteger px = [[[points objectAtIndex:pIndex] objectForKey:@"x"] integerValue];
 	NSInteger qx = [[[points objectAtIndex:qIndex] objectForKey:@"x"] integerValue];
 	NSInteger rx = [[[points objectAtIndex:rIndex] objectForKey:@"x"] integerValue];
 	NSInteger py = [[[points objectAtIndex:pIndex] objectForKey:@"y"] integerValue];
 	NSInteger qy = [[[points objectAtIndex:qIndex] objectForKey:@"y"] integerValue];
 	NSInteger ry = [[[points objectAtIndex:rIndex] objectForKey:@"y"] integerValue];
 
-    // ((q[0] - p[0]) * (r[1] - p[1])   -   (r[0] - p[0]) * (q[1] - p[1])
+	// ((q[0] - p[0]) * (r[1] - p[1])   -   (r[0] - p[0]) * (q[1] - p[1])
 	NSInteger turn = ((qx - px) * (ry - py)) - ((rx - px) * (qy - py));
 
-     // NSLog(@"turnWithPoints: %i", turn);
+	// NSLog(@"turnWithPoints: %i", turn);
 
-    // TURN_LEFT, TURN_RIGHT, TURN_NONE = (1, -1, 0)
-    return turn < 0 ?
-                 -1 :
-           turn > 0 ?
-                  1 :
-           0;
+	// TURN_LEFT, TURN_RIGHT, TURN_NONE = (1, -1, 0)
+	return turn < 0 ?
+				 -1 :
+		   turn > 0 ?
+				  1 :
+		   0;
 }
 
 //========== distanceBetweenPoints:P:Q: ========================================
@@ -370,12 +370,12 @@
 //==============================================================================
 + (int)distanceBetweenPoints:(NSArray *)points P:(int)pIndex Q:(int)qIndex
 {
-    NSInteger dx = [[[points objectAtIndex:qIndex] objectForKey:@"x"] integerValue] - [[[points objectAtIndex:pIndex] objectForKey:@"x"] integerValue];
+	NSInteger dx = [[[points objectAtIndex:qIndex] objectForKey:@"x"] integerValue] - [[[points objectAtIndex:pIndex] objectForKey:@"x"] integerValue];
 	NSInteger dy = [[[points objectAtIndex:qIndex] objectForKey:@"y"] integerValue] - [[[points objectAtIndex:pIndex] objectForKey:@"y"] integerValue];
 
-    // NSLog(@"distance: %i", dx * dx + dy * dy);
+	// NSLog(@"distance: %i", dx * dx + dy * dy);
 
-    return (int)(dx * dx + dy * dy);
+	return (int)(dx * dx + dy * dy);
 }
 
 //========== leftmost: =========================================================
@@ -385,16 +385,16 @@
 //==============================================================================
 + (int)leftmost:(NSMutableArray *)points
 {
-    int leftmost = 0;
-    int i;
-    for (i=0; i < [points count]; i++) {
-        // NSLog(@"Leftmost: %i, %i, %@, %@", i, leftmost, [[points objectAtIndex:i] objectForKey:@"x"], [[points objectAtIndex:leftmost] objectForKey:@"x"]);
-        if ([[[points objectAtIndex:i] objectForKey:@"x"] integerValue] < [[[points objectAtIndex:leftmost] objectForKey:@"x"] integerValue])
+	int leftmost = 0;
+	int i;
+	for (i=0; i < [points count]; i++) {
+		// NSLog(@"Leftmost: %i, %i, %@, %@", i, leftmost, [[points objectAtIndex:i] objectForKey:@"x"], [[points objectAtIndex:leftmost] objectForKey:@"x"]);
+		if ([[[points objectAtIndex:i] objectForKey:@"x"] integerValue] < [[[points objectAtIndex:leftmost] objectForKey:@"x"] integerValue])
 		{
-            leftmost = i;
-        }
-    }
-    return leftmost;
+			leftmost = i;
+		}
+	}
+	return leftmost;
 }
 
 @end

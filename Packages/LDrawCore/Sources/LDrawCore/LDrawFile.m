@@ -368,7 +368,7 @@
 		  transform:(Matrix4)transform
 		 boundsOnly:(BOOL)boundsOnly
 	   creditObject:(id)creditObject
-	           hits:(NSMutableSet *)hits
+			   hits:(NSMutableSet *)hits
 {
 	return [activeModel boxTest:bounds transform:transform boundsOnly:boundsOnly creditObject:creditObject hits:hits];
 }//end boxTest:transform:boundsOnly:creditObject:hits:
@@ -740,11 +740,11 @@
 //==============================================================================
 -(BOOL)acceptsDroppedDirective:(LDrawDirective *)directive
 {
-    // explicitly disregard LSynth directives
-    if ([directive isKindOfClass:[LDrawLSynthDirective class]]) {
-        return NO;
-    }
-    return YES;
+	// explicitly disregard LSynth directives
+	if ([directive isKindOfClass:[LDrawLSynthDirective class]]) {
+		return NO;
+	}
+	return YES;
 }
 
 //========== boundingBox3 ======================================================

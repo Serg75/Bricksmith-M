@@ -69,14 +69,14 @@
 //==============================================================================
 - (id) init
 {
-    self = [super init];
+	self = [super init];
 
-    NSArray *nibObjects = nil;
-    if ([[NSBundle mainBundle] loadNibNamed:@"InspectorPart" owner:self topLevelObjects:&nibObjects]) {
+	NSArray *nibObjects = nil;
+	if ([[NSBundle mainBundle] loadNibNamed:@"InspectorPart" owner:self topLevelObjects:&nibObjects]) {
 		self.topLevelObjects = nibObjects;
-    } else {
+	} else {
 		NSLog(@"Couldn't load InspectorPart.nib");
-    }
+	}
 
 	// The check runs after the edit, so the limit line is updated when it ends.
 	[[NSNotificationCenter defaultCenter] addObserver:self
@@ -84,7 +84,7 @@
 												 name:PartsLimitDidCheckNotification
 											   object:nil];
 
-    return self;
+	return self;
 
 }//end init
 
@@ -169,12 +169,12 @@
 	// entered. An absolute rotation means that the actual rotation angles for
 	// the part are displayed and edited. A relative rotation means that what-
 	// ever we enter in is added to the current angles.
- 	[self setRotationAngles];
+	[self setRotationAngles];
 
 	[super revert:sender];
 
-    // Someone else might care that the part's changed
-    [representedObject sendMessageToObservers:LDrawObserverObservedChanged];
+	// Someone else might care that the part's changed
+	[representedObject sendMessageToObservers:LDrawObserverObservedChanged];
 
 }//end revert:
 
@@ -254,8 +254,8 @@
 	// resetting the rotations values to zero
 	[self setRotationAngles];
 
-    // Someone else might care that the part's orientation has changed
-    [representedObject sendMessageToObservers:LDrawObserverObservedChanged];
+	// Someone else might care that the part's orientation has changed
+	[representedObject sendMessageToObservers:LDrawObserverObservedChanged];
 
 }//end applyRotationClicked:
 

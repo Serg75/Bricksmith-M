@@ -132,13 +132,13 @@ typedef struct
 // Transformation components; the data encoded in a transformation matrix.
 typedef struct
 {
- 	Tuple3	scale;
- 	double	shear_XY;
- 	double	shear_XZ;
- 	double	shear_YZ;
- 	Tuple3	rotate;		//in radians
+	Tuple3	scale;
+	double	shear_XY;
+	double	shear_XZ;
+	double	shear_YZ;
+	Tuple3	rotate;		//in radians
 	Vector3	translate;
- 	Tuple4	perspective;
+	Tuple4	perspective;
 
 } TransformComponents;
 

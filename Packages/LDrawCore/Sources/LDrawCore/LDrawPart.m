@@ -84,7 +84,7 @@ int floatNearGrid(double v, double grid, double epsi)
 //==============================================================================
 +(NSString *)defaultIconName
 {
-    return @"Brick";
+	return @"Brick";
 } // end defaultIconName
 
 #pragma mark -
@@ -101,7 +101,7 @@ int floatNearGrid(double v, double grid, double epsi)
 	self = [super init];
 
 	[self setDisplayName:@""];
-    [self setIconName:@"Brick"];
+	[self setIconName:@"Brick"];
 	[self setTransformComponents:IdentityComponents];
 	//	drawLock = [[NSLock alloc] init];
 
@@ -250,8 +250,8 @@ int floatNearGrid(double v, double grid, double epsi)
 
 	[self setDisplayName:[decoder decodeObjectForKey:@"displayName"]];
 
-    // Parts may have icons other than the standard "Brick", i.e. LSynth constraints
-    [self setIconName:[decoder decodeObjectForKey:@"iconName"]];
+	// Parts may have icons other than the standard "Brick", i.e. LSynth constraints
+	[self setIconName:[decoder decodeObjectForKey:@"iconName"]];
 
 	//Decoding structures is a bit messy.
 	temporary	= [decoder decodeBytesForKey:@"glTransformation" returnedLength:NULL];
@@ -275,7 +275,7 @@ int floatNearGrid(double v, double grid, double epsi)
 
 	[encoder encodeObject:displayName	forKey:@"displayName"];
 
-    // Parts may have icons other than the standard "Brick", i.e. LSynth constraints
+	// Parts may have icons other than the standard "Brick", i.e. LSynth constraints
 	[encoder encodeObject:[self iconName] forKey:@"iconName"];
 	[encoder encodeBytes:(void *)transformation
 				  length:sizeof(double)*16
@@ -425,9 +425,9 @@ int floatNearGrid(double v, double grid, double epsi)
 			// that it reaches the parts inside a submodel -- each of those
 			// pushes its own opaque color and would otherwise override a
 			// translucent one pushed here. The part keeps its real hue.
-            if(drawAsGhost == YES) {
-                [renderer pushAlphaModulation:[LDrawModel ghostAlpha]];
-            }
+			if(drawAsGhost == YES) {
+				[renderer pushAlphaModulation:[LDrawModel ghostAlpha]];
+			}
 
 			if([self->color colorCode] != LDrawCurrentColor)
 			{
@@ -558,7 +558,7 @@ int floatNearGrid(double v, double grid, double epsi)
 		  transform:(Matrix4)transform
 		 boundsOnly:(BOOL)boundsOnly
 	   creditObject:(id)creditObject
-	           hits:(NSMutableSet *)hits
+			   hits:(NSMutableSet *)hits
 {
 	if([self isOmitted] == NO)
 	{
@@ -1138,12 +1138,12 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 //==============================================================================
 - (void) setSelected:(BOOL)flag
 {
-    [super setSelected:flag];
+	[super setSelected:flag];
 
-    // would like LDrawContainer to be a protocol.  In its absence...
-    if ([[self enclosingDirective] respondsToSelector:@selector(setSubdirectiveSelected:)]) {
-        [[self enclosingDirective] setSubdirectiveSelected:flag];
-    }
+	// would like LDrawContainer to be a protocol.  In its absence...
+	if ([[self enclosingDirective] respondsToSelector:@selector(setSubdirectiveSelected:)]) {
+		[[self enclosingDirective] setSubdirectiveSelected:flag];
+	}
 
 }//end setSelected:
 
@@ -1443,7 +1443,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 	transformationMatrix = Matrix4Translate(transformationMatrix, moveVector);
 
 	[self setTransformationMatrix:&transformationMatrix];
-    [self sendMessageToObservers:LDrawObserverObservedChanged];
+	[self sendMessageToObservers:LDrawObserverObservedChanged];
 
 }//end moveBy:
 
@@ -1531,7 +1531,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 	transform = Matrix4Translate(transform, displacement); //translate back to original position
 
 	[self setTransformationMatrix:&transform];
-    [self sendMessageToObservers:LDrawObserverObservedChanged];
+	[self sendMessageToObservers:LDrawObserverObservedChanged];
 
 }//end rotateByDegrees:centerPoint:
 

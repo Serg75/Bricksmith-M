@@ -27,7 +27,7 @@
 @interface LDrawApplication : NSObject<NSMenuItemValidation>
 {
 	PartLibraryController	*partLibraryController;	// centralized location for part information.
-    LSynthConfiguration     *lsynthConfiguration;   // centralized location for LSynth configuration
+	LSynthConfiguration     *lsynthConfiguration;   // centralized location for LSynth configuration
 	Inspector				*inspector;				// system for graphically inspecting classes.
 	UInt16			        connexionClientID;		// The identifier of client to a 3Dconnexion controller, if there is one.
 }

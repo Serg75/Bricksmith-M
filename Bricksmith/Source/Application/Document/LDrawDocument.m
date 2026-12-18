@@ -218,17 +218,17 @@ void AppendChoicesToNewItem(
 - (id) init
 {
 //	[[LDrawRelatedParts sharedRelatedPartsWithFilePath:[LDrawRelatedParts databasePathInBundle:[NSBundle mainBundle]]] dump];
-    self = [super init];
-    if (self)
+	self = [super init];
+	if (self)
 	{
 		self->pageAnchor = [[LDrawStepPartListPageAnchor alloc] init];
 		self->pageFitter = [[LDrawStepPartListPageFitter alloc] initWithPageAnchor:self->pageAnchor];
 		self->calloutPath = [[LDrawStepCalloutPath alloc] init];
 		[self setDocumentContents:[LDrawFile file]];
 		[self setGridSpacingMode:LDrawGridModeMedium];
-    }
+	}
 	markedSelection = NULL;
-    return self;
+	return self;
 
 }//end init
 
@@ -244,10 +244,10 @@ void AppendChoicesToNewItem(
 //==============================================================================
 - (NSString *) windowNibName
 {
-    // If you need to use a subclass of NSWindowController or if your document
+	// If you need to use a subclass of NSWindowController or if your document
 	// supports multiple NSWindowControllers, you should remove this method and
 	// override -makeWindowControllers instead.
-    return @"LDrawDocument";
+	return @"LDrawDocument";
 
 }//end windowNibName
 
@@ -267,7 +267,7 @@ void AppendChoicesToNewItem(
 	NSUInteger				counter 				= 0;
 	NSNumberFormatter		*coordinateFormatter	= [[NSNumberFormatter alloc] init];
 
-    [super windowControllerDidLoadNib:aController];
+	[super windowControllerDidLoadNib:aController];
 
 	// Create the toolbar.
 	toolbar = [[NSToolbar alloc] initWithIdentifier:[LDrawHostChrome documentToolbarIdentifier]];
@@ -378,7 +378,7 @@ void AppendChoicesToNewItem(
 			{
 				[currentViewport setZoomPercentage:adjustedZoom];
 			}
- 		}
+		}
 	}
 	[[self foremostWindow] makeFirstResponder:mainViewport]; //so we can move it immediately.
 
@@ -611,7 +611,7 @@ void AppendChoicesToNewItem(
 		*outError = blockError;
 	}
 
-    return success;
+	return success;
 
 }//end loadDataRepresentation:ofType:
 
@@ -680,7 +680,7 @@ void AppendChoicesToNewItem(
 - (NSData *)dataOfType:(NSString *)typeName
 				 error:(NSError **)outError
 {
-    NSString *modelOutput = [[self documentContents] write];
+	NSString *modelOutput = [[self documentContents] write];
 
 	return [modelOutput dataUsingEncoding:NSUTF8StringEncoding];
 
@@ -902,7 +902,7 @@ void AppendChoicesToNewItem(
 
 	documentContents = newContents;
 
-    [LDrawApplication makeCurrentSharedContext];
+	[LDrawApplication makeCurrentSharedContext];
 
 }//end setDocumentContents:
 
@@ -1179,7 +1179,7 @@ void AppendChoicesToNewItem(
 //
 //==============================================================================
 - (void) selectDirective:(LDrawDirective *) directiveToSelect
-    byExtendingSelection:(BOOL) shouldExtend
+	byExtendingSelection:(BOOL) shouldExtend
 {
 	NSArray     *ancestors      = [directiveToSelect ancestors];
 	NSInteger   indexToSelect   = 0;
@@ -2051,10 +2051,10 @@ void AppendChoicesToNewItem(
 //==============================================================================
 - (IBAction) revealInFinder:(id)sender
 {
-    // Cribbed directly from
-    // http://stackoverflow.com/questions/7652928/launch-osx-finder-window-with-specific-files-selected
-    NSArray *fileURLs = [NSArray arrayWithObjects:[self fileURL], nil];
-    [[NSWorkspace sharedWorkspace] activateFileViewerSelectingURLs:fileURLs];
+	// Cribbed directly from
+	// http://stackoverflow.com/questions/7652928/launch-osx-finder-window-with-specific-files-selected
+	NSArray *fileURLs = [NSArray arrayWithObjects:[self fileURL], nil];
+	[[NSWorkspace sharedWorkspace] activateFileViewerSelectingURLs:fileURLs];
 
 }//end revealInFinder:
 
@@ -2221,8 +2221,8 @@ void AppendChoicesToNewItem(
 //==============================================================================
 - (IBAction) find:(id)sender
 {
-    SearchPanelController *searchPanel = [SearchPanelController searchPanel];
-    [[searchPanel window] makeKeyAndOrderFront:sender];
+	SearchPanelController *searchPanel = [SearchPanelController searchPanel];
+	[[searchPanel window] makeKeyAndOrderFront:sender];
 } // end find:
 
 //========== splitStep: ========================================================
@@ -3086,7 +3086,7 @@ void AppendChoicesToNewItem(
 	[alert addButtonWithTitle:NSLocalizedString([LDrawMLCadGroup mlcadGroupDialogSetButtonKey], nil)];
 	[alert addButtonWithTitle:NSLocalizedString([LDrawMLCadGroup mlcadGroupDialogCancelButtonKey], nil)];
 	alert.messageText = NSLocalizedString([LDrawMLCadGroup mlcadGroupDialogMessageKey], nil);
-    alert.informativeText = NSLocalizedString([LDrawMLCadGroup mlcadGroupDialogInformativeKey], nil);
+	alert.informativeText = NSLocalizedString([LDrawMLCadGroup mlcadGroupDialogInformativeKey], nil);
 	if (groups.count <= 1) {
 		NSTextField *txt = [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, 240, 24)];
 		txt.stringValue = groups.anyObject;
@@ -3566,7 +3566,7 @@ void AppendChoicesToNewItem(
 //==============================================================================
 -(void) surroundLSynthConstraints:(id)sender
 {
-    NSLog(@"surroundLSynthConstraints");
+	NSLog(@"surroundLSynthConstraints");
 }
 
 //========== invertLSynthConstraintSelection: ==================================
@@ -3578,7 +3578,7 @@ void AppendChoicesToNewItem(
 //==============================================================================
 -(void) invertLSynthConstraintSelection:(id)sender
 {
-    NSLog(@"invertLSynthConstraintSelection");
+	NSLog(@"invertLSynthConstraintSelection");
 }
 
 //========== insertINSIDEOUTSIDELSynthDirective: ===============================
@@ -4183,7 +4183,7 @@ void AppendChoicesToNewItem(
 		//Apply formatting to our little string.
 		representation = [self formatDirective:item
 					  withStringRepresentation:representation];
-    }
+	}
 
 	return representation;
 
@@ -4320,7 +4320,7 @@ void AppendChoicesToNewItem(
 
 	NSSet *donatingParents = [LDrawOutline donatingParentsFromMovedDirectives:doomedObjects];
 
-    // Do The Move.
+	// Do The Move.
 	pastedObjects = [self pasteFromPasteboard:pasteboard
 						preventNameCollisions:renameDuplicateModels
 									   parent:newParent
@@ -4341,7 +4341,7 @@ void AppendChoicesToNewItem(
 
 	[LDrawOutline cleanupAfterOutlineDropDonors:donatingParents destination:newParent];
 
-    //And lastly, select the dragged objects.
+	//And lastly, select the dragged objects.
 	[(LDrawFileOutlineView*)outlineView selectObjects:pastedObjects];
 
 	return YES;
@@ -5340,15 +5340,15 @@ void AppendChoicesToNewItem(
 
 	switch(tag)
 	{
-        ////////////////////////////////////////
-        //
-        // File Menu
-        //
-        ////////////////////////////////////////
+		////////////////////////////////////////
+		//
+		// File Menu
+		//
+		////////////////////////////////////////
 
-        case LDrawRevealInFinderTag:
-            enable = ([self fileURL] != nil);
-            break;
+		case LDrawRevealInFinderTag:
+			enable = ([self fileURL] != nil);
+			break;
 
 		////////////////////////////////////////
 		//
@@ -5513,16 +5513,16 @@ void AppendChoicesToNewItem(
 
 		case LDrawLSynthHoseMenuTag:
 		case LDrawLSynthBandMenuTag:
-            // This is just like inserting a part
+			// This is just like inserting a part
 			enable = YES;
-            break;
+			break;
 
-        case LDrawLSynthHoseConstraintMenuTag:
+		case LDrawLSynthHoseConstraintMenuTag:
 		case LDrawLSynthBandConstraintMenuTag:
-            // We can only insert a constraint into an LDrawLSynth part.
-            // Ensure it (or a constraint) is selected
-            enable = [LDrawInsertion canInsertLSynthConstraintForPart:selectedPart];
-            break;
+			// We can only insert a constraint into an LDrawLSynth part.
+			// Ensure it (or a constraint) is selected
+			enable = [LDrawInsertion canInsertLSynthConstraintForPart:selectedPart];
+			break;
 
 // TODO: add these in later
 //        case LDrawLSynthSurroundInsideOutsideTag:
@@ -5554,13 +5554,13 @@ void AppendChoicesToNewItem(
 //            enable = YES;
 //            break;
 
-        case LDrawLSynthInsertInsideTag:
-            enable = YES;
-            break;
+		case LDrawLSynthInsertInsideTag:
+			enable = YES;
+			break;
 
-        case LDrawLSynthInsertOutsideTag:
-            enable = YES;
-            break;
+		case LDrawLSynthInsertOutsideTag:
+			enable = YES;
+			break;
 
 
 
@@ -6818,7 +6818,7 @@ void AppendChoicesToNewItem(
 	[attributes setObject:obliqueness		forKey:NSObliquenessAttributeName];
 
 	//Create the attributed string.
-    styledString = [[NSAttributedString alloc]
+	styledString = [[NSAttributedString alloc]
 							initWithString:representation
 								attributes:attributes ];
 
@@ -7972,7 +7972,7 @@ void AppendChoicesToNewItem(
 	NSArray				*selectedObjects	= self.selectedObjects; // initial selection
 
 	//We must make sure we have the proper pasteboard type available.
- 	if([[pasteboard types] containsObject:LDrawDirectivePboardType])
+	if([[pasteboard types] containsObject:LDrawDirectivePboardType])
 	{
 		//Unarchived everything and dump it into our file.
 		objects = [LDrawClipboard unarchivedDirectivesFromDataArray:

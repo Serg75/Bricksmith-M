@@ -22,16 +22,16 @@
 //==============================================================================
 - (id) init
 {
-    self = [super init];
+	self = [super init];
 
-    NSArray *nibObjects = nil;
-    if ([[NSBundle mainBundle] loadNibNamed:@"InspectorUnknownCommand" owner:self topLevelObjects:&nibObjects]) {
+	NSArray *nibObjects = nil;
+	if ([[NSBundle mainBundle] loadNibNamed:@"InspectorUnknownCommand" owner:self topLevelObjects:&nibObjects]) {
 		topLevelObjects = nibObjects;
-    } else {
+	} else {
 		NSLog(@"Couldn't load InspectorUnknownCommand.nib");
-    }
+	}
 
-    return self;
+	return self;
 
 }//end init
 

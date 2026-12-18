@@ -24,10 +24,10 @@ NS_ASSUME_NONNULL_BEGIN
 // Hose, band, or part class for a synthesis directive. Defined here so
 // LDrawCore can use it without depending on LDrawFeatures.
 typedef NS_ENUM(NSInteger, LDrawLSynthClass) {
-    LDrawLSynthClassPart = 1,
-    LDrawLSynthClassHose = 2,
-    LDrawLSynthClassBand = 3,
-    LDrawLSynthClassCount
+	LDrawLSynthClassPart = 1,
+	LDrawLSynthClassHose = 2,
+	LDrawLSynthClassBand = 3,
+	LDrawLSynthClassCount
 };
 
 // LSynth "selection mode" — how synthesized parts are tinted when the
@@ -35,9 +35,9 @@ typedef NS_ENUM(NSInteger, LDrawLSynthClass) {
 // and LSYNTH_SELECTION_MODE_KEY. The host injects the live value through
 // LDrawLSynthRuntimeSource; LDrawCore does not read NSUserDefaults.
 typedef NS_ENUM(NSInteger, LDrawLSynthSelectionMode) {
-    LDrawLSynthSelectionTransparent         = 0,
-    LDrawLSynthSelectionColored             = 1,
-    LDrawLSynthSelectionTransparentColored  = 2
+	LDrawLSynthSelectionTransparent         = 0,
+	LDrawLSynthSelectionColored             = 1,
+	LDrawLSynthSelectionTransparentColored  = 2
 };
 
 

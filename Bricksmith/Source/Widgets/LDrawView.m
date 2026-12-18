@@ -1377,7 +1377,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 	// contextual menus. We want to use control/modifier combos to activate
 	// other mouse tools, so we filter out those events.
 	if ((modifiers == NSEventModifierFlagControl) // and nothing else!
-	    || ([theEvent type] == NSEventTypeRightMouseDown))
+		|| ([theEvent type] == NSEventTypeRightMouseDown))
 		return [self menu];
 	else
 		return nil;
@@ -1577,11 +1577,11 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 			//---------- Reset event tracking flags ----------------------------
 
-            //NSLog(@"DO UPDATE IN dragAndDropDragged");
-            for (LDrawDirective *directive in [ldrawDelegate selectedObjects]) {
-                //NSLog(@"directive: %@", directive);
-                [directive sendMessageToObservers:LDrawObserverObservedChanged];
-            }
+			//NSLog(@"DO UPDATE IN dragAndDropDragged");
+			for (LDrawDirective *directive in [ldrawDelegate selectedObjects]) {
+				//NSLog(@"directive: %@", directive);
+				[directive sendMessageToObservers:LDrawObserverObservedChanged];
+			}
 
 			[self->sceneController setDraggingOffset:displacement];
 
@@ -2056,11 +2056,11 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 	[self->sceneController updateDragWithPosition:V2Make(viewPoint.x, viewPoint.y)
 									constrainAxis:constrainDragAxis];
 
-    // this doesn't cause a redraw.  Would be nice if it did.
-    for (LDrawDirective *directive in [ldrawDelegate selectedObjects]) {
+	// this doesn't cause a redraw.  Would be nice if it did.
+	for (LDrawDirective *directive in [ldrawDelegate selectedObjects]) {
 //        NSLog(@"directive: %@", directive);
-        [directive sendMessageToObservers:LDrawObserverObservedChanged];
-    }
+		[directive sendMessageToObservers:LDrawObserverObservedChanged];
+	}
 
 	return dragOperation;
 

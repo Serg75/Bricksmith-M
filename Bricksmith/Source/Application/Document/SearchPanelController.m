@@ -30,8 +30,8 @@ SearchPanelController *sharedSearchPanel = nil;
 //==============================================================================
 - (void) awakeFromNib
 {
-    // Register for dragging operations - we want to be able to drag parts into the search box
-    [[self window] registerForDraggedTypes:[LDrawClipboard searchPanelRegisteredDragTypes]];
+	// Register for dragging operations - we want to be able to drag parts into the search box
+	[[self window] registerForDraggedTypes:[LDrawClipboard searchPanelRegisteredDragTypes]];
 
 	// Set the initial state of the UI
 	NSDocumentController *documentController = [NSDocumentController sharedDocumentController];
@@ -52,10 +52,10 @@ SearchPanelController *sharedSearchPanel = nil;
 //------------------------------------------------------------------------------
 + (SearchPanelController *) searchPanel
 {
-    if(sharedSearchPanel == nil)
-        sharedSearchPanel = [[SearchPanelController alloc] init];
+	if(sharedSearchPanel == nil)
+		sharedSearchPanel = [[SearchPanelController alloc] init];
 
-    return sharedSearchPanel;
+	return sharedSearchPanel;
 
 }//end sharedSearchPanel
 
@@ -70,7 +70,7 @@ SearchPanelController *sharedSearchPanel = nil;
 	if(self)
 	{
 	}
-    return self;
+	return self;
 }// end init
 
 #pragma mark - ACCESSORS -
@@ -104,41 +104,41 @@ SearchPanelController *sharedSearchPanel = nil;
 //==============================================================================
 - (IBAction)doSearchAndSelect:(id)sender
 {
-    NSDocumentController   *documentController  = [NSDocumentController sharedDocumentController];
-    LDrawDocument          *currentDocument     = [documentController currentDocument];
-    NSArray                *selectedObjects     = [self selectedObjects];
-    LDrawSearchScope        scope               = (LDrawSearchScope)[[scopeMatrix selectedCell] tag];
-    LDrawSearchPartCriteria criterion           = (LDrawSearchPartCriteria)[[findTypeMatrix selectedCell] tag];
-    LDrawSearchColorFilter  colorCriterion      = (LDrawSearchColorFilter)[[colorMatrix selectedCell] tag];
+	NSDocumentController   *documentController  = [NSDocumentController sharedDocumentController];
+	LDrawDocument          *currentDocument     = [documentController currentDocument];
+	NSArray                *selectedObjects     = [self selectedObjects];
+	LDrawSearchScope        scope               = (LDrawSearchScope)[[scopeMatrix selectedCell] tag];
+	LDrawSearchPartCriteria criterion           = (LDrawSearchPartCriteria)[[findTypeMatrix selectedCell] tag];
+	LDrawSearchColorFilter  colorCriterion      = (LDrawSearchColorFilter)[[colorMatrix selectedCell] tag];
 
-    if ([selectedObjects count] == 0) {
-        [LDrawSearch normalizeEmptySelectionScope:&scope
-                                      colorFilter:&colorCriterion
-                                    partCriterion:&criterion];
-    }
+	if ([selectedObjects count] == 0) {
+		[LDrawSearch normalizeEmptySelectionScope:&scope
+									  colorFilter:&colorCriterion
+									partCriterion:&criterion];
+	}
 
-    NSArray *searchableObjects = [LDrawSearch searchableObjectsForScope:scope
-                                                              selection:selectedObjects
-                                                            activeModel:[[currentDocument documentContents] activeModel]
-                                                                   file:[currentDocument documentContents]];
+	NSArray *searchableObjects = [LDrawSearch searchableObjectsForScope:scope
+															  selection:selectedObjects
+															activeModel:[[currentDocument documentContents] activeModel]
+																   file:[currentDocument documentContents]];
 
-    NSArray *colorFilter = [LDrawSearch colorFilterForCriterion:colorCriterion
-                                                      wellColor:[colorWell LDrawColor]
-                                                      selection:selectedObjects];
+	NSArray *colorFilter = [LDrawSearch colorFilterForCriterion:colorCriterion
+													  wellColor:[colorWell LDrawColor]
+													  selection:selectedObjects];
 
-    NSArray *partFilter = [LDrawSearch partFilterForCriterion:criterion
-                                                specificNames:[partName stringValue]
-                                                    selection:selectedObjects];
+	NSArray *partFilter = [LDrawSearch partFilterForCriterion:criterion
+												specificNames:[partName stringValue]
+													selection:selectedObjects];
 
-    NSArray *matchables = [LDrawSearch matchablesInSearchableObjects:searchableObjects
-                                               includeLSynthContents:([searchInsideLSynthContainers state] == NSControlStateValueOn)];
+	NSArray *matchables = [LDrawSearch matchablesInSearchableObjects:searchableObjects
+											   includeLSynthContents:([searchInsideLSynthContainers state] == NSControlStateValueOn)];
 
-    matchables = [LDrawSearch filterMatchables:matchables
-                                   colorFilter:colorFilter
-                                    partFilter:partFilter
-                            excludeHiddenParts:([searchHiddenParts state] == NSControlStateValueOn)];
+	matchables = [LDrawSearch filterMatchables:matchables
+								   colorFilter:colorFilter
+									partFilter:partFilter
+							excludeHiddenParts:([searchHiddenParts state] == NSControlStateValueOn)];
 
-    [currentDocument selectDirectives:matchables];
+	[currentDocument selectDirectives:matchables];
 } // end doSearchAndSelect:
 
 //========== scopeChanged: =====================================================
@@ -147,7 +147,7 @@ SearchPanelController *sharedSearchPanel = nil;
 //
 //==============================================================================
 - (IBAction)scopeChanged:(id)sender {
-    [self updateInterfaceForSelection:[self selectedObjects]];
+	[self updateInterfaceForSelection:[self selectedObjects]];
 } // end scopeChanged:
 
 //========== colorOptionChanged: ===============================================
@@ -156,7 +156,7 @@ SearchPanelController *sharedSearchPanel = nil;
 //
 //==============================================================================
 - (IBAction)colorOptionChanged:(id)sender {
-    [self updateInterfaceForSelection:[self selectedObjects]];
+	[self updateInterfaceForSelection:[self selectedObjects]];
 } // end colorOptionChanged:
 
 //========== findTypeOptionChanged: ============================================
@@ -165,7 +165,7 @@ SearchPanelController *sharedSearchPanel = nil;
 //
 //==============================================================================
 - (IBAction)findTypeOptionChanged:(id)sender {
-    [self updateInterfaceForSelection:[self selectedObjects]];
+	[self updateInterfaceForSelection:[self selectedObjects]];
 } // end findTypeOptionChanged:
 
 #pragma mark -
@@ -193,9 +193,9 @@ SearchPanelController *sharedSearchPanel = nil;
 //==============================================================================
 - (NSUndoManager *) windowWillReturnUndoManager:(NSWindow *)sender
 {
-    NSDocument *currentDocument = [[NSDocumentController sharedDocumentController] currentDocument];
+	NSDocument *currentDocument = [[NSDocumentController sharedDocumentController] currentDocument];
 
-    return [currentDocument undoManager];
+	return [currentDocument undoManager];
 
 }//end windowWillReturnUndoManager:
 
@@ -211,27 +211,27 @@ SearchPanelController *sharedSearchPanel = nil;
 //==============================================================================
 - (void) updateInterfaceForSelection:(NSArray *)selectedObjects
 {
-    // The selection's changed which means we shouldn't be the active color well anymore
-    [LDrawColorWell setActiveColorWell:nil];
+	// The selection's changed which means we shouldn't be the active color well anymore
+	[LDrawColorWell setActiveColorWell:nil];
 
-    NSArray *keys = [LDrawSearch emptySelectionWarningKeysWithCount:[selectedObjects count]
-                                                              scope:(LDrawSearchScope)[scopeMatrix selectedTag]
-                                                        colorFilter:(LDrawSearchColorFilter)[colorMatrix selectedTag]
-                                                      partCriterion:(LDrawSearchPartCriteria)[findTypeMatrix selectedTag]];
-    if(keys != nil)
-    {
-        NSMutableArray *localized = [NSMutableArray array];
-        for(NSString *key in keys)
-        {
-            [localized addObject:NSLocalizedString(key, @"")];
-        }
-        [warningText setStringValue:[LDrawSearch emptySelectionWarningFromLocalizedParts:localized]];
-        [warningText setHidden:NO];
-    }
-    else
-    {
-        [warningText setHidden:YES];
-    }
+	NSArray *keys = [LDrawSearch emptySelectionWarningKeysWithCount:[selectedObjects count]
+															  scope:(LDrawSearchScope)[scopeMatrix selectedTag]
+														colorFilter:(LDrawSearchColorFilter)[colorMatrix selectedTag]
+													  partCriterion:(LDrawSearchPartCriteria)[findTypeMatrix selectedTag]];
+	if(keys != nil)
+	{
+		NSMutableArray *localized = [NSMutableArray array];
+		for(NSString *key in keys)
+		{
+			[localized addObject:NSLocalizedString(key, @"")];
+		}
+		[warningText setStringValue:[LDrawSearch emptySelectionWarningFromLocalizedParts:localized]];
+		[warningText setHidden:NO];
+	}
+	else
+	{
+		[warningText setHidden:YES];
+	}
 } // end updateInterfaceForSelection:
 
 //========== selectedObjects ===================================================
@@ -241,10 +241,10 @@ SearchPanelController *sharedSearchPanel = nil;
 //==============================================================================
 -(NSArray *)selectedObjects
 {
-    NSDocumentController *documentController = [NSDocumentController sharedDocumentController];
-    LDrawDocument        *currentDocument    = [documentController currentDocument];
+	NSDocumentController *documentController = [NSDocumentController sharedDocumentController];
+	LDrawDocument        *currentDocument    = [documentController currentDocument];
 
-    return [currentDocument selectedObjects];
+	return [currentDocument selectedObjects];
 } // end selectedObjects
 
 #pragma mark -
@@ -259,9 +259,9 @@ SearchPanelController *sharedSearchPanel = nil;
 //==============================================================================
 -(NSDragOperation)draggingEntered:(id <NSDraggingInfo>)sender
 {
-    // We want to intercept drops on the part name text field and handle them ourselves
-    [partName setEditable:NO];
-    return NSDragOperationLink;
+	// We want to intercept drops on the part name text field and handle them ourselves
+	[partName setEditable:NO];
+	return NSDragOperationLink;
 } // end draggingEntered:
 
 //========== draggingExited: ==================================================
@@ -271,8 +271,8 @@ SearchPanelController *sharedSearchPanel = nil;
 //==============================================================================
 -(void)draggingExited:(id < NSDraggingInfo >)sender
 {
-    // Reenable normal editing of the part name text field
-    [partName setEditable:YES];
+	// Reenable normal editing of the part name text field
+	[partName setEditable:YES];
 } // end draggingExited:
 
 //========== prepareForDragOperation: ==========================================
@@ -284,25 +284,25 @@ SearchPanelController *sharedSearchPanel = nil;
 //==============================================================================
 - (BOOL)prepareForDragOperation:(id<NSDraggingInfo>)sender
 {
-    NSString *partNames = nil;
-    BOOL fromOutline     = [[sender draggingSource] isKindOfClass:[LDrawFileOutlineView class]];
-    BOOL fromPartBrowser = [[sender draggingSource] isKindOfClass:[PartBrowserTableView class]];
-    NSString *pasteboardType = [LDrawSearch searchDropPasteboardTypeFromOutline:fromOutline
-                                                                fromPartBrowser:fromPartBrowser];
+	NSString *partNames = nil;
+	BOOL fromOutline     = [[sender draggingSource] isKindOfClass:[LDrawFileOutlineView class]];
+	BOOL fromPartBrowser = [[sender draggingSource] isKindOfClass:[PartBrowserTableView class]];
+	NSString *pasteboardType = [LDrawSearch searchDropPasteboardTypeFromOutline:fromOutline
+																fromPartBrowser:fromPartBrowser];
 
-    if(pasteboardType != nil)
-    {
-        NSPasteboard *pasteboard = [sender draggingPasteboard];
-        NSArray *archivedDirectives = [pasteboard propertyListForType:pasteboardType];
+	if(pasteboardType != nil)
+	{
+		NSPasteboard *pasteboard = [sender draggingPasteboard];
+		NSArray *archivedDirectives = [pasteboard propertyListForType:pasteboardType];
 
-        partNames = [LDrawSearch commaSeparatedPartNamesFromArchivedDirectivesData:archivedDirectives];
-    }
+		partNames = [LDrawSearch commaSeparatedPartNamesFromArchivedDirectivesData:archivedDirectives];
+	}
 
-    [partName setStringValue:partNames];
+	[partName setStringValue:partNames];
 
-    // We don't actually want to do a drag, but we do want to reenable the text field
-    [partName setEditable:YES];
-    return YES;
+	// We don't actually want to do a drag, but we do want to reenable the text field
+	[partName setEditable:YES];
+	return YES;
 } // end prepareForDragOperation:
 
 @end

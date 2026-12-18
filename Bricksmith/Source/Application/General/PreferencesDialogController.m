@@ -74,7 +74,7 @@ typedef NS_ENUM(NSInteger, StepPartListOrientationsSource)
 static const NSInteger kStepPartListOrientationsChooseTag = -1;
 
 static inline NSData *archivedData(id object) {
-    return [NSKeyedArchiver archivedDataWithRootObject:object requiringSecureCoding:NO error:nil];
+	return [NSKeyedArchiver archivedDataWithRootObject:object requiringSecureCoding:NO error:nil];
 }
 
 /// Maps LDrawHostChrome colorFallbackForPreferenceKey: to NSColor.

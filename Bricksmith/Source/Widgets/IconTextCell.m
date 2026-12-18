@@ -64,7 +64,7 @@
 
 	//The pitfall is that it releases it too. So we have to  retain our
 	// instance variables here.
-    cell->image = image;
+	cell->image = image;
 	cell.badgeImage	= self.badgeImage;
 	cell.badgeText	= self.badgeText;
 	cell.badgeColor	= self.badgeColor;
@@ -86,13 +86,13 @@
 //==============================================================================
 - (NSSize) cellSize
 {
-    NSSize cellSize = [super cellSize];
+	NSSize cellSize = [super cellSize];
 
 	if(image != nil)
 		cellSize.width += [image size].width;
-    cellSize.width += 2 * imagePadding;
+	cellSize.width += 2 * imagePadding;
 
-    return cellSize;
+	return cellSize;
 
 }//end cellSize
 
@@ -132,28 +132,28 @@
 	NSRect				imageFrame	= NSZeroRect;
 	NSAffineTransform	*inverter	= [NSAffineTransform transform];
 
-    if (image != nil)
+	if (image != nil)
 	{
 		//Divide the cell frame into the image portion and the text portion.
-        imageSize = [image size];
-        NSDivideRect(cellFrame,
+		imageSize = [image size];
+		NSDivideRect(cellFrame,
 					 &imageFrame, &textFrame,
 					 imageSize.width + 2*imagePadding, NSMinXEdge);
 
 		//Shift the image over by the amount of margins we need.
-        imageFrame.origin.x	+= imagePadding;
-        imageFrame.size		= imageSize;
+		imageFrame.origin.x	+= imagePadding;
+		imageFrame.size		= imageSize;
 
 		//now center the image in the frame afforded us.
-        if ([controlView isFlipped])
-            imageFrame.origin.y += ceil( (NSHeight(cellFrame) + NSHeight(imageFrame)) / 2 );
-        else
-            imageFrame.origin.y += ceil( (NSHeight(cellFrame) - NSHeight(imageFrame)) / 2 );
+		if ([controlView isFlipped])
+			imageFrame.origin.y += ceil( (NSHeight(cellFrame) + NSHeight(imageFrame)) / 2 );
+		else
+			imageFrame.origin.y += ceil( (NSHeight(cellFrame) - NSHeight(imageFrame)) / 2 );
 
 		//Finally, draw the image. In a flipped view, we must invert the
 		//coordinate system and relocate it appropriately so that the image will
 		//be drawn right-side up.
-        if ([controlView isFlipped])
+		if ([controlView isFlipped])
 		{
 			[inverter scaleXBy:1.0 yBy:-1.0];
 			[inverter translateXBy:0 yBy: -2 * NSMinY(imageFrame)];
@@ -163,7 +163,7 @@
 			[image drawAtPoint:imageFrame.origin fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
 		}
 		[inverter invert];
- 		[inverter concat];
+		[inverter concat];
    }
 
 	textFrame = [self drawBadgeInFrame:textFrame];
@@ -235,20 +235,20 @@
 {
 	NSRect	textFrame = cellFrame;
 
-    if (image != nil)
+	if (image != nil)
 	{
-        NSSize	imageSize;
-        NSRect	imageFrame;
+		NSSize	imageSize;
+		NSRect	imageFrame;
 
 		//Divide the cell frame into the image portion and the text portion.
-        imageSize = [image size];
-        NSDivideRect(cellFrame,
+		imageSize = [image size];
+		NSDivideRect(cellFrame,
 					 &imageFrame, &textFrame,
 					 imageSize.width + 2*imagePadding, NSMinXEdge);
 	}
 
 
-    [super selectWithFrame: textFrame
+	[super selectWithFrame: textFrame
 					inView: controlView
 					editor: textObject
 				  delegate: anObject
@@ -274,18 +274,18 @@
 	NSRect	textFrame = cellFrame;
 
 	if (image != nil) {
-        NSSize	imageSize;
-        NSRect	imageFrame;
+		NSSize	imageSize;
+		NSRect	imageFrame;
 
 		//Divide the cell frame into the image portion and the text portion.
-        imageSize = [image size];
-        NSDivideRect(cellFrame,
+		imageSize = [image size];
+		NSDivideRect(cellFrame,
 					 &imageFrame, &textFrame,
 					 imageSize.width + 2*imagePadding, NSMinXEdge);
 	}
 
 
-    [super editWithFrame: textFrame
+	[super editWithFrame: textFrame
 				  inView: controlView
 				  editor: textObject
 				delegate: anObject

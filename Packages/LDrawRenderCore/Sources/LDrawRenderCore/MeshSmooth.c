@@ -205,11 +205,11 @@ struct RTree_leaf {
 #endif
 
 #if !defined(MIN)
-    #define MIN(A,B)	({ __typeof__(A) __a = (A); __typeof__(B) __b = (B); __a < __b ? __a : __b; })
+	#define MIN(A,B)	({ __typeof__(A) __a = (A); __typeof__(B) __b = (B); __a < __b ? __a : __b; })
 #endif
 
 #if !defined(MAX)
-    #define MAX(A,B)	({ __typeof__(A) __a = (A); __typeof__(B) __b = (B); __a < __b ? __b : __a; })
+	#define MAX(A,B)	({ __typeof__(A) __a = (A); __typeof__(B) __b = (B); __a < __b ? __b : __a; })
 #endif
 
 // Ptr for a neighbor that isn't
@@ -233,7 +233,7 @@ todo
 	put a TID texture ID on each face so we can do ONE big smooth of ALL textures
 	and then extract in texture order.
 
- 	- switch to "binary seek" (e.g. +8 -4 + 2 -1 to get to a vertex)
+	- switch to "binary seek" (e.g. +8 -4 + 2 -1 to get to a vertex)
 
 */
 

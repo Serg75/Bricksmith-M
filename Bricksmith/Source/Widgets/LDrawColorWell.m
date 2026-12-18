@@ -91,12 +91,12 @@ static LDrawColorWell *sharedActiveColorWell = nil;
 	sharedActiveColorWell = newWell;
 
 	// The color panel must now reflect this Color Well
-    // If there's no Color Well, well... perhaps we don't want to change the selection's color
-    // An example is the search dialog, where the colour well is explicitly unset when the
-    // dialog resigns key, and we thereby avoid changing the selection's color.
-    if (newWell) {
-        [[LDrawColorPanelController sharedColorPanel] setLDrawColor:[newWell LDrawColor]];
-    }
+	// If there's no Color Well, well... perhaps we don't want to change the selection's color
+	// An example is the search dialog, where the colour well is explicitly unset when the
+	// dialog resigns key, and we thereby avoid changing the selection's color.
+	if (newWell) {
+		[[LDrawColorPanelController sharedColorPanel] setLDrawColor:[newWell LDrawColor]];
+	}
 
 }//end setActiveColorWell:
 
@@ -218,9 +218,9 @@ static LDrawColorWell *sharedActiveColorWell = nil;
 
 	if([[self cell] showsStateBy] == NSNoCellMask) //not a toggle button
 	{
-        // Why are these *two* lines needed?  It works, but I'm not entirely sure why.
-        [LDrawColorWell setActiveColorWell:self];
-        [LDrawColorWell setActiveColorWell:nil];
+		// Why are these *two* lines needed?  It works, but I'm not entirely sure why.
+		[LDrawColorWell setActiveColorWell:self];
+		[LDrawColorWell setActiveColorWell:nil];
 
 		//just pass the action along.
 		handledAction = [super sendAction:theAction to:theTarget];

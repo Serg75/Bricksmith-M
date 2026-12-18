@@ -548,9 +548,9 @@ Vector2 V2MulScalar(Vector2 a, double scalar)
 //==============================================================================
 double Matrix2x2Determinant( double a, double b, double c, double d)
 {
-    double ans;
-    ans = a * d - b * c;
-    return ans;
+	double ans;
+	ans = a * d - b * c;
+	return ans;
 
 }//end Matrix2x2Determinant
 
@@ -1652,12 +1652,12 @@ Point3 V3Unproject(Point3 viewportPoint, Matrix4 modelview, Matrix4 projection, 
 //==============================================================================
 double Matrix3x3Determinant( double a1, double a2, double a3, double b1, double b2, double b3, double c1, double c2, double c3 )
 {
-    double ans;
+	double ans;
 
-    ans = a1 * Matrix2x2Determinant( b2, b3, c2, c3 )
-        - b1 * Matrix2x2Determinant( a2, a3, c2, c3 )
-        + c1 * Matrix2x2Determinant( a2, a3, b2, b3 );
-    return ans;
+	ans = a1 * Matrix2x2Determinant( b2, b3, c2, c3 )
+		- b1 * Matrix2x2Determinant( a2, a3, c2, c3 )
+		+ c1 * Matrix2x2Determinant( a2, a3, b2, b3 );
+	return ans;
 
 }//end Matrix3x3Determinant
 
@@ -1969,66 +1969,66 @@ int Matrix4DecomposeTransformation( Matrix4 originalMatrix,
 	Vector4		prhs, psol;
 	Tuple3		row[3];
 
- 	// Normalize the matrix.
- 	if ( localMatrix.element[3][3] == 0 )
- 		return 0;
+	// Normalize the matrix.
+	if ( localMatrix.element[3][3] == 0 )
+		return 0;
 
- 	for ( counter=0; counter<4;counter++ )
- 		for ( j=0; j<4; j++ )
- 			localMatrix.element[counter][j] /= localMatrix.element[3][3];
+	for ( counter=0; counter<4;counter++ )
+		for ( j=0; j<4; j++ )
+			localMatrix.element[counter][j] /= localMatrix.element[3][3];
 
 
-  	//---------- Perspective ---------------------------------------------------
+	//---------- Perspective ---------------------------------------------------
 	// Perspective is not used here.
 
- 	// pmat is used to solve for perspective, but it also provides an easy way
- 	// to test for singularity of the upper 3x3 component.
- 	pmat = localMatrix;
- 	for ( counter = 0; counter < 3; counter++ )
- 		pmat.element[counter][3] = 0;
- 	pmat.element[3][3] = 1;
+	// pmat is used to solve for perspective, but it also provides an easy way
+	// to test for singularity of the upper 3x3 component.
+	pmat = localMatrix;
+	for ( counter = 0; counter < 3; counter++ )
+		pmat.element[counter][3] = 0;
+	pmat.element[3][3] = 1;
 
- 	if ( Matrix4x4Determinant(&pmat) == 0.0 )
- 		return 0;
+	if ( Matrix4x4Determinant(&pmat) == 0.0 )
+		return 0;
 
- 	// First, isolate perspective.  This is the messiest.
- 	if ( localMatrix.element[0][3] != 0 || localMatrix.element[1][3] != 0 ||
+	// First, isolate perspective.  This is the messiest.
+	if ( localMatrix.element[0][3] != 0 || localMatrix.element[1][3] != 0 ||
 		 localMatrix.element[2][3] != 0 ) {
- 		// prhs is the right hand side of the equation.
- 		prhs.x = localMatrix.element[0][3];
- 		prhs.y = localMatrix.element[1][3];
- 		prhs.z = localMatrix.element[2][3];
- 		prhs.w = localMatrix.element[3][3];
+		// prhs is the right hand side of the equation.
+		prhs.x = localMatrix.element[0][3];
+		prhs.y = localMatrix.element[1][3];
+		prhs.z = localMatrix.element[2][3];
+		prhs.w = localMatrix.element[3][3];
 
- 		// Solve the equation by inverting pmat and multiplying prhs by the
- 		// inverse.  (This is the easiest way, not necessarily the best.)
+		// Solve the equation by inverting pmat and multiplying prhs by the
+		// inverse.  (This is the easiest way, not necessarily the best.)
 		// inverse function (and Matrix4x4Determinant, above) from the Matrix
 		// Inversion gem in the first volume.
- 		invpmat		= Matrix4Invert(pmat);
+		invpmat		= Matrix4Invert(pmat);
 		tinvpmat	= Matrix4Transpose(invpmat);
- 		psol		= V4MulPointByMatrix(prhs, tinvpmat);
+		psol		= V4MulPointByMatrix(prhs, tinvpmat);
 
- 		// Stuff the answer away.
- 		decomposed->perspective.x = psol.x;
- 		decomposed->perspective.y = psol.y;
- 		decomposed->perspective.z = psol.z;
- 		decomposed->perspective.w = psol.w;
- 		// Clear the perspective partition.
- 		localMatrix.element[0][3] = 0;
+		// Stuff the answer away.
+		decomposed->perspective.x = psol.x;
+		decomposed->perspective.y = psol.y;
+		decomposed->perspective.z = psol.z;
+		decomposed->perspective.w = psol.w;
+		// Clear the perspective partition.
+		localMatrix.element[0][3] = 0;
 		localMatrix.element[1][3] = 0;
 		localMatrix.element[2][3] = 0;
- 		localMatrix.element[3][3] = 1;
- 	}
+		localMatrix.element[3][3] = 1;
+	}
 	//No perspective
 	else{
- 		decomposed->perspective.x = 0;
+		decomposed->perspective.x = 0;
 		decomposed->perspective.y = 0;
 		decomposed->perspective.z = 0;
 		decomposed->perspective.w = 0;
 	}
 
 
-  	//---------- Translation ---------------------------------------------------
+	//---------- Translation ---------------------------------------------------
 
 	// This is really easy.
 	decomposed->translate.x = localMatrix.element[3][0];
@@ -2038,81 +2038,81 @@ int Matrix4DecomposeTransformation( Matrix4 originalMatrix,
 	//Zero out the translation as we continue to decompose.
 	for ( counter = 0; counter < 3; counter++ ) {
 		localMatrix.element[3][counter] = 0;
- 	}
+	}
 
 
- 	//---------- Now get scale and shear. --------------------------------------
+	//---------- Now get scale and shear. --------------------------------------
 
 	// First translate to vector format, because all our linear combination
 	// functions expect vector datatypes.
- 	for ( counter=0; counter<3; counter++ ) {
- 		row[counter].x = localMatrix.element[counter][0];
- 		row[counter].y = localMatrix.element[counter][1];
- 		row[counter].z = localMatrix.element[counter][2];
- 	}
+	for ( counter=0; counter<3; counter++ ) {
+		row[counter].x = localMatrix.element[counter][0];
+		row[counter].y = localMatrix.element[counter][1];
+		row[counter].z = localMatrix.element[counter][2];
+	}
 
- 	// Compute X scale factor and normalize first row.
- 	decomposed->scale.x = V3Length(row[0]);
- 	row[0] = V3Scale(row[0], 1.0);
+	// Compute X scale factor and normalize first row.
+	decomposed->scale.x = V3Length(row[0]);
+	row[0] = V3Scale(row[0], 1.0);
 
- 	// Compute XY shear factor and make 2nd row orthogonal to 1st.
- 	decomposed->shear_XY = V3Dot(row[0], row[1]);
- 	row[1] = V3Combine(row[1], row[0], 1.0, -decomposed->shear_XY);
+	// Compute XY shear factor and make 2nd row orthogonal to 1st.
+	decomposed->shear_XY = V3Dot(row[0], row[1]);
+	row[1] = V3Combine(row[1], row[0], 1.0, -decomposed->shear_XY);
 
- 	// Now, compute Y scale and normalize 2nd row.
- 	decomposed->scale.y = V3Length(row[1]);
- 	row[1] = V3Scale(row[1], 1.0);
- 	decomposed->shear_XY /= decomposed->scale.y;
+	// Now, compute Y scale and normalize 2nd row.
+	decomposed->scale.y = V3Length(row[1]);
+	row[1] = V3Scale(row[1], 1.0);
+	decomposed->shear_XY /= decomposed->scale.y;
 
- 	// Compute XZ and YZ shears, orthogonalize 3rd row.
- 	decomposed->shear_XZ = V3Dot(row[0], row[2]);
- 	row[2] = V3Combine(row[2], row[0], 1.0, -decomposed->shear_XZ);
- 	decomposed->shear_YZ = V3Dot(row[1], row[2]);
- 	row[2] = V3Combine(row[2], row[1], 1.0, -decomposed->shear_YZ);
+	// Compute XZ and YZ shears, orthogonalize 3rd row.
+	decomposed->shear_XZ = V3Dot(row[0], row[2]);
+	row[2] = V3Combine(row[2], row[0], 1.0, -decomposed->shear_XZ);
+	decomposed->shear_YZ = V3Dot(row[1], row[2]);
+	row[2] = V3Combine(row[2], row[1], 1.0, -decomposed->shear_YZ);
 
- 	// Next, get Z scale and normalize 3rd row.
- 	decomposed->scale.z = V3Length(row[2]);
- 	row[2] = V3Scale(row[2], 1.0);
- 	decomposed->shear_XZ /= decomposed->scale.z;
- 	decomposed->shear_YZ /= decomposed->scale.z;
+	// Next, get Z scale and normalize 3rd row.
+	decomposed->scale.z = V3Length(row[2]);
+	row[2] = V3Scale(row[2], 1.0);
+	decomposed->shear_XZ /= decomposed->scale.z;
+	decomposed->shear_YZ /= decomposed->scale.z;
 
- 	// At this point, the matrix (in rows[]) is orthonormal.
- 	// Check for a coordinate system flip.  If the determinant is -1, then
- 	// negate the matrix and the scaling factors.
- 	if ( V3Dot( row[0], V3Cross(row[1], row[2]) ) < 0 )
+	// At this point, the matrix (in rows[]) is orthonormal.
+	// Check for a coordinate system flip.  If the determinant is -1, then
+	// negate the matrix and the scaling factors.
+	if ( V3Dot( row[0], V3Cross(row[1], row[2]) ) < 0 )
 	{
 		decomposed->scale.x *= -1;
 		decomposed->scale.y *= -1;
 		decomposed->scale.z *= -1;
 
- 		for ( counter = 0; counter < 3; counter++ )
+		for ( counter = 0; counter < 3; counter++ )
 		{
- 			row[counter].x *= -1;
- 			row[counter].y *= -1;
- 			row[counter].z *= -1;
- 		}
+			row[counter].x *= -1;
+			row[counter].y *= -1;
+			row[counter].z *= -1;
+		}
 
 	}
 
 
- 	//---------- Extract Rotation Angles ---------------------------------------
+	//---------- Extract Rotation Angles ---------------------------------------
 
 	// Convert back to the matrix datatype, because that is what the
 	// decomposition function expects.
 	localMatrix = IdentityMatrix4;
- 	for ( counter = 0; counter < 3; counter++ )
+	for ( counter = 0; counter < 3; counter++ )
 	{
- 		localMatrix.element[counter][0] = row[counter].x;
- 		localMatrix.element[counter][1] = row[counter].y;
- 		localMatrix.element[counter][2] = row[counter].z;
- 	}
+		localMatrix.element[counter][0] = row[counter].x;
+		localMatrix.element[counter][1] = row[counter].y;
+		localMatrix.element[counter][2] = row[counter].z;
+	}
 
 	// extract rotation
 	decomposed->rotate = Matrix4DecomposeXZYRotation(localMatrix);
 
 
- 	// All done!
- 	return 1;
+	// All done!
+	return 1;
 
 }//end Matrix4DecomposeTransformation
 
@@ -2202,23 +2202,23 @@ Tuple3 Matrix4DecomposeZYXRotation(Matrix4 matrix)
 
 	if ( fabs(cos(rotationAngle.y)) > SMALL_NUMBER )//within a tolerance of zero.
 	{
- 		rotationAngle.x = atan2(-matrix.element[2][1], matrix.element[2][2]);
- 		rotationAngle.z = atan2(-matrix.element[1][0], matrix.element[0][0]);
- 	}
+		rotationAngle.x = atan2(-matrix.element[2][1], matrix.element[2][2]);
+		rotationAngle.z = atan2(-matrix.element[1][0], matrix.element[0][0]);
+	}
 	//cos(Y) == 0; so Y = +/- PI/2
 	// this is a "singularity" that zeroes out the information we would
 	// usually use to determine X and Y.
 
 	else if( rotationAngle.y < 0) // -PI/2
 	{
- 		rotationAngle.x = atan2(matrix.element[1][2], matrix.element[0][2]);
- 		rotationAngle.z = 0;
- 	}
+		rotationAngle.x = atan2(matrix.element[1][2], matrix.element[0][2]);
+		rotationAngle.z = 0;
+	}
 	else if( rotationAngle.y > 0) // +PI/2
 	{
- 		rotationAngle.x = atan2(matrix.element[0][1], matrix.element[1][1]);
- 		rotationAngle.z = 0;
- 	}
+		rotationAngle.x = atan2(matrix.element[0][1], matrix.element[1][1]);
+		rotationAngle.z = 0;
+	}
 
 	return rotationAngle;
 
@@ -2488,13 +2488,13 @@ Matrix4 Matrix4Invert( Matrix4 in )
 	int     j;
 	double  det = 0.0;
 
-    Matrix4Adjoint( &in, &out );
+	Matrix4Adjoint( &in, &out );
 
-    // Calculate the 4x4 determinant
+	// Calculate the 4x4 determinant
 	// If the determinant is zero, then the inverse matrix is not unique.
-    det = Matrix4x4Determinant( &in );
+	det = Matrix4x4Determinant( &in );
 
-    if ( fabs( det ) < SMALL_NUMBER)
+	if ( fabs( det ) < SMALL_NUMBER)
 	{
 		// The result of attempting to derive the inverse of a non-invertible
 		// matrix is undefined in OpenGL:
@@ -2503,7 +2503,7 @@ Matrix4 Matrix4Invert( Matrix4 in )
 		// corruption!
 //		printf("Non-singular matrix, no inverse!\n");
 //		exit(1);
-    }
+	}
 	else
 	{
 		// scale the adjoint matrix to get the inverse
@@ -2553,11 +2553,11 @@ Matrix4 Matrix4ClearTranslation( Matrix4 m )
 //==============================================================================
 void Matrix4Adjoint( Matrix4 *in, Matrix4 *out )
 {
-    double a1, a2, a3, a4, b1, b2, b3, b4;
-    double c1, c2, c3, c4, d1, d2, d3, d4;
+	double a1, a2, a3, a4, b1, b2, b3, b4;
+	double c1, c2, c3, c4, d1, d2, d3, d4;
 
-    /* assign to individual variable names to aid  */
-    /* selecting correct values  */
+	/* assign to individual variable names to aid  */
+	/* selecting correct values  */
 
 	a1 = in->element[0][0]; b1 = in->element[0][1];
 	c1 = in->element[0][2]; d1 = in->element[0][3];
@@ -2572,27 +2572,27 @@ void Matrix4Adjoint( Matrix4 *in, Matrix4 *out )
 	c4 = in->element[3][2]; d4 = in->element[3][3];
 
 
-    /* row column labeling reversed since we transpose rows & columns */
+	/* row column labeling reversed since we transpose rows & columns */
 
-    out->element[0][0]  =   Matrix3x3Determinant( b2, b3, b4, c2, c3, c4, d2, d3, d4);
-    out->element[1][0]  = - Matrix3x3Determinant( a2, a3, a4, c2, c3, c4, d2, d3, d4);
-    out->element[2][0]  =   Matrix3x3Determinant( a2, a3, a4, b2, b3, b4, d2, d3, d4);
-    out->element[3][0]  = - Matrix3x3Determinant( a2, a3, a4, b2, b3, b4, c2, c3, c4);
+	out->element[0][0]  =   Matrix3x3Determinant( b2, b3, b4, c2, c3, c4, d2, d3, d4);
+	out->element[1][0]  = - Matrix3x3Determinant( a2, a3, a4, c2, c3, c4, d2, d3, d4);
+	out->element[2][0]  =   Matrix3x3Determinant( a2, a3, a4, b2, b3, b4, d2, d3, d4);
+	out->element[3][0]  = - Matrix3x3Determinant( a2, a3, a4, b2, b3, b4, c2, c3, c4);
 
-    out->element[0][1]  = - Matrix3x3Determinant( b1, b3, b4, c1, c3, c4, d1, d3, d4);
-    out->element[1][1]  =   Matrix3x3Determinant( a1, a3, a4, c1, c3, c4, d1, d3, d4);
-    out->element[2][1]  = - Matrix3x3Determinant( a1, a3, a4, b1, b3, b4, d1, d3, d4);
-    out->element[3][1]  =   Matrix3x3Determinant( a1, a3, a4, b1, b3, b4, c1, c3, c4);
+	out->element[0][1]  = - Matrix3x3Determinant( b1, b3, b4, c1, c3, c4, d1, d3, d4);
+	out->element[1][1]  =   Matrix3x3Determinant( a1, a3, a4, c1, c3, c4, d1, d3, d4);
+	out->element[2][1]  = - Matrix3x3Determinant( a1, a3, a4, b1, b3, b4, d1, d3, d4);
+	out->element[3][1]  =   Matrix3x3Determinant( a1, a3, a4, b1, b3, b4, c1, c3, c4);
 
-    out->element[0][2]  =   Matrix3x3Determinant( b1, b2, b4, c1, c2, c4, d1, d2, d4);
-    out->element[1][2]  = - Matrix3x3Determinant( a1, a2, a4, c1, c2, c4, d1, d2, d4);
-    out->element[2][2]  =   Matrix3x3Determinant( a1, a2, a4, b1, b2, b4, d1, d2, d4);
-    out->element[3][2]  = - Matrix3x3Determinant( a1, a2, a4, b1, b2, b4, c1, c2, c4);
+	out->element[0][2]  =   Matrix3x3Determinant( b1, b2, b4, c1, c2, c4, d1, d2, d4);
+	out->element[1][2]  = - Matrix3x3Determinant( a1, a2, a4, c1, c2, c4, d1, d2, d4);
+	out->element[2][2]  =   Matrix3x3Determinant( a1, a2, a4, b1, b2, b4, d1, d2, d4);
+	out->element[3][2]  = - Matrix3x3Determinant( a1, a2, a4, b1, b2, b4, c1, c2, c4);
 
-    out->element[0][3]  = - Matrix3x3Determinant( b1, b2, b3, c1, c2, c3, d1, d2, d3);
-    out->element[1][3]  =   Matrix3x3Determinant( a1, a2, a3, c1, c2, c3, d1, d2, d3);
-    out->element[2][3]  = - Matrix3x3Determinant( a1, a2, a3, b1, b2, b3, d1, d2, d3);
-    out->element[3][3]  =   Matrix3x3Determinant( a1, a2, a3, b1, b2, b3, c1, c2, c3);
+	out->element[0][3]  = - Matrix3x3Determinant( b1, b2, b3, c1, c2, c3, d1, d2, d3);
+	out->element[1][3]  =   Matrix3x3Determinant( a1, a2, a3, c1, c2, c3, d1, d2, d3);
+	out->element[2][3]  = - Matrix3x3Determinant( a1, a2, a3, b1, b2, b3, d1, d2, d3);
+	out->element[3][3]  =   Matrix3x3Determinant( a1, a2, a3, b1, b2, b3, c1, c2, c3);
 
 }//end Matrix4Adjoint
 
@@ -2606,10 +2606,10 @@ void Matrix4Adjoint( Matrix4 *in, Matrix4 *out )
 //==============================================================================
 double Matrix4x4Determinant( Matrix4 *m )
 {
-    double ans;
-    double a1, a2, a3, a4, b1, b2, b3, b4, c1, c2, c3, c4, d1, d2, d3, d4;
+	double ans;
+	double a1, a2, a3, a4, b1, b2, b3, b4, c1, c2, c3, c4, d1, d2, d3, d4;
 
-    /* assign to individual variable names to aid selecting */
+	/* assign to individual variable names to aid selecting */
 	/*  correct elements */
 
 	a1 = m->element[0][0]; b1 = m->element[0][1];
@@ -2624,12 +2624,12 @@ double Matrix4x4Determinant( Matrix4 *m )
 	a4 = m->element[3][0]; b4 = m->element[3][1];
 	c4 = m->element[3][2]; d4 = m->element[3][3];
 
-    ans = a1 * Matrix3x3Determinant( b2, b3, b4, c2, c3, c4, d2, d3, d4)
-        - b1 * Matrix3x3Determinant( a2, a3, a4, c2, c3, c4, d2, d3, d4)
-        + c1 * Matrix3x3Determinant( a2, a3, a4, b2, b3, b4, d2, d3, d4)
-        - d1 * Matrix3x3Determinant( a2, a3, a4, b2, b3, b4, c2, c3, c4);
+	ans = a1 * Matrix3x3Determinant( b2, b3, b4, c2, c3, c4, d2, d3, d4)
+		- b1 * Matrix3x3Determinant( a2, a3, a4, c2, c3, c4, d2, d3, d4)
+		+ c1 * Matrix3x3Determinant( a2, a3, a4, b2, b3, b4, d2, d3, d4)
+		- d1 * Matrix3x3Determinant( a2, a3, a4, b2, b3, b4, c2, c3, c4);
 
-    return ans;
+	return ans;
 
 }//end Matrix4x4Determinant
 

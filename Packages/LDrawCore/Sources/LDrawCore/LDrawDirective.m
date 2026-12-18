@@ -33,7 +33,7 @@
 //==============================================================================
 + (NSString *)defaultIconName
 {
-    return nil;
+	return nil;
 }
 
 
@@ -51,7 +51,7 @@
 {
 	self = [super init];
 
-    iconName = @"";
+	iconName = @"";
 	observers = [[LDrawFastSet alloc] init];
 	return self;
 
@@ -390,9 +390,9 @@
 - (NSString *)iconName
 {
 	if (self->iconName) {
-        return self->iconName;
-    }
-    return @""; //Nothing.
+		return self->iconName;
+	}
+	return @""; //Nothing.
 
 } // end iconName
 
@@ -590,7 +590,7 @@
 //==============================================================================
 - (void)setIconName:(NSString *)icon
 {
-    self->iconName = icon;
+	self->iconName = icon;
 } // end setIconName:
 
 #pragma mark -

@@ -536,8 +536,8 @@ static NSString * const SetsGroupName			= @"Sets";
 
 		for (NSString *keyword in [record objectForKey:PART_KEYWORDS_KEY])
 		{
-            if ([[keyword ldraw_stringByRemovingWhitespace] ldraw_containsString:searchSansWhitespace
-                                                                         options:NSCaseInsensitiveSearch])
+			if ([[keyword ldraw_stringByRemovingWhitespace] ldraw_containsString:searchSansWhitespace
+																		 options:NSCaseInsensitiveSearch])
 			{
 				[matchingParts addObject:record];
 				break;

@@ -49,13 +49,13 @@
 // Lsynth block parser states
 typedef NS_ENUM(NSInteger, LDrawLSynthParserState)
 {
-    LDrawLSynthParserReadyToParse        = 1, // Idle state - we've not found a SYNTH BEGIN <TYPE> <COLOR> line
-    LDrawLSynthParserParsingBegun        = 2, // SYNTH BEGIN has been found
-    LDrawLSynthParserParsingConstraints  = 3, // Parsing constraints
-    LDrawLSynthParserParsingSynthesized  = 4, // Parsing synthesized parts
-    LDrawLSynthParserSynthesizedFinished = 5, // Looking for SYNTH END
-    LDrawLSynthParserFinished            = 6, // All finished.
-    LDrawLSynthParserStateCount
+	LDrawLSynthParserReadyToParse        = 1, // Idle state - we've not found a SYNTH BEGIN <TYPE> <COLOR> line
+	LDrawLSynthParserParsingBegun        = 2, // SYNTH BEGIN has been found
+	LDrawLSynthParserParsingConstraints  = 3, // Parsing constraints
+	LDrawLSynthParserParsingSynthesized  = 4, // Parsing synthesized parts
+	LDrawLSynthParserSynthesizedFinished = 5, // Looking for SYNTH END
+	LDrawLSynthParserFinished            = 6, // All finished.
+	LDrawLSynthParserStateCount
 };
 
 
@@ -71,14 +71,14 @@ NS_ASSUME_NONNULL_BEGIN
 //------------------------------------------------------------------------------
 @interface LDrawLSynth : LDrawContainer <LDrawColorable, LDrawMovableDirective, LDrawGroupable>
 {
-    NSMutableArray  *synthesizedParts;
-    NSString        *synthType;
-    LDrawLSynthClass lsynthClass;
-    LDrawColor      *color;
-    double			 transformation[16];	// column-major, see LDrawPart
-    BOOL             hidden;
-    BOOL             subdirectiveSelected;
-    Box3			 cachedBounds;			// cached bounds of the enclosed directives
+	NSMutableArray  *synthesizedParts;
+	NSString        *synthType;
+	LDrawLSynthClass lsynthClass;
+	LDrawColor      *color;
+	double			 transformation[16];	// column-major, see LDrawPart
+	BOOL             hidden;
+	BOOL             subdirectiveSelected;
+	Box3			 cachedBounds;			// cached bounds of the enclosed directives
 }
 
 @property (nonatomic, strong, nullable) NSString * group;		// MLCAD group name or nil

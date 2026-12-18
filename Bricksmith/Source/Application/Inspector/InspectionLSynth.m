@@ -32,16 +32,16 @@
 //==============================================================================
 - (id) init
 {
-    self = [super init];
+	self = [super init];
 
-    NSArray *nibObjects = nil;
-    if ([[NSBundle mainBundle] loadNibNamed:@"InspectorLSynth" owner:self topLevelObjects:&nibObjects]) {
+	NSArray *nibObjects = nil;
+	if ([[NSBundle mainBundle] loadNibNamed:@"InspectorLSynth" owner:self topLevelObjects:&nibObjects]) {
 		topLevelObjects = nibObjects;
-    } else {
+	} else {
 		NSLog(@"Couldn't load InspectorLSynth.xib");
-    }
+	}
 
-    return self;
+	return self;
 
 }//end init
 
@@ -57,21 +57,21 @@
 //==============================================================================
 - (void) commitChanges:(id)sender
 {
-    LDrawLSynth	*representedObject	= [self object];
+	LDrawLSynth	*representedObject	= [self object];
 
-    // Update the object
+	// Update the object
 	LDrawLSynthClass classType	= (LDrawLSynthClass)[[lsynthClassChooserMatrix selectedCell] tag];
 	NSArray 		 *types		= [[LSynthConfiguration sharedInstance] typesForLSynthClass:classType];
 
-    [representedObject setLsynthClass:(LDrawLSynthClass)[[lsynthClassChooserMatrix selectedCell] tag]];
-    [representedObject setLsynthType:[LDrawLSynthPanelModel typeNameAtIndex:[typePopup indexOfSelectedItem]
-                                                                    inTypes:types]];
+	[representedObject setLsynthClass:(LDrawLSynthClass)[[lsynthClassChooserMatrix selectedCell] tag]];
+	[representedObject setLsynthType:[LDrawLSynthPanelModel typeNameAtIndex:[typePopup indexOfSelectedItem]
+																	inTypes:types]];
 
-    [[LSynthConfiguration sharedInstance] applyDefaultConstraintsToLSynth:representedObject
+	[[LSynthConfiguration sharedInstance] applyDefaultConstraintsToLSynth:representedObject
 																classType:(LDrawLSynthClass)[[sender selectedCell] tag]];
 
-    // We've made a change so resynthesis is probably required.
-    [representedObject invalCache:ContainerInvalid];
+	// We've made a change so resynthesis is probably required.
+	[representedObject invalCache:ContainerInvalid];
 
 	[super commitChanges:sender];
 }//end commitChanges:
@@ -84,7 +84,7 @@
 //==============================================================================
 - (void) setObject:(id)newObject
 {
-    [super setObject:newObject];
+	[super setObject:newObject];
 
 //    // At this point in the inspector initialization we have the object in question
 //    // so our delegate and datasource protocol methods can answer questions sensibly
@@ -102,29 +102,29 @@
 //==============================================================================
 - (IBAction) revert:(id)sender
 {
-    LDrawLSynth *representedObject = [self object];
+	LDrawLSynth *representedObject = [self object];
 
-    // Set the part label
-    [lsynthPartLabel setStringValue:[representedObject browsingDescription]];
+	// Set the part label
+	[lsynthPartLabel setStringValue:[representedObject browsingDescription]];
 
-    // Set the synthesized part count
-    [synthesizedPartCount setStringValue:[NSString stringWithFormat:NSLocalizedString([LDrawLSynthPanelModel approximatePieceCountFormatKey], nil), [representedObject synthesizedPartsCount]]];
+	// Set the synthesized part count
+	[synthesizedPartCount setStringValue:[NSString stringWithFormat:NSLocalizedString([LDrawLSynthPanelModel approximatePieceCountFormatKey], nil), [representedObject synthesizedPartsCount]]];
 
-    // Set the Type label
-    [self updateSynthTypeLabel:[representedObject lsynthClass]];
+	// Set the Type label
+	[self updateSynthTypeLabel:[representedObject lsynthClass]];
 
-    // The class selection radio buttons are tagged with values matching the
-    // LSynthConfiguration class enumeration - Part=1, Hose=2 and Band=3
-    [lsynthClassChooserMatrix selectCellWithTag:[representedObject lsynthClass]];
+	// The class selection radio buttons are tagged with values matching the
+	// LSynthConfiguration class enumeration - Part=1, Hose=2 and Band=3
+	[lsynthClassChooserMatrix selectCellWithTag:[representedObject lsynthClass]];
 
-    // Set the color well
-    [colorWell setLDrawColor:[representedObject LDrawColor]];
+	// Set the color well
+	[colorWell setLDrawColor:[representedObject LDrawColor]];
 
-    // Fill the type dropdown
-    [self populateTypes:[representedObject lsynthClass]];
+	// Fill the type dropdown
+	[self populateTypes:[representedObject lsynthClass]];
 
-    // Fill the default constraints dropdown
-    [self populateDefaultConstraint:[representedObject lsynthClass]];
+	// Fill the default constraints dropdown
+	[self populateDefaultConstraint:[representedObject lsynthClass]];
 
 	[super revert:sender];
 }//end revert:
@@ -140,28 +140,28 @@
 //==============================================================================
 - (void) populateTypes:(LDrawLSynthClass)classTag
 {
-    NSArray *types = [[LSynthConfiguration sharedInstance] typesForLSynthClass:classTag];
-    NSArray *titles = [LDrawLSynthPanelModel typePopupTitlesFromTypes:types];
+	NSArray *types = [[LSynthConfiguration sharedInstance] typesForLSynthClass:classTag];
+	NSArray *titles = [LDrawLSynthPanelModel typePopupTitlesFromTypes:types];
 
-    // Populate the dropdown
-    [typePopup removeAllItems];
-    if (titles != nil) {
-        int index = 0;
-        for (NSString *title in titles) {
+	// Populate the dropdown
+	[typePopup removeAllItems];
+	if (titles != nil) {
+		int index = 0;
+		for (NSString *title in titles) {
 
-            // Add each entry
-            [typePopup addItemWithTitle:title];
-            [[typePopup itemAtIndex:index] setTag:index];
-            index++;
-        }
+			// Add each entry
+			[typePopup addItemWithTitle:title];
+			[[typePopup itemAtIndex:index] setTag:index];
+			index++;
+		}
 
-        NSUInteger selected = [LDrawLSynthPanelModel indexOfTypeNamed:[[self object] lsynthType]
-                                                              inTypes:types];
-        if(selected != NSNotFound)
-        {
-            [typePopup selectItemAtIndex:selected];
-        }
-    }
+		NSUInteger selected = [LDrawLSynthPanelModel indexOfTypeNamed:[[self object] lsynthType]
+															  inTypes:types];
+		if(selected != NSNotFound)
+		{
+			[typePopup selectItemAtIndex:selected];
+		}
+	}
 }
 
 //========== populateDefaultConstraint: ========================================
@@ -172,39 +172,39 @@
 
 - (void) populateDefaultConstraint:(LDrawLSynthClass)classTag
 {
-    NSArray *types = [[LSynthConfiguration sharedInstance] typesForLSynthClass:classTag];
-    NSDictionary *selectedType = [LDrawLSynthPanelModel selectedTypeForClass:classTag
-                                                                     atIndex:[typePopup indexOfSelectedItem]
-                                                                     inTypes:types];
+	NSArray *types = [[LSynthConfiguration sharedInstance] typesForLSynthClass:classTag];
+	NSDictionary *selectedType = [LDrawLSynthPanelModel selectedTypeForClass:classTag
+																	 atIndex:[typePopup indexOfSelectedItem]
+																	 inTypes:types];
 
-    LDrawLSynthClass constraintClass = [LSynthConfiguration constraintClassForSynthClass:classTag
-                                                                            selectedType:selectedType];
+	LDrawLSynthClass constraintClass = [LSynthConfiguration constraintClassForSynthClass:classTag
+																			selectedType:selectedType];
 
-    NSArray *constraints = [[LSynthConfiguration sharedInstance] constraintsForClass:constraintClass];
-    NSString *defaultConstraint = [LSynthConfiguration defaultConstraintForClass:constraintClass];
-    NSArray *descriptions = [LDrawLSynthPanelModel constraintPopupDescriptionsFromConstraints:constraints];
+	NSArray *constraints = [[LSynthConfiguration sharedInstance] constraintsForClass:constraintClass];
+	NSString *defaultConstraint = [LSynthConfiguration defaultConstraintForClass:constraintClass];
+	NSArray *descriptions = [LDrawLSynthPanelModel constraintPopupDescriptionsFromConstraints:constraints];
 
-    [constraintDefaultPopup removeAllItems];
+	[constraintDefaultPopup removeAllItems];
 
-    if (constraints != nil) {
-        NSUInteger constraintIndex = 0;
-        for (NSString *constraintDescription in descriptions) {
+	if (constraints != nil) {
+		NSUInteger constraintIndex = 0;
+		for (NSString *constraintDescription in descriptions) {
 
-            // Add each entry...
-            [constraintDefaultPopup addItemWithTitle:constraintDescription];
-            NSMenuItem *menuItem = [constraintDefaultPopup itemAtIndex:([constraintDefaultPopup numberOfItems]-1)];
-            // Store the constraint details. Used in makeConstraintsDefaultForClass
-            [menuItem setRepresentedObject:[constraints objectAtIndex:constraintIndex]];
-            constraintIndex++;
-        }
+			// Add each entry...
+			[constraintDefaultPopup addItemWithTitle:constraintDescription];
+			NSMenuItem *menuItem = [constraintDefaultPopup itemAtIndex:([constraintDefaultPopup numberOfItems]-1)];
+			// Store the constraint details. Used in makeConstraintsDefaultForClass
+			[menuItem setRepresentedObject:[constraints objectAtIndex:constraintIndex]];
+			constraintIndex++;
+		}
 
-        NSUInteger defaultIndex = [LDrawLSynthPanelModel indexOfConstraintNamed:defaultConstraint
-                                                                  inConstraints:constraints];
-        if(defaultIndex != NSNotFound)
-        {
-            [constraintDefaultPopup selectItemAtIndex:defaultIndex];
-        }
-    }
+		NSUInteger defaultIndex = [LDrawLSynthPanelModel indexOfConstraintNamed:defaultConstraint
+																  inConstraints:constraints];
+		if(defaultIndex != NSNotFound)
+		{
+			[constraintDefaultPopup selectItemAtIndex:defaultIndex];
+		}
+	}
 }
 
 
@@ -231,37 +231,37 @@
 //==============================================================================
 - (IBAction)partClassChanged:(id)sender
 {
-    LDrawLSynth *representedObject = [self object];
+	LDrawLSynth *representedObject = [self object];
 
-    // Check that we're actually selecting a different class of synthesized part
-    if ([[sender selectedCell] tag] != [representedObject lsynthClass]) {
+	// Check that we're actually selecting a different class of synthesized part
+	if ([[sender selectedCell] tag] != [representedObject lsynthClass]) {
 
-        [self updateSynthTypeLabel:(LDrawLSynthClass)[[sender selectedCell] tag]];
+		[self updateSynthTypeLabel:(LDrawLSynthClass)[[sender selectedCell] tag]];
 
-        // Populate the types dropdown correctly
-        [self populateTypes:(LDrawLSynthClass)[[sender selectedCell] tag]];
+		// Populate the types dropdown correctly
+		[self populateTypes:(LDrawLSynthClass)[[sender selectedCell] tag]];
 
-        // Select the default type for the class
-        NSString *typeName = [LSynthConfiguration defaultTypeNameForClass:(LDrawLSynthClass)[[sender selectedCell] tag]];
-        NSDictionary *type = nil;
-        if(typeName != nil)
-        {
-            type = [[LSynthConfiguration sharedInstance] typeForTypeName:typeName];
-        }
+		// Select the default type for the class
+		NSString *typeName = [LSynthConfiguration defaultTypeNameForClass:(LDrawLSynthClass)[[sender selectedCell] tag]];
+		NSDictionary *type = nil;
+		if(typeName != nil)
+		{
+			type = [[LSynthConfiguration sharedInstance] typeForTypeName:typeName];
+		}
 
-        if (type != nil) {
-            [typePopup selectItemWithTitle:[type valueForKey:@"title"]];
-        }
-        else {
-            [typePopup selectItemAtIndex:0];
-        }
+		if (type != nil) {
+			[typePopup selectItemWithTitle:[type valueForKey:@"title"]];
+		}
+		else {
+			[typePopup selectItemAtIndex:0];
+		}
 
-        // Populate the constraints dropdown and select the default
-        [self populateDefaultConstraint:(LDrawLSynthClass)[[sender selectedCell] tag]];
+		// Populate the constraints dropdown and select the default
+		[self populateDefaultConstraint:(LDrawLSynthClass)[[sender selectedCell] tag]];
 
-        // Finish and invoke redisplay
-        [self finishedEditing:sender];
-    }
+		// Finish and invoke redisplay
+		[self finishedEditing:sender];
+	}
 }
 
 //========== makeConstraintsDefaultForClass: ===================================
@@ -274,14 +274,14 @@
 //
 //==============================================================================
 - (IBAction)makeConstraintsDefaultForClass:(id)sender {
-    LDrawLSynth *representedObject = [self object];
-    NSString *partName = [[[constraintDefaultPopup selectedItem] representedObject] valueForKey:@"partName"];
+	LDrawLSynth *representedObject = [self object];
+	NSString *partName = [[[constraintDefaultPopup selectedItem] representedObject] valueForKey:@"partName"];
 
-    [[LSynthConfiguration sharedInstance] applyConstraintPartName:partName toLSynth:representedObject];
+	[[LSynthConfiguration sharedInstance] applyConstraintPartName:partName toLSynth:representedObject];
 
-    // Finish and invoke redisplay
-    [self finishedEditing:sender];
-    [self revert:sender];
+	// Finish and invoke redisplay
+	[self finishedEditing:sender];
+	[self revert:sender];
 }
 
 //========== partTypeChanged: ==================================================
@@ -291,9 +291,9 @@
 //==============================================================================
 - (IBAction)partTypeChanged:(id)sender
 {
-    // Finish and invoke redisplay
-    [self finishedEditing:sender];
-    [self revert:sender];
+	// Finish and invoke redisplay
+	[self finishedEditing:sender];
+	[self revert:sender];
 }
 
 #pragma mark -
@@ -307,11 +307,11 @@
 //==============================================================================
 - (void) updateSynthTypeLabel:(LDrawLSynthClass)tag
 {
-    NSString *label = [LDrawLSynthPanelModel typeLabelForClass:tag];
-    if(label != nil)
-    {
-        [SynthTypeLabel setStringValue:label];
-    }
+	NSString *label = [LDrawLSynthPanelModel typeLabelForClass:tag];
+	if(label != nil)
+	{
+		[SynthTypeLabel setStringValue:label];
+	}
 }
 
 

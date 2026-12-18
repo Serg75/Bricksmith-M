@@ -320,7 +320,7 @@
 		  transform:(Matrix4)transform
 		 boundsOnly:(BOOL)boundsOnly
 	   creditObject:(id)creditObject
-	           hits:(NSMutableSet *)hits
+			   hits:(NSMutableSet *)hits
 {
 	if(self->hidden == NO)
 	{

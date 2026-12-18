@@ -103,7 +103,7 @@ typedef NS_OPTIONS(NSInteger, CacheFlagsT) {
 	// The bounding box of the directive has changed and is no longer valid.
 	CacheFlagBounds      = 1,
 	DisplayList		     = 2,
-    ContainerInvalid     = 4, // Subdirectives have changed in a way that may invalidate the cache
+	ContainerInvalid     = 4, // Subdirectives have changed in a way that may invalidate the cache
 
 	// Which MLCAD groups the visualization engine drops is derived from the
 	// !LPUB REMOVE GROUP commands laid out across a model's steps, so anything
@@ -127,11 +127,11 @@ typedef NS_ENUM(NSInteger, LDrawObserverMessage) {
 	// The MPD's parent has changed, and thus its scope may have changed
 	LDrawObserverScopeChanged = 1,
 
-    // The observed have changed in a way that may require the observer to
-    // update its representation (e.g. an LSynth constraint has moved and
-    // requires resynthesis)
+	// The observed have changed in a way that may require the observer to
+	// update its representation (e.g. an LSynth constraint has moved and
+	// requires resynthesis)
 	// Ben says: this is really LSynth specific, e.g. part -> parent synth
-    LDrawObserverObservedChanged = 2
+	LDrawObserverObservedChanged = 2
 };
 
 //------------------------------------------------------------------------------

@@ -41,17 +41,17 @@ typedef NS_ENUM(NSInteger, LDrawLSynthMenuKind) {
 //------------------------------------------------------------------------------
 @interface LSynthConfiguration : NSObject <LDrawLSynthConfigSource>
 {
-    NSMutableArray *parts;
-    NSMutableArray *hose_constraints;
-    NSMutableArray *band_constraints;
-    NSMutableArray *hose_types;
-    NSMutableArray *band_types;
+	NSMutableArray *parts;
+	NSMutableArray *hose_constraints;
+	NSMutableArray *band_constraints;
+	NSMutableArray *hose_types;
+	NSMutableArray *band_types;
 
-    NSMutableArray *quickRefHoses;
-    NSMutableArray *quickRefBands;
-    NSMutableArray *quickRefParts;
-    NSMutableArray *quickRefHoseConstraints;
-    NSMutableArray *quickRefBandConstraints;
+	NSMutableArray *quickRefHoses;
+	NSMutableArray *quickRefBands;
+	NSMutableArray *quickRefParts;
+	NSMutableArray *quickRefHoseConstraints;
+	NSMutableArray *quickRefBandConstraints;
 }
 
 #pragma mark -
@@ -110,7 +110,7 @@ typedef NS_ENUM(NSInteger, LDrawLSynthMenuKind) {
 /// For a complete Part the constraints depend on the part’s LSYNTH_CLASS.
 /// Hose/band classes pass through. The host still reads the type popup.
 + (LDrawLSynthClass)constraintClassForSynthClass:(LDrawLSynthClass)classTag
-                                    selectedType:(nullable NSDictionary *)selectedType;
+									selectedType:(nullable NSDictionary *)selectedType;
 
 /// Band or hose constraint dictionaries; nil if the class has none.
 - (nullable NSArray *)constraintsForClass:(LDrawLSynthClass)classType;

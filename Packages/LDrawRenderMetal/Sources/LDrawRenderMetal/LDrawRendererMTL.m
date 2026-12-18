@@ -924,7 +924,7 @@ static id<MTLTexture> newMultisampleTexture(MTLPixelFormat format, CGSize size, 
 	MTLTextureDescriptor	*descriptor	= nil;
 
 	descriptor = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:format
-																    width:size.width
+																	width:size.width
 																   height:size.height
 																mipmapped:NO];
 
@@ -1959,7 +1959,7 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	MTLTextureDescriptor	*descriptor	= nil;
 
 	descriptor = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
-																    width:width
+																	width:width
 																   height:height
 																mipmapped:NO];
 	descriptor.usage = MTLTextureUsageRenderTarget;

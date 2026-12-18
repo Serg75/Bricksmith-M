@@ -141,17 +141,17 @@ typedef struct LineUniform {
 // MARK: - Fragment shader -
 
 typedef struct LightSourceParameters {
-    vector_float4 diffuse;
-    vector_float4 position;
+	vector_float4 diffuse;
+	vector_float4 position;
 } LightSourceParameters;
 
 typedef struct LightModelParameters {
-    vector_float4 ambient;
+	vector_float4 ambient;
 } LightModelParameters;
 
 typedef struct FragmentUniform {
-    LightSourceParameters light_source[2];
-    LightModelParameters light_model;
+	LightSourceParameters light_source[2];
+	LightModelParameters light_model;
 } FragmentUniform;
 
 

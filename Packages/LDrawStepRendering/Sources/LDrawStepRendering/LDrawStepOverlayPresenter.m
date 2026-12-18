@@ -1675,8 +1675,8 @@ static Box2 BoxAroundPoints(NSData *points)
 			LDrawStepKeptCenter	*made	= nil;
 
 			made = [[LDrawStepKeptCenter alloc] initWithPageCenter:center
-			                                         hasStepCenter:measured.hasStepCenter
-			                                          placementKey:measured.placementKey ?: @""];
+													 hasStepCenter:measured.hasStepCenter
+													  placementKey:measured.placementKey ?: @""];
 
 			[cache setCenter:made forKey:key];
 		}

@@ -106,8 +106,8 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	{
 		HidesRemovedGroupsInStepDisplay = flag;
 
-        [[NSNotificationCenter defaultCenter] postNotificationName:LDrawGroupSuppressionDidChangeNotification
-                                                            object:nil];
+		[[NSNotificationCenter defaultCenter] postNotificationName:LDrawGroupSuppressionDidChangeNotification
+															object:nil];
 	}
 
 }//end setHidesRemovedGroupsInStepDisplay:
@@ -143,8 +143,8 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	{
 		ShowsRemovedGroupsAsGhosts = flag;
 
-        [[NSNotificationCenter defaultCenter] postNotificationName:LDrawGroupSuppressionDidChangeNotification
-                                                            object:nil];
+		[[NSNotificationCenter defaultCenter] postNotificationName:LDrawGroupSuppressionDidChangeNotification
+															object:nil];
 	}
 
 }//end setShowsRemovedGroupsAsGhosts:
@@ -677,7 +677,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		  transform:(Matrix4)transform
 		 boundsOnly:(BOOL)boundsOnly
 	   creditObject:(id)creditObject
-	           hits:(NSMutableSet *)hits
+			   hits:(NSMutableSet *)hits
 {
 	[self updateGroupSuppressionIfNeeded];
 
@@ -723,8 +723,8 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	[self updateGroupSuppressionIfNeeded];
 
 	if(!VolumeCanIntersectPoint([self boundingBox3], transform, bounds, *bestDepth)) {
-        return;
-    }
+		return;
+	}
 
 	NSArray     *steps              = [self subdirectives];
 	NSUInteger  maxIndex            = [self maxStepIndexToOutput];
@@ -1349,10 +1349,10 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 //==============================================================================
 - (void) setAuthor:(NSString *)newAuthor
 {
-    // LLW - Don't allow author to be set to nil, as this causes funky
-    // behavior in the inspector
-    if (newAuthor == nil)
-        newAuthor = @"";
+	// LLW - Don't allow author to be set to nil, as this causes funky
+	// behavior in the inspector
+	if (newAuthor == nil)
+		newAuthor = @"";
 
 	author = newAuthor;
 
@@ -1516,25 +1516,25 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 //==============================================================================
 -(BOOL)acceptsDroppedDirective:(LDrawDirective *)directive
 {
-    // explicitly disregard LSynth directives
-    if ([directive isKindOfClass:[LDrawLSynthDirective class]]) {
-        return NO;
-    }
+	// explicitly disregard LSynth directives
+	if ([directive isKindOfClass:[LDrawLSynthDirective class]]) {
+		return NO;
+	}
 
-    // explicitly disregard self-references if the dropped directive is a model "part"
-    else if ([directive isKindOfClass:[LDrawPart class]]) {
-        NSString *referenceName = [((LDrawPart *)directive) referenceName];
-        NSString *enclosingModelName = @"";
-        if ([[self enclosingModel] respondsToSelector:@selector(modelName)]) {
-            enclosingModelName = [[self enclosingModel] performSelector:@selector(modelName)];
-        }
+	// explicitly disregard self-references if the dropped directive is a model "part"
+	else if ([directive isKindOfClass:[LDrawPart class]]) {
+		NSString *referenceName = [((LDrawPart *)directive) referenceName];
+		NSString *enclosingModelName = @"";
+		if ([[self enclosingModel] respondsToSelector:@selector(modelName)]) {
+			enclosingModelName = [[self enclosingModel] performSelector:@selector(modelName)];
+		}
 
-        if ([enclosingModelName isEqualToString:referenceName]) {
-            return NO;
-        }
-    }
+		if ([enclosingModelName isEqualToString:referenceName]) {
+			return NO;
+		}
+	}
 
-    return YES;
+	return YES;
 }
 
 
@@ -1667,15 +1667,15 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	// the build shows what the builder actually has in front of them.
 	LDrawGroupVisibilityT	removedVisibility	= LDrawGroupVisibilityHidden;
 
-    if(ghostsInAll == YES && self->stepDisplayActive == NO) {
-        removedVisibility = LDrawGroupVisibilityGhosted;
-    }
+	if(ghostsInAll == YES && self->stepDisplayActive == NO) {
+		removedVisibility = LDrawGroupVisibilityGhosted;
+	}
 
 	// Nothing in scope and nothing left over from a previous derivation, so
 	// there is no state to set and none to clear.
-    if([removedGroups count] == 0 && self->anyGroupSuppressed == NO) {
-        return;
-    }
+	if([removedGroups count] == 0 && self->anyGroupSuppressed == NO) {
+		return;
+	}
 
 	BOOL anySuppressed = NO;
 
@@ -1685,9 +1685,9 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	{
 		for(LDrawDirective *currentDirective in [currentStep subdirectives])
 		{
-            if([currentDirective conformsToProtocol:@protocol(LDrawGroupable)] == NO) {
-                continue;
-            }
+			if([currentDirective conformsToProtocol:@protocol(LDrawGroupable)] == NO) {
+				continue;
+			}
 
 			id <LDrawGroupable> groupable    = (id <LDrawGroupable>)currentDirective;
 			NSString            *group       = [groupable group];

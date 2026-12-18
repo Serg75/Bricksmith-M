@@ -1005,18 +1005,18 @@
 //==============================================================================
 - (BOOL)acceptsDroppedDirective:(LDrawDirective *)directive
 {
-    // explicitly disregard LSynth directives
-    if ([directive isKindOfClass:[LDrawLSynthDirective class]]) {
-        return NO;
-    }
+	// explicitly disregard LSynth directives
+	if ([directive isKindOfClass:[LDrawLSynthDirective class]]) {
+		return NO;
+	}
 
-    // explicitly disregard self-references if the dropped directive is a model "part"
-    else if ([directive isKindOfClass:[LDrawPart class]] &&
-        [[((LDrawPart *)directive) referenceName] isEqualToString:[((LDrawMPDModel *)[self enclosingModel]) modelName]]) {
-        return NO;
-    }
+	// explicitly disregard self-references if the dropped directive is a model "part"
+	else if ([directive isKindOfClass:[LDrawPart class]] &&
+		[[((LDrawPart *)directive) referenceName] isEqualToString:[((LDrawMPDModel *)[self enclosingModel]) modelName]]) {
+		return NO;
+	}
 
-    return YES;
+	return YES;
 }
 
 //========== lineIsRotationStepTerminator: =====================================

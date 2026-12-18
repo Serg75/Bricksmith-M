@@ -191,7 +191,7 @@ typedef NS_ENUM(NSInteger, LDrawMenuTag)
 
 	// File Menu
 	LDrawFileMenuTag					= 1,
-    LDrawRevealInFinderTag				= 101,
+	LDrawRevealInFinderTag				= 101,
 
 	// Edit Menu
 	LDrawEditMenuTag					= 2,
@@ -281,18 +281,18 @@ typedef NS_ENUM(NSInteger, LDrawMenuTag)
 	LDrawCenterModelMenuTag				= 607,
 	LDrawRelatedPartMenuTag				= 610, //used to add related parts dynamically.
 
-    LDrawLSynthMenuTag					= 630,
-    LDrawLSynthPartMenuTag				= 631, // LSynth parts
-    LDrawLSynthHoseMenuTag				= 632, // LSynth synthesizable part: hose
-    LDrawLSynthHoseConstraintMenuTag	= 633, // LSynth constraint items: hose
+	LDrawLSynthMenuTag					= 630,
+	LDrawLSynthPartMenuTag				= 631, // LSynth parts
+	LDrawLSynthHoseMenuTag				= 632, // LSynth synthesizable part: hose
+	LDrawLSynthHoseConstraintMenuTag	= 633, // LSynth constraint items: hose
 	LDrawLSynthBandMenuTag				= 634, // LSynth synthesizable part: band
 	LDrawLSynthBandConstraintMenuTag	= 635, // LSynth constraint items: band
 	LDrawLSynthInsideOutsideMenuTag		= 636,
-    LDrawLSynthSurroundInsideOutsideTag	= 637,
-    LDrawLSynthInvertInsideOutsideTag	= 638,
-    LDrawLSynthInsertInsideTag			= 639,
-    LDrawLSynthInsertOutsideTag			= 640,
-    LDrawLSynthInsertCrossTag			= 641,
+	LDrawLSynthSurroundInsideOutsideTag	= 637,
+	LDrawLSynthInvertInsideOutsideTag	= 638,
+	LDrawLSynthInsertInsideTag			= 639,
+	LDrawLSynthInsertOutsideTag			= 640,
+	LDrawLSynthInsertCrossTag			= 641,
 
 	// Window Menu
 	LDrawWindowMenuTag					= 7,

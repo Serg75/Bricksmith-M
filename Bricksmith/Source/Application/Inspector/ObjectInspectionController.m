@@ -156,8 +156,8 @@
 	//done editing; clean up
 	[representedObject noteNeedsDisplay];
 
-    // Someone else might care that the part has changed
-    [representedObject sendMessageToObservers:LDrawObserverObservedChanged];
+	// Someone else might care that the part has changed
+	[representedObject sendMessageToObservers:LDrawObserverObservedChanged];
 
 }//end finishedEditing:
 

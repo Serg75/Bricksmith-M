@@ -75,16 +75,16 @@
 //==============================================================================
 - (id) init
 {
-    self = [super init];
+	self = [super init];
 
-    NSArray *nibObjects = nil;
-    if ([[NSBundle mainBundle] loadNibNamed:@"InspectorTriangle" owner:self topLevelObjects:&nibObjects]) {
+	NSArray *nibObjects = nil;
+	if ([[NSBundle mainBundle] loadNibNamed:@"InspectorTriangle" owner:self topLevelObjects:&nibObjects]) {
 		self.topLevelObjects = nibObjects;
-    } else {
+	} else {
 		NSLog(@"Couldn't load InspectorTriangle.nib");
-    }
+	}
 
-    return self;
+	return self;
 
 }//end init
 

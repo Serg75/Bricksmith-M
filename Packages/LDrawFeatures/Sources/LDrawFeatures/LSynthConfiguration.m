@@ -77,13 +77,13 @@ static LSynthConfiguration* instance = nil;
 //==============================================================================
 + (LSynthConfiguration *)sharedInstance
 {
-    @synchronized(self)
-    {
-        if (instance == nil) {
-            instance = [[LSynthConfiguration alloc] init];
-        }
-        return instance;
-    }
+	@synchronized(self)
+	{
+		if (instance == nil) {
+			instance = [[LSynthConfiguration alloc] init];
+		}
+		return instance;
+	}
 }
 
 //========== init ==============================================================
@@ -94,11 +94,11 @@ static LSynthConfiguration* instance = nil;
 - (id)init
 {
 	self = [super init];
-    if (self)
+	if (self)
 	{
-        [self initializeArrays];
-    }
-    return self;
+		[self initializeArrays];
+	}
+	return self;
 }
 
 
@@ -109,17 +109,17 @@ static LSynthConfiguration* instance = nil;
 //==============================================================================
 - (void)initializeArrays
 {
-    parts                   = [NSMutableArray array];
-    hose_constraints        = [NSMutableArray array];
-    hose_types              = [NSMutableArray array];
-    band_constraints        = [NSMutableArray array];
-    band_types              = [NSMutableArray array];
+	parts                   = [NSMutableArray array];
+	hose_constraints        = [NSMutableArray array];
+	hose_types              = [NSMutableArray array];
+	band_constraints        = [NSMutableArray array];
+	band_types              = [NSMutableArray array];
 
-    quickRefBands           = [NSMutableArray array];
-    quickRefHoses           = [NSMutableArray array];
-    quickRefParts           = [NSMutableArray array];
-    quickRefBandConstraints = [NSMutableArray array];
-    quickRefHoseConstraints = [NSMutableArray array];
+	quickRefBands           = [NSMutableArray array];
+	quickRefHoses           = [NSMutableArray array];
+	quickRefParts           = [NSMutableArray array];
+	quickRefBandConstraints = [NSMutableArray array];
+	quickRefHoseConstraints = [NSMutableArray array];
 } // end initializeArrays
 
 //========== parseLsynthConfig: ================================================
@@ -135,232 +135,232 @@ static LSynthConfiguration* instance = nil;
 //==============================================================================
 - (void)parseLsynthConfig:(NSString *)lsynthConfigurationPath
 {
-    // Initialise all arrays, since we may be called after a config file change
-    [self initializeArrays];
+	// Initialise all arrays, since we may be called after a config file change
+	[self initializeArrays];
 
-    // Read the file in
-   	NSString   *fileContents = [LDrawUtilities stringFromFile:lsynthConfigurationPath];
-    NSArray    *lines        = [fileContents componentsSeparatedByCharactersInSet:[NSCharacterSet newlineCharacterSet]];
+	// Read the file in
+	NSString   *fileContents = [LDrawUtilities stringFromFile:lsynthConfigurationPath];
+	NSArray    *lines        = [fileContents componentsSeparatedByCharactersInSet:[NSCharacterSet newlineCharacterSet]];
 
-    // General parsing variables
-    NSUInteger  lineIndex    = 0;
-    NSRange     range        = {0, [lines count]};
-    NSString   *currentLine  = nil;
-    NSString   *previousLine = nil;
+	// General parsing variables
+	NSUInteger  lineIndex    = 0;
+	NSRange     range        = {0, [lines count]};
+	NSString   *currentLine  = nil;
+	NSString   *previousLine = nil;
 
-    // LSynth sscanf()-specific line scanning variables
-    char        product[126],
-                title[128],
-                type[128],
-                stretch[128],
-                fill[128];
-    int         d,             // diameter
-                st;            // stiffness
-    float       t,             // twist
-                scale,
-                thresh;
-    NSMutableArray *tmp_parts = [NSMutableArray array];
+	// LSynth sscanf()-specific line scanning variables
+	char        product[126],
+				title[128],
+				type[128],
+				stretch[128],
+				fill[128];
+	int         d,             // diameter
+				st;            // stiffness
+	float       t,             // twist
+				scale,
+				thresh;
+	NSMutableArray *tmp_parts = [NSMutableArray array];
 
-    while (lineIndex < NSMaxRange(range)) {
-        currentLine = [lines objectAtIndex:lineIndex];
-        if ([currentLine length] > 0) {
+	while (lineIndex < NSMaxRange(range)) {
+		currentLine = [lines objectAtIndex:lineIndex];
+		if ([currentLine length] > 0) {
 
-            // HOSE CONSTRAINTS, e.g.
-            //
-            // 0 // LSynth Constraint Part - Type 1 - "Hose"
-            // 1 0 0 0 0 1 0 0 0 1 0 0 0 1 LS01.dat
+			// HOSE CONSTRAINTS, e.g.
+			//
+			// 0 // LSynth Constraint Part - Type 1 - "Hose"
+			// 1 0 0 0 0 1 0 0 0 1 0 0 0 1 LS01.dat
 
-            if ([[lines objectAtIndex:lineIndex] isEqualToString:@"0 SYNTH BEGIN DEFINE HOSE CONSTRAINTS"]) {
-                lineIndex++;
+			if ([[lines objectAtIndex:lineIndex] isEqualToString:@"0 SYNTH BEGIN DEFINE HOSE CONSTRAINTS"]) {
+				lineIndex++;
 
-                // Local block line-parsing variables.  TODO: move to top
-                int flip;
-                float offset[3];
-                float orient[3][3];
-                char type[128];
+				// Local block line-parsing variables.  TODO: move to top
+				int flip;
+				float offset[3];
+				float orient[3][3];
+				char type[128];
 
-                while (! [[lines objectAtIndex:lineIndex] isEqualToString:@"0 SYNTH END"]) {
-                    if (sscanf([[lines objectAtIndex:lineIndex] UTF8String],"1 %d %f %f %f %f %f %f %f %f %f %f %f %f %s",
-                               &flip,
-                               &offset[0],    &offset[1],    &offset[2],
-                               &orient[0][0], &orient[0][1], &orient[0][2],
-                               &orient[1][0], &orient[1][1], &orient[1][2],
-                               &orient[2][0], &orient[2][1], &orient[2][2],
-                               type) == 14) {
+				while (! [[lines objectAtIndex:lineIndex] isEqualToString:@"0 SYNTH END"]) {
+					if (sscanf([[lines objectAtIndex:lineIndex] UTF8String],"1 %d %f %f %f %f %f %f %f %f %f %f %f %f %s",
+							   &flip,
+							   &offset[0],    &offset[1],    &offset[2],
+							   &orient[0][0], &orient[0][1], &orient[0][2],
+							   &orient[1][0], &orient[1][1], &orient[1][2],
+							   &orient[2][0], &orient[2][1], &orient[2][2],
+							   type) == 14) {
 
-                        // Extract description
-                        // Big assumption: that we have useful contents in the previous line
-                        // TODO: harden
-                        NSString *desc = [[previousLine componentsSeparatedByString:@"- Type "] objectAtIndex:1];
+						// Extract description
+						// Big assumption: that we have useful contents in the previous line
+						// TODO: harden
+						NSString *desc = [[previousLine componentsSeparatedByString:@"- Type "] objectAtIndex:1];
 
-                        NSMutableDictionary *hose_constraint = [@{
-                            @"flip": @(flip),
-                            @"offset": @[@(offset[0]), @(offset[1]), @(offset[2])],
-                            @"orient": @[
-                                @[@(orient[0][0]), @(orient[0][1]), @(orient[0][2])],
-                                @[@(orient[1][0]), @(orient[1][1]), @(orient[1][2])],
-                                @[@(orient[2][0]), @(orient[2][1]), @(orient[2][2])],
-                            ],
-                            @"partName": @(type),
-                            @"description": desc,
-                            @"LSYNTH_CONSTRAINT_CLASS": @(LDrawLSynthClassHose),
-                        } mutableCopy];
+						NSMutableDictionary *hose_constraint = [@{
+							@"flip": @(flip),
+							@"offset": @[@(offset[0]), @(offset[1]), @(offset[2])],
+							@"orient": @[
+								@[@(orient[0][0]), @(orient[0][1]), @(orient[0][2])],
+								@[@(orient[1][0]), @(orient[1][1]), @(orient[1][2])],
+								@[@(orient[2][0]), @(orient[2][1]), @(orient[2][2])],
+							],
+							@"partName": @(type),
+							@"description": desc,
+							@"LSYNTH_CONSTRAINT_CLASS": @(LDrawLSynthClassHose),
+						} mutableCopy];
 
-                        // A little post-processing
-                        NSString *description = hose_constraint[@"description"];
-                        description = [description stringByReplacingOccurrencesOfString:@"\"" withString:@""];
-                        NSArray *descriptionParts = [description componentsSeparatedByString:@"-"];
+						// A little post-processing
+						NSString *description = hose_constraint[@"description"];
+						description = [description stringByReplacingOccurrencesOfString:@"\"" withString:@""];
+						NSArray *descriptionParts = [description componentsSeparatedByString:@"-"];
 
-                        // Skip constraints without a description.  It would be better to rely on the lsynth.mpd for
-                        // correct constraints rather than enshrine it in code.  Hopefully these lines are short-lived
-                        if ([descriptionParts count] == 1) {
-                            lineIndex++;
-                            continue;
-                        }
+						// Skip constraints without a description.  It would be better to rely on the lsynth.mpd for
+						// correct constraints rather than enshrine it in code.  Hopefully these lines are short-lived
+						if ([descriptionParts count] == 1) {
+							lineIndex++;
+							continue;
+						}
 
-                        // Use our processed description
-                        hose_constraint[@"description"] = description;
-
-
-                        [hose_constraints addObject:hose_constraint];
-                        [quickRefHoseConstraints addObject:[@(type) lowercaseString]];
-                    }
-
-                    // The description precedes the constraint definition so save it for the next time round
-                    else if ([[lines objectAtIndex:(lineIndex)] length] > 0) {
-                        previousLine = [[NSString alloc] initWithString:[lines objectAtIndex:(lineIndex)]];
-                    }
-
-                    lineIndex++;
-                }
-            } // END HOSE CONSTRAINTS
+						// Use our processed description
+						hose_constraint[@"description"] = description;
 
 
-            // BAND CONSTRAINTS, e.g.
-            //
-            // 0 // Technic Axle 2 Notched
-            // 1 8 0 0 0 0 0 1 0 1 0 -1 0 0 32062.DAT
+						[hose_constraints addObject:hose_constraint];
+						[quickRefHoseConstraints addObject:[@(type) lowercaseString]];
+					}
 
-            else if ([[lines objectAtIndex:lineIndex] isEqualToString:@"0 SYNTH BEGIN DEFINE BAND CONSTRAINTS"]) {
-                lineIndex++;
+					// The description precedes the constraint definition so save it for the next time round
+					else if ([[lines objectAtIndex:(lineIndex)] length] > 0) {
+						previousLine = [[NSString alloc] initWithString:[lines objectAtIndex:(lineIndex)]];
+					}
 
-                // Local block line-parsing variables.  TODO: move to top
-                int radius;
-                float offset[3];
-                float orient[3][3];
-                char type[128];
+					lineIndex++;
+				}
+			} // END HOSE CONSTRAINTS
 
-                while (! [[lines objectAtIndex:lineIndex] isEqualToString:@"0 SYNTH END"]) {
-                    if (sscanf([[lines objectAtIndex:lineIndex] UTF8String],"1 %d %f %f %f %f %f %f %f %f %f %f %f %f %s",
-                               &radius,
-                               &offset[0],    &offset[1],    &offset[2],
-                               &orient[0][0], &orient[0][1], &orient[0][2],
-                               &orient[1][0], &orient[1][1], &orient[1][2],
-                               &orient[2][0], &orient[2][1], &orient[2][2],
-                               type) == 14) {
 
-                        // Extract description
-                        // Big assumption: that we have useful contents in the previous line
-                        // TODO: harden
-                        NSString *desc = [[previousLine componentsSeparatedByString:@"// "] objectAtIndex:1];
+			// BAND CONSTRAINTS, e.g.
+			//
+			// 0 // Technic Axle 2 Notched
+			// 1 8 0 0 0 0 0 1 0 1 0 -1 0 0 32062.DAT
 
-                        NSDictionary *band_constraint = @{
-                            @"radius": @(radius),
-                            @"offset": @[@(offset[0]), @(offset[1]), @(offset[2])],
-                            @"orient": @[
-                                @[@(orient[0][0]), @(orient[0][1]), @(orient[0][2])],
-                                @[@(orient[1][0]), @(orient[1][1]), @(orient[1][2])],
-                                @[@(orient[2][0]), @(orient[2][1]), @(orient[2][2])],
-                            ],
-                            @"partName": @(type),
-                            @"description": desc,
-                            @"LSYNTH_CONSTRAINT_CLASS": @(LDrawLSynthClassBand),
-                        };
+			else if ([[lines objectAtIndex:lineIndex] isEqualToString:@"0 SYNTH BEGIN DEFINE BAND CONSTRAINTS"]) {
+				lineIndex++;
 
-                        [band_constraints addObject:band_constraint];
-                        [quickRefBandConstraints addObject:[@(type) lowercaseString]];
-                    }
+				// Local block line-parsing variables.  TODO: move to top
+				int radius;
+				float offset[3];
+				float orient[3][3];
+				char type[128];
 
-                    // The description precedes the constraint definition so save it for the next time round
-                    else if ([[lines objectAtIndex:(lineIndex)] length] > 0) {
-                        previousLine = [lines objectAtIndex:(lineIndex)];
-                    }
+				while (! [[lines objectAtIndex:lineIndex] isEqualToString:@"0 SYNTH END"]) {
+					if (sscanf([[lines objectAtIndex:lineIndex] UTF8String],"1 %d %f %f %f %f %f %f %f %f %f %f %f %f %s",
+							   &radius,
+							   &offset[0],    &offset[1],    &offset[2],
+							   &orient[0][0], &orient[0][1], &orient[0][2],
+							   &orient[1][0], &orient[1][1], &orient[1][2],
+							   &orient[2][0], &orient[2][1], &orient[2][2],
+							   type) == 14) {
 
-                    lineIndex++;
-                }
-            } // END BAND CONSTRAINTS
+						// Extract description
+						// Big assumption: that we have useful contents in the previous line
+						// TODO: harden
+						NSString *desc = [[previousLine componentsSeparatedByString:@"// "] objectAtIndex:1];
 
-            // SYNTH PART lines, e.g.
-            //
-            // 0 SYNTH PART 4297187.dat PLI_ELECTRIC_NXT_CABLE_20CM   ELECTRIC_NXT_CABLE
+						NSDictionary *band_constraint = @{
+							@"radius": @(radius),
+							@"offset": @[@(offset[0]), @(offset[1]), @(offset[2])],
+							@"orient": @[
+								@[@(orient[0][0]), @(orient[0][1]), @(orient[0][2])],
+								@[@(orient[1][0]), @(orient[1][1]), @(orient[1][2])],
+								@[@(orient[2][0]), @(orient[2][1]), @(orient[2][2])],
+							],
+							@"partName": @(type),
+							@"description": desc,
+							@"LSYNTH_CONSTRAINT_CLASS": @(LDrawLSynthClassBand),
+						};
 
-            else if (sscanf([currentLine UTF8String],"0 SYNTH PART %s %s %s\n", product, title, type) == 3) {
-                NSString *titleString = @(title);
-                NSMutableDictionary *part = [@{
-                    @"product": @(product),
-                    @"title": [[titleString stringByReplacingOccurrencesOfString:@"_" withString:@" "] capitalizedString],
-                    @"method": @(type),
-                    @"LSYNTH_TYPE": titleString,
-                    @"LSYNTH_CLASS": @"",
-                } mutableCopy];
+						[band_constraints addObject:band_constraint];
+						[quickRefBandConstraints addObject:[@(type) lowercaseString]];
+					}
 
-                [tmp_parts addObject:part];
-                // This (& the two below) feel a little hacky.  Better to have them as class methods on the config.
-                [quickRefParts addObject:titleString];
+					// The description precedes the constraint definition so save it for the next time round
+					else if ([[lines objectAtIndex:(lineIndex)] length] > 0) {
+						previousLine = [lines objectAtIndex:(lineIndex)];
+					}
 
-            } // END PART
+					lineIndex++;
+				}
+			} // END BAND CONSTRAINTS
 
-            // HOSE DEFINITIONS, e.g.
-            //
-            // 0 SYNTH BEGIN DEFINE BRICK_ARC HOSE FIXED 1 100 0
-            //
-            // We don't care about the rest of the definition (LSynth does)
+			// SYNTH PART lines, e.g.
+			//
+			// 0 SYNTH PART 4297187.dat PLI_ELECTRIC_NXT_CABLE_20CM   ELECTRIC_NXT_CABLE
 
-            else if (sscanf([[lines objectAtIndex:lineIndex] UTF8String], "0 SYNTH BEGIN DEFINE %s HOSE %s %d %d %f", type, stretch, &d, &st, &t) == 5) {
-                NSString *typeString = @(type);
-                NSDictionary *hose_def = @{
-                    @"title": [[typeString stringByReplacingOccurrencesOfString:@"_" withString:@" "] capitalizedString],
-                    @"LSYNTH_TYPE": typeString,
-                    @"LSYNTH_CLASS": @(LDrawLSynthClassHose),
-                };
+			else if (sscanf([currentLine UTF8String],"0 SYNTH PART %s %s %s\n", product, title, type) == 3) {
+				NSString *titleString = @(title);
+				NSMutableDictionary *part = [@{
+					@"product": @(product),
+					@"title": [[titleString stringByReplacingOccurrencesOfString:@"_" withString:@" "] capitalizedString],
+					@"method": @(type),
+					@"LSYNTH_TYPE": titleString,
+					@"LSYNTH_CLASS": @"",
+				} mutableCopy];
 
-                [hose_types addObject:hose_def];
-                [quickRefHoses addObject:typeString];
-            }
+				[tmp_parts addObject:part];
+				// This (& the two below) feel a little hacky.  Better to have them as class methods on the config.
+				[quickRefParts addObject:titleString];
 
-            // BAND DEFINITIONS, e.g.
-            //
-            // 0 SYNTH BEGIN DEFINE CHAIN BAND FIXED 0.0625 8
-            //
-            // We don't care about the rest of the definition (LSynth does)
+			} // END PART
 
-            else if (sscanf([[lines objectAtIndex:lineIndex] UTF8String], "0 SYNTH BEGIN DEFINE %s BAND %s %f %f", type, fill, &scale, &thresh) == 4) {
-                NSString *typeString = @(type);
-                NSDictionary *band_def = @{
-                    @"title": [[typeString stringByReplacingOccurrencesOfString:@"_" withString:@" "] capitalizedString],
-                    @"LSYNTH_TYPE": typeString,
-                    @"LSYNTH_CLASS": @(LDrawLSynthClassBand),
-                };
+			// HOSE DEFINITIONS, e.g.
+			//
+			// 0 SYNTH BEGIN DEFINE BRICK_ARC HOSE FIXED 1 100 0
+			//
+			// We don't care about the rest of the definition (LSynth does)
 
-                [band_types addObject:band_def];
-                [quickRefBands addObject:typeString];
-            }
-        }
-        lineIndex++;
-    }
+			else if (sscanf([[lines objectAtIndex:lineIndex] UTF8String], "0 SYNTH BEGIN DEFINE %s HOSE %s %d %d %f", type, stretch, &d, &st, &t) == 5) {
+				NSString *typeString = @(type);
+				NSDictionary *hose_def = @{
+					@"title": [[typeString stringByReplacingOccurrencesOfString:@"_" withString:@" "] capitalizedString],
+					@"LSYNTH_TYPE": typeString,
+					@"LSYNTH_CLASS": @(LDrawLSynthClassHose),
+				};
 
-    // Now we've read in all the config we can go back over our SYNTH PARTs and apply the correct class to them,
-    // based on a matching band or hose type.  Not performant, but run only once at startup.
+				[hose_types addObject:hose_def];
+				[quickRefHoses addObject:typeString];
+			}
 
-    for (NSMutableDictionary *part in tmp_parts) {
-        if ([self->quickRefBands containsObject:part[@"method"]]) {
-            part[@"LSYNTH_CLASS"] = @(LDrawLSynthClassBand);
-        }
-        else if ([self->quickRefHoses containsObject:part[@"method"]]) {
-            part[@"LSYNTH_CLASS"] = @(LDrawLSynthClassHose);
-        }
-        [parts addObject:part];
-    }
+			// BAND DEFINITIONS, e.g.
+			//
+			// 0 SYNTH BEGIN DEFINE CHAIN BAND FIXED 0.0625 8
+			//
+			// We don't care about the rest of the definition (LSynth does)
+
+			else if (sscanf([[lines objectAtIndex:lineIndex] UTF8String], "0 SYNTH BEGIN DEFINE %s BAND %s %f %f", type, fill, &scale, &thresh) == 4) {
+				NSString *typeString = @(type);
+				NSDictionary *band_def = @{
+					@"title": [[typeString stringByReplacingOccurrencesOfString:@"_" withString:@" "] capitalizedString],
+					@"LSYNTH_TYPE": typeString,
+					@"LSYNTH_CLASS": @(LDrawLSynthClassBand),
+				};
+
+				[band_types addObject:band_def];
+				[quickRefBands addObject:typeString];
+			}
+		}
+		lineIndex++;
+	}
+
+	// Now we've read in all the config we can go back over our SYNTH PARTs and apply the correct class to them,
+	// based on a matching band or hose type.  Not performant, but run only once at startup.
+
+	for (NSMutableDictionary *part in tmp_parts) {
+		if ([self->quickRefBands containsObject:part[@"method"]]) {
+			part[@"LSYNTH_CLASS"] = @(LDrawLSynthClassBand);
+		}
+		else if ([self->quickRefHoses containsObject:part[@"method"]]) {
+			part[@"LSYNTH_CLASS"] = @(LDrawLSynthClassHose);
+		}
+		[parts addObject:part];
+	}
 }
 
 //========== isLSynthConstraint: ===============================================
@@ -372,11 +372,11 @@ static LSynthConfiguration* instance = nil;
 //==============================================================================
 - (BOOL)isLSynthConstraint:(LDrawPart *)part
 {
-    if ([quickRefBandConstraints containsObject:[part referenceName]] ||
-        [quickRefHoseConstraints containsObject:[part referenceName]]) {
-        return YES;
-    }
-    return NO;
+	if ([quickRefBandConstraints containsObject:[part referenceName]] ||
+		[quickRefHoseConstraints containsObject:[part referenceName]]) {
+		return YES;
+	}
+	return NO;
 } // end isLSynthConstraint:
 
 #pragma mark -
@@ -392,7 +392,7 @@ static LSynthConfiguration* instance = nil;
 //==============================================================================
 - (NSArray *)parts
 {
-    return self->parts;
+	return self->parts;
 }
 
 //========== constraintDefinitionForPart: ======================================
@@ -403,19 +403,19 @@ static LSynthConfiguration* instance = nil;
 //==============================================================================
 - (NSDictionary *)constraintDefinitionForPart:(LDrawPart *)directive
 {
-    for (NSDictionary *constraint in self->hose_constraints) {
-        if ([[[constraint objectForKey:@"partName"] lowercaseString] isEqualToString:[directive referenceName]]) {
-            return constraint;
-        }
-    }
+	for (NSDictionary *constraint in self->hose_constraints) {
+		if ([[[constraint objectForKey:@"partName"] lowercaseString] isEqualToString:[directive referenceName]]) {
+			return constraint;
+		}
+	}
 
-    for (NSDictionary *constraint in self->band_constraints) {
-        if ([[[constraint objectForKey:@"partName"] lowercaseString] isEqualToString:[directive referenceName]]) {
-            return constraint;
-        }
-    }
+	for (NSDictionary *constraint in self->band_constraints) {
+		if ([[[constraint objectForKey:@"partName"] lowercaseString] isEqualToString:[directive referenceName]]) {
+			return constraint;
+		}
+	}
 
-    return nil;
+	return nil;
 } //end constraintDefinitionForPart:
 
 //========== typeForTypeName: ==================================================
@@ -426,18 +426,18 @@ static LSynthConfiguration* instance = nil;
 //==============================================================================
 - (NSDictionary *)typeForTypeName:(NSString *)typeName
 {
-    for (NSDictionary *type in band_types) {
-        if ([[type valueForKey:@"LSYNTH_TYPE"] isEqualToString:typeName]) {
-            return type;
-        }
-    }
+	for (NSDictionary *type in band_types) {
+		if ([[type valueForKey:@"LSYNTH_TYPE"] isEqualToString:typeName]) {
+			return type;
+		}
+	}
 
-    for (NSDictionary *type in hose_types) {
-        if ([[type valueForKey:@"LSYNTH_TYPE"] isEqualToString:typeName]) {
-            return type;
-        }
-    }
-    return nil;
+	for (NSDictionary *type in hose_types) {
+		if ([[type valueForKey:@"LSYNTH_TYPE"] isEqualToString:typeName]) {
+			return type;
+		}
+	}
+	return nil;
 } // end typeForTypeName:
 
 

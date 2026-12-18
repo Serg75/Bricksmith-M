@@ -45,7 +45,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //------------------------------------------------------------------------------
 + (id<LDrawLSynthConfigSource>)configSource
 {
-    return config_source;
+	return config_source;
 }
 
 
@@ -58,7 +58,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //------------------------------------------------------------------------------
 + (void)setConfigSource:(id<LDrawLSynthConfigSource>)source
 {
-    config_source = source;
+	config_source = source;
 }
 
 
@@ -70,7 +70,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //------------------------------------------------------------------------------
 + (id<LDrawLSynthRuntimeSource>)runtimeSource
 {
-    return runtime_source;
+	return runtime_source;
 }
 
 
@@ -83,7 +83,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //------------------------------------------------------------------------------
 + (void)setRuntimeSource:(id<LDrawLSynthRuntimeSource>)source
 {
-    runtime_source = source;
+	runtime_source = source;
 }
 
 
@@ -97,15 +97,15 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 + (void)getSelectionColorRGBA:(float *)outRGBA
 {
-    if (outRGBA == NULL) return;
+	if (outRGBA == NULL) return;
 
-    outRGBA[0] = 1.0f;
-    outRGBA[1] = 0.0f;
-    outRGBA[2] = 0.0f;
-    outRGBA[3] = 1.0f;
+	outRGBA[0] = 1.0f;
+	outRGBA[1] = 0.0f;
+	outRGBA[2] = 0.0f;
+	outRGBA[3] = 1.0f;
 
-    if (runtime_source != nil)
-        [runtime_source getSelectionColorRGBA:outRGBA];
+	if (runtime_source != nil)
+		[runtime_source getSelectionColorRGBA:outRGBA];
 }
 
 
@@ -122,30 +122,30 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (id)init
 {
-    self = [super init];
+	self = [super init];
 
-    if (self) {
-        synthesizedParts = [[NSMutableArray alloc] init];
-        self->synthType  = [[NSString alloc] init];
-        color            = [[LDrawColor alloc] init];
+	if (self) {
+		synthesizedParts = [[NSMutableArray alloc] init];
+		self->synthType  = [[NSString alloc] init];
+		color            = [[LDrawColor alloc] init];
 
-        self->cachedBounds = InvalidBox;
-        [self invalCache:CacheFlagBounds];
-    }
+		self->cachedBounds = InvalidBox;
+		[self invalCache:CacheFlagBounds];
+	}
 
-    // Observe changes in selection display options
-    [[NSNotificationCenter defaultCenter] addObserver:self
-                                             selector:@selector(selectionDisplayOptionsDidChange:)
-                                                 name:LSynthSelectionDisplayDidChangeNotification
-                                               object:nil];
+	// Observe changes in selection display options
+	[[NSNotificationCenter defaultCenter] addObserver:self
+											 selector:@selector(selectionDisplayOptionsDidChange:)
+												 name:LSynthSelectionDisplayDidChangeNotification
+											   object:nil];
 
-    // Observe requests for resynthesis
-    [[NSNotificationCenter defaultCenter] addObserver:self
-                                             selector:@selector(requiresResynthesis:)
-                                                 name:LSynthResynthesisRequiredNotification
-                                               object:nil];
+	// Observe requests for resynthesis
+	[[NSNotificationCenter defaultCenter] addObserver:self
+											 selector:@selector(requiresResynthesis:)
+												 name:LSynthResynthesisRequiredNotification
+											   object:nil];
 
-    return self;
+	return self;
 
 } // end init
 
@@ -174,120 +174,120 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 			inRange:(NSRange)range
 		parentGroup:(dispatch_group_t)parentGroup
 {
-    NSString          *currentLine         = nil;
+	NSString          *currentLine         = nil;
 	NSString          *prevLine            = range.location > 0 ? [lines objectAtIndex:range.location - 1] : nil;
-    Class              CommandClass        = Nil;
-    NSRange            commandRange        = range;
-    NSUInteger         lineIndex           = 0;
-    LDrawLSynthParserState parserState     = LDrawLSynthParserReadyToParse;
+	Class              CommandClass        = Nil;
+	NSRange            commandRange        = range;
+	NSUInteger         lineIndex           = 0;
+	LDrawLSynthParserState parserState     = LDrawLSynthParserReadyToParse;
 
-    self = [self init]; // Basic initialisation, not related to parsing
-    self = [super initWithLines:lines inRange:range parentGroup:parentGroup];
+	self = [self init]; // Basic initialisation, not related to parsing
+	self = [super initWithLines:lines inRange:range parentGroup:parentGroup];
 
-    if (self)
-    {
+	if (self)
+	{
 		self.group = [LDrawUtilities parseGroup:prevLine];
 
-        lineIndex = range.location;
+		lineIndex = range.location;
 
-        while (lineIndex < NSMaxRange(range))
-        {
-            currentLine = [lines objectAtIndex:lineIndex];
+		while (lineIndex < NSMaxRange(range))
+		{
+			currentLine = [lines objectAtIndex:lineIndex];
 
-            //
-            // '0 SYNTH' directives
-            //
-            // Each check looks at the parser state before the slower regex.
-            //
+			//
+			// '0 SYNTH' directives
+			//
+			// Each check looks at the parser state before the slower regex.
+			//
 
-            // 0 SYNTH BEGIN <SYNTH_TYPE> <COLOR>
-            if (parserState == LDrawLSynthParserReadyToParse &&
-                [currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+BEGIN\\s+(\\S+?)\\s+(\\S+)"]) {
+			// 0 SYNTH BEGIN <SYNTH_TYPE> <COLOR>
+			if (parserState == LDrawLSynthParserReadyToParse &&
+				[currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+BEGIN\\s+(\\S+?)\\s+(\\S+)"]) {
 
-                NSArray *paramMatches = [currentLine arrayOfCaptureComponentsMatchedByRegex:@"0\\s+SYNTH\\s+BEGIN\\s+(\\S+?)\\s+(\\S+)"];
+				NSArray *paramMatches = [currentLine arrayOfCaptureComponentsMatchedByRegex:@"0\\s+SYNTH\\s+BEGIN\\s+(\\S+?)\\s+(\\S+)"];
 
-                NSString *type = [[paramMatches objectAtIndex:0] objectAtIndex:1];
-                NSString *synthColor = [[paramMatches objectAtIndex:0] objectAtIndex:2];
+				NSString *type = [[paramMatches objectAtIndex:0] objectAtIndex:1];
+				NSString *synthColor = [[paramMatches objectAtIndex:0] objectAtIndex:2];
 
-                [self setLsynthType:type];
-                [self setLDrawColor:[[LDrawColorLibrary sharedColorLibrary] colorForCode:(LDrawColorT) [synthColor integerValue]]];
+				[self setLsynthType:type];
+				[self setLDrawColor:[[LDrawColorLibrary sharedColorLibrary] colorForCode:(LDrawColorT) [synthColor integerValue]]];
 
-                [[LDrawLSynth configSource] setLSynthClassForDirective:self withType:type];
-                parserState = LDrawLSynthParserParsingBegun;
-            }
+				[[LDrawLSynth configSource] setLSynthClassForDirective:self withType:type];
+				parserState = LDrawLSynthParserParsingBegun;
+			}
 
-            // 0 SYNTH END - Synthesized parts may or may not be present
-            else if ((parserState == LDrawLSynthParserParsingConstraints ||
-                      parserState == LDrawLSynthParserSynthesizedFinished) &&
-                     [currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+END"]) {
-                parserState = LDrawLSynthParserFinished;
-            }
+			// 0 SYNTH END - Synthesized parts may or may not be present
+			else if ((parserState == LDrawLSynthParserParsingConstraints ||
+					  parserState == LDrawLSynthParserSynthesizedFinished) &&
+					 [currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+END"]) {
+				parserState = LDrawLSynthParserFinished;
+			}
 
-            // 0 SYNTH SHOW or
-            // 0 SYNTH HIDE
-            else if (parserState == LDrawLSynthParserParsingBegun &&
-                     [currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+(?:SHOW|HIDE)"]) {
-                parserState = LDrawLSynthParserParsingConstraints;
-            }
+			// 0 SYNTH SHOW or
+			// 0 SYNTH HIDE
+			else if (parserState == LDrawLSynthParserParsingBegun &&
+					 [currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+(?:SHOW|HIDE)"]) {
+				parserState = LDrawLSynthParserParsingConstraints;
+			}
 
-            // 0 SYNTH SYNTHESIZED BEGIN - start of synthesized constraints
-            else if (parserState == LDrawLSynthParserParsingConstraints &&
-                     [currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+SYNTHESIZED\\s+BEGIN"]) {
-                parserState = LDrawLSynthParserParsingSynthesized;
-            }
+			// 0 SYNTH SYNTHESIZED BEGIN - start of synthesized constraints
+			else if (parserState == LDrawLSynthParserParsingConstraints &&
+					 [currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+SYNTHESIZED\\s+BEGIN"]) {
+				parserState = LDrawLSynthParserParsingSynthesized;
+			}
 
-            // 0 SYNTH SYNTHESIZED BEGIN - end of synthesized constraints
-            else if (parserState == LDrawLSynthParserParsingSynthesized &&
-                     [currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+SYNTHESIZED\\s+END"]) {
-                parserState = LDrawLSynthParserSynthesizedFinished;
-            }
+			// 0 SYNTH SYNTHESIZED BEGIN - end of synthesized constraints
+			else if (parserState == LDrawLSynthParserParsingSynthesized &&
+					 [currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+SYNTHESIZED\\s+END"]) {
+				parserState = LDrawLSynthParserSynthesizedFinished;
+			}
 
-            // 0 SYNTH INSIDE or
-            // 0 SYNTH OUTSIDE or
-            // 0 SYNTH CROSS
-            else if (parserState == LDrawLSynthParserParsingConstraints &&
-                [currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+(INSIDE|OUTSIDE|CROSS)"]) {
+			// 0 SYNTH INSIDE or
+			// 0 SYNTH OUTSIDE or
+			// 0 SYNTH CROSS
+			else if (parserState == LDrawLSynthParserParsingConstraints &&
+				[currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+(INSIDE|OUTSIDE|CROSS)"]) {
 
-                NSString *direction = [[[currentLine arrayOfCaptureComponentsMatchedByRegex:@"(INSIDE|OUTSIDE|CROSS)"] objectAtIndex:0] objectAtIndex:0];
-                LDrawLSynthDirective *directive = [[LDrawLSynthDirective alloc] init];
-                [directive setCommandString:direction];
-                [[self subdirectives] addObject:directive];
-                [directive setEnclosingDirective:self];
-                [directive addObserver:self];
-            }
+				NSString *direction = [[[currentLine arrayOfCaptureComponentsMatchedByRegex:@"(INSIDE|OUTSIDE|CROSS)"] objectAtIndex:0] objectAtIndex:0];
+				LDrawLSynthDirective *directive = [[LDrawLSynthDirective alloc] init];
+				[directive setCommandString:direction];
+				[[self subdirectives] addObject:directive];
+				[directive setEnclosingDirective:self];
+				[directive addObserver:self];
+			}
 
-            //
-            // '1 XXX' Part directives - constraints or synthesized parts
-            //
+			//
+			// '1 XXX' Part directives - constraints or synthesized parts
+			//
 
-            else if ((parserState == LDrawLSynthParserParsingBegun ||
-                      parserState == LDrawLSynthParserParsingConstraints ||
-                      parserState == LDrawLSynthParserParsingSynthesized) &&
-                     [currentLine isMatchedByRegex:@"^1\\s+"]) {
+			else if ((parserState == LDrawLSynthParserParsingBegun ||
+					  parserState == LDrawLSynthParserParsingConstraints ||
+					  parserState == LDrawLSynthParserParsingSynthesized) &&
+					 [currentLine isMatchedByRegex:@"^1\\s+"]) {
 
-                // Either way, create a part
-                CommandClass = [LDrawUtilities classForDirectiveBeginningWithLine:currentLine];
-                commandRange = [CommandClass rangeOfDirectiveBeginningAtIndex:lineIndex
-                                                                      inLines:lines
-                                                                     maxIndex:NSMaxRange(range) - 1];
+				// Either way, create a part
+				CommandClass = [LDrawUtilities classForDirectiveBeginningWithLine:currentLine];
+				commandRange = [CommandClass rangeOfDirectiveBeginningAtIndex:lineIndex
+																	  inLines:lines
+																	 maxIndex:NSMaxRange(range) - 1];
 
-                LDrawDirective *newDirective = [[CommandClass alloc] initWithLines:lines inRange:commandRange parentGroup:parentGroup];
+				LDrawDirective *newDirective = [[CommandClass alloc] initWithLines:lines inRange:commandRange parentGroup:parentGroup];
 				if ([newDirective isKindOfClass:[LDrawPart class]]) {
 					((LDrawPart *)newDirective).group = nil;
 				}
-                [newDirective setEnclosingDirective:self];
-                [newDirective addObserver:self];
+				[newDirective setEnclosingDirective:self];
+				[newDirective addObserver:self];
 
-                // Add our part in the correct place
-                if (parserState == LDrawLSynthParserParsingConstraints) {
-                    [newDirective setIconName:[self determineIconName:newDirective]];
-                    [[self subdirectives] addObject:newDirective];
-                }
+				// Add our part in the correct place
+				if (parserState == LDrawLSynthParserParsingConstraints) {
+					[newDirective setIconName:[self determineIconName:newDirective]];
+					[[self subdirectives] addObject:newDirective];
+				}
 
-                else if (parserState == LDrawLSynthParserParsingSynthesized) {
-                    [synthesizedParts addObject:newDirective];
-                }
-            }
+				else if (parserState == LDrawLSynthParserParsingSynthesized) {
+					[synthesizedParts addObject:newDirective];
+				}
+			}
 
 			//
 			// 0 MLCAD BTG <GROUP_NAME>
@@ -299,28 +299,28 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 
 			}
 
-            //
-            // Unrecognized or inappropriate directive at this point
-            //
+			//
+			// Unrecognized or inappropriate directive at this point
+			//
 
-            else {
-                NSLog(@"Unexpected line in LSynth definition at line %lu: %@ (state: %i)", (long)(lineIndex + 1), currentLine, (int)parserState);
-            }
+			else {
+				NSLog(@"Unexpected line in LSynth definition at line %lu: %@ (state: %i)", (long)(lineIndex + 1), currentLine, (int)parserState);
+			}
 
-            lineIndex += 1;
-        }
-    }
+			lineIndex += 1;
+		}
+	}
 
-    // If we've read in synthesized parts or don't have any constraints then don't initially synthesize
-    if ([synthesizedParts count] == 0 && [[self allEnclosedElements] count] > 0) {
-        [self invalCache:ContainerInvalid];
-    }
+	// If we've read in synthesized parts or don't have any constraints then don't initially synthesize
+	if ([synthesizedParts count] == 0 && [[self allEnclosedElements] count] > 0) {
+		[self invalCache:ContainerInvalid];
+	}
 
-    [[NSNotificationCenter defaultCenter]
-            postNotificationName:LDrawDirectiveDidChangeNotification
-                          object:self];
+	[[NSNotificationCenter defaultCenter]
+			postNotificationName:LDrawDirectiveDidChangeNotification
+						  object:self];
 
-    return self;
+	return self;
 
 } // end initWithLines:inRange:
 
@@ -332,10 +332,10 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 + (BOOL)lineIsLSynthBeginning:(NSString*)line
 {
-    if ([line isMatchedByRegex:@"0\\s+SYNTH\\s+BEGIN\\s+\\S+?\\s+\\S+"]) {
-        return YES;
-    }
-    return NO;
+	if ([line isMatchedByRegex:@"0\\s+SYNTH\\s+BEGIN\\s+\\S+?\\s+\\S+"]) {
+		return YES;
+	}
+	return NO;
 } //end lineIsLSynthBeginning:
 
 
@@ -347,10 +347,10 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 + (BOOL)lineIsLSynthTerminator:(NSString*)line
 {
-    if ([line isMatchedByRegex:@"0\\s+SYNTH\\s+END"]) {
-        return YES;
-    }
-    return NO;
+	if ([line isMatchedByRegex:@"0\\s+SYNTH\\s+END"]) {
+		return YES;
+	}
+	return NO;
 } //end lineIsLSynthTerminator:
 
 
@@ -364,33 +364,33 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 									inLines:(NSArray *)lines
 								   maxIndex:(NSUInteger)maxIndex
 {
-    NSString	*currentLine;
-    NSUInteger	counter      = 0;
-    NSRange 	testRange    = NSMakeRange(index, maxIndex - index + 1);
-    NSInteger	synthLength	 = 0;
-    NSRange 	synthRange;
+	NSString	*currentLine;
+	NSUInteger	counter      = 0;
+	NSRange 	testRange    = NSMakeRange(index, maxIndex - index + 1);
+	NSInteger	synthLength	 = 0;
+	NSRange 	synthRange;
 
-    currentLine = [lines objectAtIndex:index];
-    if ([currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+BEGIN\\s+\\S+?\\s+\\S+"]) {
+	currentLine = [lines objectAtIndex:index];
+	if ([currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+BEGIN\\s+\\S+?\\s+\\S+"]) {
 
-        // Find the last line in the synth definition: 0 SYNTH END
-        for (counter = testRange.location + 1; counter < NSMaxRange(testRange); counter++)
-        {
-            currentLine = [lines objectAtIndex:counter];
-            synthLength += 1;
+		// Find the last line in the synth definition: 0 SYNTH END
+		for (counter = testRange.location + 1; counter < NSMaxRange(testRange); counter++)
+		{
+			currentLine = [lines objectAtIndex:counter];
+			synthLength += 1;
 
-            if ([self lineIsLSynthTerminator:currentLine])
-            {
-                // Nothing more to parse. Stop.
-                synthLength += 1;
-                break;
-            }
-        }
-    }
+			if ([self lineIsLSynthTerminator:currentLine])
+			{
+				// Nothing more to parse. Stop.
+				synthLength += 1;
+				break;
+			}
+		}
+	}
 
-    synthRange = NSMakeRange(index, synthLength);
+	synthRange = NSMakeRange(index, synthLength);
 
-    return synthRange;
+	return synthRange;
 } // end rangeOfDirectiveBeginningAtIndex:inLines:maxIndex:
 
 
@@ -403,24 +403,24 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (id)initWithCoder:(NSCoder *)decoder
 {
-    // Initialize the object.  We'll have somewhere to synthesize into.
-    if (!(self = [self init])) return nil;
+	// Initialize the object.  We'll have somewhere to synthesize into.
+	if (!(self = [self init])) return nil;
 
-    // Container Coder initialization.  This repopulates our contained objects
-    self = [super initWithCoder:decoder];
+	// Container Coder initialization.  This repopulates our contained objects
+	self = [super initWithCoder:decoder];
 
-    // Reinitialize LSynth-specific attributes
-    [self setLsynthClass:[decoder decodeIntForKey:@"lsynthClass"]];
-    [self setLsynthType:[decoder decodeObjectForKey:@"synthType"]];
-    [self setLDrawColor:[decoder decodeObjectForKey:@"color"]];
+	// Reinitialize LSynth-specific attributes
+	[self setLsynthClass:[decoder decodeIntForKey:@"lsynthClass"]];
+	[self setLsynthType:[decoder decodeObjectForKey:@"synthType"]];
+	[self setLDrawColor:[decoder decodeObjectForKey:@"color"]];
 
-    // Constraints' icons should have been encoded/decoded correctly so we do
-    // nothing in that respect.
+	// Constraints' icons should have been encoded/decoded correctly so we do
+	// nothing in that respect.
 
-    // Ask for resynthesis since we don't preserve synthesized parts during a copy/paste
-    [self invalCache:ContainerInvalid];
+	// Ask for resynthesis since we don't preserve synthesized parts during a copy/paste
+	[self invalCache:ContainerInvalid];
 
-    return self;
+	return self;
 
 } // end initWithCoder:
 
@@ -437,12 +437,12 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)encodeWithCoder:(NSCoder *)encoder
 {
-    // Encode container-related stuff: containedObjects etc.
-    [super encodeWithCoder:encoder];
+	// Encode container-related stuff: containedObjects etc.
+	[super encodeWithCoder:encoder];
 
-    [encoder encodeInt:(int)lsynthClass forKey:@"lsynthClass"];
-    [encoder encodeObject:synthType forKey:@"synthType"];
-    [encoder encodeObject:color forKey:@"color"];
+	[encoder encodeInt:(int)lsynthClass forKey:@"lsynthClass"];
+	[encoder encodeObject:synthType forKey:@"synthType"];
+	[encoder encodeObject:color forKey:@"color"];
 
 } // end encodeWithCoder:
 
@@ -459,13 +459,13 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)insertDirective:(LDrawDirective *)directive atIndex:(NSInteger)index
 {
-    [self setSelected:NO]; // Explicitly deselect ourselves.  The newly added constraint gets selected.
+	[self setSelected:NO]; // Explicitly deselect ourselves.  The newly added constraint gets selected.
 
-    // Pick a badge icon depending on the LSynth class (band or hose)
-    [directive setIconName:[self determineIconName:directive]];
+	// Pick a badge icon depending on the LSynth class (band or hose)
+	[directive setIconName:[self determineIconName:directive]];
 
-    [super insertDirective:directive atIndex:index];
-    [self invalCache:CacheFlagBounds|DisplayList|ContainerInvalid];
+	[super insertDirective:directive atIndex:index];
+	[self invalCache:CacheFlagBounds|DisplayList|ContainerInvalid];
 
 } // end insertDirective:atIndex:
 
@@ -477,17 +477,17 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)removeDirective:(LDrawDirective *)doomedDirective
 {
-    // We can leave removal to the base class
-    [super removeDirective:doomedDirective];
+	// We can leave removal to the base class
+	[super removeDirective:doomedDirective];
 
-    // TODO: Should we select the constraint at the previous index?
-    [self setSubdirectiveSelected:NO];
-    [self setSelected:NO]; // remove ourselves from the selection so that we can be selected by the user.
-    [self invalCache:ContainerInvalid];
+	// TODO: Should we select the constraint at the previous index?
+	[self setSubdirectiveSelected:NO];
+	[self setSelected:NO]; // remove ourselves from the selection so that we can be selected by the user.
+	[self invalCache:ContainerInvalid];
 
-    [[NSNotificationCenter defaultCenter]
-            postNotificationName:LDrawDirectiveDidChangeNotification
-                          object:self];
+	[[NSNotificationCenter defaultCenter]
+			postNotificationName:LDrawDirectiveDidChangeNotification
+						  object:self];
 }
 
 
@@ -498,48 +498,48 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)drawSelf:(id<LDrawCoreRenderer>)renderer
 {
-    NSArray         *constraints         = [self subdirectives];
-    LDrawDirective  *currentDirective    = nil;
+	NSArray         *constraints         = [self subdirectives];
+	LDrawDirective  *currentDirective    = nil;
 
-    if ([self isOmitted] == NO)
-    {
-        BOOL drawAsGhost = (self->_groupVisibility == LDrawGroupVisibilityGhosted);
+	if ([self isOmitted] == NO)
+	{
+		BOOL drawAsGhost = (self->_groupVisibility == LDrawGroupVisibilityGhosted);
 
-        // A renderer-level alpha scale reaches the constraints and synthesized
-        // parts even though each pushes its own color; see -[LDrawPart drawSelf:].
-        if (drawAsGhost == YES)
-            [renderer pushAlphaModulation:[LDrawModel ghostAlpha]];
+		// A renderer-level alpha scale reaches the constraints and synthesized
+		// parts even though each pushes its own color; see -[LDrawPart drawSelf:].
+		if (drawAsGhost == YES)
+			[renderer pushAlphaModulation:[LDrawModel ghostAlpha]];
 
-        // Draw each constraint, if:
-        if ([self isSelected] == YES ||                         // We're selected
-                self->subdirectiveSelected != NO ||             // A subdirective (constraint) is selected
-                self->lsynthClass == LDrawLSynthClassBand ||    // We're a Band, so show constraints regardless
-                (self->lsynthClass == LDrawLSynthClassPart &&   // We're a Band PART
-                 [self partClass] == LDrawLSynthClassBand)
-                ) {
-            for (currentDirective in constraints)
-            {
-                [currentDirective drawSelf:renderer];
-            }
-        }
+		// Draw each constraint, if:
+		if ([self isSelected] == YES ||                         // We're selected
+				self->subdirectiveSelected != NO ||             // A subdirective (constraint) is selected
+				self->lsynthClass == LDrawLSynthClassBand ||    // We're a Band, so show constraints regardless
+				(self->lsynthClass == LDrawLSynthClassPart &&   // We're a Band PART
+				 [self partClass] == LDrawLSynthClassBand)
+				) {
+			for (currentDirective in constraints)
+			{
+				[currentDirective drawSelf:renderer];
+			}
+		}
 
-        // Resynthesize if we've been invalidated (by e.g. any of our constraints moving)
-        // This is the only place we invoke synthesis.  While it may incur a small delay in drawing
-        // it's lazy (in a good way), and means resynthesis only occurs when we actually need it.
-        if ([self revalCache:ContainerInvalid] == ContainerInvalid) {
-            [self synthesize];
-            [self colorSelectedSynthesizedParts:([self isSelected] || self->subdirectiveSelected == YES)];
-        }
+		// Resynthesize if we've been invalidated (by e.g. any of our constraints moving)
+		// This is the only place we invoke synthesis.  While it may incur a small delay in drawing
+		// it's lazy (in a good way), and means resynthesis only occurs when we actually need it.
+		if ([self revalCache:ContainerInvalid] == ContainerInvalid) {
+			[self synthesize];
+			[self colorSelectedSynthesizedParts:([self isSelected] || self->subdirectiveSelected == YES)];
+		}
 
-        // Draw any synthesized parts as well
-        for (currentDirective in synthesizedParts)
-        {
-            [currentDirective drawSelf:renderer];
-        }
+		// Draw any synthesized parts as well
+		for (currentDirective in synthesizedParts)
+		{
+			[currentDirective drawSelf:renderer];
+		}
 
-        if (drawAsGhost == YES)
-            [renderer popAlphaModulation];
-    }
+		if (drawAsGhost == YES)
+			[renderer popAlphaModulation];
+	}
 
 } // end drawSelf:
 
@@ -556,35 +556,35 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
    creditObject:(id)creditObject
 		   hits:(NSMutableDictionary *)hits
 {
-    if ([self isOmitted] == NO)
-    {
-        NSArray     *steps              = [self subdirectives]; // i.e. constraints
-        LDrawPart   *currentDirective   = nil;
-        NSUInteger  counter             = 0;
+	if ([self isOmitted] == NO)
+	{
+		NSArray     *steps              = [self subdirectives]; // i.e. constraints
+		LDrawPart   *currentDirective   = nil;
+		NSUInteger  counter             = 0;
 
 
-        // Hit test the constraints first since this will be the quicker test
-        for (counter = 0; counter < [steps count]; counter++)
-        {
-            currentDirective = [steps objectAtIndex:counter];
-            [currentDirective hitTest:pickRay
-                            transform:transform
-                            viewScale:scaleFactor
-                           boundsOnly:boundsOnly
-                         creditObject:currentDirective
-                                 hits:hits];
-        }
+		// Hit test the constraints first since this will be the quicker test
+		for (counter = 0; counter < [steps count]; counter++)
+		{
+			currentDirective = [steps objectAtIndex:counter];
+			[currentDirective hitTest:pickRay
+							transform:transform
+							viewScale:scaleFactor
+						   boundsOnly:boundsOnly
+						 creditObject:currentDirective
+								 hits:hits];
+		}
 
-        // Now do the synthesized pieces.  We take the credit.  Thangyouverehmuch.
-        for (LDrawPart *part in synthesizedParts) {
-            [part hitTest:pickRay
-                transform:transform
-                viewScale:scaleFactor
-               boundsOnly:boundsOnly
-             creditObject:self
-                     hits:hits];
-        }
-    }
+		// Now do the synthesized pieces.  We take the credit.  Thangyouverehmuch.
+		for (LDrawPart *part in synthesizedParts) {
+			[part hitTest:pickRay
+				transform:transform
+				viewScale:scaleFactor
+			   boundsOnly:boundsOnly
+			 creditObject:self
+					 hits:hits];
+		}
+	}
 } // end hitTest:transform:viewScale:boundsOnly:creditObject:hits:
 
 
@@ -599,46 +599,46 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
    creditObject:(id)creditObject
 		   hits:(NSMutableSet *)hits
 {
-    // Nothing drawn is nothing to hit, or the band would still be selectable
-    // where it no longer appears; see LDrawGroupable.
-    if ([self isOmitted] == YES) {
-        return FALSE;
-    }
+	// Nothing drawn is nothing to hit, or the band would still be selectable
+	// where it no longer appears; see LDrawGroupable.
+	if ([self isOmitted] == YES) {
+		return FALSE;
+	}
 
-    NSArray     *commands			= [self subdirectives];
-    NSUInteger  commandCount        = [commands count];
-    LDrawPart   *currentDirective   = nil;
-    NSUInteger  counter             = 0;
+	NSArray     *commands			= [self subdirectives];
+	NSUInteger  commandCount        = [commands count];
+	LDrawPart   *currentDirective   = nil;
+	NSUInteger  counter             = 0;
 
-    // Do constraints
-    for (counter = 0; counter < commandCount; counter++)
-    {
-        currentDirective = [commands objectAtIndex:counter];
-        if ([currentDirective boxTest:bounds
-                            transform:transform
-                           boundsOnly:boundsOnly
-                         creditObject:self
-                                 hits:hits]) {
-            if (creditObject != nil) {
-                return TRUE;
-            }
-        };
-    }
+	// Do constraints
+	for (counter = 0; counter < commandCount; counter++)
+	{
+		currentDirective = [commands objectAtIndex:counter];
+		if ([currentDirective boxTest:bounds
+							transform:transform
+						   boundsOnly:boundsOnly
+						 creditObject:self
+								 hits:hits]) {
+			if (creditObject != nil) {
+				return TRUE;
+			}
+		};
+	}
 
-    // Also check synthesized parts
-    for (LDrawPart *part in synthesizedParts) {
-        if ([part boxTest:bounds
-                transform:transform
-               boundsOnly:boundsOnly
-             creditObject:self
-                     hits:hits]) {
-            if (creditObject != nil) {
-                return TRUE;
-            }
-        };
-    }
+	// Also check synthesized parts
+	for (LDrawPart *part in synthesizedParts) {
+		if ([part boxTest:bounds
+				transform:transform
+			   boundsOnly:boundsOnly
+			 creditObject:self
+					 hits:hits]) {
+			if (creditObject != nil) {
+				return TRUE;
+			}
+		};
+	}
 
-    return FALSE;
+	return FALSE;
 } // end boxTest:transform:viewScale:boundsOnly:creditObject:hits:
 
 
@@ -655,36 +655,36 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 	   bestObject:(id *)bestObject
 		bestDepth:(float *)bestDepth
 {
-    // Nothing drawn is nothing to click; see LDrawGroupable.
-    if ([self isOmitted] == YES) {
-        return;
-    }
+	// Nothing drawn is nothing to click; see LDrawGroupable.
+	if ([self isOmitted] == YES) {
+		return;
+	}
 
-    NSArray     *commands			= [self subdirectives];
-    NSUInteger  commandCount        = [commands count];
-    LDrawPart   *currentDirective   = nil;
-    NSUInteger  counter             = 0;
+	NSArray     *commands			= [self subdirectives];
+	NSUInteger  commandCount        = [commands count];
+	LDrawPart   *currentDirective   = nil;
+	NSUInteger  counter             = 0;
 
-    for (counter = 0; counter < commandCount; counter++)
-    {
-        currentDirective = [commands objectAtIndex:counter];
-        [currentDirective depthTest:testPt
-                              inBox:bounds
-                          transform:transform
-                       creditObject:creditObject
-                         bestObject:bestObject
-                          bestDepth:bestDepth];
-    }
+	for (counter = 0; counter < commandCount; counter++)
+	{
+		currentDirective = [commands objectAtIndex:counter];
+		[currentDirective depthTest:testPt
+							  inBox:bounds
+						  transform:transform
+					   creditObject:creditObject
+						 bestObject:bestObject
+						  bestDepth:bestDepth];
+	}
 
-    // Now do the synthesized pieces.  We take the credit.
-    for (LDrawPart *part in synthesizedParts) {
-        [part depthTest:testPt
-                  inBox:bounds
-              transform:transform
-           creditObject:self
-             bestObject:bestObject
-              bestDepth:bestDepth];
-    }
+	// Now do the synthesized pieces.  We take the credit.
+	for (LDrawPart *part in synthesizedParts) {
+		[part depthTest:testPt
+				  inBox:bounds
+			  transform:transform
+		   creditObject:self
+			 bestObject:bestObject
+			  bestDepth:bestDepth];
+	}
 
 } // end depthTest:inBox:transform:creditObject:bestObject:bestDepth:
 
@@ -696,64 +696,64 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (NSString *)write
 {
-    NSMutableString *written        = [NSMutableString string];
-    NSString        *CRLF           = [NSString CRLF];
-    NSString        *lsynthVisibility = @"SHOW";
-    NSArray         *constraints    = [self subdirectives];
-    LDrawDirective  *currentCommand = nil;
-    NSString		*commandString	= nil;
-    NSUInteger      numberCommands  = 0;
-    NSUInteger      counter         = 0;
-    BOOL            saveSynthesized = YES;
+	NSMutableString *written        = [NSMutableString string];
+	NSString        *CRLF           = [NSString CRLF];
+	NSString        *lsynthVisibility = @"SHOW";
+	NSArray         *constraints    = [self subdirectives];
+	LDrawDirective  *currentCommand = nil;
+	NSString		*commandString	= nil;
+	NSUInteger      numberCommands  = 0;
+	NSUInteger      counter         = 0;
+	BOOL            saveSynthesized = YES;
 
-    if (runtime_source != nil)
-        saveSynthesized = [runtime_source saveSynthesizedParts];
+	if (runtime_source != nil)
+		saveSynthesized = [runtime_source saveSynthesizedParts];
 
-    // Start
+	// Start
 
 	if (self.group.length > 0) {
 		[written appendFormat:GROUP_WRITE_PATTERN, self.group, CRLF];
 	}
 
-    [written appendFormat:@"0 SYNTH BEGIN %@ %d%@", [self lsynthType], (int)[self->color colorCode], CRLF];
-    [written appendFormat:@"0 SYNTH %@%@", lsynthVisibility, CRLF];
+	[written appendFormat:@"0 SYNTH BEGIN %@ %d%@", [self lsynthType], (int)[self->color colorCode], CRLF];
+	[written appendFormat:@"0 SYNTH %@%@", lsynthVisibility, CRLF];
 
-    numberCommands  = [constraints count];
-    for (counter = 0; counter < numberCommands; counter++)
-    {
-        currentCommand = [constraints objectAtIndex:counter];
-        commandString = [currentCommand write];
-        [written appendString:commandString];
-        [written appendString:CRLF];
-    }
+	numberCommands  = [constraints count];
+	for (counter = 0; counter < numberCommands; counter++)
+	{
+		currentCommand = [constraints objectAtIndex:counter];
+		commandString = [currentCommand write];
+		[written appendString:commandString];
+		[written appendString:CRLF];
+	}
 
-    // Write out synthesized parts, if there are any to write out
-    if ([self->synthesizedParts count] > 0
-        && saveSynthesized == YES) {
-        [written appendString:@"0 SYNTH SYNTHESIZED BEGIN"];
-        [written appendString:CRLF];
-        for (LDrawPart *part in self->synthesizedParts) {
+	// Write out synthesized parts, if there are any to write out
+	if ([self->synthesizedParts count] > 0
+		&& saveSynthesized == YES) {
+		[written appendString:@"0 SYNTH SYNTHESIZED BEGIN"];
+		[written appendString:CRLF];
+		for (LDrawPart *part in self->synthesizedParts) {
 			if (self.group.length > 0) {
 				[written appendFormat:GROUP_WRITE_PATTERN, self.group, CRLF];
 			}
 
-            // Parts aren't smart enough to know that they're temporarily coloured differently
-            // during Synth part selection, so we force the parent color in.  It's reset when the
-            // part selection changes, anyway.
+			// Parts aren't smart enough to know that they're temporarily coloured differently
+			// during Synth part selection, so we force the parent color in.  It's reset when the
+			// part selection changes, anyway.
 			if ([part isKindOfClass:[LDrawPart class]]) {
 				[part setLDrawColor:self->color];
 			}
-            [written appendString:[part write]];
-            [written appendString:CRLF];
-        }
-        [written appendString:@"0 SYNTH SYNTHESIZED END"];
-        [written appendString:CRLF];
-    }
-    // End
-    [written appendString:@"0 SYNTH END"];
-    [written appendString:CRLF];
+			[written appendString:[part write]];
+			[written appendString:CRLF];
+		}
+		[written appendString:@"0 SYNTH SYNTHESIZED END"];
+		[written appendString:CRLF];
+	}
+	// End
+	[written appendString:@"0 SYNTH END"];
+	[written appendString:CRLF];
 
-    return written;
+	return written;
 } // end write
 
 
@@ -770,7 +770,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (NSString *)browsingDescription
 {
-    id<LDrawLSynthConfigSource>config	= [LDrawLSynth configSource];
+	id<LDrawLSynthConfigSource>config	= [LDrawLSynth configSource];
 	NSDictionary		*entry			= [config typeForTypeName:self->synthType];
 	NSString			*description	= nil;
 
@@ -780,15 +780,15 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 	if (description == nil)
 		description = self->synthType;
 
-    // Show the number of parts
-    // TODO: allow for single-piece objects like tubes/string etc.  Meanwhile just show the part type
-    // The part type's <fill> param (FIXED or STRETCH( should serve in deciding this.
-    // return [NSString stringWithFormat:@"%@ (%i pieces)", self->synthType, [synthesizedParts count]];
+	// Show the number of parts
+	// TODO: allow for single-piece objects like tubes/string etc.  Meanwhile just show the part type
+	// The part type's <fill> param (FIXED or STRETCH( should serve in deciding this.
+	// return [NSString stringWithFormat:@"%@ (%i pieces)", self->synthType, [synthesizedParts count]];
 
 	if (self.group.length > 0) {
 		description = [NSString stringWithFormat:@"[%@] %@", self.group, description];
 	}
-    return description;
+	return description;
 
 } // end browsingDescription
 
@@ -801,7 +801,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (NSString *)iconName
 {
-    return @"LSynthPart";
+	return @"LSynthPart";
 
 } // end iconName
 
@@ -823,13 +823,13 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //
 //==============================================================================
 - (Box3)boundingBox3 {
-    if ([self revalCache:CacheFlagBounds] == CacheFlagBounds)
-    {
-        cachedBounds = ([self isOmitted] == YES)
-                        ? InvalidBox
-                        : [LDrawUtilities boundingBox3ForDirectives:[self subdirectives]];
-    }
-    return cachedBounds;
+	if ([self revalCache:CacheFlagBounds] == CacheFlagBounds)
+	{
+		cachedBounds = ([self isOmitted] == YES)
+						? InvalidBox
+						: [LDrawUtilities boundingBox3ForDirectives:[self subdirectives]];
+	}
+	return cachedBounds;
 }
 
 
@@ -841,7 +841,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)setLsynthClass:(LDrawLSynthClass)class
 {
-    self->lsynthClass = class;
+	self->lsynthClass = class;
 } // end setLsynthClass:
 
 
@@ -852,7 +852,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (LDrawLSynthClass)lsynthClass
 {
-    return self->lsynthClass;
+	return self->lsynthClass;
 } // end lsynthClass:
 
 
@@ -863,7 +863,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)setLsynthType:(NSString *)type
 {
-    self->synthType = type;
+	self->synthType = type;
 
 } // end setLsynthType:
 
@@ -875,7 +875,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //============================================================================
 - (NSString *)lsynthType
 {
-    return self->synthType;
+	return self->synthType;
 } // end
 
 
@@ -889,11 +889,11 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)setHidden:(BOOL) flag
 {
-    if (self->hidden != flag)
-    {
-        self->hidden = flag;
-        [self invalCache:(CacheFlagBounds|DisplayList)];
-    }
+	if (self->hidden != flag)
+	{
+		self->hidden = flag;
+		[self invalCache:(CacheFlagBounds|DisplayList)];
+	}
 
 } // end setHidden:
 
@@ -905,7 +905,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (BOOL)isHidden
 {
-    return self->hidden;
+	return self->hidden;
 
 } // end isHidden
 
@@ -924,11 +924,11 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)setGroup:(NSString *)newGroup
 {
-    if (_group != newGroup && [_group isEqualToString:newGroup] == NO)
-    {
-        _group = [newGroup copy];
-        [[self enclosingModel] invalCache:GroupSuppression];
-    }
+	if (_group != newGroup && [_group isEqualToString:newGroup] == NO)
+	{
+		_group = [newGroup copy];
+		[[self enclosingModel] invalCache:GroupSuppression];
+	}
 
 } // end setGroup:
 
@@ -941,11 +941,11 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)setGroupVisibility:(LDrawGroupVisibilityT)newVisibility
 {
-    if (self->_groupVisibility != newVisibility)
-    {
-        self->_groupVisibility = newVisibility;
-        [self invalCache:(CacheFlagBounds|DisplayList)];
-    }
+	if (self->_groupVisibility != newVisibility)
+	{
+		self->_groupVisibility = newVisibility;
+		[self invalCache:(CacheFlagBounds|DisplayList)];
+	}
 
 } // end setGroupVisibility:
 
@@ -960,7 +960,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (BOOL)isOmitted
 {
-    return (self->hidden == YES || self->_groupVisibility == LDrawGroupVisibilityHidden);
+	return (self->hidden == YES || self->_groupVisibility == LDrawGroupVisibilityHidden);
 
 } // end isOmitted
 
@@ -973,14 +973,14 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (TransformComponents)transformComponents
 {
-    Matrix4				transform	= [self transformationMatrix];
-    TransformComponents	components	= IdentityComponents;
+	Matrix4				transform	= [self transformationMatrix];
+	TransformComponents	components	= IdentityComponents;
 
-    // This is a pretty darn neat little function. I wish I could say I wrote it.
-    // It will extract all the user-friendly components out of this nasty matrix.
-    Matrix4DecomposeTransformation( transform, &components );
+	// This is a pretty darn neat little function. I wish I could say I wrote it.
+	// It will extract all the user-friendly components out of this nasty matrix.
+	Matrix4DecomposeTransformation( transform, &components );
 
-    return components;
+	return components;
 
 } // end transformComponents
 
@@ -993,9 +993,9 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)setSelected:(BOOL)flag
 {
-    [super setSelected:flag];
-    // We don't need to resynthesize just to change the colours
-    [self colorSelectedSynthesizedParts:flag];
+	[super setSelected:flag];
+	// We don't need to resynthesize just to change the colours
+	[self colorSelectedSynthesizedParts:flag];
 } // end setSelected:
 
 
@@ -1007,8 +1007,8 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)setSubdirectiveSelected:(BOOL)flag
 {
-    self->subdirectiveSelected = flag;
-    [self colorSelectedSynthesizedParts:flag];
+	self->subdirectiveSelected = flag;
+	[self colorSelectedSynthesizedParts:flag];
 }
 
 
@@ -1025,10 +1025,10 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)setLDrawColor:(LDrawColor *)newColor
 {
-    // Store the color
-    self->color = newColor;
+	// Store the color
+	self->color = newColor;
 
-    [self colorSelectedSynthesizedParts:[self isSelected]];
+	[self colorSelectedSynthesizedParts:[self isSelected]];
 } // end setLDrawColor:
 
 
@@ -1039,7 +1039,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (LDrawColor *)LDrawColor
 {
-    return color;
+	return color;
 } // end LDrawColor
 
 
@@ -1057,14 +1057,14 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (Vector3)displacementForNudge:(Vector3)nudgeVector
 {
-    for (id directive in [self subdirectives]) {
-         if ([directive isKindOfClass:[LDrawDrawableElement class]] &&
-             [directive conformsToProtocol:@protocol(LDrawMovableDirective)]) {
-             return [directive displacementForNudge:nudgeVector];
-         }
-    }
-    Vector3 v = {0,0,0};
-    return v;
+	for (id directive in [self subdirectives]) {
+		if ([directive isKindOfClass:[LDrawDrawableElement class]] &&
+			[directive conformsToProtocol:@protocol(LDrawMovableDirective)]) {
+			return [directive displacementForNudge:nudgeVector];
+		}
+	}
+	Vector3 v = {0,0,0};
+	return v;
 
 }
 
@@ -1078,12 +1078,12 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)moveBy:(Vector3)moveVector
 {
-    // pass on the nudge to drawable subdirectives
-    for (LDrawDirective * constraint in [self subdirectives]) {
-        if ([constraint conformsToProtocol:@protocol(LDrawMovableDirective)])  {
-            [(LDrawPart *)constraint moveBy:moveVector];
-        }
-    }
+	// pass on the nudge to drawable subdirectives
+	for (LDrawDirective * constraint in [self subdirectives]) {
+		if ([constraint conformsToProtocol:@protocol(LDrawMovableDirective)])  {
+			[(LDrawPart *)constraint moveBy:moveVector];
+		}
+	}
 } // end moveBy:
 
 
@@ -1101,95 +1101,95 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)synthesize
 {
-    // NSLog(@"SYNTHESIZE");
+	// NSLog(@"SYNTHESIZE");
 
-    // Modifies the constraints to provide automatic OUTSIDE/INSIDE determination for
-    // constraints inside the convex hull.  Dig down for more details.
-    BOOL doAutoHull = YES; // Placeholder until we make it a configurable setting
-    if (doAutoHull == YES && self->lsynthClass == LDrawLSynthClassBand) {
-        // TODO: Turned off while the Inspector code is fleshed out
-        //[self doAutoHullOnBand];
-    }
+	// Modifies the constraints to provide automatic OUTSIDE/INSIDE determination for
+	// constraints inside the convex hull.  Dig down for more details.
+	BOOL doAutoHull = YES; // Placeholder until we make it a configurable setting
+	if (doAutoHull == YES && self->lsynthClass == LDrawLSynthClassBand) {
+		// TODO: Turned off while the Inspector code is fleshed out
+		//[self doAutoHullOnBand];
+	}
 
-    // Clean up first
-    [synthesizedParts removeAllObjects];
+	// Clean up first
+	[synthesizedParts removeAllObjects];
 
-    NSString *input = @"";
-    Class CommandClass = Nil;
+	NSString *input = @"";
+	Class CommandClass = Nil;
 
-    // Path to lsynth. Empty/whitespace user preference falls back to the
-    // bundled auxiliary executable on the injected runtime source.
-    NSString *lsynthPath = [runtime_source executablePath];
-    NSString *configPath = [runtime_source configurationPath];
+	// Path to lsynth. Empty/whitespace user preference falls back to the
+	// bundled auxiliary executable on the injected runtime source.
+	NSString *lsynthPath = [runtime_source executablePath];
+	NSString *configPath = [runtime_source configurationPath];
 
-    // We run LSynth as follows:
-    // - Create an LDraw file in memory
-    // - Setup the STDIN/OUT pipes and NSTask
-    // - Launch task
-    // - Write to LSynth's STDIN, read from its STDOUT
-    // - Process the output (using LDrawDirective's parser) into synthesized parts
+	// We run LSynth as follows:
+	// - Create an LDraw file in memory
+	// - Setup the STDIN/OUT pipes and NSTask
+	// - Launch task
+	// - Write to LSynth's STDIN, read from its STDOUT
+	// - Process the output (using LDrawDirective's parser) into synthesized parts
 
-    // Create an LDraw file in memory
-    LDrawColorT code = self->subdirectiveSelected ? LDrawClear : [[self LDrawColor] colorCode] ;
-    input = [input stringByAppendingFormat:@"0 SYNTH BEGIN %@ %d\n", self->synthType, (int)code];
-    input = [input stringByAppendingFormat:@"0 SYNTH %@\n", @"SHOW"]; // TODO: honour visibility?
-    for (LDrawPart *part in [self subdirectives]) {
-        input = [input stringByAppendingFormat:@"%@\n", [part write]];
-    }
-    input = [input stringByAppendingString:@"0 SYNTH END\n"];
-    input = [input stringByAppendingString:@"0 STEP\n"];
+	// Create an LDraw file in memory
+	LDrawColorT code = self->subdirectiveSelected ? LDrawClear : [[self LDrawColor] colorCode] ;
+	input = [input stringByAppendingFormat:@"0 SYNTH BEGIN %@ %d\n", self->synthType, (int)code];
+	input = [input stringByAppendingFormat:@"0 SYNTH %@\n", @"SHOW"]; // TODO: honour visibility?
+	for (LDrawPart *part in [self subdirectives]) {
+		input = [input stringByAppendingFormat:@"%@\n", [part write]];
+	}
+	input = [input stringByAppendingString:@"0 SYNTH END\n"];
+	input = [input stringByAppendingString:@"0 STEP\n"];
 
 #if !TARGET_OS_OSX
-    // External LSynth process launch is macOS-only (NSTask). Other hosts
-    // provide synthesis through LDrawFeatures.
-    (void)input;
-    (void)configPath;
-    (void)lsynthPath;
-    return;
+	// External LSynth process launch is macOS-only (NSTask). Other hosts
+	// provide synthesis through LDrawFeatures.
+	(void)input;
+	(void)configPath;
+	(void)lsynthPath;
+	return;
 #else
 
-    if ([lsynthPath length] == 0)
-        return;
+	if ([lsynthPath length] == 0)
+		return;
 
-    // Setup the STDIN/OUT pipes and NSTask
-    NSTask *task = [[NSTask alloc] init];
-    NSPipe *inPipe = nil;
-    NSPipe *outPipe = nil;
-    NSPipe *errorPipe = nil;
-    NSFileHandle *inFile;
-    NSFileHandle *outFile;
-    NSFileHandle *errorFile;
+	// Setup the STDIN/OUT pipes and NSTask
+	NSTask *task = [[NSTask alloc] init];
+	NSPipe *inPipe = nil;
+	NSPipe *outPipe = nil;
+	NSPipe *errorPipe = nil;
+	NSFileHandle *inFile;
+	NSFileHandle *outFile;
+	NSFileHandle *errorFile;
 
-    inPipe    = [NSPipe new];
-    outPipe   = [NSPipe new];
-    errorPipe = [NSPipe new];
+	inPipe    = [NSPipe new];
+	outPipe   = [NSPipe new];
+	errorPipe = [NSPipe new];
 
-    // Add custom configuration arguments if required
-    NSMutableArray *arguments = [[NSMutableArray alloc] init];
-    if ([configPath length]) {
-        [arguments addObjectsFromArray:@[@"-c", configPath]];
-    }
-    [arguments addObject:@"-"]; // Our built-in LSynth accepts STDIN/STDOUT with this argument
+	// Add custom configuration arguments if required
+	NSMutableArray *arguments = [[NSMutableArray alloc] init];
+	if ([configPath length]) {
+		[arguments addObjectsFromArray:@[@"-c", configPath]];
+	}
+	[arguments addObject:@"-"]; // Our built-in LSynth accepts STDIN/STDOUT with this argument
 
-    [task setStandardInput:inPipe];
-    [task setStandardOutput:outPipe];
-    [task setStandardError:errorPipe];
-    [task setLaunchPath:lsynthPath];
-    [task setArguments:arguments];
-    //    [task setArguments:[NSArray arrayWithObject:@"-"]]; // Our built-in LSynth accepts STDIN/STDOUT with this argument
+	[task setStandardInput:inPipe];
+	[task setStandardOutput:outPipe];
+	[task setStandardError:errorPipe];
+	[task setLaunchPath:lsynthPath];
+	[task setArguments:arguments];
+	//    [task setArguments:[NSArray arrayWithObject:@"-"]]; // Our built-in LSynth accepts STDIN/STDOUT with this argument
 
-    inFile = [inPipe fileHandleForWriting];
-    outFile = [outPipe fileHandleForReading];
-    errorFile = [errorPipe fileHandleForReading];
+	inFile = [inPipe fileHandleForWriting];
+	outFile = [outPipe fileHandleForReading];
+	errorFile = [errorPipe fileHandleForReading];
 
-    // Launch the task
-    [task launch];
+	// Launch the task
+	[task launch];
 
-    // Write the LSynth part to LSynth's STDIN
-    [inFile writeData: [input dataUsingEncoding: NSASCIIStringEncoding]];
-    [inFile closeFile];
+	// Write the LSynth part to LSynth's STDIN
+	[inFile writeData: [input dataUsingEncoding: NSASCIIStringEncoding]];
+	[inFile closeFile];
 
-    // Read standard error - causing a race condition?
+	// Read standard error - causing a race condition?
 //    NSMutableData *errorData = [[NSMutableData alloc] init];
 //    NSData *readErrorData;
 //
@@ -1207,41 +1207,41 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //        NSLog(@"LSynth generated standard error output:\n%@", lsynthErrorOutput);
 //    }
 
-    // Read the synthesized file back in from LSynth's STDOUT
-    NSMutableData *data = [[NSMutableData alloc] init];
-    NSData *readData;
+	// Read the synthesized file back in from LSynth's STDOUT
+	NSMutableData *data = [[NSMutableData alloc] init];
+	NSData *readData;
 
-    while ((readData = [outFile availableData])
-            && [readData length]) {
-        [data appendData: readData];
-    }
+	while ((readData = [outFile availableData])
+			&& [readData length]) {
+		[data appendData: readData];
+	}
 
-    NSString *lsynthOutput;
-    lsynthOutput = [[NSString alloc]
-            initWithData: data
-                encoding: NSASCIIStringEncoding];
+	NSString *lsynthOutput;
+	lsynthOutput = [[NSString alloc]
+			initWithData: data
+				encoding: NSASCIIStringEncoding];
 
-    // Split the output into lines
-    NSMutableArray *stringsArray = [NSMutableArray arrayWithArray:[lsynthOutput
-                             componentsSeparatedByCharactersInSet:[NSCharacterSet newlineCharacterSet]]];
+	// Split the output into lines
+	NSMutableArray *stringsArray = [NSMutableArray arrayWithArray:[lsynthOutput
+							 componentsSeparatedByCharactersInSet:[NSCharacterSet newlineCharacterSet]]];
 
-    // Process the synthesized parts
-    BOOL extract = NO;
+	// Process the synthesized parts
+	BOOL extract = NO;
 
-    for (NSString *line in stringsArray) {
-        NSRange startRange = [line rangeOfString:@"0 SYNTH SYNTHESIZED BEGIN"];
-        NSRange partRange = [line rangeOfString:@"1"];
+	for (NSString *line in stringsArray) {
+		NSRange startRange = [line rangeOfString:@"0 SYNTH SYNTHESIZED BEGIN"];
+		NSRange partRange = [line rangeOfString:@"1"];
 
-        if (extract == YES && partRange.length > 0 && partRange.location == 0) {
-            CommandClass = [LDrawUtilities classForDirectiveBeginningWithLine:line];
-            LDrawDirective *newDirective = [[CommandClass alloc] initWithLines:@[line]
-                                                                       inRange:NSMakeRange(0, 1)
-                                                                   parentGroup:nil];
-            [synthesizedParts addObject:newDirective];
-        } else if (extract == NO && startRange.length > 0)  {
-            extract = YES;
-        }
-    }
+		if (extract == YES && partRange.length > 0 && partRange.location == 0) {
+			CommandClass = [LDrawUtilities classForDirectiveBeginningWithLine:line];
+			LDrawDirective *newDirective = [[CommandClass alloc] initWithLines:@[line]
+																	   inRange:NSMakeRange(0, 1)
+																   parentGroup:nil];
+			[synthesizedParts addObject:newDirective];
+		} else if (extract == NO && startRange.length > 0)  {
+			extract = YES;
+		}
+	}
 #endif
 }
 
@@ -1256,87 +1256,87 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)doAutoHullOnBand
 {
-    // clean out INSIDE/OUTSIDE directives
-    NSUInteger i;
-    for (i = [[self subdirectives] count] - 1; i >= 0; i--) {
-        if ([[[self subdirectives] objectAtIndex:i] isKindOfClass:[LDrawLSynthDirective class]]) {
-            [[self subdirectives] removeObjectAtIndex:i];
-        }
-    }
-    // NSLog(@"Cleaned subdirs: %@", [self subdirectives]);
+	// clean out INSIDE/OUTSIDE directives
+	NSUInteger i;
+	for (i = [[self subdirectives] count] - 1; i >= 0; i--) {
+		if ([[[self subdirectives] objectAtIndex:i] isKindOfClass:[LDrawLSynthDirective class]]) {
+			[[self subdirectives] removeObjectAtIndex:i];
+		}
+	}
+	// NSLog(@"Cleaned subdirs: %@", [self subdirectives]);
 
-    // Prepare the constraints for calculating the convex hull.
-    NSMutableArray *preparedData = [self prepareAutoHullData];
+	// Prepare the constraints for calculating the convex hull.
+	NSMutableArray *preparedData = [self prepareAutoHullData];
 
-    // Determine the Convex Hull.  This is the meat.  After this we know
-    // which constraints are really on the hull.  We respect their radii..
-    [ComputationalGeometry doJarvisMarch:preparedData];
+	// Determine the Convex Hull.  This is the meat.  After this we know
+	// which constraints are really on the hull.  We respect their radii..
+	[ComputationalGeometry doJarvisMarch:preparedData];
 
-    // NSLog(@"Prepared Data After: %@", preparedData);
+	// NSLog(@"Prepared Data After: %@", preparedData);
 
-    // Reintegrate our hull-determined data.  We'll likely have multiple
-    // points all on the hull, each associated with a single constraint.
-    // This boils them down to a set of constraints on the hull.
-    NSMutableSet *hullConstraints = [[NSMutableSet alloc] init];
-    for (NSMutableDictionary *point in preparedData) {
-        if ([[point objectForKey:@"inHull"] integerValue] == YES) {
-            [hullConstraints addObject:[point objectForKey:@"directive"]];
-        }
-    }
-    // NSLog(@"hullConstraints: %@", hullConstraints);
+	// Reintegrate our hull-determined data.  We'll likely have multiple
+	// points all on the hull, each associated with a single constraint.
+	// This boils them down to a set of constraints on the hull.
+	NSMutableSet *hullConstraints = [[NSMutableSet alloc] init];
+	for (NSMutableDictionary *point in preparedData) {
+		if ([[point objectForKey:@"inHull"] integerValue] == YES) {
+			[hullConstraints addObject:[point objectForKey:@"directive"]];
+		}
+	}
+	// NSLog(@"hullConstraints: %@", hullConstraints);
 
-    // Knowing which constraints are on the hull allows us to add
-    // INSIDE/OUTSIDE constraints as we iterate over them.
-    // We could modify the constraints in-place but recreating the
-    // subdirectives array is simpler.
-    NSMutableArray *newConstraints = [[NSMutableArray alloc] init];
+	// Knowing which constraints are on the hull allows us to add
+	// INSIDE/OUTSIDE constraints as we iterate over them.
+	// We could modify the constraints in-place but recreating the
+	// subdirectives array is simpler.
+	NSMutableArray *newConstraints = [[NSMutableArray alloc] init];
 
-    for (i=0; i<[[self subdirectives] count]; i++) {
-        LDrawPart *part = [[self subdirectives] objectAtIndex:i];
-        LDrawPart *nextPart = [[self subdirectives] objectAtIndex:((i+1) % [[self subdirectives] count])];
+	for (i=0; i<[[self subdirectives] count]; i++) {
+		LDrawPart *part = [[self subdirectives] objectAtIndex:i];
+		LDrawPart *nextPart = [[self subdirectives] objectAtIndex:((i+1) % [[self subdirectives] count])];
 
-        // The first point is potentially a special case.  Handle it.
-        // Not on the hull? Then prepend an OUTSIDE
-        if (i == 0 && ![hullConstraints containsObject:part]) {
-            LDrawLSynthDirective *OUTSIDE = [[LDrawLSynthDirective alloc] init];
-            [OUTSIDE setCommandString:@"OUTSIDE"];
-            [newConstraints addObject:OUTSIDE];
-        }
+		// The first point is potentially a special case.  Handle it.
+		// Not on the hull? Then prepend an OUTSIDE
+		if (i == 0 && ![hullConstraints containsObject:part]) {
+			LDrawLSynthDirective *OUTSIDE = [[LDrawLSynthDirective alloc] init];
+			[OUTSIDE setCommandString:@"OUTSIDE"];
+			[newConstraints addObject:OUTSIDE];
+		}
 
-        // This part is on the hull (i.e. INSIDE the band) and the next part is
-        // NOT on hull (i.e. OUTSIDE)
-        if ( [hullConstraints containsObject:part] &&
-            ![hullConstraints containsObject:nextPart]) {
-            // generate OUTSIDE
-            LDrawLSynthDirective *OUTSIDE = [[LDrawLSynthDirective alloc] init];
-            [OUTSIDE setCommandString:@"OUTSIDE"];
-            [newConstraints addObject:part];
-            [newConstraints addObject:OUTSIDE];
-        }
+		// This part is on the hull (i.e. INSIDE the band) and the next part is
+		// NOT on hull (i.e. OUTSIDE)
+		if ( [hullConstraints containsObject:part] &&
+			![hullConstraints containsObject:nextPart]) {
+			// generate OUTSIDE
+			LDrawLSynthDirective *OUTSIDE = [[LDrawLSynthDirective alloc] init];
+			[OUTSIDE setCommandString:@"OUTSIDE"];
+			[newConstraints addObject:part];
+			[newConstraints addObject:OUTSIDE];
+		}
 
-        // This part is not on the hull (i.e. OUTSIDE the band) and the next part IS
-        // on hull (i.e. INSIDE)
-        else if ( ![hullConstraints containsObject:part] &&
-                [hullConstraints containsObject:nextPart]){
-            // generate INSIDE
-            LDrawLSynthDirective *INSIDE = [[LDrawLSynthDirective alloc] init];
-            [INSIDE setCommandString:@"INSIDE"];
-            [newConstraints addObject:part];
-            [newConstraints addObject:INSIDE];
-        }
+		// This part is not on the hull (i.e. OUTSIDE the band) and the next part IS
+		// on hull (i.e. INSIDE)
+		else if ( ![hullConstraints containsObject:part] &&
+				[hullConstraints containsObject:nextPart]){
+			// generate INSIDE
+			LDrawLSynthDirective *INSIDE = [[LDrawLSynthDirective alloc] init];
+			[INSIDE setCommandString:@"INSIDE"];
+			[newConstraints addObject:part];
+			[newConstraints addObject:INSIDE];
+		}
 
-        // The constraint has the same hull membership as the next one so
-        // no change of direction.  Just add it.
-        else {
-            [newConstraints addObject:part];
-        }
+		// The constraint has the same hull membership as the next one so
+		// no change of direction.  Just add it.
+		else {
+			[newConstraints addObject:part];
+		}
 
-        // NSLog(@"New Constraints: %@", newConstraints);
-    }
+		// NSLog(@"New Constraints: %@", newConstraints);
+	}
 
-    // Finally, update the constraints
-    [[self subdirectives] removeAllObjects];
-    [[self subdirectives] addObjectsFromArray:newConstraints];
+	// Finally, update the constraints
+	[[self subdirectives] removeAllObjects];
+	[[self subdirectives] addObjectsFromArray:newConstraints];
 }
 
 
@@ -1348,96 +1348,96 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (NSMutableArray *)prepareAutoHullData {
 
-    // Used for looking up constraint radii
-    id<LDrawLSynthConfigSource>config = [LDrawLSynth configSource];
+	// Used for looking up constraint radii
+	id<LDrawLSynthConfigSource>config = [LDrawLSynth configSource];
 
-    // Map each constraint to XY plane, based on the orientation of the first constraint
-    // We build up details for each constraint in mappedPoints as we progress.
-    // The inverse of the first constraint's transformation moves it back to (0,0,0).
-    // The same inverse transform will do similar for the other constraints
-    NSMutableArray *mappedPoints = [[NSMutableArray alloc] init];
-    Matrix4 transform = [[[self subdirectives] objectAtIndex:0] transformationMatrix];
-    Matrix4 inverseTransform = Matrix4Invert(transform);
-    for (LDrawPart *part in [self subdirectives]) {
-        Matrix4 transformed;
-        transformed = Matrix4Multiply([part transformationMatrix], inverseTransform);
-        TransformComponents t;
-        Matrix4DecomposeTransformation(transformed, &t);
-        NSMutableDictionary *point = [@{
-            @"directive": part,
-            @"x": @(t.translate.x),
-            @"y": @(t.translate.y),
-            @"r": @([[[config constraintDefinitionForPart:part] valueForKey:@"radius"] integerValue]),
-            @"hullPoints": [NSMutableArray array],
-        } mutableCopy];
-        [mappedPoints addObject:point];
-    }
-    // NSLog(@"Mapped Points: %@", mappedPoints);
+	// Map each constraint to XY plane, based on the orientation of the first constraint
+	// We build up details for each constraint in mappedPoints as we progress.
+	// The inverse of the first constraint's transformation moves it back to (0,0,0).
+	// The same inverse transform will do similar for the other constraints
+	NSMutableArray *mappedPoints = [[NSMutableArray alloc] init];
+	Matrix4 transform = [[[self subdirectives] objectAtIndex:0] transformationMatrix];
+	Matrix4 inverseTransform = Matrix4Invert(transform);
+	for (LDrawPart *part in [self subdirectives]) {
+		Matrix4 transformed;
+		transformed = Matrix4Multiply([part transformationMatrix], inverseTransform);
+		TransformComponents t;
+		Matrix4DecomposeTransformation(transformed, &t);
+		NSMutableDictionary *point = [@{
+			@"directive": part,
+			@"x": @(t.translate.x),
+			@"y": @(t.translate.y),
+			@"r": @([[[config constraintDefinitionForPart:part] valueForKey:@"radius"] integerValue]),
+			@"hullPoints": [NSMutableArray array],
+		} mutableCopy];
+		[mappedPoints addObject:point];
+	}
+	// NSLog(@"Mapped Points: %@", mappedPoints);
 
-    // Generate hull points by calculating "outside" tangents for each pair of
-    // constraint-derived circles, e.g. ((0,1), (1,2), ..., (N,0)
-    // Some of these will be on the inside of the convex hull but that's OK since the
-    // convex hull calculation will discard them.
-    // TODO: can we  take advantage of CCW ordering of constraints?
-    int i;
-    for (i=0; i<[mappedPoints count]; i++) {
-        int j = (i+1) % [mappedPoints count]; // next constraint, cyclical (N+1 -> 0)
+	// Generate hull points by calculating "outside" tangents for each pair of
+	// constraint-derived circles, e.g. ((0,1), (1,2), ..., (N,0)
+	// Some of these will be on the inside of the convex hull but that's OK since the
+	// convex hull calculation will discard them.
+	// TODO: can we  take advantage of CCW ordering of constraints?
+	int i;
+	for (i=0; i<[mappedPoints count]; i++) {
+		int j = (i+1) % [mappedPoints count]; // next constraint, cyclical (N+1 -> 0)
 
-        NSArray *tangents = [ComputationalGeometry tangentBetweenCircle:[mappedPoints objectAtIndex:i]
-                                                              andCircle:[mappedPoints objectAtIndex:j]];
-        if (tangents != nil) {
-            // Tangents are between two circles (i.e. constraints)
-            // add both outside tangent points for the current constraint
-            [[[mappedPoints objectAtIndex:i] objectForKey:@"hullPoints"] addObject:
-                @{
-                	@"x": [[tangents objectAtIndex:0] objectAtIndex:0],
-                	@"y": [[tangents objectAtIndex:0] objectAtIndex:1],
-                }];
+		NSArray *tangents = [ComputationalGeometry tangentBetweenCircle:[mappedPoints objectAtIndex:i]
+															  andCircle:[mappedPoints objectAtIndex:j]];
+		if (tangents != nil) {
+			// Tangents are between two circles (i.e. constraints)
+			// add both outside tangent points for the current constraint
+			[[[mappedPoints objectAtIndex:i] objectForKey:@"hullPoints"] addObject:
+				@{
+					@"x": [[tangents objectAtIndex:0] objectAtIndex:0],
+					@"y": [[tangents objectAtIndex:0] objectAtIndex:1],
+				}];
 
-            [[[mappedPoints objectAtIndex:i] objectForKey:@"hullPoints"] addObject:
-                    @{
-                    	@"x": [[tangents objectAtIndex:1] objectAtIndex:0],
-                    	@"y": [[tangents objectAtIndex:1] objectAtIndex:1],
-                    }];
+			[[[mappedPoints objectAtIndex:i] objectForKey:@"hullPoints"] addObject:
+					@{
+						@"x": [[tangents objectAtIndex:1] objectAtIndex:0],
+						@"y": [[tangents objectAtIndex:1] objectAtIndex:1],
+					}];
 
-            // add both outside tangent points for the next constraint
-            [[[mappedPoints objectAtIndex:j] objectForKey:@"hullPoints"] addObject:
-                    @{
-                    	@"x": [[tangents objectAtIndex:0] objectAtIndex:2],
-                    	@"y": [[tangents objectAtIndex:0] objectAtIndex:3],
-                    }];
+			// add both outside tangent points for the next constraint
+			[[[mappedPoints objectAtIndex:j] objectForKey:@"hullPoints"] addObject:
+					@{
+						@"x": [[tangents objectAtIndex:0] objectAtIndex:2],
+						@"y": [[tangents objectAtIndex:0] objectAtIndex:3],
+					}];
 
-            [[[mappedPoints objectAtIndex:j] objectForKey:@"hullPoints"] addObject:
-                    @{
-                    	@"x": [[tangents objectAtIndex:1] objectAtIndex:2],
-                    	@"y": [[tangents objectAtIndex:1] objectAtIndex:3],
-                    }];
-        }
+			[[[mappedPoints objectAtIndex:j] objectForKey:@"hullPoints"] addObject:
+					@{
+						@"x": [[tangents objectAtIndex:1] objectAtIndex:2],
+						@"y": [[tangents objectAtIndex:1] objectAtIndex:3],
+					}];
+		}
 
-        // NSLog(@"Tangents: %@", tangents);
-    }
-    // NSLog(@"Mapped Points after tangent calc: %@", mappedPoints);
+		// NSLog(@"Tangents: %@", tangents);
+	}
+	// NSLog(@"Mapped Points after tangent calc: %@", mappedPoints);
 
-    // Prepare the mappedPoints for the Convex Hull algorithm
-    // We create a dictionary for each hull point for each mappedPoint
-    // We'll reintegrate later to decide which constraints are in or out
-    // (in doAutoHullOnBand)
-    NSMutableArray *preparedData = [[NSMutableArray alloc] init];
-    for (NSMutableDictionary *point in mappedPoints) {
-        for (NSMutableDictionary *coords in [point objectForKey:@"hullPoints"]) {
-            // NSLog(@"Point: %@", coords);
-            // TODO: check that int values are OK.  Prob. should use float?
+	// Prepare the mappedPoints for the Convex Hull algorithm
+	// We create a dictionary for each hull point for each mappedPoint
+	// We'll reintegrate later to decide which constraints are in or out
+	// (in doAutoHullOnBand)
+	NSMutableArray *preparedData = [[NSMutableArray alloc] init];
+	for (NSMutableDictionary *point in mappedPoints) {
+		for (NSMutableDictionary *coords in [point objectForKey:@"hullPoints"]) {
+			// NSLog(@"Point: %@", coords);
+			// TODO: check that int values are OK.  Prob. should use float?
 
-            [preparedData addObject:[@{
-                @"directive": [point objectForKey:@"directive"],
-                @"x": @([[coords objectForKey:@"x"] integerValue]),
-                @"y": @([[coords objectForKey:@"y"] integerValue]),
-                @"inHull": @NO,
-            } mutableCopy]];
-        }
-    }
-    // NSLog(@"Prepared Data: %@", preparedData);
-    return preparedData;
+			[preparedData addObject:[@{
+				@"directive": [point objectForKey:@"directive"],
+				@"x": @([[coords objectForKey:@"x"] integerValue]),
+				@"y": @([[coords objectForKey:@"y"] integerValue]),
+				@"inHull": @NO,
+			} mutableCopy]];
+		}
+	}
+	// NSLog(@"Prepared Data: %@", preparedData);
+	return preparedData;
 
 } // end prepareAutoHullData
 
@@ -1450,28 +1450,28 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (NSString *)determineIconName:(LDrawDirective *)directive
 {
-    // Hose
-    if (self->lsynthClass == LDrawLSynthClassHose) {
-        return @"LSynthHoseConstraint";
-    }
+	// Hose
+	if (self->lsynthClass == LDrawLSynthClassHose) {
+		return @"LSynthHoseConstraint";
+	}
 
-    // Band
-    else if (self->lsynthClass == LDrawLSynthClassBand) {
-        return @"LSynthBandConstraint";
-    }
+	// Band
+	else if (self->lsynthClass == LDrawLSynthClassBand) {
+		return @"LSynthBandConstraint";
+	}
 
-    // Part
-    else if (self->lsynthClass == LDrawLSynthClassPart) {
-        if ([self partClass] == LDrawLSynthClassHose) {
-            return @"LSynthHoseConstraint";
-        }
-        else if ([self partClass] == LDrawLSynthClassBand) {
-            return @"LSynthBandConstraint";
-        }
-    }
+	// Part
+	else if (self->lsynthClass == LDrawLSynthClassPart) {
+		if ([self partClass] == LDrawLSynthClassHose) {
+			return @"LSynthHoseConstraint";
+		}
+		else if ([self partClass] == LDrawLSynthClassBand) {
+			return @"LSynthBandConstraint";
+		}
+	}
 
-    // Other?
-    return @"Brick";
+	// Other?
+	return @"Brick";
 
 } // end determineIconName:
 
@@ -1485,59 +1485,59 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)colorSelectedSynthesizedParts:(BOOL)yesNo
 {
-    LDrawLSynthSelectionMode selectionMode = LDrawLSynthSelectionTransparent;
-    NSInteger transparencyPercent = 20;
-    float rgba[4]; // a temporary RGBA color we create and manipulate
-    LDrawColor *theColor = [[LDrawColor alloc] init]; // an LDrawColor to set the part's color with
+	LDrawLSynthSelectionMode selectionMode = LDrawLSynthSelectionTransparent;
+	NSInteger transparencyPercent = 20;
+	float rgba[4]; // a temporary RGBA color we create and manipulate
+	LDrawColor *theColor = [[LDrawColor alloc] init]; // an LDrawColor to set the part's color with
 
-    if (runtime_source != nil) {
-        selectionMode = [runtime_source selectionMode];
-        transparencyPercent = [runtime_source selectionTransparencyPercent];
-    }
+	if (runtime_source != nil) {
+		selectionMode = [runtime_source selectionMode];
+		transparencyPercent = [runtime_source selectionTransparencyPercent];
+	}
 
-    // Is the part selected?
-    if (yesNo == YES) {
+	// Is the part selected?
+	if (yesNo == YES) {
 
-        // Modify the transparency, but use the object's existing color
-        if (selectionMode == LDrawLSynthSelectionTransparent) {
-            [color getColorRGBA:rgba];
-            rgba[3] = ((float)transparencyPercent) / 100;
-        }
+		// Modify the transparency, but use the object's existing color
+		if (selectionMode == LDrawLSynthSelectionTransparent) {
+			[color getColorRGBA:rgba];
+			rgba[3] = ((float)transparencyPercent) / 100;
+		}
 
-        // Modify the color, with full opacity/no transparency
-        else if (selectionMode == LDrawLSynthSelectionColored) {
-            float selectionRGBA[4];
-            [LDrawLSynth getSelectionColorRGBA:selectionRGBA];
-            rgba[0] = selectionRGBA[0];
-            rgba[1] = selectionRGBA[1];
-            rgba[2] = selectionRGBA[2];
-            rgba[3] = 1.0; // fully opaque
-        }
+		// Modify the color, with full opacity/no transparency
+		else if (selectionMode == LDrawLSynthSelectionColored) {
+			float selectionRGBA[4];
+			[LDrawLSynth getSelectionColorRGBA:selectionRGBA];
+			rgba[0] = selectionRGBA[0];
+			rgba[1] = selectionRGBA[1];
+			rgba[2] = selectionRGBA[2];
+			rgba[3] = 1.0; // fully opaque
+		}
 
-        // Modify both color and transparency
-        else if (selectionMode == LDrawLSynthSelectionTransparentColored) {
-            float selectionRGBA[4];
-            [LDrawLSynth getSelectionColorRGBA:selectionRGBA];
-            rgba[0] = selectionRGBA[0];
-            rgba[1] = selectionRGBA[1];
-            rgba[2] = selectionRGBA[2];
-            rgba[3] = ((float)transparencyPercent) / 100;
-        }
+		// Modify both color and transparency
+		else if (selectionMode == LDrawLSynthSelectionTransparentColored) {
+			float selectionRGBA[4];
+			[LDrawLSynth getSelectionColorRGBA:selectionRGBA];
+			rgba[0] = selectionRGBA[0];
+			rgba[1] = selectionRGBA[1];
+			rgba[2] = selectionRGBA[2];
+			rgba[3] = ((float)transparencyPercent) / 100;
+		}
 
-        [theColor setColorRGBA:rgba];
-    }
+		[theColor setColorRGBA:rgba];
+	}
 
-    // The part's not selected so use its actual color
-    else {
-        theColor = color;
-    }
+	// The part's not selected so use its actual color
+	else {
+		theColor = color;
+	}
 
-    // Recolor the synthesized parts
-    for (LDrawPart *part in self->synthesizedParts) {
+	// Recolor the synthesized parts
+	for (LDrawPart *part in self->synthesizedParts) {
 		if ([part isKindOfClass:[LDrawPart class]]) {
 			[part setLDrawColor:theColor];
 		}
-    }
+	}
 
 } //end colorSelectedSynthesizedParts:
 
@@ -1559,7 +1559,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (Matrix4)transformationMatrix
 {
-    return Matrix4CreateFromDoubles(transformation);
+	return Matrix4CreateFromDoubles(transformation);
 
 } // end transformationMatrix
 
@@ -1572,15 +1572,15 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (BOOL)acceptsDroppedDirective:(LDrawDirective *)directive
 {
-    // Only add valid parts as constraints; invalid ones are passed to our container
-    // This arises if a synth part is selected and a part is dragged from the
-    // part chooser to the view.
-    if (	([directive isKindOfClass:[LDrawPart class]] && [[LDrawLSynth configSource] isLSynthConstraint:(LDrawPart*)directive])
-        ||	[directive isKindOfClass:[LDrawLSynthDirective class]])
+	// Only add valid parts as constraints; invalid ones are passed to our container
+	// This arises if a synth part is selected and a part is dragged from the
+	// part chooser to the view.
+	if (	([directive isKindOfClass:[LDrawPart class]] && [[LDrawLSynth configSource] isLSynthConstraint:(LDrawPart*)directive])
+		||	[directive isKindOfClass:[LDrawLSynthDirective class]])
 	{
-        return YES;
-    }
-    return NO;
+		return YES;
+	}
+	return NO;
 }
 
 
@@ -1595,11 +1595,11 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)cleanupAfterDropIsDonor:(NSNumber *)isDonor
 {
-    [self setSelected:NO];
+	[self setSelected:NO];
 
-    if ([isDonor boolValue] == NO) {
-        [self setSubdirectiveSelected:YES];
-    }
+	if ([isDonor boolValue] == NO) {
+		[self setSubdirectiveSelected:YES];
+	}
 } //end cleanupAfterDrop
 
 
@@ -1610,7 +1610,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (int)synthesizedPartsCount
 {
-    return (int)[synthesizedParts count];
+	return (int)[synthesizedParts count];
 }
 
 
@@ -1625,18 +1625,18 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 {
 	LDrawLSynthClass class = self->lsynthClass;
 
-    if (self->lsynthClass == LDrawLSynthClassPart) {
-        NSArray *partTypes = [[LDrawLSynth configSource] parts];
+	if (self->lsynthClass == LDrawLSynthClassPart) {
+		NSArray *partTypes = [[LDrawLSynth configSource] parts];
 
-        // Loop over the parts from config, and when we find one matching ourselves
-        // use that part's class.
-        for (NSDictionary *part in partTypes) {
-            if ([[self lsynthType] isEqualToString:[part valueForKey:@"LSYNTH_TYPE"]]) {
-                class = (LDrawLSynthClass)[[part valueForKey:@"LSYNTH_CLASS"] integerValue];
+		// Loop over the parts from config, and when we find one matching ourselves
+		// use that part's class.
+		for (NSDictionary *part in partTypes) {
+			if ([[self lsynthType] isEqualToString:[part valueForKey:@"LSYNTH_TYPE"]]) {
+				class = (LDrawLSynthClass)[[part valueForKey:@"LSYNTH_CLASS"] integerValue];
 				break;
-            }
-        }
-    }
+			}
+		}
+	}
 	else
 	{
 		// For some reason we've been called when we're not a Part so trust that
@@ -1660,10 +1660,10 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)receiveMessage:(LDrawObserverMessage) msg who:(id<LDrawObservable>) observable
 {
-    // Typically if one of our child constraints changed we need to resynthesize
-    if (msg == LDrawObserverObservedChanged) {
-        [self invalCache:ContainerInvalid];
-    }
+	// Typically if one of our child constraints changed we need to resynthesize
+	if (msg == LDrawObserverObservedChanged) {
+		[self invalCache:ContainerInvalid];
+	}
 } //end receiveMessage:who:
 
 
@@ -1676,8 +1676,8 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)selectionDisplayOptionsDidChange:(id)sender
 {
-    [self colorSelectedSynthesizedParts:([self isSelected] || self->subdirectiveSelected)];
-    [self noteNeedsDisplay];
+	[self colorSelectedSynthesizedParts:([self isSelected] || self->subdirectiveSelected)];
+	[self noteNeedsDisplay];
 
 } // end selectionDisplayOptionsDidChange:
 
@@ -1692,9 +1692,9 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //==============================================================================
 - (void)requiresResynthesis:(id)sender
 {
-    [self synthesize];
-    [self colorSelectedSynthesizedParts:([self isSelected] || self->subdirectiveSelected)];
-    [self noteNeedsDisplay];
+	[self synthesize];
+	[self colorSelectedSynthesizedParts:([self isSelected] || self->subdirectiveSelected)];
+	[self noteNeedsDisplay];
 
 } // end requiresResynthesis:
 

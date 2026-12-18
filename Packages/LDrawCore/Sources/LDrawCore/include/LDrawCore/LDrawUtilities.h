@@ -89,13 +89,13 @@ enum {
 
 // Hit Detection
 + (void)registerHitForObject:(id)hitObject
-                       depth:(float)depth
-                creditObject:(nullable id)creditObject
-                        hits:(NSMutableDictionary *)hits;
+					   depth:(float)depth
+				creditObject:(nullable id)creditObject
+						hits:(NSMutableDictionary *)hits;
 
 + (void)registerHitForObject:(id)hitObject
-                creditObject:(nullable id)creditObject
-                        hits:(NSMutableSet *)hits;
+				creditObject:(nullable id)creditObject
+						hits:(NSMutableSet *)hits;
 
 // Images
 + (nullable CGImageRef)imageAtPath:(NSString *)imagePath CF_RETURNS_NOT_RETAINED;

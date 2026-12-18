@@ -387,7 +387,7 @@
 //==============================================================================
 - (void) setSubdirectiveSelected:(BOOL)subdirective
 {
-    // stub
+	// stub
 }
 
 
@@ -426,7 +426,7 @@
 //==============================================================================
 -(BOOL)acceptsDroppedDirective:(LDrawDirective *)directive
 {
-    return YES;
+	return YES;
 }//end acceptsDroppedDirective:
 
 

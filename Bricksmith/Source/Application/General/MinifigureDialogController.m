@@ -551,7 +551,7 @@
 //==============================================================================
 - (void) dealloc
 {
-    topLevelObjects = nil;
+	topLevelObjects = nil;
 
 }//end dealloc
 
