@@ -4,6 +4,7 @@
 Usage:
     Scripts/check-style.py              check every tracked source file
     Scripts/check-style.py FILE ...     check only these files
+    Scripts/check-style.py --staged     check the files staged for the next commit, as staged
 
 Prints one line per problem, as path:line: message. Exits with 1 if it finds any.
 """
@@ -204,9 +205,12 @@ def check_colons(path, lines):
     return problems
 
 
-def check_file(path):
-    with open(os.path.join(REPO, path), "rb") as file:
-        data = file.read()
+def check_file(path, staged):
+    if staged:
+        data = subprocess.run(["git", "-C", REPO, "show", ":" + path], capture_output=True, check=True).stdout
+    else:
+        with open(os.path.join(REPO, path), "rb") as file:
+            data = file.read()
     lines, problems = check_text(path, data)
     if lines is None:
         return problems
@@ -232,7 +236,13 @@ def main(arguments):
     if arguments and arguments[0] in ("-h", "--help"):
         print(__doc__.strip())
         return 0
-    if arguments:
+    staged = arguments == ["--staged"]
+    if staged:
+        # Deleted files have nothing to check.
+        listing = subprocess.run(["git", "-C", REPO, "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"],
+                                 capture_output=True, check=True)
+        paths = [path for path in listing.stdout.decode("utf-8").split("\0") if path]
+    elif arguments:
         paths = [os.path.relpath(os.path.abspath(argument), REPO) for argument in arguments]
         missing = [path for path in paths if not os.path.isfile(os.path.join(REPO, path))]
         if missing:
@@ -245,13 +255,14 @@ def main(arguments):
 
     total = 0
     for path in paths:
-        for number, kind, message in check_file(path):
+        for number, kind, message in check_file(path, staged):
             print("%s:%d: %s" % (path, number, message))
             total += 1
     if total:
         print("\n%d style problem%s." % (total, "" if total == 1 else "s"))
         return 1
-    print("No style problems in %d file%s." % (len(paths), "" if len(paths) == 1 else "s"))
+    if not staged:
+        print("No style problems in %d file%s." % (len(paths), "" if len(paths) == 1 else "s"))
     return 0
 
 

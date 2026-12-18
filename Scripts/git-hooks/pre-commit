@@ -1,0 +1,10 @@
+#!/bin/sh
+# Stops a commit whose staged files break a style rule.
+# Turn the hooks on once per clone with:
+#   git config core.hooksPath Scripts/git-hooks
+# Skip the check for one commit with: git commit --no-verify
+
+"$(dirname "$0")/../check-style.py" --staged && exit 0
+
+echo "Commit stopped. Fix the lines above, or commit with --no-verify." >&2
+exit 1
