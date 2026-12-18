@@ -181,7 +181,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 	NSUInteger         lineIndex           = 0;
 	LDrawLSynthParserState parserState     = LDrawLSynthParserReadyToParse;
 
-	self = [self init]; // Basic initialisation, not related to parsing
+	self = [self init]; // Basic initialization, not related to parsing
 	self = [super initWithLines:lines inRange:range parentGroup:parentGroup];
 
 	if (self)
@@ -737,7 +737,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 				[written appendFormat:GROUP_WRITE_PATTERN, self.group, CRLF];
 			}
 
-			// Parts aren't smart enough to know that they're temporarily coloured differently
+			// Parts aren't smart enough to know that they're temporarily colored differently
 			// during Synth part selection, so we force the parent color in.  It's reset when the
 			// part selection changes, anyway.
 			if ([part isKindOfClass:[LDrawPart class]]) {
@@ -994,7 +994,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 - (void)setSelected:(BOOL)flag
 {
 	[super setSelected:flag];
-	// We don't need to resynthesize just to change the colours
+	// We don't need to resynthesize just to change the colors
 	[self colorSelectedSynthesizedParts:flag];
 } // end setSelected:
 
@@ -1073,7 +1073,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //
 // Purpose:		Passes a movement request down to its subdirectives
 //
-// Optimisation: move all synthesized elements as well to save a resynth
+// Optimization: move all synthesized elements as well to save a resynth
 //
 //==============================================================================
 - (void)moveBy:(Vector3)moveVector
@@ -1132,7 +1132,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 	// Create an LDraw file in memory
 	LDrawColorT code = self->subdirectiveSelected ? LDrawClear : [[self LDrawColor] colorCode] ;
 	input = [input stringByAppendingFormat:@"0 SYNTH BEGIN %@ %d\n", self->synthType, (int)code];
-	input = [input stringByAppendingFormat:@"0 SYNTH %@\n", @"SHOW"]; // TODO: honour visibility?
+	input = [input stringByAppendingFormat:@"0 SYNTH %@\n", @"SHOW"]; // TODO: honor visibility?
 	for (LDrawPart *part in [self subdirectives]) {
 		input = [input stringByAppendingFormat:@"%@\n", [part write]];
 	}
@@ -1617,7 +1617,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //========== partClass =========================================================
 //
 // Purpose:		Returns the class of a part
-//              TODO: Optimise part class determination into a config dict and
+//              TODO: Optimize part class determination into a config dict and
 //              remove the loops.
 //
 //==============================================================================

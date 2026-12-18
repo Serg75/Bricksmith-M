@@ -48,7 +48,7 @@ struct LDrawRebrickableExportLiveTests {
     }
 
     /// Each part and color in the model, its submodels walked through, with
-    /// how many there are. Main Colour takes the color of the line above.
+    /// how many there are. The main color takes the color of the line above.
     private func lots(ofModelAt path: String) throws -> [String: [Int: Int]] {
         let text = try String(contentsOfFile: path, encoding: .utf8)
         var files: [String: [[String]]] = [:]

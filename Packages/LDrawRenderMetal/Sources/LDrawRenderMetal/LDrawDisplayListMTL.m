@@ -88,7 +88,7 @@ const MTLPixelFormat DepthStencilPixelFormat = MTLPixelFormatDepth32Float_Stenci
 #define INST_CUTOFF 0					// Minimum instances to use hardware case, which has higher overhead to set up.
 #define INST_MAX_COUNT (1024 * 512)		// Maximum instances to write per draw before going to immediate mode - avoids unbounded VRAM use.
 
-// Previously, using several buffers (one per view) helped avoid rendering artefacts when rapidly selecting
+// Previously, using several buffers (one per view) helped avoid rendering artifacts when rapidly selecting
 // or deselecting parts on slow computers — this was before the shader address space was fixed.
 // With the shader fix in place, this buffer rotation is likely no longer necessary.
 #define INST_RING_BUFFER_COUNT 3		// Number of buffers to rotate (aligned with MaxBuffersInFlight)

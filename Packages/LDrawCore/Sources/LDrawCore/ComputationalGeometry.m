@@ -152,7 +152,7 @@
 
 // Methods to calculate the outer tangent points between a number of constraints
 // This is basically the Two Circles' Tangents problem.  We need to calculate the
-// outermost convex hull so that we can honour constraints' radii (i.e. gear size)
+// outermost convex hull so that we can honor constraints' radii (i.e. gear size)
 // and perform INSIDE/OUTSIDE determination correctly.  The naive convex hull method
 // uses constraint centers with no regard for their size which results in e.g. chains
 // looping around a gear.  Size Matters.

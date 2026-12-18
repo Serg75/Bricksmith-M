@@ -1079,7 +1079,7 @@ void HSVtoRGB( float h, float s, float v, float *r, float *g, float *b )
 	float f, p, q, t;
 
 	if( s == 0 ) {
-		// achromatic (grey)
+		// achromatic (gray)
 		*r = *g = *b = v;
 		return;
 	}

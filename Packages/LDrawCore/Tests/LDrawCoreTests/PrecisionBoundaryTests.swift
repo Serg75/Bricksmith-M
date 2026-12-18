@@ -43,7 +43,7 @@ struct PrecisionBoundaryTests {
     /// found. Both answers have to be right, or clicking either selects nothing
     /// or always hits the frontmost object.
     @Test("Point culling respects screen position and depth")
-    func pointCullingHonoursPositionAndDepth() {
+    func pointCullingHonorsPositionAndDepth() {
         let bounds = V3BoundsFromPoints(V3Make(-10, -10, -10), V3Make(10, 10, 10))
         let overlapping = V2MakeBox(0, 0, 1, 1)
 

@@ -1054,14 +1054,14 @@ void connexionMessageHandler(io_connect_t connection, natural_t messageType, voi
 
 					// If this is the first time we've run, get the timebase.
 					// We can use denom == 0 to indicate that sTimebaseInfo is
-					// uninitialised because it makes no sense to have a zero
+					// uninitialized because it makes no sense to have a zero
 					// denominator is a fraction.
 					if ( sTimebaseInfo.denom == 0 )
 					{
 						(void) mach_timebase_info(&sTimebaseInfo);
 					}
 
-					// Do the maths. We hope that the multiplication doesn't
+					// Do the math. We hope that the multiplication doesn't
 					// overflow; the price you pay for working in fixed point.
 					sinceNow = deltaT * sTimebaseInfo.numer / sTimebaseInfo.denom; // result in is nanoseconds
 

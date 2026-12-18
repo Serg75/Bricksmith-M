@@ -1685,7 +1685,7 @@ void				merge_vertices(struct Mesh * mesh)
 }
 
 // This returns the final counts for vertices and indices in a mesh - after merging,
-// subdivising, etc. our original counts may be changed, so clients need to know
+// subdividing, etc. our original counts may be changed, so clients need to know
 // how much VBO space to allocate.
 void 	get_final_mesh_counts(struct Mesh * m, int * total_vertices,int * total_indices)
 {

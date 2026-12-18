@@ -217,7 +217,7 @@ static id<MTLDepthStencilState>		_depthStencilState;
 static dispatch_semaphore_t			_inFlightSemaphore;
 
 // Controls the number uniform buffers in flight to prevent the CPU from overwriting GPU resources still in use.
-// This is essential for avoiding rendering artefacts, especially on slower systems.
+// This is essential for avoiding rendering artifacts, especially on slower systems.
 enum : NSUInteger { MaxBuffersInFlight = 3 };					// The maximum number of command buffers in flight
 
 static id<MTLBuffer>				_vertexUniformBuffers[MaxBuffersInFlight];
@@ -1138,7 +1138,7 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	}
 
 	// Wait to ensure only a maximum of `MaxBuffersInFlight` frames are being processed by the GPU at any time.
-	// This prevents the CPU from overwriting buffer data still in use by the GPU, avoiding rendering artefacts.
+	// This prevents the CPU from overwriting buffer data still in use by the GPU, avoiding rendering artifacts.
 	dispatch_semaphore_wait(_inFlightSemaphore, DISPATCH_TIME_FOREVER);
 
 	startTime	= [NSDate date];
@@ -1381,7 +1381,7 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	if (backgroundColor[3] == 0.0) {
 		// Default color. The host view sets the explicit RGBA via
 		// `-setBackgroundColorRGBA:` (Phase 2g). Until that fires we
-		// fall back to mid-grey so the renderer never reaches into
+		// fall back to mid-gray so the renderer never reaches into
 		// AppKit for `NSColor.controlBackgroundColor`.
 		bgColor[0] = 0.93f;
 		bgColor[1] = 0.93f;

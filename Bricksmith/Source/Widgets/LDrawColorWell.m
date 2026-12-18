@@ -92,7 +92,7 @@ static LDrawColorWell *sharedActiveColorWell = nil;
 
 	// The color panel must now reflect this Color Well
 	// If there's no Color Well, well... perhaps we don't want to change the selection's color
-	// An example is the search dialog, where the colour well is explicitly unset when the
+	// An example is the search dialog, where the color well is explicitly unset when the
 	// dialog resigns key, and we thereby avoid changing the selection's color.
 	if (newWell) {
 		[[LDrawColorPanelController sharedColorPanel] setLDrawColor:[newWell LDrawColor]];

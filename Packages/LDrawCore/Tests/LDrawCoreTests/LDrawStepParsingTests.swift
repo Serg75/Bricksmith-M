@@ -52,7 +52,7 @@ struct LDrawStepParsingTests {
 
     // MARK: - Step level
 
-    @Test("An unrecognized line is skipped and its neighbours still parse")
+    @Test("An unrecognized line is skipped and its neighbors still parse")
     func unrecognizedLineIsSkipped() throws {
         let parsed = try step(from: ["2 24 0 0 0 1 1 1",
                                      Self.unrecognizedLine,

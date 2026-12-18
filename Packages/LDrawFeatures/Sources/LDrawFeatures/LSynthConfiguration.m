@@ -135,7 +135,7 @@ static LSynthConfiguration* instance = nil;
 //==============================================================================
 - (void)parseLsynthConfig:(NSString *)lsynthConfigurationPath
 {
-	// Initialise all arrays, since we may be called after a config file change
+	// Initialize all arrays, since we may be called after a config file change
 	[self initializeArrays];
 
 	// Read the file in

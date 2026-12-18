@@ -78,7 +78,7 @@
 
 //========== setObject: ========================================================
 //
-// Purpose:		Called as part of the palette initialisation, after we know which
+// Purpose:		Called as part of the palette initialization, after we know which
 //              object we refer to.
 //
 //==============================================================================

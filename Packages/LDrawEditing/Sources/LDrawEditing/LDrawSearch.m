@@ -41,7 +41,7 @@
 //                the current selection
 //              - Collect all potential matches up
 //              - Filter out parts that don't match our criteria, based on part
-//                type and colour
+//                type and color
 //              - Select the remaining matching parts
 //
 //==============================================================================

@@ -71,7 +71,7 @@
 
 	// Default color. The host view sets the explicit RGBA via
 	// `-setBackgroundColorRGBA:` (Phase 2g). Until that fires we paint a
-	// neutral grey so the renderer stays free of `NSColor.controlBackgroundColor`.
+	// neutral gray so the renderer stays free of `NSColor.controlBackgroundColor`.
 	[self setBackgroundColorRed:0.93 green:0.93 blue:0.93];
 
 	//

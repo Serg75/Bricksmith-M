@@ -387,7 +387,7 @@ struct LDrawStepPartListLayoutTests {
     }
 
     /// LPub3D's assembly default, 23 and 45, is the same view Bricksmith has
-    /// always used. A sign error in the globe maths would show here.
+    /// always used. A sign error in the globe math would show here.
     @Test("LPub3D's 23, 45 is Bricksmith's 3D view")
     func lpubAssemblyAngleIsTheBricksmithView() {
         let lpub = LDrawStepPartListLayout.viewTransform(latitude: 23, longitude: 45)

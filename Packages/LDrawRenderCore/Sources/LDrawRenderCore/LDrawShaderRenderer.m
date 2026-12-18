@@ -728,7 +728,7 @@ static void set_line_color4fv(float * c, float storage[4])
 	// The modulation travels with the draw call rather than being folded into
 	// the colors here, because a mesh may carry baked-in colors that the
 	// current color never reaches -- printed parts, stickers, anything
-	// multi-coloured in the part file itself. Scaling those needs the shader.
+	// multi-colored in the part file itself. Scaling those needs the shader.
 	//
 	// It is never baked into the DL either: a DL is cached and shared by every
 	// reference to the same part, so ghosting one would ghost all of them.
