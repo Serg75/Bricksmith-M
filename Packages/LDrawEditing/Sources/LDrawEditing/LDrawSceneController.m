@@ -209,7 +209,12 @@
 							Matrix4CreateFromFloats([cam projection]));
 
 		id bestObject = nil;
-		[[bridge LDrawDirective] depthTest:point_clip inBox:test_box transform:mvp creditObject:nil bestObject:&bestObject bestDepth:&depth];
+		[[bridge LDrawDirective] depthTest:point_clip
+									 inBox:test_box
+								 transform:mvp
+							  creditObject:nil
+								bestObject:&bestObject
+								 bestDepth:&depth];
 		clickedDirective = bestObject;
 
 		if ([clickedDirective isKindOfClass:[LDrawDragHandle class]])

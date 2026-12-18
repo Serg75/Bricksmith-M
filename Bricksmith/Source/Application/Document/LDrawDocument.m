@@ -217,7 +217,8 @@ void AppendChoicesToNewItem(
 //==============================================================================
 - (id) init
 {
-//	[[LDrawRelatedParts sharedRelatedPartsWithFilePath:[LDrawRelatedParts databasePathInBundle:[NSBundle mainBundle]]] dump];
+//	NSString *databasePath = [LDrawRelatedParts databasePathInBundle:[NSBundle mainBundle]];
+//	[[LDrawRelatedParts sharedRelatedPartsWithFilePath:databasePath] dump];
 	self = [super init];
 	if (self)
 	{
@@ -357,7 +358,8 @@ void AppendChoicesToNewItem(
 
 			// For brand new viewports which are not yet displaying a model, set
 			// the default zoom factor.
-			[currentViewport setZoomPercentage:[LDrawViewportPolicy openingZoomPercentageForMainViewport:(currentViewport == mainViewport)]];
+			BOOL isMain = (currentViewport == mainViewport);
+			[currentViewport setZoomPercentage:[LDrawViewportPolicy openingZoomPercentageForMainViewport:isMain]];
 
 			// Scrolling to center doesn't seem to work at restoration time, so
 			// do it again here.
@@ -1508,8 +1510,9 @@ void AppendChoicesToNewItem(
 - (void) nudge:(id)sender
 {
 	LDrawView *glView     = sender;
+	BOOL partRelative = (self->gridOrientation == LDrawGridOrientationPart);
 	Matrix4 xform = [LDrawSelection nudgeOrientationMatrixForSelection:[self selectedObjects]
-														  partRelative:(self->gridOrientation == LDrawGridOrientationPart)];
+														  partRelative:partRelative];
 	Vector3     nudgeVector = [glView nudgeVectorForMatrix:xform];
 
 	[self nudgeSelectionBy:nudgeVector];
@@ -1629,7 +1632,8 @@ void AppendChoicesToNewItem(
 		//Build a string listing all the missing parts.
 		missingNames = [LDrawSearch newlineSeparatedDisplayNamesFromDirectives:missingParts];
 
-		informativeString = [NSMutableString stringWithString:NSLocalizedString([LDrawEditorStrings missingPiecesInformativeKey], nil)];
+		NSString *informative = NSLocalizedString([LDrawEditorStrings missingPiecesInformativeKey], nil);
+		informativeString = [NSMutableString stringWithString:informative];
 		[informativeString appendString:@"\n\n"];
 		[informativeString appendString:missingNames];
 
@@ -2025,9 +2029,11 @@ void AppendChoicesToNewItem(
 
 		 [fileManager createDirectoryAtPath:saveName withIntermediateDirectories:YES attributes:nil error:NULL];
 
+		 NSString *folderFormat = NSLocalizedString([LDrawStructure exportedStepsFolderFormatKey], nil);
+		 NSString *fileFormat = NSLocalizedString([LDrawStructure exportedStepsFileFormatKey], nil);
 		 NSArray *exports = [LDrawStructure stepExportFilesFromFile:[self documentContents]
-												   folderNameFormat:NSLocalizedString([LDrawStructure exportedStepsFolderFormatKey], nil)
-													 fileNameFormat:NSLocalizedString([LDrawStructure exportedStepsFileFormatKey], nil)];
+												   folderNameFormat:folderFormat
+													 fileNameFormat:fileFormat];
 		 for(LDrawStepExportFile *item in exports)
 		 {
 			 NSString *folderName = [saveName stringByAppendingPathComponent:item.folderName];
@@ -2925,9 +2931,13 @@ void AppendChoicesToNewItem(
 
 	if([LDrawStructure peerFileFromSelection:selectedObjects path:&peerPath])
 	{
-		[[NSDocumentController sharedDocumentController] openDocumentWithContentsOfURL:[NSURL fileURLWithPath:peerPath  isDirectory:FALSE]
-																			   display:YES
-																	 completionHandler:^(NSDocument * _Nullable document, BOOL documentWasAlreadyOpen, NSError * _Nullable error) {}];
+		NSURL *peerURL = [NSURL fileURLWithPath:peerPath isDirectory:FALSE];
+		NSDocumentController *documents = [NSDocumentController sharedDocumentController];
+		[documents openDocumentWithContentsOfURL:peerURL
+										 display:YES
+							   completionHandler:^(NSDocument * _Nullable document,
+												   BOOL documentWasAlreadyOpen,
+												   NSError * _Nullable error) {}];
 	}
 }//end gotoModel:
 
@@ -3236,8 +3246,9 @@ void AppendChoicesToNewItem(
 - (void) addSubmodelReferenceClicked:(id)sender
 {
 	NSString		*partName			= [[sender representedObject] modelName];
+	LDrawMPDModel	*activeModel		= [[self documentContents] activeModel];
 	LDrawMPDModel	*destinationModel	= [LDrawInsertion destinationModelPreferring:[self selectedModel]
-																	   fallingBackTo:[[self documentContents] activeModel]];
+																	   fallingBackTo:activeModel];
 	BOOL			circularReference	= [LDrawInsertion insertingSubmodelNamed:partName
 																		  inFile:[self documentContents]
 													   wouldCycleWithDestination:destinationModel];
@@ -3269,8 +3280,8 @@ void AppendChoicesToNewItem(
 - (IBAction) addLineClicked:(id)sender
 {
 	LDrawColor      *selectedColor  = [[LDrawColorPanelController sharedColorPanel] LDrawColor];
-	LDrawLine       *newLine        = [LDrawInsertion lineAtAnchor:[LDrawInsertion anchorPositionForPart:self->lastSelectedPart]
-															 color:selectedColor];
+	Point3           anchor         = [LDrawInsertion anchorPositionForPart:self->lastSelectedPart];
+	LDrawLine       *newLine        = [LDrawInsertion lineAtAnchor:anchor color:selectedColor];
 	NSUndoManager   *undoManager    = [self undoManager];
 
 	[self addStepComponent:newLine parent:nil index:NSNotFound];
@@ -3289,13 +3300,14 @@ void AppendChoicesToNewItem(
 - (IBAction) addTriangleClicked:(id)sender
 {
 	LDrawColor      *selectedColor  = [[LDrawColorPanelController sharedColorPanel] LDrawColor];
-	LDrawTriangle	*newTriangle	= [LDrawInsertion triangleAtAnchor:[LDrawInsertion anchorPositionForPart:self->lastSelectedPart]
-																 color:selectedColor];
+	Point3           anchor         = [LDrawInsertion anchorPositionForPart:self->lastSelectedPart];
+	LDrawTriangle	*newTriangle	= [LDrawInsertion triangleAtAnchor:anchor color:selectedColor];
 	NSUndoManager	*undoManager	= [self undoManager];
 
 	[self addStepComponent:newTriangle parent:nil index:NSNotFound];
 
-	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoTriangle], nil)];
+	NSString *actionKey = [LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoTriangle];
+	[undoManager setActionName:NSLocalizedString(actionKey, nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newTriangle]];
 
 }//end addTriangleClicked:
@@ -3310,13 +3322,14 @@ void AppendChoicesToNewItem(
 - (IBAction) addQuadrilateralClicked:(id)sender
 {
 	LDrawColor          *selectedColor      = [[LDrawColorPanelController sharedColorPanel] LDrawColor];
-	LDrawQuadrilateral  *newQuadrilateral   = [LDrawInsertion quadrilateralAtAnchor:[LDrawInsertion anchorPositionForPart:self->lastSelectedPart]
-																			  color:selectedColor];
+	Point3               anchor             = [LDrawInsertion anchorPositionForPart:self->lastSelectedPart];
+	LDrawQuadrilateral  *newQuadrilateral   = [LDrawInsertion quadrilateralAtAnchor:anchor color:selectedColor];
 	NSUndoManager       *undoManager        = [self undoManager];
 
 	[self addStepComponent:newQuadrilateral parent:nil index:NSNotFound];
 
-	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoQuadrilateral], nil)];
+	NSString *actionKey = [LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoQuadrilateral];
+	[undoManager setActionName:NSLocalizedString(actionKey, nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newQuadrilateral]];
 
 }//end addQuadrilateralClicked:
@@ -3331,13 +3344,14 @@ void AppendChoicesToNewItem(
 - (IBAction) addConditionalClicked:(id)sender
 {
 	LDrawColor              *selectedColor  = [[LDrawColorPanelController sharedColorPanel] LDrawColor];
-	LDrawConditionalLine    *newConditional = [LDrawInsertion conditionalLineAtAnchor:[LDrawInsertion anchorPositionForPart:self->lastSelectedPart]
-																				color:selectedColor];
+	Point3                   anchor         = [LDrawInsertion anchorPositionForPart:self->lastSelectedPart];
+	LDrawConditionalLine    *newConditional = [LDrawInsertion conditionalLineAtAnchor:anchor color:selectedColor];
 	NSUndoManager           *undoManager    = [self undoManager];
 
 	[self addStepComponent:newConditional parent:nil index:NSNotFound];
 
-	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoConditionalLine], nil)];
+	NSString *actionKey = [LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoConditionalLine];
+	[undoManager setActionName:NSLocalizedString(actionKey, nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newConditional]];
 
 }//end addConditionalClicked:
@@ -3355,7 +3369,8 @@ void AppendChoicesToNewItem(
 
 	[self addStepComponent:newComment parent:nil index:NSNotFound];
 
-	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoComment], nil)];
+	NSString *actionKey = [LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoComment];
+	[undoManager setActionName:NSLocalizedString(actionKey, nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newComment]];
 
 }//end addCommentClicked:
@@ -3373,7 +3388,8 @@ void AppendChoicesToNewItem(
 
 	[self addStepComponent:newCommand parent:nil index:NSNotFound];
 
-	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoMetaCommand], nil)];
+	NSString *actionKey = [LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoMetaCommand];
+	[undoManager setActionName:NSLocalizedString(actionKey, nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newCommand]];
 
 }//end addCommentClicked:
@@ -3391,7 +3407,8 @@ void AppendChoicesToNewItem(
 
 	[self addStepComponent:newCommand parent:nil index:NSNotFound];
 
-	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoLPubCommand], nil)];
+	NSString *actionKey = [LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoLPubCommand];
+	[undoManager setActionName:NSLocalizedString(actionKey, nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newCommand]];
 
 }//end addLPubCommandClicked:
@@ -3410,7 +3427,8 @@ void AppendChoicesToNewItem(
 
 	[self addStepComponent:newCommand parent:nil index:NSNotFound];
 
-	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoRemoveGroup], nil)];
+	NSString *actionKey = [LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoRemoveGroup];
+	[undoManager setActionName:NSLocalizedString(actionKey, nil)];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:newCommand]];
 
 }//end addRemoveGroupClicked:
@@ -3443,7 +3461,8 @@ void AppendChoicesToNewItem(
 	}
 
 	[self flushDocChangesAndSelect:newParts];
-	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoRelatedPart], nil)];
+	NSString *actionKey = [LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoRelatedPart];
+	[undoManager setActionName:NSLocalizedString(actionKey, nil)];
 }//end addRelatedPartClicked
 
 
@@ -3508,8 +3527,8 @@ void AppendChoicesToNewItem(
 
 	[self addStepComponent:synthesizedObject parent:nil index:NSNotFound];
 
-	[undoManager setActionName:[NSString stringWithFormat:NSLocalizedString([LDrawInsertion undoActionFormatKeyForAddingLSynth], nil),
-														  [synthEntry objectForKey:@"title"]]];
+	NSString *actionFormat = NSLocalizedString([LDrawInsertion undoActionFormatKeyForAddingLSynth], nil);
+	[undoManager setActionName:[NSString stringWithFormat:actionFormat, [synthEntry objectForKey:@"title"]]];
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:synthesizedObject]];
 
 }//end insertSynthesizedDirective:
@@ -3543,8 +3562,9 @@ void AppendChoicesToNewItem(
 		return;
 	}
 
+	LDrawColor *currentColor = [[LDrawColorLibrary sharedColorLibrary] colorForCode:LDrawCurrentColor];
 	LDrawPart *constraint = [LDrawInsertion partNamed:[[sender representedObject] objectForKey:@"partName"]
-												color:[[LDrawColorLibrary sharedColorLibrary] colorForCode:LDrawCurrentColor]
+												color:currentColor
 								 copyingTransformFrom:lastSelectedPart];
 
 	[self addDirective:constraint toParent:parent atIndex:index];
@@ -3552,7 +3572,8 @@ void AppendChoicesToNewItem(
 	[parent noteNeedsDisplay];
 
 	[self flushDocChangesAndSelect:[NSArray arrayWithObject:constraint]];
-	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoLSynthConstraint], nil)];
+	NSString *actionKey = [LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoLSynthConstraint];
+	[undoManager setActionName:NSLocalizedString(actionKey, nil)];
 
 } // end insertLSynthConstraint
 
@@ -3630,8 +3651,9 @@ void AppendChoicesToNewItem(
 - (IBAction) convertToHighResPrimitives:(id)sender
 {
 	NSUndoManager  *undoManager  = [self undoManager];
+	LDrawMPDModel *activeModel   = self.documentContents.activeModel;
 	NSMutableArray *directives   = [[LDrawStructure highResSourceDirectivesFromSelection:[self selectedObjects]
-																			 activeModel:self.documentContents.activeModel] mutableCopy];
+																			 activeModel:activeModel] mutableCopy];
 	NSMutableArray *unknownLines = [NSMutableArray array];
 
 	[fileContentsOutline deselectAll:sender];
@@ -4245,9 +4267,9 @@ void AppendChoicesToNewItem(
 	NSPasteboard		*pasteboard		= [info draggingPasteboard];
 	NSOutlineView		*sourceView		= [info draggingSource];
 	NSArray             *types          = [pasteboard types];
+	id                   disallowList   = [pasteboard propertyListForType:LDrawDisallowDragToSourcePboardType];
 	BOOL                 disallow       = [LDrawClipboard outlinePasteboardDisallowsDragToSourceFromTypes:types
-																					 disallowPropertyList:
-																			 [pasteboard propertyListForType:LDrawDisallowDragToSourcePboardType]];
+																					 disallowPropertyList:disallowList];
 
 	//Fix our logic for handling drags to the root of the outline.
 	newParent = [LDrawOutline outlineDropParent:newParent file:[self documentContents]];
@@ -4259,12 +4281,14 @@ void AppendChoicesToNewItem(
 		archivedObjects = [pasteboard propertyListForType:LDrawDirectivePboardType];
 	}
 
+	BOOL dropOnItem = (index == NSOutlineViewDropOnItemIndex);
+	BOOL sameOutline = (sourceView == outlineView);
 	LDrawOutlineDropKind kind = [LDrawOutline outlineDropKindForValidateDropWithProposedParent:newParent
 																						  file:[self documentContents]
-																					dropOnItem:(index == NSOutlineViewDropOnItemIndex)
+																					dropOnItem:dropOnItem
 																			   pasteboardTypes:types
 																		  disallowDragToSource:disallow
-																				   sameOutline:(sourceView == outlineView)
+																				   sameOutline:sameOutline
 																	  archivedDirectiveObjects:archivedObjects];
 	if(kind == LDrawOutlineDropMove)
 	{
@@ -4416,12 +4440,16 @@ void AppendChoicesToNewItem(
 	NSColor *questionableColor	= [NSColor colorWithCalibratedWhite:0.3 alpha:1.0];
 	NSColor *confidentColor 	= [NSColor colorWithCalibratedWhite:0.1 alpha:1.0];
 
-	[self->coordinateFieldX setTextColor:[LDrawUtilities hoverCoordinateAxisIsQuestionable:confidence.x] ? questionableColor : confidentColor];
-	[self->coordinateFieldY setTextColor:[LDrawUtilities hoverCoordinateAxisIsQuestionable:confidence.y] ? questionableColor : confidentColor];
-	[self->coordinateFieldZ setTextColor:[LDrawUtilities hoverCoordinateAxisIsQuestionable:confidence.z] ? questionableColor : confidentColor];
-	[self->coordinateLabelX setTextColor:[LDrawUtilities hoverCoordinateAxisIsQuestionable:confidence.x] ? questionableColor : confidentColor];
-	[self->coordinateLabelY setTextColor:[LDrawUtilities hoverCoordinateAxisIsQuestionable:confidence.y] ? questionableColor : confidentColor];
-	[self->coordinateLabelZ setTextColor:[LDrawUtilities hoverCoordinateAxisIsQuestionable:confidence.z] ? questionableColor : confidentColor];
+	BOOL questionableX = [LDrawUtilities hoverCoordinateAxisIsQuestionable:confidence.x];
+	BOOL questionableY = [LDrawUtilities hoverCoordinateAxisIsQuestionable:confidence.y];
+	BOOL questionableZ = [LDrawUtilities hoverCoordinateAxisIsQuestionable:confidence.z];
+
+	[self->coordinateFieldX setTextColor:questionableX ? questionableColor : confidentColor];
+	[self->coordinateFieldY setTextColor:questionableY ? questionableColor : confidentColor];
+	[self->coordinateFieldZ setTextColor:questionableZ ? questionableColor : confidentColor];
+	[self->coordinateLabelX setTextColor:questionableX ? questionableColor : confidentColor];
+	[self->coordinateLabelY setTextColor:questionableY ? questionableColor : confidentColor];
+	[self->coordinateLabelZ setTextColor:questionableZ ? questionableColor : confidentColor];
 
 	[self->coordinateFieldX setHidden:NO];
 	[self->coordinateFieldY setHidden:NO];
@@ -4607,7 +4635,8 @@ void AppendChoicesToNewItem(
 //==============================================================================
 - (void) LDrawViewPartsWereDraggedIntoOblivion:(LDrawView *)glView
 {
-	NSArray *directivesToDelete = [LDrawViewportDrop viewportDragOblivionDirectivesFromSelection:self->selectedDirectives];
+	NSArray *directivesToDelete = [LDrawViewportDrop
+								   viewportDragOblivionDirectivesFromSelection:self->selectedDirectives];
 
 	[LDrawViewportDrop restoreVisibilityBeforeDeletingViewportDragOblivionDirectives:directivesToDelete];
 
@@ -5285,7 +5314,8 @@ void AppendChoicesToNewItem(
 			alertIsPresenting = YES;
 			dispatch_async(dispatch_get_main_queue(), ^{
 				NSAlert *alert = [NSAlert new];
-				alert.messageText = [NSString stringWithFormat:NSLocalizedString([LDrawEditorStrings unsavedDocumentMessageFormatKey], nil), [self displayName]];
+				NSString *messageFormat = NSLocalizedString([LDrawEditorStrings unsavedDocumentMessageFormatKey], nil);
+				alert.messageText = [NSString stringWithFormat:messageFormat, [self displayName]];
 				alert.informativeText = NSLocalizedString([LDrawEditorStrings unsavedDocumentInformativeKey], nil);
 				[alert addButtonWithTitle:NSLocalizedString([LDrawEditorStrings unsavedDocumentRevertButtonKey], nil)];
 				[alert addButtonWithTitle:NSLocalizedString([LDrawEditorStrings unsavedDocumentKeepButtonKey], nil)];
@@ -5534,7 +5564,8 @@ void AppendChoicesToNewItem(
 //            // Single object selected, and is constraint or LSynth part
 //            if ([selectedItems count] == 1) {
 //                if ([[selectedItems objectAtIndex:0] isKindOfClass:[LDrawLSynth class]] ||
-//                    [[fileContentsOutline parentForItem:[selectedItems objectAtIndex:0]] isKindOfClass:[LDrawLSynth class]]) {
+//                    [[fileContentsOutline parentForItem:[selectedItems objectAtIndex:0]]
+//                        isKindOfClass:[LDrawLSynth class]]) {
 //                    enable = YES;
 //                }
 //            }
@@ -6577,7 +6608,8 @@ void AppendChoicesToNewItem(
 	[fileContentsOutline selectRowIndexes:[NSIndexSet indexSetWithIndex:rowForItem]
 					 byExtendingSelection:NO];
 
-	[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoModel], nil)];
+	NSString *actionKey = [LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoModel];
+	[undoManager setActionName:NSLocalizedString(actionKey, nil)];
 
 }//end addModel:
 
@@ -6649,7 +6681,8 @@ void AppendChoicesToNewItem(
 
 		[self addStepComponent:newPart parent:nil index:NSNotFound];
 
-		[undoManager setActionName:NSLocalizedString([LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoPart], nil)];
+		NSString *actionKey = [LDrawInsertion undoActionKeyForInsertKind:LDrawInsertUndoPart];
+		[undoManager setActionName:NSLocalizedString(actionKey, nil)];
 		[self flushDocChangesAndSelect:[NSArray arrayWithObject:newPart]];
 	}
 }//end addPartNamed:color:
@@ -6769,7 +6802,7 @@ void AppendChoicesToNewItem(
 	NSUserDefaults			*userDefaults	= [NSUserDefaults standardUserDefaults];
 	NSString				*colorKey		= [LDrawOutline outlineSyntaxColorKeyForDirective:item];
 	NSColor					*syntaxColor	= nil;
-	NSNumber				*obliqueness	= [NSNumber numberWithDouble:[LDrawOutline outlineObliquenessForDirective:item]];
+	NSNumber				*obliqueness	= @([LDrawOutline outlineObliquenessForDirective:item]);
 	NSAttributedString		*styledString	= nil;
 	NSMutableDictionary		*attributes		= [NSMutableDictionary dictionary];
 	NSMutableParagraphStyle	*paragraphStyle = [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
@@ -6876,8 +6909,9 @@ void AppendChoicesToNewItem(
 	// If we are doing a copy-drag operation, remember the original selection
 	// and use it. (We can't use the current selection during copy drag because
 	// we clear it when the drag begins.)
-	selectedItem = [LDrawSelection outlineItemForCopyDragContainerLookupWithCurrentItem:selectedItem
-																 selectedBeforeCopyDrag:self->selectedDirectivesBeforeCopyDrag];
+	selectedItem = [LDrawSelection
+					outlineItemForCopyDragContainerLookupWithCurrentItem:selectedItem
+												  selectedBeforeCopyDrag:self->selectedDirectivesBeforeCopyDrag];
 
 	return [LDrawOutline containerEnclosingOutlineItem:selectedItem];
 
@@ -7913,7 +7947,8 @@ void AppendChoicesToNewItem(
 			toPasteboard:(NSPasteboard *)pasteboard
 {
 	//Pasteboard types.
-	NSArray			*pboardTypes		= [LDrawClipboard copyPasteboardTypesIncludingStringType:NSPasteboardTypeString];
+	NSArray			*pboardTypes		= [LDrawClipboard
+										   copyPasteboardTypesIncludingStringType:NSPasteboardTypeString];
 	NSArray			*archivedObjects	= nil;
 	NSString		*stringedObjects	= nil;
 

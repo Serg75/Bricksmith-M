@@ -26,8 +26,10 @@
 	NSArray					*topLevelObjects;		// holds NIB objects
 
 	//Event Tracking
-	NSString				*currentKeyCharacters;	//identifies the current keys down, independent of modifiers (empty string if no keys down)
-	NSUInteger				 currentKeyModifiers;	//identifiers the current modifiers down (including device-dependent)
+	NSString				*currentKeyCharacters;	//identifies the current keys down, independent of modifiers (empty
+													//string if no keys down)
+	NSUInteger				 currentKeyModifiers;	//identifiers the current modifiers down (including
+													//device-dependent)
 	BOOL					 mouseButton3IsDown;
 	NSPointingDeviceType	 tabletPointingDevice;	// current pen-tablet device currently in proximity
 

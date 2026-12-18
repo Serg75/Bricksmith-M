@@ -190,14 +190,16 @@ struct LDrawStepAssemblyEditTests {
     @Test("A place keeps the words of the placement in force, or centers the step on the page")
     func offsetKeepsThePlacement() throws {
         let bare = AssemblyFixture([[]], visible: 0)
-        let edit = LDrawStepAssemblyEdit.edit(settingOffset: Point2(x: 0.02, y: -0.1), scope: .step, inModel: bare.model)
+        let edit = LDrawStepAssemblyEdit.edit(settingOffset: Point2(x: 0.02, y: -0.1), scope: .step,
+                                              inModel: bare.model)
 
         #expect(edit.undoActionKey == "UndoStepAssemblyMove")
         try apply(edit)
         #expect(bare.lines(0) == ["ASSEM PLACEMENT LOCAL CENTER PAGE INSIDE 0.0200 -0.1000"])
 
         let placed = AssemblyFixture([["ASSEM PLACEMENT BOTTOM PAGE INSIDE"], []], visible: 1)
-        try apply(LDrawStepAssemblyEdit.edit(settingOffset: Point2(x: 0.02, y: -0.1), scope: .step, inModel: placed.model))
+        try apply(LDrawStepAssemblyEdit.edit(settingOffset: Point2(x: 0.02, y: -0.1), scope: .step,
+                                             inModel: placed.model))
         #expect(placed.lines(1) == ["ASSEM PLACEMENT LOCAL BOTTOM PAGE INSIDE 0.0200 -0.1000"])
     }
 
@@ -562,7 +564,8 @@ struct LDrawStepAssemblyEditTests {
     func combinedEdits() throws {
         let fixture = AssemblyFixture([[]], visible: 0)
         let scale = LDrawStepAssemblyEdit.edit(settingScale: 1.2, scope: .step, inModel: fixture.model)
-        let offset = LDrawStepAssemblyEdit.edit(settingOffset: Point2(x: 0.1, y: 0), scope: .step, inModel: fixture.model)
+        let offset = LDrawStepAssemblyEdit.edit(settingOffset: Point2(x: 0.1, y: 0), scope: .step,
+                                                inModel: fixture.model)
         let nothing = LDrawStepAssemblyEdit.edit(settingScale: 1.0, scope: .step, inModel: fixture.model)
 
         #expect(LDrawStepAssemblyEdit.edit(combining: [scale, nothing]).undoActionKey == "UndoStepAssemblyScale")

@@ -27,7 +27,8 @@
 
 #import <TargetConditionals.h>
 #include <LDrawRenderMetal/MetalCommonDefinitions.h>
-#import <LDrawRenderCore/LDrawDisplayListBuilder.h>	// VERT_STRIDE - our vertex descriptor has to match what the DL builder writes.
+#import <LDrawRenderCore/LDrawDisplayListBuilder.h>	// VERT_STRIDE - our vertex descriptor has to match what the DL
+													// builder writes.
 
 #import "LDrawDisplayListMTL.h"
 #import "LDrawReferencePicture+Texture.h"
@@ -166,7 +167,8 @@
 #pragma mark -
 
 
-#define WANT_TWOPASS_BOXTEST		0	// this enables the two-pass box-test.  It is actually faster to _not_ do this now that hit testing is optimized.
+#define WANT_TWOPASS_BOXTEST		0	// this enables the two-pass box-test.  It is actually faster to _not_ do this
+										// now that hit testing is optimized.
 
 // Keep at 0 in normal builds so slow interactive frames can drop to bounds-only.
 // Set to 1 only when debugging: logs FPS and forces full-detail draws.
@@ -520,7 +522,8 @@ static BOOL makeHighlightStates(void);
 	_depthStencilState = [device newDepthStencilStateWithDescriptor:depthStencilDescriptor];
 
 	for (NSUInteger i = 0; i < MaxBuffersInFlight; ++i) {
-		_vertexUniformBuffers[i] = [device newBufferWithLength:sizeof(struct VertexUniform) options:MTLResourceStorageModeShared];
+		_vertexUniformBuffers[i] = [device newBufferWithLength:sizeof(struct VertexUniform)
+													   options:MTLResourceStorageModeShared];
 		_vertexUniformBuffers[i].label = [NSString stringWithFormat:@"Uniform buffer %lu", (unsigned long)i];
 	}
 
@@ -555,7 +558,9 @@ static BOOL makeHighlightStates(void);
 	fragmentUniform.light_source[1]	= light_source1;
 	fragmentUniform.light_model		= lightModel;
 
-	metalDrawState(self).fragmentUniformBuffer = [device newBufferWithBytes:&fragmentUniform length:sizeof(fragmentUniform) options:MTLResourceStorageModeShared];
+	metalDrawState(self).fragmentUniformBuffer = [device newBufferWithBytes:&fragmentUniform
+																	 length:sizeof(fragmentUniform)
+																	options:MTLResourceStorageModeShared];
 
 	[self setupMarquee: defaultLibrary];
 	[self setupReferencePictures:defaultLibrary];

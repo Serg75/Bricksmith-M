@@ -304,7 +304,12 @@
 		{
 			for(LDrawDragHandle *handle in self->dragHandles)
 			{
-				[handle hitTest:pickRay transform:transform viewScale:scaleFactor boundsOnly:boundsOnly creditObject:nil hits:hits];
+				[handle hitTest:pickRay
+					  transform:transform
+					  viewScale:scaleFactor
+					 boundsOnly:boundsOnly
+				   creditObject:nil
+						   hits:hits];
 			}
 		}
 	}
@@ -406,7 +411,12 @@
 		{
 			for(LDrawDragHandle *handle in self->dragHandles)
 			{
-				[handle depthTest:pt inBox:bounds transform:transform creditObject:creditObject bestObject:bestObject bestDepth:bestDepth];
+				[handle depthTest:pt
+							inBox:bounds
+						transform:transform
+					 creditObject:creditObject
+					   bestObject:bestObject
+						bestDepth:bestDepth];
 			}
 		}
 

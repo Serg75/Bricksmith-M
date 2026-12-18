@@ -97,7 +97,8 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 		// in the Info.plist file. Back in the OS 9 days, this code was hugely
 		// important, as it would identify who created a file. Not sure in the
 		// OS X world how much it matters.
-		connexionClientID = RegisterConnexionClient('Brik', "\pBricksmith", kConnexionClientModeTakeOver, kConnexionMaskAll);
+		connexionClientID = RegisterConnexionClient('Brik', "\pBricksmith", kConnexionClientModeTakeOver,
+													kConnexionMaskAll);
 
 		// This line was in the sample code, but doesn't compile, and doesn't seem to matter,
 		// so has been removed.
@@ -225,7 +226,8 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 //==============================================================================
 - (IBAction) doDonate:(id)sender
 {
-	NSURL *donationURL = [NSURL URLWithString:@"https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=6985549"];
+	NSString *donationAddress = @"https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=6985549";
+	NSURL *donationURL = [NSURL URLWithString:donationAddress];
 
 	[[NSWorkspace sharedWorkspace] openURL:donationURL];
 
@@ -395,7 +397,8 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 	[LDrawModel setHidesRemovedGroupsInStepDisplay:[userDefaults boolForKey:HIDE_REMOVED_GROUPS_IN_STEPS_KEY]];
 	[LDrawModel setShowsRemovedGroupsAsGhosts:[userDefaults boolForKey:GHOST_REMOVED_GROUPS_KEY]];
 	[LDrawModel setGhostsPreviousSteps:[userDefaults boolForKey:GHOST_PREVIOUS_STEPS_KEY]];
-	[LDrawModel setGhostAlpha:LDrawGhostAlphaForTransparencyPercent([userDefaults integerForKey:GHOST_TRANSPARENCY_KEY])];
+	NSInteger ghostTransparency = [userDefaults integerForKey:GHOST_TRANSPARENCY_KEY];
+	[LDrawModel setGhostAlpha:LDrawGhostAlphaForTransparencyPercent(ghostTransparency)];
 
 	[PreferencesDialogController pushStepPartListDefaults];
 	[PreferencesDialogController loadStepPartListOrientations];
@@ -654,7 +657,8 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 	NSMenu				*modelMenu      = [[mainMenu itemWithTag:LDrawModelsMenuTag] submenu];
 	NSMenu				*lsynthMenu     = [[modelMenu itemWithTag:LDrawLSynthMenuTag] submenu];
 	NSUserDefaults	    *userDefaults   = [NSUserDefaults standardUserDefaults];
-	NSString			*iniPath		= [[LDrawPaths sharedPaths] MLCadIniPathWithBundledPath:[LDrawMLCadIni bundledIniPathInBundle:[NSBundle mainBundle]]];
+	NSString			*bundledIniPath	= [LDrawMLCadIni bundledIniPathInBundle:[NSBundle mainBundle]];
+	NSString			*iniPath		= [[LDrawPaths sharedPaths] MLCadIniPathWithBundledPath:bundledIniPath];
 	NSArray				*lsynthMLCADDefaults = [[LDrawMLCadIni sharedIniFileWithPath:iniPath] lsynthVisibleTypes];
 
 	// A declarative encoding of our LSynth menus
@@ -663,14 +667,16 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 	for (NSDictionary *menuSpec in menus)
 	{
 		NSInteger	tag				= [[menuSpec objectForKey:@"tag"] integerValue];
-		NSMenu		*elementMenu	= [[lsynthMenu itemWithTag:tag] submenu]; // one for each of part, constraint, hose, band etc.
+		// one for each of part, constraint, hose, band etc.
+		NSMenu		*elementMenu	= [[lsynthMenu itemWithTag:tag] submenu];
 
 		[elementMenu removeAllItems];
 
 		// Retrieve the appropriate data for each menu entry
 
 		BOOL showOnlyOfficial = [userDefaults boolForKey:LSYNTH_SHOW_BASIC_PARTS_LIST_KEY];
-		NSArray *entries = [self->lsynthConfiguration entriesForMenuKind:(LDrawLSynthMenuKind)[[menuSpec objectForKey:@"kind"] integerValue]];
+		LDrawLSynthMenuKind menuKind = (LDrawLSynthMenuKind)[[menuSpec objectForKey:@"kind"] integerValue];
+		NSArray *entries = [self->lsynthConfiguration entriesForMenuKind:menuKind];
 		BOOL shouldFilter = [[menuSpec valueForKey:@"shouldFilter"] boolValue];
 
 		for (NSDictionary *entry in entries)
@@ -1101,12 +1107,18 @@ void connexionMessageHandler(io_connect_t connection, natural_t messageType, voi
 
 						// Add in translation and rotation from prior events that didn't register
 						// enough to actually move.
-						translationAccumulatedSinceLastMove = V3Add(originalNudgeVector, translationAccumulatedSinceLastMove);
+						translationAccumulatedSinceLastMove = V3Add(originalNudgeVector,
+																	translationAccumulatedSinceLastMove);
 						rotationAccumulatedSinceLastMove = V3Add(originalRotation, rotationAccumulatedSinceLastMove);
 
-						// Make vectors that we will manipulate (note that V3Duplicate allocates memory; we want to use the stack)
-						Vector3	translation = V3Make(translationAccumulatedSinceLastMove.x,translationAccumulatedSinceLastMove.y,translationAccumulatedSinceLastMove.z);
-						Vector3	rotation = V3Make(rotationAccumulatedSinceLastMove.x,rotationAccumulatedSinceLastMove.y,rotationAccumulatedSinceLastMove.z);
+						// Make vectors that we will manipulate (note that V3Duplicate allocates memory; we want to use
+						// the stack)
+						Vector3	translation = V3Make(translationAccumulatedSinceLastMove.x,
+													 translationAccumulatedSinceLastMove.y,
+													 translationAccumulatedSinceLastMove.z);
+						Vector3	rotation = V3Make(rotationAccumulatedSinceLastMove.x,
+												  rotationAccumulatedSinceLastMove.y,
+												  rotationAccumulatedSinceLastMove.z);
 
 						// The controller and Bricksmith use different scales to measure position and rotation.
 						// Here we use some scaling constants that seem to give correct responsiveness
@@ -1144,10 +1156,13 @@ void connexionMessageHandler(io_connect_t connection, natural_t messageType, voi
 						length = V3Length(rotation);
 						if (length > 0)
 						{
-							[currentDocument rotateSelection:rotation mode:LDrawRotateAroundSelectionCenter fixedCenter:NULL];
+							[currentDocument rotateSelection:rotation
+														mode:LDrawRotateAroundSelectionCenter
+												 fixedCenter:NULL];
 							rotationAccumulatedSinceLastMove = V3Make(0.0, 0.0, 0.0);
 						}
-						//printf("3Dconnexion moved: %llu %12.6f %12.6f %12.6f %12.6f %12.6f %12.6f\n", deltaT, translation.x, translation.y, translation.z, rotation.x, rotation.y, rotation.z);
+						//printf("3Dconnexion moved: %llu %12.6f %12.6f %12.6f %12.6f %12.6f %12.6f\n", deltaT,
+						//       translation.x, translation.y, translation.z, rotation.x, rotation.y, rotation.z);
 					}
 					break;
 

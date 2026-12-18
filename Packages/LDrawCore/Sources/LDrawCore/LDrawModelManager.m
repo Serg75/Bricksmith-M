@@ -64,7 +64,8 @@
 
 - (id)			initWithFileName:(NSString *) fileName parentDir:(NSString *) parentDir file:(LDrawFile *) file;
 - (void)		dealloc;
-- (LDrawFile *) beginService:(NSString *) relativePath;	// Weird: begin service is by partial path, drop is by full path.
+- (LDrawFile *) beginService:(NSString *) relativePath;	// Weird: begin service is by partial path, drop is by full
+														// path.
 - (BOOL)		dropService:(NSString *) fullPath;		// Returns true if it really did find this thing and drop it!
 
 @end
@@ -282,7 +283,8 @@ static LDrawModelManager *SharedModelManager = nil;
 		{
 			ModelServiceTable * table = [serviceTables objectForKey:key];
 
-			//NSLog(@"Open document %@/%@ had to drop service on peer %@\n", table->parentDirectory, table->fileName, docFileName);
+			//NSLog(@"Open document %@/%@ had to drop service on peer %@\n", table->parentDirectory, table->fileName,
+			//      docFileName);
 			if([table dropService:docPath])
 			{
 				did_drop = true;
@@ -291,7 +293,9 @@ static LDrawModelManager *SharedModelManager = nil;
 		}
 	} while(did_drop);
 
-	ModelServiceTable * newTable = [[ModelServiceTable alloc] initWithFileName:docFileName parentDir:docParentDir file:file];
+	ModelServiceTable * newTable = [[ModelServiceTable alloc] initWithFileName:docFileName
+																	 parentDir:docParentDir
+																		  file:file];
 	[serviceTables setObject:newTable forKey:[NSValue valueWithPointer:(__bridge const void *)(file)]];
 }//end documentSignIn:withFile:
 
@@ -314,7 +318,9 @@ static LDrawModelManager *SharedModelManager = nil;
 	NSString *	docParentDir	= [docPath stringByDeletingLastPathComponent];
 	NSString *	docFileName 	= [docPath lastPathComponent];
 
-	ModelServiceTable * newTable = [[ModelServiceTable alloc] initWithFileName:docFileName parentDir:docParentDir file:file];
+	ModelServiceTable * newTable = [[ModelServiceTable alloc] initWithFileName:docFileName
+																	 parentDir:docParentDir
+																		  file:file];
 	[serviceTables setObject:newTable forKey:[NSValue valueWithPointer:(__bridge const void *)(file)]];
 }
 
@@ -350,7 +356,8 @@ static LDrawModelManager *SharedModelManager = nil;
 //==============================================================================
 - (LDrawModel *) requestModel:(NSString *) partName withDocument:(LDrawFile *) whoIsAsking
 {
-	ModelServiceTable * table = [serviceTables objectForKey:[NSValue valueWithPointer:(__bridge const void *)(whoIsAsking)]];
+	NSValue * askerKey = [NSValue valueWithPointer:(__bridge const void *)(whoIsAsking)];
+	ModelServiceTable * table = [serviceTables objectForKey:askerKey];
 	if(table == nil)
 	{
 		//NSLog(@"    ignoring part lookup on part %@ because file %p is unknown.\n", partName, whoIsAsking);

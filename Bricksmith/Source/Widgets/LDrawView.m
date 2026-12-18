@@ -48,9 +48,12 @@
 #import "UserDefaultsCategory.h"
 
 // Macros for pref-based UI tricks.
-#define USE_TURNTABLE	([[NSUserDefaults standardUserDefaults] integerForKey:ROTATE_MODE_KEY] == LDrawRotateStyleTurntable)
-#define USE_RIGHT_SPIN	([[NSUserDefaults standardUserDefaults] integerForKey:RIGHT_BUTTON_BEHAVIOR_KEY] == LDrawRightButtonRotates)
-#define USE_ZOOM_WHEEL	([[NSUserDefaults standardUserDefaults] integerForKey:MOUSE_WHEEL_BEHAVIOR_KEY] == LDrawMouseWheelZooms)
+#define USE_TURNTABLE \
+	([[NSUserDefaults standardUserDefaults] integerForKey:ROTATE_MODE_KEY] == LDrawRotateStyleTurntable)
+#define USE_RIGHT_SPIN \
+	([[NSUserDefaults standardUserDefaults] integerForKey:RIGHT_BUTTON_BEHAVIOR_KEY] == LDrawRightButtonRotates)
+#define USE_ZOOM_WHEEL \
+	([[NSUserDefaults standardUserDefaults] integerForKey:MOUSE_WHEEL_BEHAVIOR_KEY] == LDrawMouseWheelZooms)
 
 
 //========== NSRectToBox2 ======================================================
@@ -671,7 +674,8 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 	if(success == YES)
 	{
-		if(self->ldrawDelegate != nil && [self->ldrawDelegate respondsToSelector:@selector(LDrawViewBecameFirstResponder:)])
+		if(self->ldrawDelegate != nil
+		   && [self->ldrawDelegate respondsToSelector:@selector(LDrawViewBecameFirstResponder:)])
 		{
 			[self->ldrawDelegate LDrawViewBecameFirstResponder:self];
 		}
@@ -738,7 +742,8 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 	[super resetCursorRects];
 
 	NSRect		 visibleRect	= [self visibleRect];
-	BOOL		 isClicked		= NO; /*[[NSApp currentEvent] type] == NSLeftMouseDown;*/ //not enough; overwhelmed by repeating key events
+	//not enough; overwhelmed by repeating key events
+	BOOL		 isClicked		= NO; /*[[NSApp currentEvent] type] == NSLeftMouseDown;*/
 	NSCursor	*cursor			= nil;
 	NSImage		*cursorImage	= nil;
 	LDrawToolMode toolMode		= [self effectiveToolMode];
@@ -1087,7 +1092,8 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 - (void) mouseDown:(NSEvent *)theEvent
 {
 	NSUserDefaults			*userDefaults		= [NSUserDefaults standardUserDefaults];
-	LDrawMouseDragBehavior	draggingBehavior	= (LDrawMouseDragBehavior)[userDefaults integerForKey:MOUSE_DRAGGING_BEHAVIOR_KEY];
+	NSInteger				draggingSetting		= [userDefaults integerForKey:MOUSE_DRAGGING_BEHAVIOR_KEY];
+	LDrawMouseDragBehavior	draggingBehavior	= (LDrawMouseDragBehavior)draggingSetting;
 	LDrawToolMode			toolMode			= [self effectiveToolMode];
 
 	if([theEvent buttonNumber] == 1)
@@ -1131,20 +1137,23 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 	}
 	else if(toolMode == LDrawToolModeRotateSelect)
 	{
+		BOOL isOrthographic = ([self->renderer projectionMode] == LDrawProjectionModeOrthographic);
+
 		if(draggingBehavior == LDrawMouseDraggingBeginAfterDelay)
 		{
 			[self cancelClickAndHoldTimer]; // just in case
 
 			// Try waiting for a click-and-hold; that means "begin
 			// drag-and-drop"
-			self->mouseDownTimer = [NSTimer scheduledTimerWithTimeInterval:[LDrawViewportPolicy clickAndHoldDelayInterval]
+			NSTimeInterval holdDelay = [LDrawViewportPolicy clickAndHoldDelayInterval];
+			self->mouseDownTimer = [NSTimer scheduledTimerWithTimeInterval:holdDelay
 																	target:self
 																  selector:@selector(clickAndHoldTimerFired:)
 																  userInfo:theEvent
 																   repeats:NO ];
 		}
 		else if([LDrawViewportPolicy shouldSelectPartsOnPointerDownForDraggingBehavior:draggingBehavior
-																		isOrthographic:([self->renderer projectionMode] == LDrawProjectionModeOrthographic)])
+																		isOrthographic:isOrthographic])
 		{
 			[self mousePartSelection:theEvent];
 		}
@@ -1162,7 +1171,8 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 - (void) mouseDragged:(NSEvent *)theEvent
 {
 	NSUserDefaults         *userDefaults       = [NSUserDefaults standardUserDefaults];
-	LDrawMouseDragBehavior draggingBehavior    = (LDrawMouseDragBehavior)[userDefaults integerForKey:MOUSE_DRAGGING_BEHAVIOR_KEY];
+	NSInteger              draggingSetting     = [userDefaults integerForKey:MOUSE_DRAGGING_BEHAVIOR_KEY];
+	LDrawMouseDragBehavior draggingBehavior    = (LDrawMouseDragBehavior)draggingSetting;
 	LDrawToolMode          toolMode            = [self effectiveToolMode];
 	Vector2                dragDelta           = V2Make([theEvent deltaX], [theEvent deltaY]);
 
@@ -1202,11 +1212,12 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 	}
 	else if(toolMode == LDrawToolModeRotateSelect)
 	{
+		BOOL isPerspective = ([self->renderer projectionMode] == LDrawProjectionModePerspective);
 		LDrawRotateSelectDragAction dragAction =
 			[LDrawViewportPolicy rotateSelectDragActionForBehavior:draggingBehavior
 											   canBeginDragAndDrop:self->canBeginDragAndDrop
 												selectionIsMarquee:selectionIsMarquee
-													 isPerspective:([self->renderer projectionMode] == LDrawProjectionModePerspective)];
+													 isPerspective:isPerspective];
 		switch(dragAction)
 		{
 			case LDrawRotateSelectDragRotateCamera:
@@ -1565,7 +1576,8 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 			archivedDirectives	= [pasteboard propertyListForType:LDrawDraggingPboardType];
 			firstDirective		= [LDrawClipboard unarchivedDirectiveFromData:[archivedDirectives objectAtIndex:0]];
 			firstPosition		= [firstDirective position];
-			modelPoint			= [self->renderer modelPointForPoint:V2Make(viewPoint.x, viewPoint.y) depthReferencePoint:firstPosition];
+			modelPoint			= [self->renderer modelPointForPoint:V2Make(viewPoint.x, viewPoint.y)
+												 depthReferencePoint:firstPosition];
 			displacement		= [LDrawClipboard draggingOffsetFromModelPoint:modelPoint
 																 firstPosition:firstPosition];
 
@@ -1709,11 +1721,12 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 		if(selectionIsMarquee)
 		{
 			// We are starting a marquee select.  We can do this because our part selection is known to have missed
-			// a part and thus is a click in free space.  Start a timer to fire...if the user parks the mouse in the auto
-			// scroll zone this will continuously scroll.  I do _not_ know what the correct scrolling interval should be...
-			// auto-scroll seems jerky.
+			// a part and thus is a click in free space.  Start a timer to fire...if the user parks the mouse in the
+			// auto scroll zone this will continuously scroll.  I do _not_ know what the correct scrolling interval
+			// should be... auto-scroll seems jerky.
 			self->marqueeSelectionMode = selectionMode;
-			self->autoscrollTimer = [NSTimer scheduledTimerWithTimeInterval:[LDrawViewportPolicy marqueeAutoscrollInterval]
+			NSTimeInterval scrollInterval = [LDrawViewportPolicy marqueeAutoscrollInterval];
+			self->autoscrollTimer = [NSTimer scheduledTimerWithTimeInterval:scrollInterval
 																	 target:self
 																   selector:@selector(autoscrollTimerFired:)
 																   userInfo:self
@@ -2142,7 +2155,8 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 //              the allowed drag operations for the given context.
 //
 //===============================================================================
-- (NSDragOperation)		  draggingSession:(NSDraggingSession *)session sourceOperationMaskForDraggingContext:(NSDraggingContext)context
+- (NSDragOperation)		  draggingSession:(NSDraggingSession *)session
+	sourceOperationMaskForDraggingContext:(NSDraggingContext)context
 {
 	if(context == NSDraggingContextWithinApplication)
 		return NSDragOperationEvery;	// Allow all operations for local drags
@@ -2327,7 +2341,9 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 // Purpose:		Pass a multi-selection notification on to our delegate.
 //
 //==============================================================================
-- (void) LDrawRenderer:(LDrawRenderer*)renderer wantsToSelectDirectives:(NSArray *)directivesToSelect selectionMode:(LDrawSelectionMode) selectionMode
+- (void)    LDrawRenderer:(LDrawRenderer*)renderer
+  wantsToSelectDirectives:(NSArray *)directivesToSelect
+			selectionMode:(LDrawSelectionMode) selectionMode
 {
 	if([self->ldrawDelegate respondsToSelector:@selector(LDrawView:wantsToSelectDirectives:selectionMode:)])
 	{
@@ -2439,8 +2455,10 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 	if(self->autosaveName != nil)
 	{
 		NSUserDefaults      *userDefaults       = [NSUserDefaults standardUserDefaults];
-		NSString            *viewingAngleKey    = [LDrawPreferences viewingAnglePreferenceKeyForAutosaveName:self->autosaveName];
-		NSString            *projectionModeKey  = [LDrawPreferences projectionModePreferenceKeyForAutosaveName:self->autosaveName];
+		NSString            *viewingAngleKey    = [LDrawPreferences
+												   viewingAnglePreferenceKeyForAutosaveName:self->autosaveName];
+		NSString            *projectionModeKey  = [LDrawPreferences
+												   projectionModePreferenceKeyForAutosaveName:self->autosaveName];
 		LDrawViewOrientation    orientation     = (LDrawViewOrientation)[userDefaults integerForKey:viewingAngleKey];
 		LDrawProjectionMode projection          = (LDrawProjectionMode)[userDefaults integerForKey:projectionModeKey];
 
@@ -2468,8 +2486,10 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 	if(self->autosaveName != nil)
 	{
 		NSUserDefaults	*userDefaults		= [NSUserDefaults standardUserDefaults];
-		NSString		*viewingAngleKey	= [LDrawPreferences viewingAnglePreferenceKeyForAutosaveName:self->autosaveName];
-		NSString		*projectionModeKey	= [LDrawPreferences projectionModePreferenceKeyForAutosaveName:self->autosaveName];
+		NSString		*viewingAngleKey	= [LDrawPreferences
+											   viewingAnglePreferenceKeyForAutosaveName:self->autosaveName];
+		NSString		*projectionModeKey	= [LDrawPreferences
+											   projectionModePreferenceKeyForAutosaveName:self->autosaveName];
 
 		[userDefaults setInteger:[self->renderer viewOrientation]	forKey:viewingAngleKey];
 		[userDefaults setInteger:[self->renderer projectionMode]	forKey:projectionModeKey];

@@ -185,7 +185,8 @@
 //==============================================================================
 - (NSToolbarItem *) makeGridSpacingItem
 {
-	NSToolbarItem			*newItem	= [[NSToolbarItem alloc] initWithItemIdentifier:TOOLBAR_GRID_SPACING_IDENTIFIER];
+	NSToolbarItem			*newItem	= [[NSToolbarItem alloc]
+										   initWithItemIdentifier:TOOLBAR_GRID_SPACING_IDENTIFIER];
 	LDrawGridSpacingMode	gridMode	= [self->document gridSpacingMode];
 
 	[self->gridSegmentedControl selectSegmentWithTag:gridMode];
@@ -208,7 +209,8 @@
 //==============================================================================
 - (NSToolbarItem *) makeGridOrientationItem
 {
-	NSToolbarItem			*newItem		= [[NSToolbarItem alloc] initWithItemIdentifier:TOOLBAR_GRID_ORIENTATION_IDENTIFIER];
+	NSToolbarItem			*newItem		= [[NSToolbarItem alloc]
+											   initWithItemIdentifier:TOOLBAR_GRID_ORIENTATION_IDENTIFIER];
 	LDrawGridOrientationMode	gridMode	= [self->document gridOrientationMode];
 
 	[self->orientationSegmentedControl selectSegmentWithTag:gridMode];
@@ -308,8 +310,9 @@
 													initWithItemIdentifier:TOOLBAR_SHOW_COLORS];
 	NSImage         *image      = [NSImage imageNamed:NSImageNameColorPanel];
 
-	[newItem setLabel:NSLocalizedString([LDrawToolbarLabels labelKeyForItemIdentifier:TOOLBAR_SHOW_COLORS], nil)];
-	[newItem setPaletteLabel:NSLocalizedString([LDrawToolbarLabels labelKeyForItemIdentifier:TOOLBAR_SHOW_COLORS], nil)];
+	NSString *label = NSLocalizedString([LDrawToolbarLabels labelKeyForItemIdentifier:TOOLBAR_SHOW_COLORS], nil);
+	[newItem setLabel:label];
+	[newItem setPaletteLabel:label];
 	[newItem setImage:image];
 
 	[newItem setTarget:nil];
@@ -331,8 +334,9 @@
 														initWithItemIdentifier:TOOLBAR_SHOW_INSPECTOR];
 	NSImage         *image      = [NSImage imageNamed:NSImageNameInfo];
 
-	[newItem setLabel:NSLocalizedString([LDrawToolbarLabels labelKeyForItemIdentifier:TOOLBAR_SHOW_INSPECTOR], nil)];
-	[newItem setPaletteLabel:NSLocalizedString([LDrawToolbarLabels labelKeyForItemIdentifier:TOOLBAR_SHOW_INSPECTOR], nil)];
+	NSString *label = NSLocalizedString([LDrawToolbarLabels labelKeyForItemIdentifier:TOOLBAR_SHOW_INSPECTOR], nil);
+	[newItem setLabel:label];
+	[newItem setPaletteLabel:label];
 	[newItem setImage:image];
 
 	[newItem setTarget:nil];
@@ -470,7 +474,8 @@
 - (IBAction) gridOrientationSegmentedControlClicked:(id)sender
 {
 	NSInteger                   selectedSegment = [sender selectedSegment];
-	LDrawGridOrientationMode    newGridMode     = (LDrawGridOrientationMode)[[sender cell] tagForSegment:selectedSegment];
+	NSInteger                   segmentTag      = [[sender cell] tagForSegment:selectedSegment];
+	LDrawGridOrientationMode    newGridMode     = (LDrawGridOrientationMode)segmentTag;
 
 	[self->document setGridOrientationMode:newGridMode];
 

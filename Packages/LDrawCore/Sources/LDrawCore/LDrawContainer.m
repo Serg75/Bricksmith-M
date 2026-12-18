@@ -340,8 +340,8 @@
 		}
 	}
 
-	// We have to do this FIRST - otherwise, our cache gets rebuilt by the notification handlers before the view hierarchy is fully wired
-	// up and things go pretty sideways from there.
+	// We have to do this FIRST - otherwise, our cache gets rebuilt by the notification handlers before the view
+	// hierarchy is fully wired up and things go pretty sideways from there.
 	[directive addObserver:self];
 
 	if(self->postsNotifications == YES)

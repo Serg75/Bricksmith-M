@@ -2913,7 +2913,8 @@ PreferencesDialogController *preferencesDialog = nil;
 	NSColor *lsynthSelectionColor = FallbackColorForPreferenceKey(LSYNTH_SELECTION_COLOR_KEY);
 	[initialDefaults setObject:archivedData(lsynthSelectionColor) forKey:LSYNTH_SELECTION_COLOR_KEY];
 	{
-		NSColor *rgbaColor = [lsynthSelectionColor colorUsingColorSpace:[NSColorSpace sRGBColorSpace]] ?: lsynthSelectionColor;
+		NSColor *rgbaColor = [lsynthSelectionColor colorUsingColorSpace:[NSColorSpace sRGBColorSpace]]
+							 ?: lsynthSelectionColor;
 		[initialDefaults setObject:@[ @([rgbaColor redComponent]),
 									  @([rgbaColor greenComponent]),
 									  @([rgbaColor blueComponent]),
@@ -3109,7 +3110,8 @@ PreferencesDialogController *preferencesDialog = nil;
 		else if(!configPathAsURL || [[configPathAsURL path] length] == 0)
 		{
 			[userDefaults setObject:@"" forKey:LSYNTH_CONFIGURATION_PATH_KEY];
-			[[LSynthConfiguration sharedInstance] parseLsynthConfig:[LDrawLSynthPanelModel configPathInBundle:[NSBundle mainBundle]]];
+			NSString *bundledConfigPath = [LDrawLSynthPanelModel configPathInBundle:[NSBundle mainBundle]];
+			[[LSynthConfiguration sharedInstance] parseLsynthConfig:bundledConfigPath];
 			[[LDrawApplication shared] populateLSynthModelMenus];
 			[self lsynthRequiresResynthesis];
 		}

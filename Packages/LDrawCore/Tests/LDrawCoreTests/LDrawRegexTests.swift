@@ -22,7 +22,8 @@ struct LDrawRegexTests {
 
         #expect(("0 MLCAD BTG wheel" as NSString).isMatched(byRegex: pattern))
         #expect(!("1 16 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat" as NSString).isMatched(byRegex: pattern))
-        #expect(("0 MLCAD BTG door" as NSString).captureComponentsMatched(byRegex: pattern) == ["0 MLCAD BTG door", "door"])
+        #expect(("0 MLCAD BTG door" as NSString).captureComponentsMatched(byRegex: pattern)
+                == ["0 MLCAD BTG door", "door"])
     }
 
     @Test("A group that does not take part gives an empty string")

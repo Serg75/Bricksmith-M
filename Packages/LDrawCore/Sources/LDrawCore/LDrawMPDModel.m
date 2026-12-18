@@ -123,7 +123,8 @@
 	}
 
 	// Create a basic model.
-	if (!(self = [super initWithLines:lines inRange:nonMPDRange parentGroup:parentGroup])) return nil; //parses model into header and steps.
+	//parses model into header and steps.
+	if (!(self = [super initWithLines:lines inRange:nonMPDRange parentGroup:parentGroup])) return nil;
 
 	// If it wasn't MPD, we still need a model name. We can get that via the
 	// parsed model.

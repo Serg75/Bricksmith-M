@@ -90,11 +90,13 @@ struct Face {
 	int					degree	   ;		// Number of vertices - this defines whether we are a line, tri or quad.
 											// Set to 0 after export to null out the face.
 	struct Vertex *		vertex  [4];		// Vertices - 0,1,2 is CCW traversal
-	struct Face *		neighbor[4];		// Neighbors - numbered by SOURCE vertex, or NULL if no smooth neighbor or -1L if not yet determined.
+	struct Face *		neighbor[4];		// Neighbors - numbered by SOURCE vertex, or NULL if no smooth neighbor or
+											// -1L if not yet determined.
 	int					index	[4];		// Index of our neighbor edge's source in neighbor, if we have one.
 	int					flip	[4];		// Indicates that our neighbor is winding-flipped from us.
 
-	struct VertexInsert*t_list	[4];		// For T junctions, a list of vertices that form Ts with the edge starting with vertex N.
+	struct VertexInsert*t_list	[4];		// For T junctions, a list of vertices that form Ts with the edge starting
+											// with vertex N.
 
 	float				normal[3];			// Whole-face properties: calculated normal
 	float				color[4];			// RGBA color passed in,
@@ -103,15 +105,18 @@ struct Face {
 
 // A single vertex for a single face.
 struct Vertex {
-											// These properties are intentionally ordered so that we get near-vertices to sort near each other even before normal smoothing.
+											// These properties are intentionally ordered so that we get near-vertices
+											// to sort near each other even before normal smoothing.
 	float			location[3];			// Actual vertex location
-	float			normal[3];				// Smooth normal at this vertex - starts as face normal but can be changed by smoothing.
+	float			normal[3];				// Smooth normal at this vertex - starts as face normal but can be changed
+											// by smoothing.
 	float			color[4];				// Color for my face.
 
 	int				index;					// Index of us within our owning face.
 	struct Face *	face;					// Our owning face.
 
-	struct Vertex *	next;					// For snapping: when we are snapping vertices, we build them into a doubly-linked list.  These point to the other vertices
+	struct Vertex *	next;					// For snapping: when we are snapping vertices, we build them into a
+											// doubly-linked list.  These point to the other vertices
 	struct Vertex * prev;					// in our snap list (or is null if we are not snapped with anyone.)
 };
 
@@ -134,7 +139,8 @@ struct Mesh {
 
 	struct RTree_node *	index;				// Root node of r-tree that indexes vertices.
 	#if DEBUG
-	int					flags;				// For debugging, we can flag various conditions that aren't errors but are strange (due to LDraw precision issues).
+	int					flags;				// For debugging, we can flag various conditions that aren't errors but are
+											// strange (due to LDraw precision issues).
 	#endif
 	int					highest_tid;		// Highest TID - we have this + 1 total textures in this mesh.
 };
@@ -184,15 +190,15 @@ struct RTree_leaf {
 //	CONSTANTS AND CONTROLS
 //==============================================================================
 
-// 1/100th of an LDU causes the 6x6 webbed dishes to become flat shaded around their rim at the 'joins' between the sections.
-// Since an LDU is about 0.4 mm we're talking about 1/50th of a mm.  I CAN'T SEE THAT KIND OF DETAIL!  MY EYES ARE OLD.  MY BACK
-// HURTS! WHEN I WAS A KID WE WALKED TO SCHOOL IN THE SNOW UP HILL BOTH WAYS and binary only had 0, the 1 hadn't been invented,
-// and all of our programs seg faulted...and we liked it, because it's all there was!
+// 1/100th of an LDU causes the 6x6 webbed dishes to become flat shaded around their rim at the 'joins' between the
+// sections.  Since an LDU is about 0.4 mm we're talking about 1/50th of a mm.  I CAN'T SEE THAT KIND OF DETAIL!  MY
+// EYES ARE OLD.  MY BACK HURTS! WHEN I WAS A KID WE WALKED TO SCHOOL IN THE SNOW UP HILL BOTH WAYS and binary only had
+// 0, the 1 hadn't been invented, and all of our programs seg faulted...and we liked it, because it's all there was!
 #define EPSI 0.005
 #define EPSI2 (EPSI*EPSI)
 
-// Turn this on to do a whole bunch of expensive validation of the algorithm.  Good for one-time tests but almost unusable even
-// for a debug test session.
+// Turn this on to do a whole bunch of expensive validation of the algorithm.  Good for one-time tests but almost
+// unusable even for a debug test session.
 #define SLOW_CHECKING 0
 
 #if SLOW_CHECKING
@@ -434,13 +440,14 @@ static void sort_vertices_3(struct Vertex * base, int count)
 	quickSort_3(base,0,count-1);
 }
 
-// Search primitive.  Given a sorted (by location) array of vertices and a target point (p3) this routine finds the range
-// [begin, end) that has points of equal location to p.  begin == end if there are on points matching p; in this case,
-// begin and end will _not_ be "near" p in any way.
+// Search primitive.  Given a sorted (by location) array of vertices and a target point (p3) this routine finds the
+// range [begin, end) that has points of equal location to p.  begin == end if there are on points matching p; in this
+// case, begin and end will _not_ be "near" p in any way.
 //
 // The beginning of the range is found via binary search; the end is found by linearly walking forward to find the end.
 // Since we have relatively small numbers of equal points, this linear walk is fine.
-static void range_for_point(struct Vertex * base, int count, struct Vertex ** begin, struct Vertex ** end, const float p[3])
+static void range_for_point(struct Vertex * base, int count, struct Vertex ** begin, struct Vertex ** end,
+							const float p[3])
 {
 	int len = count;
 	struct Vertex * first = base;
@@ -469,10 +476,11 @@ static void range_for_point(struct Vertex * base, int count, struct Vertex ** be
 	*end = first;
 }
 
-// Given a vertex q already in our array of sorted vertices [base, stop) we find the range [begin, end) that is entirely colocated
-// with q.  Q will be in the range [begin, end).  We do this with a linear walk - we know all these vertices are near each other,
-// so we just go find them without jumping.
-static void range_for_vertex(struct Vertex * base, struct Vertex * stop, struct Vertex ** begin, struct Vertex ** end, struct Vertex * q)
+// Given a vertex q already in our array of sorted vertices [base, stop) we find the range [begin, end) that is entirely
+// colocated with q.  Q will be in the range [begin, end).  We do this with a linear walk - we know all these vertices
+// are near each other, so we just go find them without jumping.
+static void range_for_vertex(struct Vertex * base, struct Vertex * stop, struct Vertex ** begin, struct Vertex ** end,
+							 struct Vertex * q)
 {
 	struct Vertex *b = q, *e = q;
 	while (b >= base && compare_points(b->location,q->location) == 0)
@@ -629,9 +637,10 @@ static inline int inside(float b1_min[3], float b1_max[3], float p[3])
 	return 0;
 }
 
-// R-tree scanning routine.  A functor "visitor" is called (with "ref" passed each time) for every vertex in the Rtree "N" whose bounds
-// are within (inclusive of edges) min_bounds -> max_bounds.
-void scan_rtree(struct RTree_node * n, float min_bounds[3], float max_bounds[3], void (* visitor)(struct Vertex *v, void * ref), void * ref)
+// R-tree scanning routine.  A functor "visitor" is called (with "ref" passed each time) for every vertex in the Rtree
+// "N" whose bounds are within (inclusive of edges) min_bounds -> max_bounds.
+void scan_rtree(struct RTree_node * n, float min_bounds[3], float max_bounds[3],
+				void (* visitor)(struct Vertex *v, void * ref), void * ref)
 {
 	if (IS_LEAF(n))
 	{
@@ -741,7 +750,8 @@ static inline int in_between_line(const float * __restrict a, const float * __re
 }
 
 // project p onto the line along v through o, return it in proj.
-static inline void proj_onto_line(float * __restrict proj, const float * __restrict o, const float * __restrict v, const float * __restrict p)
+static inline void proj_onto_line(float * __restrict proj, const float * __restrict o, const float * __restrict v,
+								  const float * __restrict p)
 {
 	float op[3];
 	vec3f_diff(op,o,p);
@@ -998,7 +1008,8 @@ struct Mesh *		create_mesh(int tri_count, int quad_count, int line_count, int co
 //
 // The TIDs are used to output sets of draw commands that share common texture state -
 // that is, faces, quads and lines are ouput in TID order.
-void				add_face(struct Mesh * mesh, const float p1[3], const float p2[3], const float p3[3], const float p4[3], const float color[4], int tid)
+void				add_face(struct Mesh * mesh, const float p1[3], const float p2[3], const float p3[3],
+							 const float p4[3], const float color[4], int tid)
 {
 	#if SLOW_CHECKING
 	if (vec3f_length2(p1,p2) <= EPSI2) mesh->flags |= TINY_INITIAL_TRIANGLE;
@@ -2115,10 +2126,12 @@ void find_and_remove_t_junctions(struct Mesh * mesh)
 					add_face(new_mesh,fp->vertex[0]->location,fp->vertex[1]->location,NULL,NULL,fp->color,fp->tid);
 					break;
 				case 3:
-					add_face(new_mesh,fp->vertex[0]->location,fp->vertex[1]->location,fp->vertex[2]->location,NULL,fp->color,fp->tid);
+					add_face(new_mesh, fp->vertex[0]->location, fp->vertex[1]->location, fp->vertex[2]->location, NULL,
+							 fp->color, fp->tid);
 					break;
 				case 4:
-					add_face(new_mesh,fp->vertex[0]->location,fp->vertex[1]->location,fp->vertex[2]->location,fp->vertex[3]->location,fp->color,fp->tid);
+					add_face(new_mesh, fp->vertex[0]->location, fp->vertex[1]->location, fp->vertex[2]->location,
+							 fp->vertex[3]->location, fp->color, fp->tid);
 					break;
 				default:
 					assert(!"bad degree.");

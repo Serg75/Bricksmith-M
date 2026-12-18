@@ -32,7 +32,9 @@ struct LDrawMetaCommandTests {
         ("0 !LPUB REMOVE GROUP \"a\"", LPubRemoveGroup.self),
     ] as [(String, AnyClass)])
     func lineBecomesItsClass(line: String, expected: AnyClass) throws {
-        let command = try #require(LDrawMetaCommand(lines: [line], in: NSRange(location: 0, length: 1), parentGroup: nil))
+        let command = try #require(LDrawMetaCommand(lines: [line],
+                                                    in: NSRange(location: 0, length: 1),
+                                                    parentGroup: nil))
 
         #expect(ObjectIdentifier(type(of: command)) == ObjectIdentifier(expected))
     }

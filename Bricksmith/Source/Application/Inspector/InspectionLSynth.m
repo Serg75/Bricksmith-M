@@ -67,8 +67,9 @@
 	[representedObject setLsynthType:[LDrawLSynthPanelModel typeNameAtIndex:[typePopup indexOfSelectedItem]
 																	inTypes:types]];
 
+	LDrawLSynthClass senderClass = (LDrawLSynthClass)[[sender selectedCell] tag];
 	[[LSynthConfiguration sharedInstance] applyDefaultConstraintsToLSynth:representedObject
-																classType:(LDrawLSynthClass)[[sender selectedCell] tag]];
+																classType:senderClass];
 
 	// We've made a change so resynthesis is probably required.
 	[representedObject invalCache:ContainerInvalid];
@@ -108,7 +109,9 @@
 	[lsynthPartLabel setStringValue:[representedObject browsingDescription]];
 
 	// Set the synthesized part count
-	[synthesizedPartCount setStringValue:[NSString stringWithFormat:NSLocalizedString([LDrawLSynthPanelModel approximatePieceCountFormatKey], nil), [representedObject synthesizedPartsCount]]];
+	NSString *countFormat = NSLocalizedString([LDrawLSynthPanelModel approximatePieceCountFormatKey], nil);
+	NSString *countText = [NSString stringWithFormat:countFormat, [representedObject synthesizedPartsCount]];
+	[synthesizedPartCount setStringValue:countText];
 
 	// Set the Type label
 	[self updateSynthTypeLabel:[representedObject lsynthClass]];
@@ -242,7 +245,8 @@
 		[self populateTypes:(LDrawLSynthClass)[[sender selectedCell] tag]];
 
 		// Select the default type for the class
-		NSString *typeName = [LSynthConfiguration defaultTypeNameForClass:(LDrawLSynthClass)[[sender selectedCell] tag]];
+		LDrawLSynthClass senderClass = (LDrawLSynthClass)[[sender selectedCell] tag];
+		NSString *typeName = [LSynthConfiguration defaultTypeNameForClass:senderClass];
 		NSDictionary *type = nil;
 		if(typeName != nil)
 		{

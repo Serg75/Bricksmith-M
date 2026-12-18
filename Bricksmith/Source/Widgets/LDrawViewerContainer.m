@@ -56,7 +56,9 @@
 
 		if(showsScrollbars)
 		{
-			NSScroller *scroller = [[NSScroller alloc] initWithFrame:NSMakeRect(0, 0, 50, [NSScroller scrollerWidthForControlSize:NSControlSizeSmall scrollerStyle:NSScrollerStyleLegacy])];
+			CGFloat thickness = [NSScroller scrollerWidthForControlSize:NSControlSizeSmall
+														  scrollerStyle:NSScrollerStyleLegacy];
+			NSScroller *scroller = [[NSScroller alloc] initWithFrame:NSMakeRect(0, 0, 50, thickness)];
 			_horizontalScroller = scroller;
 			_horizontalScroller.scrollerStyle = NSScrollerStyleLegacy;
 			_horizontalScroller.controlSize = NSControlSizeSmall;
@@ -65,7 +67,7 @@
 			_horizontalScroller.action = @selector(scrollerDidChange:);
 			[self addSubview:_horizontalScroller];
 
-			scroller = [[NSScroller alloc] initWithFrame:NSMakeRect(0, 0, [NSScroller scrollerWidthForControlSize:NSControlSizeSmall scrollerStyle:NSScrollerStyleLegacy], 50)];
+			scroller = [[NSScroller alloc] initWithFrame:NSMakeRect(0, 0, thickness, 50)];
 			_verticalScroller = scroller;
 			_verticalScroller.scrollerStyle = NSScrollerStyleLegacy;
 			_verticalScroller.controlSize = NSControlSizeSmall;
@@ -229,10 +231,12 @@
 - (void) reflectLogicalDocumentRect:(Box2)newDocumentRect visibleRect:(Box2)visibleRect
 {
 	CGFloat horizontalKnobProportion = V2BoxWidth(visibleRect) / V2BoxWidth(newDocumentRect);
-	CGFloat horizontalKnobPosition = (V2BoxMinX(visibleRect) - V2BoxMinX(newDocumentRect)) / (V2BoxWidth(newDocumentRect) - V2BoxWidth(visibleRect));
+	CGFloat horizontalKnobPosition = (V2BoxMinX(visibleRect) - V2BoxMinX(newDocumentRect))
+									 / (V2BoxWidth(newDocumentRect) - V2BoxWidth(visibleRect));
 
 	CGFloat verticalKnobProportion = V2BoxHeight(visibleRect) / V2BoxHeight(newDocumentRect);
-	CGFloat verticalKnobPosition = (V2BoxMinY(visibleRect) - V2BoxMinY(newDocumentRect)) / (V2BoxHeight(newDocumentRect) - V2BoxHeight(visibleRect));
+	CGFloat verticalKnobPosition = (V2BoxMinY(visibleRect) - V2BoxMinY(newDocumentRect))
+								   / (V2BoxHeight(newDocumentRect) - V2BoxHeight(visibleRect));
 
 	_horizontalScroller.knobProportion = horizontalKnobProportion;
 	_horizontalScroller.doubleValue = horizontalKnobPosition;
@@ -259,8 +263,10 @@
 	Box2 newDocumentRect = self.documentRect;
 	Box2 visibleRect = self.scrollVisibleRect;
 
-	Point2 newOrigin = V2Make(horizontalKnobPosition * (V2BoxWidth(newDocumentRect) -  V2BoxWidth(visibleRect))  + V2BoxMinX(self.documentRect),
-							  verticalKnobPosition   * (V2BoxHeight(newDocumentRect) - V2BoxHeight(visibleRect)) + V2BoxMinY(self.documentRect));
+	double scrollableWidth  = V2BoxWidth(newDocumentRect)  - V2BoxWidth(visibleRect);
+	double scrollableHeight = V2BoxHeight(newDocumentRect) - V2BoxHeight(visibleRect);
+	Point2 newOrigin = V2Make(horizontalKnobPosition * scrollableWidth  + V2BoxMinX(self.documentRect),
+							  verticalKnobPosition   * scrollableHeight + V2BoxMinY(self.documentRect));
 
 	[self.glView scrollCameraVisibleRectToPoint:newOrigin];
 }

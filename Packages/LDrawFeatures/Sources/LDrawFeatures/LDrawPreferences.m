@@ -57,17 +57,25 @@ static const float TooManyMarkRGB[3]		= { 1.00f, 0.55f, 0.00f };
 
 	[initialDefaults setObject:@YES								forKey:PART_BROWSER_PANEL_SHOW_AT_LAUNCH];
 	[initialDefaults setObject:@YES								forKey:VIEWPORTS_EXPAND_TO_AVAILABLE_SIZE];
-	[initialDefaults setObject:@NO								forKey:COLUMNIZE_OUTPUT_KEY]; // appease LDraw traditionalists
+	// appease LDraw traditionalists
+	[initialDefaults setObject:@NO								forKey:COLUMNIZE_OUTPUT_KEY];
 	[initialDefaults setObject:@YES								forKey:HIDE_REMOVED_GROUPS_IN_STEPS_KEY]; // match LPub
-	[initialDefaults setObject:@NO								forKey:GHOST_REMOVED_GROUPS_KEY]; // dropping them is the LPub reading
-	[initialDefaults setObject:@NO								forKey:GHOST_PREVIOUS_STEPS_KEY]; // the traditional step display shows the assembly solid
-	[initialDefaults setObject:@60								forKey:GHOST_TRANSPARENCY_KEY]; // LDRAW_DEFAULT_GHOST_ALPHA, as percent transparent
+	// dropping them is the LPub reading
+	[initialDefaults setObject:@NO								forKey:GHOST_REMOVED_GROUPS_KEY];
+	// the traditional step display shows the assembly solid
+	[initialDefaults setObject:@NO								forKey:GHOST_PREVIOUS_STEPS_KEY];
+	// LDRAW_DEFAULT_GHOST_ALPHA, as percent transparent
+	[initialDefaults setObject:@60								forKey:GHOST_TRANSPARENCY_KEY];
 	[initialDefaults setObject:@YES								forKey:STEP_SELECTION_GOES_BACK_KEY];
 
-	[initialDefaults setObject:@NO								forKey:SHOW_STEP_PART_LIST_KEY]; // a new overlay must not appear unannounced
-	[initialDefaults setObject:@NO								forKey:STEP_PART_LIST_SUBMODELS_KEY]; // matches LPub3D's PLI INCLUDE_SUBMODELS FALSE
-	[initialDefaults setObject:@YES								forKey:STEP_PART_LIST_FOLLOWS_STEP_KEY]; // agree with the assembly beside it
-	[initialDefaults setObject:@NO								forKey:STEP_PART_LIST_LPUB_SCALE_KEY]; // an overlay is not a printed page
+	// a new overlay must not appear unannounced
+	[initialDefaults setObject:@NO								forKey:SHOW_STEP_PART_LIST_KEY];
+	// matches LPub3D's PLI INCLUDE_SUBMODELS FALSE
+	[initialDefaults setObject:@NO								forKey:STEP_PART_LIST_SUBMODELS_KEY];
+	// agree with the assembly beside it
+	[initialDefaults setObject:@YES								forKey:STEP_PART_LIST_FOLLOWS_STEP_KEY];
+	// an overlay is not a printed page
+	[initialDefaults setObject:@NO								forKey:STEP_PART_LIST_LPUB_SCALE_KEY];
 	[initialDefaults setObject:@NO								forKey:STEP_PAGE_BOLD_OUTLINES_KEY];
 	[initialDefaults setObject:@NO								forKey:STEP_CALLOUTS_PLACED_AUTOMATICALLY_KEY];
 	[initialDefaults setObject:@30								forKey:PARTS_DATA_UPDATE_INTERVAL_KEY];
@@ -94,14 +102,22 @@ static const float TooManyMarkRGB[3]		= { 1.00f, 0.55f, 0.00f };
 
 	// GPU viewer settings -- see -restoreConfiguration in LDrawView.
 	// LDrawProjectionMode lives in LDrawRenderCore; values are 0=perspective, 1=orthographic.
-	[initialDefaults setObject:@(LDrawViewOrientation3D)		forKey:[LDRAW_VIEW_ANGLE stringByAppendingString:@" fileGraphicView_0"]];
-	[initialDefaults setObject:@0								forKey:[LDRAW_VIEW_PROJECTION stringByAppendingString:@" fileGraphicView_0"]];
-	[initialDefaults setObject:@(LDrawViewOrientationFront)		forKey:[LDRAW_VIEW_ANGLE stringByAppendingString:@" fileGraphicView_1"]];
-	[initialDefaults setObject:@1								forKey:[LDRAW_VIEW_PROJECTION stringByAppendingString:@" fileGraphicView_1"]];
-	[initialDefaults setObject:@(LDrawViewOrientationLeft)		forKey:[LDRAW_VIEW_ANGLE stringByAppendingString:@" fileGraphicView_2"]];
-	[initialDefaults setObject:@1								forKey:[LDRAW_VIEW_PROJECTION stringByAppendingString:@" fileGraphicView_2"]];
-	[initialDefaults setObject:@(LDrawViewOrientationTop)		forKey:[LDRAW_VIEW_ANGLE stringByAppendingString:@" fileGraphicView_3"]];
-	[initialDefaults setObject:@1								forKey:[LDRAW_VIEW_PROJECTION stringByAppendingString:@" fileGraphicView_3"]];
+	[initialDefaults setObject:@(LDrawViewOrientation3D)
+						forKey:[LDRAW_VIEW_ANGLE stringByAppendingString:@" fileGraphicView_0"]];
+	[initialDefaults setObject:@0
+						forKey:[LDRAW_VIEW_PROJECTION stringByAppendingString:@" fileGraphicView_0"]];
+	[initialDefaults setObject:@(LDrawViewOrientationFront)
+						forKey:[LDRAW_VIEW_ANGLE stringByAppendingString:@" fileGraphicView_1"]];
+	[initialDefaults setObject:@1
+						forKey:[LDRAW_VIEW_PROJECTION stringByAppendingString:@" fileGraphicView_1"]];
+	[initialDefaults setObject:@(LDrawViewOrientationLeft)
+						forKey:[LDRAW_VIEW_ANGLE stringByAppendingString:@" fileGraphicView_2"]];
+	[initialDefaults setObject:@1
+						forKey:[LDRAW_VIEW_PROJECTION stringByAppendingString:@" fileGraphicView_2"]];
+	[initialDefaults setObject:@(LDrawViewOrientationTop)
+						forKey:[LDRAW_VIEW_ANGLE stringByAppendingString:@" fileGraphicView_3"]];
+	[initialDefaults setObject:@1
+						forKey:[LDRAW_VIEW_PROJECTION stringByAppendingString:@" fileGraphicView_3"]];
 
 	//
 	// Part Browser
@@ -192,8 +208,10 @@ static const float TooManyMarkRGB[3]		= { 1.00f, 0.55f, 0.00f };
 	[initialDefaults setObject:@(LDrawBlack)					forKey:MINIFIGURE_COLOR_LEG_LEFT_ACCESSORY];
 	[initialDefaults setObject:@4.0f							forKey:MINIFIGURE_HEAD_ELEVATION];
 
-	[initialDefaults setObject:@(LDrawViewOrientationFront)		forKey:[LDRAW_VIEW_ANGLE stringByAppendingString:@" MinifigureGeneratorView"]];
-	[initialDefaults setObject:@1								forKey:[LDRAW_VIEW_PROJECTION stringByAppendingString:@" MinifigureGeneratorView"]];
+	[initialDefaults setObject:@(LDrawViewOrientationFront)
+						forKey:[LDRAW_VIEW_ANGLE stringByAppendingString:@" MinifigureGeneratorView"]];
+	[initialDefaults setObject:@1
+						forKey:[LDRAW_VIEW_PROJECTION stringByAppendingString:@" MinifigureGeneratorView"]];
 
 	[userDefaults registerDefaults:initialDefaults];
 }

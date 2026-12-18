@@ -35,7 +35,8 @@ NSString * const LDrawPartLimitDidChangeNotification = @"LDrawPartLimitDidChange
 	NSArray<NSDictionary *>									*catalogRecords;
 	NSSet<NSNumber *>										*rubberColorCodes;
 	NSMutableDictionary										*limitTables;			// other limits', until data changes
-	NSUInteger												 tablesGeneration;		// one more each time limitTables is emptied
+	// one more each time limitTables is emptied
+	NSUInteger												 tablesGeneration;
 	NSMutableDictionary<LDrawPartLimit *, NSMutableArray *>	*tableHandlers;			// waiting for a build, by limit
 	BOOL													 hasRestrictingLimits;	// a model's limit restricts
 
@@ -377,8 +378,8 @@ NSString * const LDrawPartLimitDidChangeNotification = @"LDrawPartLimitDidChange
 	}
 
 	dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-		LDrawPartAvailability	*availability	= (resolved.kind == LDrawPartLimitKindAvailableNow) ? [store availability]
-																									: nil;
+		LDrawPartAvailability	*availability	= (resolved.kind == LDrawPartLimitKindAvailableNow)
+												  ? [store availability] : nil;
 		LDrawPartLimitTable		*table			= [LDrawPartLimitTable tableForLimit:resolved
 																		availability:availability
 																			   items:items

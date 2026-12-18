@@ -116,13 +116,16 @@
 		BOOL				isFollowingCallout;		// the active model is being changed along that path
 		BOOL				isHoldingPageForModel;	// a change of model is under way that will put the page back
 		LDrawFile			*documentContents;
-		LDrawPart			*lastSelectedPart; 		//the part in the file which was most recently selected in the contents. (retained)
+		LDrawPart			*lastSelectedPart; 		//the part in the file which was most recently selected in the
+													//contents. (retained)
 		NSArray				*selectedDirectives; 	//mirrors the selection of the file contents outline.
 		NSArray				*selectedDirectivesBeforeCopyDrag;
 		LDrawGridSpacingMode gridMode;
 		LDrawGridOrientationMode gridOrientation;
-		NSArray				*markedSelection;		// if we are mid-marquee selection, this is an array of the previously selected directives before drag started
-		BOOL				usedLPubScale;			// last seen state of the LPub3D page preference, to catch it being switched on
+		NSArray				*markedSelection;		// if we are mid-marquee selection, this is an array of the
+													// previously selected directives before drag started
+		BOOL				usedLPubScale;			// last seen state of the LPub3D page preference, to catch it being
+													// switched on
 		Tuple3				stepViewingAngle;		// the angle the step on display was last turned to
 		NSInteger			arrangeScope;			// the steps arranging writes for, an LDrawStepAssemblyScope
 		NSUndoManager		*arrangeUndoManager;	// the window's while arranging: its one action cancels

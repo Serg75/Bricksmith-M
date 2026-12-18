@@ -41,7 +41,8 @@ struct LDrawDLBuilder * LDrawDLBuilderCreate(void)
 	struct LDrawPool * alloc = LDrawPoolCreate();
 
 	// Build one tex struct now for the untextured set of meshes, which are the default state.
-	struct LDrawDLBuilderPerTex * untex = (struct LDrawDLBuilderPerTex *) LDrawPoolAllocate(alloc,sizeof(struct LDrawDLBuilderPerTex));
+	struct LDrawDLBuilderPerTex * untex =
+		(struct LDrawDLBuilderPerTex *) LDrawPoolAllocate(alloc,sizeof(struct LDrawDLBuilderPerTex));
 	memset((void*)untex, 0, sizeof(struct LDrawDLBuilderPerTex));
 
 	struct LDrawDLBuilder * bld = (struct LDrawDLBuilder *) LDrawPoolAllocate(alloc,sizeof(struct LDrawDLBuilder));
@@ -76,7 +77,8 @@ void LDrawDLBuilderSetTex(struct LDrawDLBuilder * ctx, struct LDrawTextureSpec *
 	{
 		// If we get here, we have never seen this texture before in this builder and
 		// we need to allocate a new per-texture chunk of build state.
-		struct LDrawDLBuilderPerTex * new_tex = (struct LDrawDLBuilderPerTex *) LDrawPoolAllocate(ctx->alloc,sizeof(struct LDrawDLBuilderPerTex));
+		struct LDrawDLBuilderPerTex * new_tex =
+			(struct LDrawDLBuilderPerTex *) LDrawPoolAllocate(ctx->alloc,sizeof(struct LDrawDLBuilderPerTex));
 		memset((void*)new_tex, 0, sizeof(struct LDrawDLBuilderPerTex));
 		memcpy((void*)&new_tex->spec, (void*)spec, sizeof(struct LDrawTextureSpec));
 		prev->next = new_tex;
@@ -114,14 +116,15 @@ void LDrawDLBuilderAddTri(struct LDrawDLBuilder * ctx, const float v[9], float n
 	flag_color(ctx, c);
 
 	int i;
-	struct LDrawDLBuilderVertexLink * nl = (struct LDrawDLBuilderVertexLink *) LDrawPoolAllocate(ctx->alloc, sizeof(struct LDrawDLBuilderVertexLink) + sizeof(float) * VERT_STRIDE * 3);
+	size_t link_size = sizeof(struct LDrawDLBuilderVertexLink) + sizeof(float) * VERT_STRIDE * 3;
+	struct LDrawDLBuilderVertexLink * nl = (struct LDrawDLBuilderVertexLink *) LDrawPoolAllocate(ctx->alloc, link_size);
 	nl->next = NULL;
 	nl->vcount = 3;
 	for (i = 0; i < 3; ++i)
 	{
 		copy_vec3(nl->data+VERT_STRIDE*i  ,v+i*3);	// Vertex data is per vertex.
-		copy_vec3(nl->data+VERT_STRIDE*i+3,n    );	// But color and norm are for the whole tri, for now.  So we replicate it out to get
-		copy_vec4(nl->data+VERT_STRIDE*i+6,c    );	// a uniform DL.
+		copy_vec3(nl->data+VERT_STRIDE*i+3,n    );	// But color and norm are for the whole tri, for now.
+		copy_vec4(nl->data+VERT_STRIDE*i+6,c    );	// So we replicate it out to get a uniform DL.
 	}
 
 	if (ctx->cur->tri_tail)
@@ -147,14 +150,15 @@ void LDrawDLBuilderAddTri(struct LDrawDLBuilder * ctx, const float v[9], float n
 static void add_quad_as_tris(struct LDrawDLBuilder * ctx, const float v[12], float n[3], float c[4])
 {
 	int i;
-	struct LDrawDLBuilderVertexLink * nl = (struct LDrawDLBuilderVertexLink *) LDrawPoolAllocate(ctx->alloc, sizeof(struct LDrawDLBuilderVertexLink) + sizeof(float) * VERT_STRIDE * 3);
+	size_t link_size = sizeof(struct LDrawDLBuilderVertexLink) + sizeof(float) * VERT_STRIDE * 3;
+	struct LDrawDLBuilderVertexLink * nl = (struct LDrawDLBuilderVertexLink *) LDrawPoolAllocate(ctx->alloc, link_size);
 	nl->next = NULL;
 	nl->vcount = 3;
 	for (i = 0; i < 3; ++i)
 	{
 		copy_vec3(nl->data+VERT_STRIDE*i  ,v+i*3);	// Vertex data is per vertex.
-		copy_vec3(nl->data+VERT_STRIDE*i+3,n    );	// But color and norm are for the whole tri, for now.  So we replicate it out to get
-		copy_vec4(nl->data+VERT_STRIDE*i+6,c    );	// a uniform DL.
+		copy_vec3(nl->data+VERT_STRIDE*i+3,n    );	// But color and norm are for the whole tri, for now.
+		copy_vec4(nl->data+VERT_STRIDE*i+6,c    );	// So we replicate it out to get a uniform DL.
 	}
 
 	if (ctx->cur->tri_tail)
@@ -168,13 +172,13 @@ static void add_quad_as_tris(struct LDrawDLBuilder * ctx, const float v[12], flo
 		ctx->cur->tri_tail = nl;
 	}
 
-	nl = (struct LDrawDLBuilderVertexLink *) LDrawPoolAllocate(ctx->alloc, sizeof(struct LDrawDLBuilderVertexLink) + sizeof(float) * VERT_STRIDE * 3);
+	nl = (struct LDrawDLBuilderVertexLink *) LDrawPoolAllocate(ctx->alloc, link_size);
 	nl->next = NULL;
 	nl->vcount = 3;
 	for (i = 0; i < 3; ++i)
 	{
-		copy_vec3(nl->data+VERT_STRIDE*i+3,n);	// But color and norm are for the whole tri, for now.  So we replicate it out to get
-		copy_vec4(nl->data+VERT_STRIDE*i+6,c);	// a uniform DL.
+		copy_vec3(nl->data+VERT_STRIDE*i+3,n);	// But color and norm are for the whole tri, for now.
+		copy_vec4(nl->data+VERT_STRIDE*i+6,c);	// So we replicate it out to get a uniform DL.
 	}
 
 	copy_vec3(nl->data+VERT_STRIDE*0  ,v  );	// Vertex data is per vertex.
@@ -205,8 +209,8 @@ static void add_quad_as_tris(struct LDrawDLBuilder * ctx, const float v[12], flo
 static void add_quad_as_quad(struct LDrawDLBuilder * ctx, const float v[12], float n[3], float c[4])
 {
 	int i;
-	struct LDrawDLBuilderVertexLink * nl = (struct LDrawDLBuilderVertexLink *) LDrawPoolAllocate(
-												ctx->alloc, sizeof(struct LDrawDLBuilderVertexLink) + sizeof(float) * VERT_STRIDE * 4);
+	size_t link_size = sizeof(struct LDrawDLBuilderVertexLink) + sizeof(float) * VERT_STRIDE * 4;
+	struct LDrawDLBuilderVertexLink * nl = (struct LDrawDLBuilderVertexLink *) LDrawPoolAllocate(ctx->alloc, link_size);
 	nl->next = NULL;
 	nl->vcount = 4;
 	for (i = 0; i < 4; ++i)
@@ -257,7 +261,8 @@ void LDrawDLBuilderAddLine(struct LDrawDLBuilder * ctx, const float v[6], float 
 	flag_color(ctx, c);
 
 	int i;
-	struct LDrawDLBuilderVertexLink * nl = (struct LDrawDLBuilderVertexLink *) LDrawPoolAllocate(ctx->alloc, sizeof(struct LDrawDLBuilderVertexLink) + sizeof(float) * VERT_STRIDE * 2);
+	size_t link_size = sizeof(struct LDrawDLBuilderVertexLink) + sizeof(float) * VERT_STRIDE * 2;
+	struct LDrawDLBuilderVertexLink * nl = (struct LDrawDLBuilderVertexLink *) LDrawPoolAllocate(ctx->alloc, link_size);
 	nl->next = NULL;
 	nl->vcount = 2;
 	for (i = 0; i < 2; ++i)
@@ -298,7 +303,8 @@ void LDrawDLBuilderAddCondLine(struct LDrawDLBuilder * ctx, const float v[12], f
 	flag_color(ctx, c);
 
 	int i;
-	struct LDrawDLBuilderVertexLink * nl = (struct LDrawDLBuilderVertexLink *) LDrawPoolAllocate(ctx->alloc, sizeof(struct LDrawDLBuilderVertexLink) + sizeof(float) * VERT_STRIDE * 4);
+	size_t link_size = sizeof(struct LDrawDLBuilderVertexLink) + sizeof(float) * VERT_STRIDE * 4;
+	struct LDrawDLBuilderVertexLink * nl = (struct LDrawDLBuilderVertexLink *) LDrawPoolAllocate(ctx->alloc, link_size);
 	nl->next = NULL;
 	nl->vcount = 4;
 	for (i = 0; i < 4; ++i)

@@ -620,7 +620,8 @@ Vector3 V3FromV4(Vector4 originalVector)
 
 	//This is very bad.
 	if(originalVector.w != 1 && originalVector.w != 0)
-		printf("lossy 4D vector conversion: <%f, %f, %f, %f>\n", originalVector.x, originalVector.y, originalVector.z, originalVector.w);
+		printf("lossy 4D vector conversion: <%f, %f, %f, %f>\n", originalVector.x, originalVector.y, originalVector.z,
+			   originalVector.w);
 
 	newVector.x = originalVector.x;
 	newVector.y = originalVector.y;
@@ -1650,7 +1651,8 @@ Point3 V3Unproject(Point3 viewportPoint, Matrix4 modelview, Matrix4 projection, 
 //				| a3,  b3,  c3 |
 //
 //==============================================================================
-double Matrix3x3Determinant( double a1, double a2, double a3, double b1, double b2, double b3, double c1, double c2, double c3 )
+double Matrix3x3Determinant( double a1, double a2, double a3, double b1, double b2, double b3, double c1, double c2,
+							 double c3 )
 {
 	double ans;
 
@@ -1927,9 +1929,12 @@ Matrix4 Matrix4CreateTransformation(TransformComponents *components)
 	transformation.element[1][1] = components->scale.y * (components->shear_XY * rotation[0][1] + rotation[1][1]);
 	transformation.element[1][2] = components->scale.y * (components->shear_XY * rotation[0][2] + rotation[1][2]);
 
-	transformation.element[2][0] = components->scale.z * (components->shear_XZ * rotation[0][0] + components->shear_YZ * rotation[1][0] + rotation[2][0]);
-	transformation.element[2][1] = components->scale.z * (components->shear_XZ * rotation[0][1] + components->shear_YZ * rotation[1][1] + rotation[2][1]);
-	transformation.element[2][2] = components->scale.z * (components->shear_XZ * rotation[0][2] + components->shear_YZ * rotation[1][2] + rotation[2][2]);
+	transformation.element[2][0] = components->scale.z * (components->shear_XZ * rotation[0][0]
+														  + components->shear_YZ * rotation[1][0] + rotation[2][0]);
+	transformation.element[2][1] = components->scale.z * (components->shear_XZ * rotation[0][1]
+														  + components->shear_YZ * rotation[1][1] + rotation[2][1]);
+	transformation.element[2][2] = components->scale.z * (components->shear_XZ * rotation[0][2]
+														  + components->shear_YZ * rotation[1][2] + rotation[2][2]);
 
 	//translation is so nice and easy.
 	transformation.element[3][0] = components->translate.x;
@@ -2808,7 +2813,8 @@ bool		VolumeCanIntersectPoint(
 	   x2 < aabb_ndc[0] ||
 	   y1 > aabb_ndc[4] ||
 	   y2 < aabb_ndc[1] ||
-	   testDepthSoFar < aabb_ndc[2])		// If the test depth is LESS than our MIN Z then we ALREADY are closer than this entire test model - skip this model!
+	   testDepthSoFar < aabb_ndc[2])		// If the test depth is LESS than our MIN Z then we ALREADY are closer than
+											// this entire test model - skip this model!
 	{
 		return false;
 	}

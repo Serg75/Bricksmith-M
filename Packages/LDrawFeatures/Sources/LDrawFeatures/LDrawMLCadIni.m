@@ -656,7 +656,8 @@
 					[namesInList	addObject:[currentPart referenceName]];
 				}
 				else
-					NSLog(@"%@ %@ is already in the list", [currentPart referenceName], [currentPart browsingDescription]);
+					NSLog(@"%@ %@ is already in the list", [currentPart referenceName],
+						  [currentPart browsingDescription]);
 			}
 		}
 	}

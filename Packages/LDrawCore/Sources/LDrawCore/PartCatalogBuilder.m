@@ -323,7 +323,8 @@
 					// part in BOTH categories.  This can hose us when the library changes which
 					// part is canonical vs alias.
 					// Ensure we have valid partNumber and categoryRecord before proceeding
-					if(partNumber != nil && categoryRecord != nil && [catalog_partNumbers objectForKey:partNumber] == nil)
+					if(partNumber != nil && categoryRecord != nil
+					   && [catalog_partNumbers objectForKey:partNumber] == nil)
 					{
 						catalog_category = [catalog_categories objectForKey:category];
 						if(catalog_category == nil)
@@ -351,7 +352,8 @@
 					}
 					else
 					{
-						//NSLog(@"Skipped part %s at path %s - duplicate part ID.\n", [partNumber UTF8String],[currentPath UTF8String]);
+						//NSLog(@"Skipped part %s at path %s - duplicate part ID.\n",
+						//      [partNumber UTF8String],[currentPath UTF8String]);
 					}
 				}
 
@@ -427,10 +429,11 @@
 			while(nextlineStartIndex < stringLength)
 			{
 				// LDraw uses DOS lineendings
+				// The range is one character long: the first one of the line.
 				[fileContents getLineStart: &lineStartIndex
 									   end: &nextlineStartIndex
 							   contentsEnd: &newlineIndex
-								  forRange: NSMakeRange(nextlineStartIndex,1) ]; //that is, contains the first character.
+								  forRange: NSMakeRange(nextlineStartIndex,1) ];
 
 				lineLength	= newlineIndex - lineStartIndex;
 				line		= [fileContents substringWithRange:NSMakeRange(lineStartIndex, lineLength)];
@@ -484,7 +487,8 @@
 							[catalogInfo setObject:keywords forKey:PART_KEYWORDS_KEY];
 						}
 						// Keywords can be multiline, so must add to any we've already collected!
-						NSArray *newKeywords = [lineRemainder componentsSeparatedByCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@","]];
+						NSCharacterSet *commas = [NSCharacterSet characterSetWithCharactersInString:@","];
+						NSArray *newKeywords = [lineRemainder componentsSeparatedByCharactersInSet:commas];
 						for(NSString *keyword in newKeywords)
 						{
 							[keywords addObject:[keyword stringByTrimmingCharactersInSet:whitespace]];
@@ -494,7 +498,8 @@
 					{
 						// Force alias parts into a ghetto category which will keep
 						// them far away from normal building.
-						// !LDRAW_ORG: optional qualifier Alias can appear with Part/Shortcut/etc https://www.ldraw.org/article/398.html
+						// !LDRAW_ORG: optional qualifier Alias can appear with Part/Shortcut/etc
+						// https://www.ldraw.org/article/398.html
 						if([lineRemainder ldraw_containsString:@"Alias" options:kNilOptions])
 						{
 							category = Category_Alias;

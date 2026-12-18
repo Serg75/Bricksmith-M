@@ -41,7 +41,10 @@ final class LDrawStepPartListResizeTests {
     /// The overlay covers the whole viewport, so a click that is not on an
     /// edge must reach the model behind it. A point level with an edge but far
     /// from the frame is not on it. Where the edges meet, a tie goes to width.
-    @Test("The right edge resizes width, the bottom edge height, the nearer edge wins at the corner, and nothing else is a handle", arguments: [
+    @Test("""
+        The right edge resizes width, the bottom edge height, the nearer edge wins at the corner, \
+        and nothing else is a handle
+        """, arguments: [
         (312, 80, .width),
         (150, 162, .height),
         (312, 162, .width),
@@ -268,7 +271,8 @@ final class LDrawStepPartListResizeTests {
         let entries = [entry("wide.dat", width: 150, height: 24), entry("wider.dat", width: 160, height: 24)]
         let packed = layout(entries, .width, inches: 2.0)
         let edge = frame.origin.x + packed.frameSize.width
-        let origin = LDrawStepPartListPolicy.dragOrigin(forAxis: .width, grabbedAt: Point2(x: edge, y: 80), layout: packed)
+        let origin = LDrawStepPartListPolicy.dragOrigin(forAxis: .width, grabbedAt: Point2(x: edge, y: 80),
+                                                        layout: packed)
         let redrawn = layout(entries, .width, inches: drag(.width, x: edge, packed, from: origin))
 
         #expect(packed.rowCount == 2)

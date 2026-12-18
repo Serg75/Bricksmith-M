@@ -358,7 +358,10 @@ static inline BOOL IsWhitespace(unichar character, NSCharacterSet *whitespace)
 		}
 
 		// Un-escape backslashes
-		[token replaceOccurrencesOfString:@"\\\\" withString:@"\\" options:NSLiteralSearch range:NSMakeRange(0, [token length])];
+		[token replaceOccurrencesOfString:@"\\\\"
+							   withString:@"\\"
+								  options:NSLiteralSearch
+									range:NSMakeRange(0, [token length])];
 	}
 	else
 	{
@@ -578,7 +581,10 @@ static inline BOOL IsWhitespace(unichar character, NSCharacterSet *whitespace)
 //				hits - the list of hit records to modify
 //
 //------------------------------------------------------------------------------
-+ (void)registerHitForObject:(id)hitObject depth:(float)hitDepth creditObject:(nullable id)creditObject hits:(NSMutableDictionary *)hits
++ (void)registerHitForObject:(id)hitObject
+					   depth:(float)hitDepth
+				creditObject:(nullable id)creditObject
+						hits:(NSMutableDictionary *)hits
 {
 	NSNumber    *existingRecord = [hits objectForKey:creditObject];
 	float       existingDepth   = 0;

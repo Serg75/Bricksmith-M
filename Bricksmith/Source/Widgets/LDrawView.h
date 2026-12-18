@@ -41,9 +41,11 @@ NS_ASSUME_NONNULL_BEGIN
 //
 ////////////////////////////////////////////////////////////////////////////////
 #ifdef METAL
-@interface LDrawView : MTKView <LDrawColorable, LDrawRendererDelegate, LDrawCameraScroller, NSDraggingSource, NSMenuItemValidation>
+@interface LDrawView : MTKView <LDrawColorable, LDrawRendererDelegate, LDrawCameraScroller, NSDraggingSource,
+								NSMenuItemValidation>
 #else
-@interface LDrawView : NSOpenGLView <LDrawColorable, LDrawRendererDelegate, LDrawCameraScroller, NSDraggingSource, NSMenuItemValidation>
+@interface LDrawView : NSOpenGLView <LDrawColorable, LDrawRendererDelegate, LDrawCameraScroller, NSDraggingSource,
+									 NSMenuItemValidation>
 #endif
 {
 	// The renderer is responsible for viewport math and OpenGL calls. Because
@@ -67,10 +69,13 @@ NS_ASSUME_NONNULL_BEGIN
 
 	// Event Tracking
 	NSTimer                 *mouseDownTimer;		// countdown to beginning drag-and-drop
-	NSTimer					*autoscrollTimer;		// timer to keep autoscroll going when mouse is stationary in scroll zone
-	BOOL                    canBeginDragAndDrop;	// the next mouse-dragged will initiate a drag-and-drop.  This is based on the timeout for delayed drag mode.
+	NSTimer					*autoscrollTimer;		// timer to keep autoscroll going when mouse is stationary in scroll
+													// zone
+	BOOL                    canBeginDragAndDrop;	// the next mouse-dragged will initiate a drag-and-drop.  This is
+													// based on the timeout for delayed drag mode.
 	BOOL                    dragEndedInOurDocument;	// YES if the drag we initiated ended in the document we display
-	BOOL					selectionIsMarquee;		// Remembers when a select-click misses and can thus start a marquee.  Only if we HIT an object can we start dragging.
+	BOOL					selectionIsMarquee;		// Remembers when a select-click misses and can thus start a
+													// marquee.  Only if we HIT an object can we start dragging.
 	LDrawSelectionMode		marqueeSelectionMode;
 	NSEventType				startingGestureType;	// the pinch or twist a trackpad gesture began with
 	NSEventMask				activeGestures;			// the pinches and twists going on
@@ -221,8 +226,12 @@ extern NSString * const LDrawViewCameraDidChangeNotification;
 // by clicking in the view. This does not actually do any selecting; that is
 // left entirely to the delegate. Some may rightly question the design of this
 // system.
-- (void) LDrawView:(LDrawView *)glView wantsToSelectDirective:(nullable LDrawDirective *)directiveToSelect byExtendingSelection:(BOOL) shouldExtend;
-- (void) LDrawView:(LDrawView*)glView wantsToSelectDirectives:(NSArray *)directivesToSelect selectionMode:(LDrawSelectionMode) selectionMode;
+- (void)       LDrawView:(LDrawView *)glView
+  wantsToSelectDirective:(nullable LDrawDirective *)directiveToSelect
+	byExtendingSelection:(BOOL) shouldExtend;
+- (void)        LDrawView:(LDrawView*)glView
+  wantsToSelectDirectives:(NSArray *)directivesToSelect
+			selectionMode:(LDrawSelectionMode) selectionMode;
 - (void) LDrawView:(LDrawView *)glView willBeginDraggingHandle:(LDrawDragHandle *)dragHandle;
 - (void) LDrawView:(LDrawView *)glView dragHandleDidMove:(LDrawDragHandle *)dragHandle;
 - (void) LDrawView:(LDrawView *)glView mouseIsOverPoint:(Point3)modelPoint confidence:(Tuple3)confidence;

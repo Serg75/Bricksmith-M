@@ -211,7 +211,8 @@ final class LDrawPartBrowserLimitTests {
 
     /// A hinge 73983 of a top 2429 and a base 2430, and a lever 4592c01 whose
     /// base 4592 the set also holds on its own.
-    private func assemblyBrowser(_ items: [(String, UInt, UInt)], used: [(String, Int)]) throws -> LDrawPartBrowserModel {
+    private func assemblyBrowser(_ items: [(String, UInt, UInt)],
+                                 used: [(String, Int)]) throws -> LDrawPartBrowserModel {
         let files = [
             "73983.dat": """
                 0 Hinge Plate  1 x  4 (Complete)

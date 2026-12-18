@@ -168,7 +168,10 @@ extension StepPartListStaticSettings {
             #expect(LDrawStepPartList.isShown(forVisibleStepOf: model) == true)
         }
 
-        @Test("The top model's SHOW FALSE reaches a submodel placed after it, and a submodel's own SHOW FALSE does not reach a later one")
+        @Test("""
+            The top model's SHOW FALSE reaches a submodel placed after it, \
+            and a submodel's own SHOW FALSE does not reach a later one
+            """)
         func showFalseFollowsPlacements() {
             LDrawStepPartList.setEnabled(true)
 
@@ -373,8 +376,8 @@ extension StepPartListStaticSettings {
             let model = steppedModel(firstStep: [pageSize(8.5, 11)],
                                      secondStep: [constrain(.width, 2.0)])
 
-            let presentation = LDrawStepPartListPresentation(model: model,
-                                                             host: host(assemblyScale: 1, preview: .height, inches: 1.0))
+            let presentation = LDrawStepPartListPresentation(
+                model: model, host: host(assemblyScale: 1, preview: .height, inches: 1.0))
 
             #expect(presentation.heightPinned)
             #expect(presentation.widthPinned == false)

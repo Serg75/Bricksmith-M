@@ -254,7 +254,8 @@ typedef NS_ENUM(NSInteger, LDrawRenderHighlight)
 // display list can be accumulated into at one time.  (This is a bit of a defect of the API that we
 // should consider some day fixing.)
 - (id<LDrawCollector>)beginDL;
-- (void)endDL:(LDrawMeshHandle * _Nonnull)outHandle cleanupFunc:(LDrawMeshCleanup_f * _Nonnull)func;	// *outHandle is NULL if the display list is empty
+// *outHandle is NULL if the display list is empty
+- (void)endDL:(LDrawMeshHandle * _Nonnull)outHandle cleanupFunc:(LDrawMeshCleanup_f * _Nonnull)func;
 
 - (void)drawDL:(LDrawMeshHandle)dl;
 

@@ -32,29 +32,32 @@ static const GLuint * idx_null = NULL;
 
 	INSTANCING IMPLEMENTATION NOTES
 
-	Instancing is just fancy talk for drawing one thing many times in some efficient way.  Instancing is a good fit for BrickSmith
-	because we draw the same bricks over and over and over again.
+	Instancing is just fancy talk for drawing one thing many times in some efficient way.  Instancing is a good fit for
+	BrickSmith because we draw the same bricks over and over and over again.
 
-	When we instance, we identify the 'per instance' data - that is, data that is different for every instance.  In the case of
-	BrickSmith, the current/complement color and transform are per instance data; the mesh and non-meta colors of the mesh are invariant.
+	When we instance, we identify the 'per instance' data - that is, data that is different for every instance.  In the
+	case of BrickSmith, the current/complement color and transform are per instance data; the mesh and non-meta colors
+	of the mesh are invariant.
 
-	(As an example, when drawing the plate with red wheels, the red color of the wheels and the shape of the part are invariant;
-	the current color used for the plate and the location of the whole part are per-instance data.)
+	(As an example, when drawing the plate with red wheels, the red color of the wheels and the shape of the part are
+	invariant; the current color used for the plate and the location of the whole part are per-instance data.)
 
-	"Attribute" instancing means changing the instance data by changing GL attributes.  The theory is that the GL can change attribute
-	data faster than uniform data, so changing the current location and color via attributes should be quite cheap.
+	"Attribute" instancing means changing the instance data by changing GL attributes.  The theory is that the GL can
+	change attribute data faster than uniform data, so changing the current location and color via attributes should be
+	quite cheap.
 
-	"Hardware" instancing implies using one of the native GL instancing APIs like GL_ARB_instanced_arrays.  In this case, we put our instance
-	attributes into their own VBO (of consecutive interleaved "instances"), give the GL the base pointer and tell it to draw N copies of
-	our mesh, using the instanced data from the VBO.
+	"Hardware" instancing implies using one of the native GL instancing APIs like GL_ARB_instanced_arrays.  In this
+	case, we put our instance attributes into their own VBO (of consecutive interleaved "instances"), give the GL the
+	base pointer and tell it to draw N copies of our mesh, using the instanced data from the VBO.
 
-	When hardware instancing works right, it can lead to much higher throughput than attributes, which are faster in turn than uniforms.
-	In practice, this is hugely dependent on what driver we're running on.
+	When hardware instancing works right, it can lead to much higher throughput than attributes, which are faster in
+	turn than uniforms. In practice, this is hugely dependent on what driver we're running on.
 
 	DEFERRING DRAWING FOR INSTANCING
 
-	When a DL can be drawn via instancing (either attribute or hw) it is not drawn - it is saved on the session; when the session is
-	destroyed we draw out every DL we have deferred, in order (e.g. all instances of one DL) to avoid swapping VBOs.
+	When a DL can be drawn via instancing (either attribute or hw) it is not drawn - it is saved on the session; when
+	the session is destroyed we draw out every DL we have deferred, in order (e.g. all instances of one DL) to avoid
+	swapping VBOs.
 
 	During that deferred draw-out we either build a hw instance list or simply draw.
 
@@ -62,17 +65,20 @@ static const GLuint * idx_null = NULL;
 
 	When a DL does not have to be drawn immediately and has translucency, we always try to save it to the sorted list.
 
-	Then when the session is destroyed, we sort all of these "sort-deferred" DLs by their local origin and draw back to front.
-	This helps keep translucency looking good.
+	Then when the session is destroyed, we sort all of these "sort-deferred" DLs by their local origin and draw back to
+	front. This helps keep translucency looking good.
 
 */
 
 #define WANT_STATS 0
 
-#define INST_CUTOFF 0								// Minimum instances to use hw case, which has higher overhead to set up.
-#define INST_MAX_COUNT (1024 * 512)					// Maximum instances to write per draw before going to immediate mode - avoids unbounded VRAM use.
+#define INST_CUTOFF 0								// Minimum instances to use hw case, which has higher overhead to
+													// set up.
+#define INST_MAX_COUNT (1024 * 512)					// Maximum instances to write per draw before going to immediate
+													// mode - avoids unbounded VRAM use.
 #define INST_STRIDE 28								// Floats per instance: colors, transform, mark.
-#define INST_RING_BUFFER_COUNT 1					// Number of VBOs to rotate for hw instancing - doesn't actually help, it turns out.
+#define INST_RING_BUFFER_COUNT 1					// Number of VBOs to rotate for hw instancing - doesn't actually
+													// help, it turns out.
 #define MODE_FOR_INST_STREAM GL_DYNAMIC_STATIC		// VBO mode for instancing.
 
 //========== get_instance_cutoff =================================================
@@ -154,7 +160,8 @@ struct LDrawDL {
 	int						idx_count;
 #endif
 	#endif
-	struct LDrawDLPerTex	texes[0];				// Variable size array of textures - DL is allocated larger as needed.
+	struct LDrawDLPerTex	texes[0];				// Variable size array of textures - DL is allocated larger as
+													// needed.
 
 };
 
@@ -166,31 +173,38 @@ struct LDrawDL {
 // huge instancing data buffer.  (The name is taken from "segment buffering" in
 // GPU Gems 2.)
 struct LDrawDLSegment {
-	GLuint					geo_vbo;			// VBO of the brick we are going to draw - contains the actual brick mesh.
+	GLuint					geo_vbo;			// VBO of the brick we are going to draw - contains the actual brick
+												// mesh.
 #if WANT_SMOOTH
 	GLuint					idx_vbo;
 #endif
-	struct LDrawDLPerTex *	dl;					// Ptr to the per-tex info for that brick - only untexed bricks get instanced, so we only have one "per tex", by definition.
+	struct LDrawDLPerTex *	dl;					// Ptr to the per-tex info for that brick - only untexed bricks get
+												// instanced, so we only have one "per tex", by definition.
 	float *					inst_base;			// VBO-relative ptr to the instance data base in the instance VBO.
 	int						inst_count;			// Number of instances startingat that offset.
 };
 
 
-// The sorted instance link is a 'full' instance (DL, color/comp, transform and texture) used for drawing DLs that are going to be Z sorted.
-// Unlike the faster harder instancing, we keep tex state around because we might draw ANY DL (even a multitextured one) to get the Z sort
-// right.
+// The sorted instance link is a 'full' instance (DL, color/comp, transform and texture) used for drawing DLs that are
+// going to be Z sorted. Unlike the faster harder instancing, we keep tex state around because we might draw ANY DL
+// (even a multitextured one) to get the Z sort right.
 struct LDrawDLSortedInstanceLink {
 	union {
-		struct LDrawDLSortedInstanceLink *	next;				// DURING draw, we keep a linked list of these guys off of the session as we go.
-		float								eval;				// At the end of draw, when we need to sort, we copy to a fixed size array and sort.
-	};															// Maybe someday we could merge-sort the linked list, but use qsort for now to get shipped.
+		struct LDrawDLSortedInstanceLink *	next;				// DURING draw, we keep a linked list of these guys off
+																// of the session as we go.
+		float								eval;				// At the end of draw, when we need to sort, we copy to
+																// a fixed size array and sort.
+	};															// Maybe someday we could merge-sort the linked list,
+																// but use qsort for now to get shipped.
 	struct	LDrawDL *						dl;
 	struct LDrawTextureSpec					spec;
 	GLfloat									color[4];
 	GLfloat									comp[4];
 	GLfloat									transform[16];
-	int										ghost_id;			// Non-zero for ghosts; all DLs of one ghosted part share an id.
-	GLfloat									ghost_alpha;		// Alpha scale for the above; 1 for a plain transparent part.
+	int										ghost_id;			// Non-zero for ghosts; all DLs of one ghosted part
+																// share an id.
+	GLfloat									ghost_alpha;		// Alpha scale for the above; 1 for a plain transparent
+																// part.
 	GLfloat									mark[4];			// RGB and style; zero for no mark.
 };
 
@@ -213,18 +227,24 @@ struct LDrawDLSession {
 		int								num_work_ins;
 	} stats;
 	#endif
-	struct LDrawPool *					alloc;					// Pool allocator for the session to rapidly save linked lists of 'stuff'.
-	struct LDrawDL *					dl_head;				// Linked list of all DLs that will be instance-drawn, with count.
+	struct LDrawPool *					alloc;					// Pool allocator for the session to rapidly save linked
+																// lists of 'stuff'.
+	struct LDrawDL *					dl_head;				// Linked list of all DLs that will be instance-drawn,
+																// with count.
 	int									dl_count;
 
-	struct LDrawDLSortedInstanceLink *	ghost_head;				// Linked list + count for ghosted DLs, drawn dead last with a
+	struct LDrawDLSortedInstanceLink *	ghost_head;				// Linked list + count for ghosted DLs, drawn dead last
+																// with a
 	int									ghost_count;			// depth prepass so their interiors do not show through.
 
-	struct LDrawDLSortedInstanceLink *	sorted_head;			// Linked list + count for DLs being drawn later to Z sort.
+	struct LDrawDLSortedInstanceLink *	sorted_head;			// Linked list + count for DLs being drawn later to Z
+																// sort.
 	int									sort_count;
 
-	GLfloat								model_view[16];			// Model-view matrix, used to Z sort translucent objects.
-	GLuint								inst_ring;				// If using more than one instancing buffer, this tells which one we use.
+	GLfloat								model_view[16];			// Model-view matrix, used to Z sort translucent
+																// objects.
+	GLuint								inst_ring;				// If using more than one instancing buffer, this tells
+																// which one we use.
 };
 
 
@@ -309,7 +329,8 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 	}
 
 	// Malloc DL structure with extra storage for variable-sized tex array.
-	struct LDrawDL * dl = (struct LDrawDL *) malloc(sizeof(struct LDrawDL) + sizeof(struct LDrawDLPerTex) * total_texes);
+	size_t dl_size = sizeof(struct LDrawDL) + sizeof(struct LDrawDLPerTex) * total_texes;
+	struct LDrawDL * dl = (struct LDrawDL *) malloc(dl_size);
 
 	// All per-session linked list ptrs start null.
 	dl->next_dl = NULL;
@@ -464,7 +485,8 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 	#if TIME_SMOOTHING
 	NSTimeInterval endTime = [NSDate timeIntervalSinceReferenceDate];
 	#if WANT_STATS
-	printf("Optimize took %f seconds for %d indices, %d vertices.\n",  endTime - startTime, dl->idx_count, dl->vrt_count);
+	printf("Optimize took %f seconds for %d indices, %d vertices.\n", endTime - startTime, dl->idx_count,
+		   dl->vrt_count);
 	#else
 	printf("Optimize took %f seconds.\n",  endTime - startTime);
 	#endif
@@ -502,7 +524,8 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 	}
 
 	// Malloc DL structure with extra storage for variable-sized tex array.
-	struct LDrawDL * dl = (struct LDrawDL *) malloc(sizeof(struct LDrawDL) + sizeof(struct LDrawDLPerTex) * total_texes);
+	size_t dl_size = sizeof(struct LDrawDL) + sizeof(struct LDrawDLPerTex) * total_texes;
+	struct LDrawDL * dl = (struct LDrawDL *) malloc(dl_size);
 
 	// All per-session linked list ptrs start null.
 	dl->next_dl = NULL;
@@ -680,7 +703,8 @@ static void saveForDeferredDraw(struct LDrawDLSession *		session,
 								float						ghost_alpha,
 								const float					mark[4])
 {
-	struct LDrawDLSortedInstanceLink * link = LDrawPoolAllocate(session->alloc, sizeof(struct LDrawDLSortedInstanceLink));
+	struct LDrawDLSortedInstanceLink * link = LDrawPoolAllocate(session->alloc,
+																sizeof(struct LDrawDLSortedInstanceLink));
 
 	if (ghost_id != 0)
 	{
@@ -816,8 +840,10 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 
 	if (session->dl_head)
 	{
-		// Build a var-sized array of segments to record our instances for hardware instancing.  We may not need it for every DL but that's okay.
-		struct LDrawDLSegment * segments = (struct LDrawDLSegment *) LDrawPoolAllocate(session->alloc, sizeof(struct LDrawDLSegment) * session->dl_count);
+		// Build a var-sized array of segments to record our instances for hardware instancing.  We may not need it for
+		// every DL but that's okay.
+		size_t segmentsSize = sizeof(struct LDrawDLSegment) * session->dl_count;
+		struct LDrawDLSegment * segments = (struct LDrawDLSegment *) LDrawPoolAllocate(session->alloc, segmentsSize);
 		struct LDrawDLSegment * cur_segment = segments;
 
 		// If we do not yet have a VBO for instancing, build one now.
@@ -832,15 +858,16 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 		GLfloat * inst_data = inst_base;
 		int		  inst_remain = INST_MAX_COUNT;
 
-		// Main loop 1: we will walk every instanced DL and either accumulate its instances (for hardware instancing) or just draw now
-		// (For attribute instancing).
+		// Main loop 1: we will walk every instanced DL and either accumulate its instances (for hardware instancing) or
+		// just draw now (For attribute instancing).
 		while (session->dl_head)
 		{
 			dl = session->dl_head;
 
 			if (dl->instance_count >= get_instance_cutoff() && inst_remain >= dl->instance_count)
 			{
-				// If we have capacity for hw instancing and this DL is used enough, create a segment record and fill it out.
+				// If we have capacity for hw instancing and this DL is used enough, create a segment record and fill it
+				// out.
 				cur_segment->geo_vbo = dl->geo_vbo;
 				#if WANT_SMOOTH
 				cur_segment->idx_vbo = dl->idx_vbo;
@@ -910,7 +937,8 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 
 					int i;
 					for (i = 0; i < 4; ++i)
-						glVertexAttrib4f(attr_transform_x+i,inst->transform[i],inst->transform[4+i],inst->transform[8+i],inst->transform[12+i]);
+						glVertexAttrib4f(attr_transform_x+i, inst->transform[i], inst->transform[4+i],
+										 inst->transform[8+i], inst->transform[12+i]);
 					glVertexAttrib4fv(attr_color_current, inst->color);
 					glVertexAttrib4fv(attr_color_complement, inst->comp);
 					glVertexAttrib4fv(attr_mark, inst->mark);
@@ -1002,11 +1030,14 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 
 				#if WANT_SMOOTH
 				if (s->dl->line_count)
-					glDrawElementsInstancedARB(GL_LINES,s->dl->line_count,GL_UNSIGNED_INT,idx_null+s->dl->line_off, s->inst_count);
+					glDrawElementsInstancedARB(GL_LINES, s->dl->line_count, GL_UNSIGNED_INT, idx_null+s->dl->line_off,
+											   s->inst_count);
 				if (s->dl->tri_count)
-					glDrawElementsInstancedARB(GL_TRIANGLES,s->dl->tri_count,GL_UNSIGNED_INT,idx_null+s->dl->tri_off, s->inst_count);
+					glDrawElementsInstancedARB(GL_TRIANGLES, s->dl->tri_count, GL_UNSIGNED_INT, idx_null+s->dl->tri_off,
+											   s->inst_count);
 				if (s->dl->quad_count)
-					glDrawElementsInstancedARB(GL_QUADS,s->dl->quad_count,GL_UNSIGNED_INT,idx_null+s->dl->quad_off, s->inst_count);
+					glDrawElementsInstancedARB(GL_QUADS, s->dl->quad_count, GL_UNSIGNED_INT, idx_null+s->dl->quad_off,
+											   s->inst_count);
 				#else
 				if (s->dl->line_count)
 					glDrawArraysInstancedARB(GL_LINES,s->dl->line_off,s->dl->line_count, s->inst_count);
@@ -1042,10 +1073,12 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 	if (session->sorted_head)
 	{
 		// If we have any sorting to do, allocate an array of the size of all sorted geometry for sorting purposes.
-		struct LDrawDLSortedInstanceLink * arr = (struct LDrawDLSortedInstanceLink *) LDrawPoolAllocate(session->alloc,sizeof(struct LDrawDLSortedInstanceLink) * session->sort_count);
+		struct LDrawDLSortedInstanceLink * arr = (struct LDrawDLSortedInstanceLink *)
+			LDrawPoolAllocate(session->alloc,sizeof(struct LDrawDLSortedInstanceLink) * session->sort_count);
 		struct LDrawDLSortedInstanceLink * p = arr;
 
-		// Copy each sorted instance into our array.  "Eval" is the measurement of distance - calculate eye-space Z and use that.
+		// Copy each sorted instance into our array.  "Eval" is the measurement of distance - calculate eye-space Z and
+		// use that.
 		for (l = session->sorted_head; l; l = l->next)
 		{
 			float v[4] = {
@@ -1092,7 +1125,8 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 	// solid parts occlude each other.
 	if (session->ghost_head)
 	{
-		struct LDrawDLSortedInstanceLink * arr = (struct LDrawDLSortedInstanceLink *) LDrawPoolAllocate(session->alloc,sizeof(struct LDrawDLSortedInstanceLink) * session->ghost_count);
+		struct LDrawDLSortedInstanceLink * arr = (struct LDrawDLSortedInstanceLink *)
+			LDrawPoolAllocate(session->alloc,sizeof(struct LDrawDLSortedInstanceLink) * session->ghost_count);
 		struct LDrawDLSortedInstanceLink * p = arr;
 
 		for (l = session->ghost_head; l; l = l->next)
@@ -1163,10 +1197,13 @@ void LDrawDLSessionDrawAndDestroy(LDrawRenderEncoder renderEncoder, struct LDraw
 	#endif
 
 	#if WANT_STATS
-		printf("Immediate drawing: %d batches, %d vertices.\n",session->stats.num_btch_imm, session->stats.num_vert_imm);
+		printf("Immediate drawing: %d batches, %d vertices.\n", session->stats.num_btch_imm,
+			   session->stats.num_vert_imm);
 		printf("Sorted drawing: %d batches, %d vertices.\n",session->stats.num_btch_srt, session->stats.num_vert_srt);
-		printf("Attribute instancing: %d batches, %d instances, %d (%d) vertices.\n", session->stats.num_btch_att, session->stats.num_inst_att, session->stats.num_work_att, session->stats.num_vert_att);
-		printf("Hardware instancing: %d batches, %d instances, %d (%d) vertices.\n", session->stats.num_btch_ins, session->stats.num_inst_ins, session->stats.num_work_ins, session->stats.num_vert_ins);
+		printf("Attribute instancing: %d batches, %d instances, %d (%d) vertices.\n", session->stats.num_btch_att,
+			   session->stats.num_inst_att, session->stats.num_work_att, session->stats.num_vert_att);
+		printf("Hardware instancing: %d batches, %d instances, %d (%d) vertices.\n", session->stats.num_btch_ins,
+			   session->stats.num_inst_ins, session->stats.num_work_ins, session->stats.num_vert_ins);
 		printf("Working set estimate (MB): %zd\n",
 					(session->stats.num_vert_srt +
 					 session->stats.num_vert_imm +
@@ -1246,7 +1283,8 @@ void LDrawDLDraw(
 		{
 			// assert(dl->next_dl == NULL || session->dl_head != NULL);
 
-			// This is the first deferred instance for this DL - link this DL into our session so that we can find it later.
+			// This is the first deferred instance for this DL - link this DL into our session so that we can find it
+			// later.
 			if (dl->instance_head == NULL)
 			{
 				session->dl_count++;
@@ -1254,7 +1292,8 @@ void LDrawDLDraw(
 				session->dl_head = dl;
 			}
 			// Copy our instance data into a LDrawDLInstance and link that into the DL for later use.
-			struct LDrawDLInstance * inst = (struct LDrawDLInstance *) LDrawPoolAllocate(session->alloc,sizeof(struct LDrawDLInstance));
+			struct LDrawDLInstance * inst =
+				(struct LDrawDLInstance *) LDrawPoolAllocate(session->alloc,sizeof(struct LDrawDLInstance));
 			{
 				if (dl->instance_head == NULL)
 				{

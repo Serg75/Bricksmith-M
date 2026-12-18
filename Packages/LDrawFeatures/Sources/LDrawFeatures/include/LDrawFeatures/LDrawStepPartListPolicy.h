@@ -321,9 +321,9 @@ typedef struct LDrawStepPartListBadgeStyle
 /// what held where it is first placed, and its lines never reach its parent.
 /// Only `!LPUB` lines carry into a submodel. `excluded` is read as if it were
 /// not there.
-+ (nullable __kindof LDrawDirective *) directiveInForceForStep:(nullable LDrawStep *)step
-													 excluding:(nullable LDrawDirective *)excluded
-													  matching:(BOOL (NS_NOESCAPE ^)(LDrawDirective *directive))predicate
++ (nullable __kindof LDrawDirective *)directiveInForceForStep:(nullable LDrawStep *)step
+													excluding:(nullable LDrawDirective *)excluded
+													 matching:(BOOL (NS_NOESCAPE ^)(LDrawDirective *directive))predicate
 	NS_SWIFT_NAME(directiveInForce(forStep:excluding:matching:));
 
 /// The scale LPub3D would draw one kind of picture at, as a multiplier on life

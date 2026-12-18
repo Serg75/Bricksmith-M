@@ -360,7 +360,8 @@ static double PageRatioForPointsPerPageInch(double pointsPerPageInch)
 	for (NSUInteger channel = 0; channel < 4; channel++) {
 		style.fillRGBA[channel]		= isScaledDown ? chrome.markerRGBA[channel] : chrome.annotationFillRGBA[channel];
 		style.borderRGBA[channel]	= isScaledDown ? chrome.markerRGBA[channel] : chrome.annotationBorderRGBA[channel];
-		style.textRGBA[channel]		= isScaledDown ? chrome.annotationFillRGBA[channel] : chrome.annotationTextRGBA[channel];
+		style.textRGBA[channel]		= isScaledDown ? chrome.annotationFillRGBA[channel]
+												   : chrome.annotationTextRGBA[channel];
 	}
 
 	return style;
@@ -691,9 +692,9 @@ static double PageRatioForPointsPerPageInch(double pointsPerPageInch)
 /// 			another one.
 ///
 //------------------------------------------------------------------------------
-+ (nullable __kindof LDrawDirective *) directiveInForceForStep:(nullable LDrawStep *)step
-													 excluding:(nullable LDrawDirective *)excluded
-													  matching:(BOOL (NS_NOESCAPE ^)(LDrawDirective *directive))predicate
++ (nullable __kindof LDrawDirective *)directiveInForceForStep:(nullable LDrawStep *)step
+													excluding:(nullable LDrawDirective *)excluded
+													 matching:(BOOL (NS_NOESCAPE ^)(LDrawDirective *directive))predicate
 {
 	LDrawModel		*model		= [step enclosingModel];
 	LDrawDirective	*carried	= nil;

@@ -166,7 +166,8 @@ static const NSUInteger OutdatedAlertVisibleLines = 10;
 	}];
 
 	// To print out a list of all categories. For debugging !CATEGORY coverage.
-//	NSArray *categories = [[[LDrawPartLibrary sharedPartLibrary] categories] sortedArrayUsingSelector:@selector(compare:)];
+//	NSArray *categories = [[LDrawPartLibrary sharedPartLibrary] categories];
+//	categories = [categories sortedArrayUsingSelector:@selector(compare:)];
 //	NSMutableString* list = [NSMutableString string];
 //	for(NSString* name in categories)
 //	{

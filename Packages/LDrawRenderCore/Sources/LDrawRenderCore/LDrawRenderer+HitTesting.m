@@ -53,7 +53,12 @@
 									Matrix4CreateFromFloats([camera projection]));
 
 	id bestObject = nil;
-	[fileBeingDrawn depthTest:point_clip inBox:test_box transform:mvp creditObject:nil bestObject:&bestObject bestDepth:&depth];
+	[fileBeingDrawn depthTest:point_clip
+						inBox:test_box
+					transform:mvp
+				 creditObject:nil
+				   bestObject:&bestObject
+					bestDepth:&depth];
 
 	return depth * 0.5 + 0.5;
 

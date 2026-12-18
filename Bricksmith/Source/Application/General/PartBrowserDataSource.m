@@ -121,7 +121,8 @@ static const NSInteger CurrentColorFilterTag	= 1;
 		[self->zoomOutButton setToolTip:NSLocalizedString([LDrawPartBrowserModel zoomOutTooltipLocalizationKey], nil)];
 
 		[self->addRemoveFavoriteButton setTarget:self];
-		[self->addRemoveFavoriteButton setToolTip:NSLocalizedString([LDrawPartBrowserModel addRemoveFavoritesTooltipLocalizationKey], nil)];
+		NSString *tooltip = NSLocalizedString([LDrawPartBrowserModel addRemoveFavoritesTooltipLocalizationKey], nil);
+		[self->addRemoveFavoriteButton setToolTip:tooltip];
 
 		[self->insertButton setTarget:self];
 		[self->insertButton setAction:@selector(addPartClicked:)];
@@ -139,7 +140,8 @@ static const NSInteger CurrentColorFilterTag	= 1;
 		// Configure the search field's menu
 		searchMenuTemplate = [[NSMenu alloc] initWithTitle:@"Search template"];
 
-		noRecentsItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString([LDrawPartBrowserModel noRecentSearchesLocalizationKey], nil)
+		NSString *noRecentsTitle = NSLocalizedString([LDrawPartBrowserModel noRecentSearchesLocalizationKey], nil);
+		noRecentsItem = [[NSMenuItem alloc] initWithTitle:noRecentsTitle
 												   action:NULL
 											keyEquivalent:@"" ];
 		[noRecentsItem setTag:NSSearchFieldNoRecentsMenuItemTag];
@@ -223,10 +225,12 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	[[NSBundle mainBundle] loadNibNamed:@"PartBrowserAccessories" owner:self topLevelObjects:&nibObjects];
 	topLevelObjects = nibObjects;
 
+	NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
+
 	// Not displaying anything yet.
 	categoryList	= [NSArray array];
 	tableDataSource	= [NSMutableArray array];
-	searchMode		= (LDrawPartBrowserSearchMode)[[NSUserDefaults standardUserDefaults] integerForKey:PART_BROWSER_SEARCH_MODE];
+	searchMode		= (LDrawPartBrowserSearchMode)[userDefaults integerForKey:PART_BROWSER_SEARCH_MODE];
 	swatches		= [NSMutableDictionary dictionary];
 
 	return self;
@@ -443,7 +447,8 @@ static const NSInteger CurrentColorFilterTag	= 1;
 - (IBAction) searchAllCategoriesButtonClicked:(id)sender
 {
 	self->searchMode = LDrawPartBrowserSearchAllCategories;
-	[[NSUserDefaults standardUserDefaults] setInteger:LDrawPartBrowserSearchAllCategories forKey:PART_BROWSER_SEARCH_MODE];
+	[[NSUserDefaults standardUserDefaults] setInteger:LDrawPartBrowserSearchAllCategories
+											   forKey:PART_BROWSER_SEARCH_MODE];
 
 	[self performSearch];
 }
@@ -457,7 +462,8 @@ static const NSInteger CurrentColorFilterTag	= 1;
 - (IBAction) searchSelectedCategoryButtonClicked:(id)sender
 {
 	self->searchMode = LDrawPartBrowserSearchSelectedCategory;
-	[[NSUserDefaults standardUserDefaults] setInteger:LDrawPartBrowserSearchSelectedCategory forKey:PART_BROWSER_SEARCH_MODE];
+	[[NSUserDefaults standardUserDefaults] setInteger:LDrawPartBrowserSearchSelectedCategory
+											   forKey:PART_BROWSER_SEARCH_MODE];
 
 	[self performSearch];
 }
@@ -1242,8 +1248,9 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	NSString    *selectedPart       = [self selectedPartName];
 	NSArray     *favorites          = [self->partLibrary favoritePartNames];
 	BOOL        partIsInFavorites   = [LDrawPartBrowserModel partNamed:selectedPart isInFavorites:favorites];
-	BOOL		showSearchScopeButtons	= [LDrawPartBrowserModel shouldShowSearchScopeButtonsForSearchString:[searchField stringValue]
-																									category:self->selectedCategory];
+	BOOL		showSearchScopeButtons	= [LDrawPartBrowserModel
+										   shouldShowSearchScopeButtonsForSearchString:[searchField stringValue]
+																			  category:self->selectedCategory];
 	BOOL		partActionsEnabled	= (selectedPart != nil);
 	BOOL		showAddFavorite		= (partIsInFavorites == NO);
 	BOOL		showRemoveFavorite	= (partIsInFavorites == YES);
@@ -1270,12 +1277,14 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	if(showAddFavorite == NO)
 	{
 		[self->addRemoveFavoriteButton	setAction:@selector(removeFavoriteClicked:)];
-		[self->addRemoveFavoriteButton	setImage:[NSImage imageNamed:[LDrawPartBrowserModel favoriteButtonImageNameWhenShowingAdd:NO]]];
+		NSString *imageName = [LDrawPartBrowserModel favoriteButtonImageNameWhenShowingAdd:NO];
+		[self->addRemoveFavoriteButton	setImage:[NSImage imageNamed:imageName]];
 	}
 	else
 	{
 		[self->addRemoveFavoriteButton	setAction:@selector(addFavoriteClicked:)];
-		[self->addRemoveFavoriteButton	setImage:[NSImage imageNamed:[LDrawPartBrowserModel favoriteButtonImageNameWhenShowingAdd:YES]]];
+		NSString *imageName = [LDrawPartBrowserModel favoriteButtonImageNameWhenShowingAdd:YES];
+		[self->addRemoveFavoriteButton	setImage:[NSImage imageNamed:imageName]];
 	}
 
 	// Hide inapplicable menu items.

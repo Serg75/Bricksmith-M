@@ -13,7 +13,8 @@
 
 #import <LDrawRenderCore/LDrawCamera.h>
 
-// Normally the doc size is rounded so that it doesn't jump per frame as we nudge; we can turn this OFF to debug editing.
+// Normally the doc size is rounded so that it doesn't jump per frame as we nudge; we can turn this OFF to debug
+// editing.
 #define NO_ROUNDING_DOC_SIZE	0
 
 // controls perspective; cameraLocation = modelSize * CAMERA_DISTANCE_FACTOR
@@ -327,8 +328,10 @@
 									fabs(self->cameraDistance);
 
 	// scale down the visibility plane, centering it in the full-size one.
-	visibilityPlane.origin.x    = V2BoxMinX(orthoVisibilityPlane) + V2BoxWidth(orthoVisibilityPlane)  * (1 - visibleProportion) / 2;
-	visibilityPlane.origin.y    = V2BoxMinY(orthoVisibilityPlane) + V2BoxHeight(orthoVisibilityPlane) * (1 - visibleProportion) / 2;
+	visibilityPlane.origin.x    = V2BoxMinX(orthoVisibilityPlane)
+								  + V2BoxWidth(orthoVisibilityPlane)  * (1 - visibleProportion) / 2;
+	visibilityPlane.origin.y    = V2BoxMinY(orthoVisibilityPlane)
+								  + V2BoxHeight(orthoVisibilityPlane) * (1 - visibleProportion) / 2;
 	visibilityPlane.size.width  = V2BoxWidth(orthoVisibilityPlane)  * visibleProportion;
 	visibilityPlane.size.height = V2BoxHeight(orthoVisibilityPlane) * visibleProportion;
 
@@ -360,8 +363,10 @@
 	orthoVisibilityPlane.size.height    = visibilityPlane.size.height / visibleProportion;
 
 	// Move origin according to enlargement
-	orthoVisibilityPlane.origin.x       = V2BoxMinX(visibilityPlane) - V2BoxWidth(orthoVisibilityPlane)  * (1 - visibleProportion) / 2;
-	orthoVisibilityPlane.origin.y       = V2BoxMinY(visibilityPlane) - V2BoxHeight(orthoVisibilityPlane) * (1 - visibleProportion) / 2;
+	orthoVisibilityPlane.origin.x       = V2BoxMinX(visibilityPlane)
+										  - V2BoxWidth(orthoVisibilityPlane)  * (1 - visibleProportion) / 2;
+	orthoVisibilityPlane.origin.y       = V2BoxMinY(visibilityPlane)
+										  - V2BoxHeight(orthoVisibilityPlane) * (1 - visibleProportion) / 2;
 
 	return orthoVisibilityPlane;
 
@@ -386,7 +391,8 @@
 
 	if (1)//[self isFlipped] == YES)
 	{
-		newVisibleRect.origin.y = _graphicsSurfaceSize.height - V2BoxHeight(visibilityPlane) - V2BoxMinY(newVisibleRect);
+		newVisibleRect.origin.y = _graphicsSurfaceSize.height - V2BoxHeight(visibilityPlane)
+								  - V2BoxMinY(newVisibleRect);
 	}
 
 	return newVisibleRect;
@@ -460,8 +466,10 @@
 							   V2BoxMaxX(visibilityPlane),	// right
 							   V2BoxMinY(visibilityPlane),	// bottom
 							   V2BoxMaxY(visibilityPlane),	// top
-							   fabs(cameraDistance) - fieldDepth/2,	// near (closer points are clipped); distance from CAMERA LOCATION
-							   fabs(cameraDistance) + fieldDepth/2	// far (points beyond this are clipped); distance from CAMERA LOCATION
+							   fabs(cameraDistance) - fieldDepth/2,	// near (closer points are clipped); distance from
+																	// CAMERA LOCATION
+							   fabs(cameraDistance) + fieldDepth/2	// far (points beyond this are clipped); distance
+																	// from CAMERA LOCATION
 							   );
 		}
 		else
@@ -578,8 +586,11 @@
 
 		Box2	viewportRect			= V2MakeBox(0, 0, _graphicsSurfaceSize.width, _graphicsSurfaceSize.height);
 		Size2	snugDocumentSize		= V2MakeSize( newSize*2, newSize*2 );
-		Size2	expandedViewportSize	= V2MakeSize(MAX(fabs(V2BoxMinX(self.visibleRect) - V2BoxMidX(viewportRect)), fabs(V2BoxMaxX(self.visibleRect) - V2BoxMidX(viewportRect))) * 2,
-													 MAX(fabs(V2BoxMinY(self.visibleRect) - V2BoxMidY(viewportRect)), fabs(V2BoxMaxY(self.visibleRect) - V2BoxMidY(viewportRect))) * 2);
+		double	halfWidth				= MAX(fabs(V2BoxMinX(self.visibleRect) - V2BoxMidX(viewportRect)),
+											  fabs(V2BoxMaxX(self.visibleRect) - V2BoxMidX(viewportRect)));
+		double	halfHeight				= MAX(fabs(V2BoxMinY(self.visibleRect) - V2BoxMidY(viewportRect)),
+											  fabs(V2BoxMaxY(self.visibleRect) - V2BoxMidY(viewportRect)));
+		Size2	expandedViewportSize	= V2MakeSize(halfWidth * 2, halfHeight * 2);
 		self->cameraDistance = - (newSize) * CAMERA_DISTANCE_FACTOR;
 		self->snugFrameSize	= snugDocumentSize;
 
@@ -591,16 +602,19 @@
 		//
 
 		Box2 newDocumentRect = ZeroBox2;
-		newDocumentRect.size.width = MAX(_graphicsSurfaceSize.width, MAX(snugDocumentSize.width, expandedViewportSize.width));
-		newDocumentRect.size.height = MAX(_graphicsSurfaceSize.height, MAX(snugDocumentSize.height, expandedViewportSize.height));
+		newDocumentRect.size.width = MAX(_graphicsSurfaceSize.width,
+										 MAX(snugDocumentSize.width, expandedViewportSize.width));
+		newDocumentRect.size.height = MAX(_graphicsSurfaceSize.height,
+										  MAX(snugDocumentSize.height, expandedViewportSize.height));
 		newDocumentRect = V2SizeCenteredOnPoint(newDocumentRect.size, V2BoxMid(viewportRect));
 
 		if (locationMode == LDrawLocationModeModel)
 		{
-			// I have only seen this on Lion and later: when we set the document size the scroll point is set to something totally
-			// silly.  Because of this, the visible rect is empty, and the entire camera calculation NaNs out.
-			// To 'work around' this, we ignore the tickle that comes back from the reshape that is a result of the doc frame size
-			// changing; we don't need it since we're going to re-scroll and redo the MV projection in the next few lines.
+			// I have only seen this on Lion and later: when we set the document size the scroll point is set to
+			// something totally silly.  Because of this, the visible rect is empty, and the entire camera calculation
+			// NaNs out.  To 'work around' this, we ignore the tickle that comes back from the reshape that is a result
+			// of the doc frame size changing; we don't need it since we're going to re-scroll and redo the MV
+			// projection in the next few lines.
 			++self->mute;
 			[scroller reflectLogicalDocumentRect:newDocumentRect visibleRect:self.visibleRect];
 			--self->mute;
@@ -654,8 +668,10 @@
 	if (V3EqualPoints(self->rotationCenter,point) == NO)
 	{
 		self->rotationCenter = point;
-		[self makeModelView];																		// Recalc model view - needed before we can scroll to a given point!
-		[self scrollModelPoint:self->rotationCenter toViewportProportionalPoint:V2Make(0.5,0.5)];	// scroll to new center (tickles itself, public API)
+		// Recalc model view - needed before we can scroll to a given point!
+		[self makeModelView];
+		// scroll to new center (tickles itself, public API)
+		[self scrollModelPoint:self->rotationCenter toViewportProportionalPoint:V2Make(0.5,0.5)];
 	}
 } // end setRotationCenter:
 
@@ -751,7 +767,8 @@
 //==============================================================================
 - (void)setZoomPercentage:(CGFloat)newPercentage preservePoint:(Point3)modelPoint
 {
-	Box2 viewport = V2MakeBox(0,0,1,1);		// Fake view-port - this gets us our scaled point in viewport-proportional units.
+	Box2 viewport = V2MakeBox(0,0,1,1);		// Fake view-port - this gets us our scaled point in viewport-proportional
+											// units.
 
 	// - Near clipping plane unprojection
 	Point3 nearModelPoint = V3Project(modelPoint,

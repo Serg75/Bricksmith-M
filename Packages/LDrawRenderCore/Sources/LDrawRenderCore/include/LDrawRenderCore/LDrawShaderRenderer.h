@@ -74,7 +74,8 @@ struct	LDrawDragHandleInstance;
 //------------------------------------------------------------------------------
 @interface LDrawShaderRenderer : NSObject<LDrawCoreRenderer,LDrawCollector> {
 
-	struct LDrawDLSession * _Nullable	session;									// DL session - this accumulates draw calls and sorts them.
+	// DL session - this accumulates draw calls and sorts them.
+	struct LDrawDLSession * _Nullable	session;
 	struct LDrawPool * _Nullable	pool;
 
 	float							color_now[4];									// Color stack.
@@ -83,27 +84,35 @@ struct	LDrawDragHandleInstance;
 	int								color_stack_top;
 
 	int								wire_frame_count;								// wire frame stack is just a count.
-	BOOL							boundsOnlyDrawing;								// fast interaction: draw AABBs only.
+	// fast interaction: draw AABBs only.
+	BOOL							boundsOnlyDrawing;
 	BOOL							partsPlain;										// no part faint, banded or marked.
 
 
-	struct LDrawTextureSpec			tex_stack[TEXTURE_STACK_DEPTH];					// Texture stack from push/pop texture.
+	// Texture stack from push/pop texture.
+	struct LDrawTextureSpec			tex_stack[TEXTURE_STACK_DEPTH];
 	int								texture_stack_top;
 	struct LDrawTextureSpec			tex_now;
 
-	float							transform_stack[TRANSFORM_STACK_DEPTH*16];		// Transform stack from push/pop matrix.
+	// Transform stack from push/pop matrix.
+	float							transform_stack[TRANSFORM_STACK_DEPTH*16];
 	int								transform_stack_top;
 	float							transform_now[16];
 	float							cull_now[16];
 
-	struct LDrawDLBuilder * _Nullable dl_stack[DL_STACK_DEPTH];						// DL stack from begin/end DL builds.
+	// DL stack from begin/end DL builds.
+	struct LDrawDLBuilder * _Nullable dl_stack[DL_STACK_DEPTH];
 	int								dl_stack_top;
-	struct LDrawDLBuilder* _Nullable dl_now;										// This is the DL being built "right now".
+	// This is the DL being built "right now".
+	struct LDrawDLBuilder* _Nullable dl_now;
 
-	float							mvp[16];										// Cached MVP from when shader is built.
+	// Cached MVP from when shader is built.
+	float							mvp[16];
 
-	struct LDrawDragHandleInstance * _Nullable drag_handles;						// List of drag handles - deferred to draw at the end for perf and correct scaling.
-	float							scale;											// Needed to code Allen's res-independent drag handles...someday get this from viewport?
+	// List of drag handles - deferred to draw at the end for perf and correct scaling.
+	struct LDrawDragHandleInstance * _Nullable drag_handles;
+	// Needed to code Allen's res-independent drag handles...someday get this from viewport?
+	float							scale;
 
 	// Ghost stack, for drawing removed MLCAD groups translucent.  Each frame holds the running
 	// product of the alpha factors pushed so far -- products rather than raw factors, so an empty

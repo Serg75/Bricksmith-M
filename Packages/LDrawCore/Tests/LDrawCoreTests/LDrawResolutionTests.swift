@@ -208,7 +208,8 @@ struct LDrawResolutionTests {
                 })
 
                 #expect(oneByOne.count == 7)
-                #expect(paths.paths(forPartNames: names) == oneByOne, "resolution \(resolution.rawValue), overrides \(overrides)")
+                #expect(paths.paths(forPartNames: names) == oneByOne,
+                        "resolution \(resolution.rawValue), overrides \(overrides)")
             }
         }
     }

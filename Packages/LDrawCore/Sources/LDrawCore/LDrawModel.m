@@ -329,7 +329,9 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	// the current step.
 	do
 	{
-		stepRange   = [LDrawStep rangeOfDirectiveBeginningAtIndex:contentStartIndex inLines:lines maxIndex:maxLineIndex];
+		stepRange   = [LDrawStep rangeOfDirectiveBeginningAtIndex:contentStartIndex
+														  inLines:lines
+														 maxIndex:maxLineIndex];
 		LDrawStep * newStep   = [[LDrawStep alloc] initWithLines:lines inRange:stepRange parentGroup:NULL];
 		substeps[insertIndex] = newStep;
 		++insertIndex;
@@ -663,7 +665,12 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	for(counter = 0; counter <= maxIndex; counter++)
 	{
 		currentDirective = [steps objectAtIndex:counter];
-		[currentDirective hitTest:pickRay transform:transform viewScale:scaleFactor boundsOnly:boundsOnly creditObject:creditObject hits:hits];
+		[currentDirective hitTest:pickRay
+						transform:transform
+						viewScale:scaleFactor
+					   boundsOnly:boundsOnly
+					 creditObject:creditObject
+							 hits:hits];
 	}
 }//end hitTest:transform:viewScale:boundsOnly:creditObject:hits:
 
@@ -698,7 +705,11 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	for(counter = 0; counter <= maxIndex; counter++)
 	{
 		currentDirective = [steps objectAtIndex:counter];
-		if([currentDirective boxTest:bounds transform:transform boundsOnly:boundsOnly creditObject:creditObject hits:hits])
+		if([currentDirective boxTest:bounds
+						   transform:transform
+						  boundsOnly:boundsOnly
+						creditObject:creditObject
+								hits:hits])
 			if(creditObject != nil)
 				return TRUE;
 	}
@@ -735,7 +746,12 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	for(counter = 0; counter <= maxIndex; counter++)
 	{
 		currentDirective = [steps objectAtIndex:counter];
-		[currentDirective depthTest:pt inBox:bounds transform:transform creditObject:creditObject bestObject:bestObject bestDepth:bestDepth];
+		[currentDirective depthTest:pt
+							  inBox:bounds
+						  transform:transform
+					   creditObject:creditObject
+						 bestObject:bestObject
+						  bestDepth:bestDepth];
 	}
 }//end depthTest:inBox:transform:creditObject:bestObject:bestDepth:
 
@@ -914,8 +930,8 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 	dispatch_once(&onceToken, ^{
 		typeLine = [NSRegularExpression regularExpressionWithPattern:
-					@"^!?(?:LDRAW_ORG\\s+)?UNOFFICIAL[_ ](?:PART|SUBPART|PRIMITIVE|8_PRIMITIVE|48_PRIMITIVE|SHORTCUT)\\b"
-					@"|^!LDCAD\\s+GENERATED\\b"
+				@"^!?(?:LDRAW_ORG\\s+)?UNOFFICIAL[_ ](?:PART|SUBPART|PRIMITIVE|8_PRIMITIVE|48_PRIMITIVE|SHORTCUT)\\b"
+				@"|^!LDCAD\\s+GENERATED\\b"
 															 options:NSRegularExpressionCaseInsensitive
 															   error:NULL];
 	});
@@ -1260,13 +1276,14 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		NSMutableArray  *conditionalLines   = [NSMutableArray array];
 		NSMutableArray  *triangles          = [NSMutableArray array];
 		NSMutableArray  *quadrilaterals     = [NSMutableArray array];
+		LDrawColor      *currentColor       = [[LDrawColorLibrary sharedColorLibrary] colorForCode:LDrawCurrentColor];
 
 		[self->draggingDirectives flattenIntoLines:lines
 								  conditionalLines:conditionalLines
 										 triangles:triangles
 									quadrilaterals:quadrilaterals
 											 other:nil
-									  currentColor:[[LDrawColorLibrary sharedColorLibrary] colorForCode:LDrawCurrentColor]
+									  currentColor:currentColor
 								  currentTransform:IdentityMatrix4
 								   normalTransform:IdentityMatrix3
 										 recursive:NO];
@@ -1372,7 +1389,8 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	NSInteger maximumIndex = [[self steps] count]-1;
 
 	if(stepIndex > maximumIndex)
-		[NSException raise:NSRangeException format:@"index (%ld) beyond maximum step index %ld", (long)stepIndex, (long)maximumIndex];
+		[NSException raise:NSRangeException
+					format:@"index (%ld) beyond maximum step index %ld", (long)stepIndex, (long)maximumIndex];
 	else
 	{
 		// GroupSuppression: which !LPUB REMOVE GROUP commands are in scope
@@ -1397,7 +1415,9 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	self->rotationCenter = newPoint;
 
 	NSDictionary *info = @{ @"oldRotationCenter": [NSValue valueWithBytes:&oldPoint objCType:@encode(Point3)] };
-	[[NSNotificationCenter defaultCenter] postNotificationName:LDrawModelRotationCenterDidChangeNotification object:[self enclosingFile] userInfo:info];
+	[[NSNotificationCenter defaultCenter] postNotificationName:LDrawModelRotationCenterDidChangeNotification
+														object:[self enclosingFile]
+													  userInfo:info];
 }
 
 

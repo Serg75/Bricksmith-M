@@ -130,8 +130,9 @@ SearchPanelController *sharedSearchPanel = nil;
 												specificNames:[partName stringValue]
 													selection:selectedObjects];
 
+	BOOL includeLSynth = ([searchInsideLSynthContainers state] == NSControlStateValueOn);
 	NSArray *matchables = [LDrawSearch matchablesInSearchableObjects:searchableObjects
-											   includeLSynthContents:([searchInsideLSynthContainers state] == NSControlStateValueOn)];
+											   includeLSynthContents:includeLSynth];
 
 	matchables = [LDrawSearch filterMatchables:matchables
 								   colorFilter:colorFilter
@@ -214,10 +215,11 @@ SearchPanelController *sharedSearchPanel = nil;
 	// The selection's changed which means we shouldn't be the active color well anymore
 	[LDrawColorWell setActiveColorWell:nil];
 
+	LDrawSearchPartCriteria partCriterion = (LDrawSearchPartCriteria)[findTypeMatrix selectedTag];
 	NSArray *keys = [LDrawSearch emptySelectionWarningKeysWithCount:[selectedObjects count]
 															  scope:(LDrawSearchScope)[scopeMatrix selectedTag]
 														colorFilter:(LDrawSearchColorFilter)[colorMatrix selectedTag]
-													  partCriterion:(LDrawSearchPartCriteria)[findTypeMatrix selectedTag]];
+													  partCriterion:partCriterion];
 	if(keys != nil)
 	{
 		NSMutableArray *localized = [NSMutableArray array];

@@ -33,7 +33,8 @@ struct	BDPPage;
 struct	BDPPageHeader {
 	struct BDPPage *	next;		// Ptr to next page in pool.
 	char *				cur;		// Ptr to first free byte in payload to allocate.
-	char *				end;		// Ptr to end of this page's payload - we could eliminate that if we hard code fixed size pages.
+	char *				end;		// Ptr to end of this page's payload - we could eliminate that if we hard code fixed
+									// size pages.
 };
 
 #define BDP_PAGE_SIZE 4096			// Tune this based on real app use someday?

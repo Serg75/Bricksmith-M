@@ -662,7 +662,8 @@ static void set_line_color4fv(float * c, float storage[4])
 //================================================================================
 - (void)drawDragHandle:(float *)xyz withSize:(float)size
 {
-	struct LDrawDragHandleInstance * dh = (struct LDrawDragHandleInstance *) LDrawPoolAllocate(pool,sizeof(struct LDrawDragHandleInstance));
+	struct LDrawDragHandleInstance * dh =
+		(struct LDrawDragHandleInstance *) LDrawPoolAllocate(pool,sizeof(struct LDrawDragHandleInstance));
 
 	dh->next = drag_handles;
 	drag_handles = dh;

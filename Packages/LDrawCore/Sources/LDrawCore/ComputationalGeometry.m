@@ -370,8 +370,10 @@
 //==============================================================================
 + (int)distanceBetweenPoints:(NSArray *)points P:(int)pIndex Q:(int)qIndex
 {
-	NSInteger dx = [[[points objectAtIndex:qIndex] objectForKey:@"x"] integerValue] - [[[points objectAtIndex:pIndex] objectForKey:@"x"] integerValue];
-	NSInteger dy = [[[points objectAtIndex:qIndex] objectForKey:@"y"] integerValue] - [[[points objectAtIndex:pIndex] objectForKey:@"y"] integerValue];
+	NSInteger dx = [[[points objectAtIndex:qIndex] objectForKey:@"x"] integerValue]
+				   - [[[points objectAtIndex:pIndex] objectForKey:@"x"] integerValue];
+	NSInteger dy = [[[points objectAtIndex:qIndex] objectForKey:@"y"] integerValue]
+				   - [[[points objectAtIndex:pIndex] objectForKey:@"y"] integerValue];
 
 	// NSLog(@"distance: %i", dx * dx + dy * dy);
 
@@ -388,8 +390,10 @@
 	int leftmost = 0;
 	int i;
 	for (i=0; i < [points count]; i++) {
-		// NSLog(@"Leftmost: %i, %i, %@, %@", i, leftmost, [[points objectAtIndex:i] objectForKey:@"x"], [[points objectAtIndex:leftmost] objectForKey:@"x"]);
-		if ([[[points objectAtIndex:i] objectForKey:@"x"] integerValue] < [[[points objectAtIndex:leftmost] objectForKey:@"x"] integerValue])
+		// NSLog(@"Leftmost: %i, %i, %@, %@", i, leftmost, [[points objectAtIndex:i] objectForKey:@"x"],
+		//       [[points objectAtIndex:leftmost] objectForKey:@"x"]);
+		if ([[[points objectAtIndex:i] objectForKey:@"x"] integerValue]
+			< [[[points objectAtIndex:leftmost] objectForKey:@"x"] integerValue])
 		{
 			leftmost = i;
 		}

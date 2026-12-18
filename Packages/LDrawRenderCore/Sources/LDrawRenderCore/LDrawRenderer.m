@@ -470,8 +470,12 @@
 
 	// Register for important notifications.
 	[[NSNotificationCenter defaultCenter] removeObserver:self name:LDrawDirectiveDidChangeNotification object:nil];
-	[[NSNotificationCenter defaultCenter] removeObserver:self name:LDrawFileActiveModelDidChangeNotification object:nil];
-	[[NSNotificationCenter defaultCenter] removeObserver:self name:LDrawModelRotationCenterDidChangeNotification object:nil];
+	[[NSNotificationCenter defaultCenter] removeObserver:self
+													name:LDrawFileActiveModelDidChangeNotification
+												  object:nil];
+	[[NSNotificationCenter defaultCenter] removeObserver:self
+													name:LDrawModelRotationCenterDidChangeNotification
+												  object:nil];
 
 	if (self->fileBeingDrawn != nil)
 	{

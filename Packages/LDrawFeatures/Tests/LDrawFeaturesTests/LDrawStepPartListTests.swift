@@ -262,7 +262,8 @@ extension StepPartListStaticSettings {
 
             LDrawStepPartList.setFollowsStepRotation(true)
             let following = entries([part("32523.dat")])
-            let straight = V3MulPointByProjMatrix(Point3(x: 1, y: 0, z: 0), try #require(following.first).listOrientation)
+            let straight = V3MulPointByProjMatrix(Point3(x: 1, y: 0, z: 0),
+                                                  try #require(following.first).listOrientation)
             #expect(straight.x == 1)
         }
 
@@ -529,7 +530,8 @@ extension StepPartListStaticSettings {
 
             // Inside the part there is no list at all, however far down.
             for model in [bent, handle, hose, half] {
-                #expect(LDrawStepPartList.entries(forStep: model.steps().last as? LDrawStep).isEmpty, "\(model.modelName())")
+                #expect(LDrawStepPartList.entries(forStep: model.steps().last as? LDrawStep).isEmpty,
+                        "\(model.modelName())")
             }
         }
 

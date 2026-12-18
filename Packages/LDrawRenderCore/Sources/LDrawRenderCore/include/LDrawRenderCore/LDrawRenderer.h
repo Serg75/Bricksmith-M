@@ -69,7 +69,8 @@ typedef NS_ENUM(NSInteger, LDrawDetailMode)
 
 	// Event Tracking
 	BOOL				isGesturing;			// true if performing a multitouch trackpad gesture.
-	BOOL				isTrackingDrag;			// true if the last mousedown was followed by a drag, and we're tracking it (drag-and-drop doesn't count)
+	BOOL				isTrackingDrag;			// true if the last mousedown was followed by a drag, and we're tracking
+												// it (drag-and-drop doesn't count)
 }
 
 // Initialization
@@ -101,7 +102,8 @@ typedef NS_ENUM(NSInteger, LDrawDetailMode)
 - (void)setGridSpacing:(float)newValue;
 - (float)gridSpacing;
 - (void)setLDrawDirective:(nullable LDrawDirective *) newFile;
-- (void)setGraphicsSurfaceSize:(Size2)size;						// This is how we find out that the visible frame of our window is bigger or smaller
+- (void)setGraphicsSurfaceSize:(Size2)size;						// This is how we find out that the visible frame of our
+																// window is bigger or smaller
 - (void)setProjectionMode:(LDrawProjectionMode) newProjectionMode;
 - (void)setLocationMode:(LDrawLocationMode) newLocationMode;
 - (void)setSelectionMarquee:(Box2)newBox;
@@ -151,10 +153,12 @@ typedef NS_ENUM(NSInteger, LDrawDetailMode)
 
 // Utilities
 - (BOOL)autoscrollPoint:(Point2)point_view relativeToRect:(Box2)viewRect;
-- (void)setZoomPercentage:(CGFloat)newPercentage preservePoint:(Point2)viewPoint;		// This and setZoomPercentage are how we zoom.
+// This and setZoomPercentage are how we zoom.
+- (void)setZoomPercentage:(CGFloat)newPercentage preservePoint:(Point2)viewPoint;
 - (void)scrollBy:(Vector2)scrollDelta;
 - (void)scrollCameraVisibleRectToPoint:(Point2)visibleRectOrigin;
-- (void)scrollCenterToModelPoint:(Point3)modelPoint;									// These two are how we do gesture-based scrolls
+// These two are how we do gesture-based scrolls
+- (void)scrollCenterToModelPoint:(Point3)modelPoint;
 - (void)scrollModelPoint:(Point3)modelPoint toViewportProportionalPoint:(Point2)viewportPoint;
 - (void)updateRotationCenter;															// A camera "property change"
 
@@ -180,11 +184,13 @@ typedef NS_ENUM(NSInteger, LDrawDetailMode)
 - (void)mouseZoomOutClick:(Point2)viewClickedPoint;
 
 - (void)panDragged:(Vector2)viewDirection location:(Point2)point_view;
-- (void)rotationDragged:(Vector2)viewDirection;																	// This is how we get track-balled
+// This is how we get track-balled
+- (void)rotationDragged:(Vector2)viewDirection;
 - (void)zoomDragged:(Vector2)viewDirection;
 - (void)beginGesture;
 - (void)endGesture;
-- (void)rotateByDegrees:(float)angle;																				// Track-pad twist gesture
+// Track-pad twist gesture
+- (void)rotateByDegrees:(float)angle;
 
 // Notifications
 - (void)displayNeedsUpdating:(NSNotification *)notification;
@@ -221,7 +227,9 @@ typedef NS_ENUM(NSInteger, LDrawDetailMode)
 
 - (Point2)convertPointFromViewport:(Point2)viewportPoint;
 - (Point2)convertPointToViewport:(Point2)point_view;
-- (void)getModelAxesForViewX:(Vector3 * _Nullable)outModelX Y:(Vector3 * _Nullable)outModelY Z:(Vector3 * _Nullable)outModelZ;
+- (void)getModelAxesForViewX:(Vector3 * _Nullable)outModelX
+						   Y:(Vector3 * _Nullable)outModelY
+						   Z:(Vector3 * _Nullable)outModelZ;
 /// How many points one LDU covers on screen beside this model point, measured
 /// across the screen. In perspective it depends on how deep the point is.
 - (double)pointsPerLDUAtModelPoint:(Point3)modelPoint;
@@ -261,8 +269,12 @@ typedef NS_ENUM(NSInteger, LDrawDetailMode)
 
 - (TransformComponents)LDrawRendererPreferredPartTransform:(LDrawRenderer*)renderer;
 
-- (void)LDrawRenderer:(LDrawRenderer*)renderer wantsToSelectDirective:(nullable LDrawDirective *)directiveToSelect byExtendingSelection:(BOOL) shouldExtend;
-- (void)LDrawRenderer:(LDrawRenderer*)renderer wantsToSelectDirectives:(NSArray *)directivesToSelect selectionMode:(LDrawSelectionMode) selectionMode;
+- (void)   LDrawRenderer:(LDrawRenderer*)renderer
+  wantsToSelectDirective:(nullable LDrawDirective *)directiveToSelect
+	byExtendingSelection:(BOOL) shouldExtend;
+- (void)    LDrawRenderer:(LDrawRenderer*)renderer
+  wantsToSelectDirectives:(NSArray *)directivesToSelect
+			selectionMode:(LDrawSelectionMode) selectionMode;
 - (void)LDrawRenderer:(LDrawRenderer*)renderer willBeginDraggingHandle:(LDrawDragHandle *)dragHandle;
 - (void)LDrawRenderer:(LDrawRenderer*)renderer dragHandleDidMove:(LDrawDragHandle *)dragHandle;
 

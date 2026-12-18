@@ -268,7 +268,8 @@
 		NSMutableArray *partNames = [NSMutableArray array];
 		for (id obj in tmpParts)
 		{
-			NSString *part = [[obj stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]] lowercaseString];
+			NSCharacterSet *whitespace = [NSCharacterSet whitespaceAndNewlineCharacterSet];
+			NSString *part = [[obj stringByTrimmingCharactersInSet:whitespace] lowercaseString];
 			if ([part hasSuffix:@".dat"] == NO && [part hasSuffix:@".ldr"] == NO)
 			{
 				part = [NSString stringWithFormat:@"%@.dat", part];
@@ -313,7 +314,8 @@
 			[parts addObject:directive];
 		}
 		// Recurse on subcontainers
-		else if (([directive isKindOfClass:[LDrawContainer class]] && [directive isKindOfClass:[LDrawLSynth class]] == NO)
+		else if (([directive isKindOfClass:[LDrawContainer class]]
+				  && [directive isKindOfClass:[LDrawLSynth class]] == NO)
 			 || ([directive isKindOfClass:[LDrawLSynth class]] && includeLSynthContents))
 		{
 			[parts addObjectsFromArray:[self partsInContainer:directive includeLSynthContents:includeLSynthContents]];

@@ -22,8 +22,9 @@
 @property (nonatomic, readwrite) NSArray *primitives;
 @property (nonatomic, readwrite) RotationParameters rotation;
 
-+ (NSArray<LDrawHighResReplacement *> *)extraReplacementsForUnknownLines:(NSArray *)unknownLines
-													   usingReplacements:(NSArray<LDrawHighResReplacement *> *)replacements;
++ (NSArray<LDrawHighResReplacement *> *)
+	extraReplacementsForUnknownLines:(NSArray *)unknownLines
+				   usingReplacements:(NSArray<LDrawHighResReplacement *> *)replacements;
 
 @end
 
@@ -819,8 +820,9 @@
 //				primitive, using that primitive's rotation.
 //
 //------------------------------------------------------------------------------
-+ (NSArray<LDrawHighResReplacement *> *)extraReplacementsForUnknownLines:(NSArray *)unknownLines
-													   usingReplacements:(NSArray<LDrawHighResReplacement *> *)replacements
++ (NSArray<LDrawHighResReplacement *> *)
+	extraReplacementsForUnknownLines:(NSArray *)unknownLines
+				   usingReplacements:(NSArray<LDrawHighResReplacement *> *)replacements
 {
 	NSMutableArray *extraReplacements = [NSMutableArray array];
 	NSMutableArray *allNewLines       = [NSMutableArray array];

@@ -169,6 +169,9 @@
 		}
 	}
 
+	NSString *materialKey = NSStringFromSelector(@selector(material));
+	NSString *alphaKey = NSStringFromSelector(@selector(alpha));
+
 	switch (material)
 	{
 		case LDrawColorFilterAll:
@@ -177,31 +180,32 @@
 			break;
 		case LDrawColorFilterSolid:
 			materialFormat    = @"(%K == %@) AND (%K == 1.0)";
-			materialArguments = @[NSStringFromSelector(@selector(material)), @(LDrawColorMaterialNone), NSStringFromSelector(@selector(alpha))];
+			materialArguments = @[materialKey, @(LDrawColorMaterialNone), alphaKey];
 			break;
 		case LDrawColorFilterTransparent:
 			materialFormat    = @"(%K == %@) AND (%K < 1.0)";
-			materialArguments = @[NSStringFromSelector(@selector(material)), @(LDrawColorMaterialNone), NSStringFromSelector(@selector(alpha))];
+			materialArguments = @[materialKey, @(LDrawColorMaterialNone), alphaKey];
 			break;
 		case LDrawColorFilterChrome:
 			materialFormat    = @"(%K == %@)";
-			materialArguments = @[NSStringFromSelector(@selector(material)), @(LDrawColorMaterialChrome)];
+			materialArguments = @[materialKey, @(LDrawColorMaterialChrome)];
 			break;
 		case LDrawColorFilterPearlescent:
 			materialFormat    = @"(%K == %@)";
-			materialArguments = @[NSStringFromSelector(@selector(material)), @(LDrawColorMaterialPearlescent)];
+			materialArguments = @[materialKey, @(LDrawColorMaterialPearlescent)];
 			break;
 		case LDrawColorFilterRubber:
 			materialFormat    = @"(%K == %@)";
-			materialArguments = @[NSStringFromSelector(@selector(material)), @(LDrawColorMaterialRubber)];
+			materialArguments = @[materialKey, @(LDrawColorMaterialRubber)];
 			break;
 		case LDrawColorFilterMetal:
 			materialFormat    = @"(%K == %@) OR (%K == %@)";
-			materialArguments = @[NSStringFromSelector(@selector(material)), @(LDrawColorMaterialMetal), NSStringFromSelector(@selector(material)), @(LDrawColorMaterialMatteMetallic)];
+			materialArguments = @[materialKey, @(LDrawColorMaterialMetal),
+								 materialKey, @(LDrawColorMaterialMatteMetallic)];
 			break;
 		case LDrawColorFilterOther:
 			materialFormat    = @"((%K == %@) OR (%K == %@) OR (%K == %@))";
-			materialArguments = @[NSStringFromSelector(@selector(material)), @(LDrawColorMaterialCustom),
+			materialArguments = @[materialKey, @(LDrawColorMaterialCustom),
 								 NSStringFromSelector(@selector(colorCode)), @(LDrawCurrentColor),
 								 NSStringFromSelector(@selector(colorCode)), @(LDrawEdgeColor)];
 			break;

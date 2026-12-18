@@ -282,10 +282,11 @@ static void hintersect(const float a[4], const float b[4], float x[4])
 
 	float t = -(a[2] + a[3]) / (v[2] + v[3]);
 
-	assert(t >= 0.0);			// Ben says: we might need to back off this check to account for floating point fuglies; when the
-	assert(t <= 1.0);			// two points are very near each other, the math is going go get inaccurate and our intersection may be on
-								// the wrong side of the segments.  Since we're just using this for bounding volumes, we can live with some
-								// error.  Hurray for IEEE floating point.
+	assert(t >= 0.0);			// Ben says: we might need to back off this check to account for floating point fuglies;
+	assert(t <= 1.0);			// when the two points are very near each other, the math is going go get inaccurate and
+								// our intersection may be on the wrong side of the segments.  Since we're just using
+								// this for bounding volumes, we can live with some error.  Hurray for IEEE floating
+								// point.
 
 	x[0] = a[0] + t * v[0];
 	x[1] = a[1] + t * v[1];

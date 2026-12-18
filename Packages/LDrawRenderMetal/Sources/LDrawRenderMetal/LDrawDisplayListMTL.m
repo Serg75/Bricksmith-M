@@ -48,23 +48,24 @@ const MTLPixelFormat DepthStencilPixelFormat = MTLPixelFormatDepth32Float_Stenci
 
 	INSTANCING IMPLEMENTATION NOTES
 
-	Instancing is just fancy talk for drawing one thing many times in some efficient way.  Instancing is a good fit for BrickSmith
-	because we draw the same bricks over and over and over again.
+	Instancing is just fancy talk for drawing one thing many times in some efficient way.  Instancing is a good fit for
+	BrickSmith because we draw the same bricks over and over and over again.
 
-	When we instance, we identify the 'per instance' data - that is, data that is different for every instance.  In the case of
-	BrickSmith, the current/complement color and transform are per instance data; the mesh and non-meta colors of the mesh are invariant.
+	When we instance, we identify the 'per instance' data - that is, data that is different for every instance.  In the
+	case of BrickSmith, the current/complement color and transform are per instance data; the mesh and non-meta colors
+	of the mesh are invariant.
 
-	(As an example, when drawing the plate with red wheels, the red color of the wheels and the shape of the part are invariant;
-	the current color used for the plate and the location of the whole part are per-instance data.)
+	(As an example, when drawing the plate with red wheels, the red color of the wheels and the shape of the part are
+	invariant; the current color used for the plate and the location of the whole part are per-instance data.)
 
 	"Immediate" instancing means changing per-instance data on the fly for every instance draw.
 
-	"Hardware" instancing implies using instancing API. In this case, we put our instance attributes into their own buffer
-	(of consecutive interleaved "instances"), give Metal the base pointer and tell it to draw N copies of our mesh,
-	using the instanced data from the buffer.
+	"Hardware" instancing implies using instancing API. In this case, we put our instance attributes into their own
+	buffer (of consecutive interleaved "instances"), give Metal the base pointer and tell it to draw N copies of our
+	mesh, using the instanced data from the buffer.
 
-	When hardware instancing works right, it can lead to much higher throughput than immediate mode, which are faster in turn than uniforms.
-	In practice, this is hugely dependent on what driver we're running on.
+	When hardware instancing works right, it can lead to much higher throughput than immediate mode, which are faster in
+	turn than uniforms. In practice, this is hugely dependent on what driver we're running on.
 
 	DEFERRING DRAWING FOR INSTANCING
 
@@ -86,7 +87,8 @@ const MTLPixelFormat DepthStencilPixelFormat = MTLPixelFormatDepth32Float_Stenci
 #define WANT_STATS 0
 
 #define INST_CUTOFF 0					// Minimum instances to use hardware case, which has higher overhead to set up.
-#define INST_MAX_COUNT (1024 * 512)		// Maximum instances to write per draw before going to immediate mode - avoids unbounded VRAM use.
+#define INST_MAX_COUNT (1024 * 512)		// Maximum instances to write per draw before going to immediate mode - avoids
+										// unbounded VRAM use.
 
 // Previously, using several buffers (one per view) helped avoid rendering artifacts when rapidly selecting
 // or deselecting parts on slow computers — this was before the shader address space was fixed.
@@ -171,27 +173,32 @@ struct LDrawDL {
 // huge instancing data buffer. (The name is taken from "segment buffering" in
 // GPU Gems 2.)
 struct LDrawDLSegment {
-	id<MTLBuffer> 			vertexBuffer;		// Vertex buffer of the brick we are going to draw - contains the actual brick mesh.
+	id<MTLBuffer> 			vertexBuffer;		// Vertex buffer of the brick we are going to draw - contains the actual
+												// brick mesh.
 #if WANT_SMOOTH
 	id<MTLBuffer> 			indexBuffer;
 	// Not retained: the DL keeps it, and the session's pool would never release it.
 	__unsafe_unretained id<MTLBuffer> condIndexBuffer;
 #endif
-	struct LDrawDLPerTex *	dl;					// Ptr to the per-tex info for that brick - only untexed bricks get instanced, so we only have one "per tex", by definition.
+	struct LDrawDLPerTex *	dl;					// Ptr to the per-tex info for that brick - only untexed bricks get
+												// instanced, so we only have one "per tex", by definition.
 	float *					inst_base;			// Buffer-relative ptr to the instance data base in the instance buffer.
 	int						inst_count;			// Number of instances starting at that offset.
 	BOOL					is_wireframe;		// Flag whether this segment should be drawn in wireframe mode
 };
 
 
-// The sorted instance link is a 'full' instance (DL, color/comp, transform and texture) used for drawing DLs that are going to be Z sorted.
-// Unlike the faster harder instancing, we keep tex state around because we might draw ANY DL (even a multitextured one) to get the Z sort
-// right.
+// The sorted instance link is a 'full' instance (DL, color/comp, transform and texture) used for drawing DLs that are
+// going to be Z sorted. Unlike the faster harder instancing, we keep tex state around because we might draw ANY DL
+// (even a multitextured one) to get the Z sort right.
 struct LDrawDLSortedInstanceLink {
 	union {
-		struct LDrawDLSortedInstanceLink *	next;			// DURING draw, we keep a linked list of these guys off of the session as we go.
-		float								eval;			// At the end of draw, when we need to sort, we copy to a fixed size array and sort.
-	};														// Maybe someday we could merge-sort the linked list, but use qsort for now to get shipped.
+		struct LDrawDLSortedInstanceLink *	next;			// DURING draw, we keep a linked list of these guys off of
+															// the session as we go.
+		float								eval;			// At the end of draw, when we need to sort, we copy to a
+															// fixed size array and sort.
+	};														// Maybe someday we could merge-sort the linked list, but
+															// use qsort for now to get shipped.
 	struct	LDrawDL *						dl;
 	struct LDrawTextureSpec					spec;
 	float									color[4];
@@ -242,12 +249,15 @@ struct LDrawDLSession {
 		int								num_work_ins;
 	} stats;
 	#endif
-	struct LDrawPool *					alloc;					// Pool allocator for the session to rapidly save linked lists of 'stuff'.
-	struct LDrawDL *					dl_head;				// Linked list of all DLs that will be instance-drawn, with count.
+	struct LDrawPool *					alloc;					// Pool allocator for the session to rapidly save linked
+																// lists of 'stuff'.
+	struct LDrawDL *					dl_head;				// Linked list of all DLs that will be instance-drawn,
+																// with count.
 	int									dl_count;
 	int									total_instance_count;	// Used in calculation the size of instance buffer
 
-	struct LDrawDLSortedInstanceLink *	sorted_head;			// Linked list + count for DLs being drawn later to Z sort.
+	struct LDrawDLSortedInstanceLink *	sorted_head;			// Linked list + count for DLs being drawn later to Z
+																// sort.
 	int									sort_count;
 
 	struct LDrawDLSortedInstanceLink *	faded_head;				// Ghosts in a transparent color, with count: drawn
@@ -256,8 +266,10 @@ struct LDrawDLSession {
 	struct LDrawDLSortedInstanceLink *	ghost_head;				// Linked list of ghosted DLs, drawn last with a depth
 																// prepass so their interiors do not show through.
 
-	float								model_view[16];			// Model-view matrix, used to Z sort translucent objects.
-	unsigned int						inst_ring;				// If using more than one instancing buffer, this tells which one we use.
+	float								model_view[16];			// Model-view matrix, used to Z sort translucent
+																// objects.
+	unsigned int						inst_ring;				// If using more than one instancing buffer, this tells
+																// which one we use.
 
 	float								view_projection[16];	// Takes where a part is to clip coordinates.
 	vector_float2						view_reach;				// How far the view goes each way; 0 leaves nothing out.
@@ -1327,7 +1339,8 @@ static void saveForDeferredDraw(struct LDrawDLSession *		session,
 								float						ghost_alpha,
 								const float					mark[4])
 {
-	struct LDrawDLSortedInstanceLink * link = LDrawPoolAllocate(session->alloc, sizeof(struct LDrawDLSortedInstanceLink));
+	struct LDrawDLSortedInstanceLink * link = LDrawPoolAllocate(session->alloc,
+																sizeof(struct LDrawDLSortedInstanceLink));
 
 	if (list == DeferredGhost)
 	{
@@ -1428,7 +1441,8 @@ static void saveForInstanceDraw(struct LDrawDLSession *	session,
 		session->dl_head = dl;
 	}
 	// Copy our instance data into a LDrawDLInstance and link that into the DL for later use.
-	struct LDrawDLInstance * inst = (struct LDrawDLInstance *) LDrawPoolAllocate(session->alloc,sizeof(struct LDrawDLInstance));
+	struct LDrawDLInstance * inst = (struct LDrawDLInstance *) LDrawPoolAllocate(session->alloc,
+																				 sizeof(struct LDrawDLInstance));
 	{
 		if (dl->instance_head == NULL)
 		{
@@ -1717,7 +1731,8 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 
 	// Alloc DL structure with extra storage for variable-sized tex array.
 	// Use calloc to prevent undefined values and EXC_BAD_ACCESS issue.
-	struct LDrawDL * dl = (struct LDrawDL *) calloc(1, sizeof(struct LDrawDL) + sizeof(struct LDrawDLPerTex) * total_texes);
+	size_t dl_size = sizeof(struct LDrawDL) + sizeof(struct LDrawDLPerTex) * total_texes;
+	struct LDrawDL * dl = (struct LDrawDL *) calloc(1, dl_size);
 
 	// All per-session linked list ptrs start null.
 	dl->next_dl = NULL;
@@ -2005,7 +2020,8 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 	#if TIME_SMOOTHING
 	NSTimeInterval endTime = [NSDate timeIntervalSinceReferenceDate];
 	#if WANT_STATS
-	printf("Optimize took %f seconds for %d indices, %d vertices.\n",  endTime - startTime, dl->idx_count, dl->vrt_count);
+	printf("Optimize took %f seconds for %d indices, %d vertices.\n", endTime - startTime, dl->idx_count,
+		   dl->vrt_count);
 	#else
 	printf("Optimize took %f seconds.\n",  endTime - startTime);
 	#endif
@@ -2041,7 +2057,8 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 	}
 
 	// Malloc DL structure with extra storage for variable-sized tex array.
-	struct LDrawDL * dl = (struct LDrawDL *) malloc(sizeof(struct LDrawDL) + sizeof(struct LDrawDLPerTex) * total_texes);
+	size_t dl_size = sizeof(struct LDrawDL) + sizeof(struct LDrawDLPerTex) * total_texes;
+	struct LDrawDL * dl = (struct LDrawDL *) malloc(dl_size);
 
 	// All per-session linked list ptrs start null.
 	dl->next_dl = NULL;
@@ -2382,8 +2399,9 @@ void LDrawDLSessionDrawAndDestroy(id<MTLRenderCommandEncoder> renderEncoder, str
 
 	if (session->dl_head)
 	{
-		// Build a var-sized array of segments to record our instances for hardware instancing.  We may not need it for every DL but that's okay.
-		// We need twice the space because each DL can have both wireframe and non-wireframe instances that need to be drawn separately.
+		// Build a var-sized array of segments to record our instances for hardware instancing.  We may not need it for
+		// every DL but that's okay.  We need twice the space because each DL can have both wireframe and non-wireframe
+		// instances that need to be drawn separately.
 		size_t segmentsSize = sizeof(struct LDrawDLSegment) * session->dl_count * 2;
 		struct LDrawDLSegment * segments = (struct LDrawDLSegment *) LDrawPoolAllocate(session->alloc, segmentsSize);
 		struct LDrawDLSegment * cur_segment = segments;
@@ -2407,7 +2425,8 @@ void LDrawDLSessionDrawAndDestroy(id<MTLRenderCommandEncoder> renderEncoder, str
 
 			if (dl->instance_count >= INST_CUTOFF && inst_remain >= dl->instance_count)
 			{
-				// If we have capacity for hw instancing and this DL is used enough, create a segment record and fill it out.
+				// If we have capacity for hw instancing and this DL is used enough, create a segment record and fill it
+				// out.
 
 				#if WANT_STATS
 					session->stats.num_btch_ins++;
@@ -2441,7 +2460,8 @@ void LDrawDLSessionDrawAndDestroy(id<MTLRenderCommandEncoder> renderEncoder, str
 				// Immediate mode instancing - we draw now!  So bind up the mesh of this DL.
 				[renderEncoder setVertexBuffer:dl->vertexBuffer offset:0 atIndex:BufferIndexInstanceInvariantData];
 
-				// Now walk the instance list...push instance data as set of bytes (which is faster than setting a real buffer) and draw.
+				// Now walk the instance list...push instance data as set of bytes (which is faster than setting a real
+				// buffer) and draw.
 				for (inst = dl->instance_head; inst; inst = inst->next)
 				{
 					struct InstanceInput instData;
@@ -2689,10 +2709,13 @@ void LDrawDLSessionDrawAndDestroy(id<MTLRenderCommandEncoder> renderEncoder, str
 	destroyDoomed(doomed_head);
 
 	#if WANT_STATS
-		printf("Immediate drawing: %d batches, %d vertices.\n",session->stats.num_btch_imm, session->stats.num_vert_imm);
+		printf("Immediate drawing: %d batches, %d vertices.\n", session->stats.num_btch_imm,
+			   session->stats.num_vert_imm);
 		printf("Sorted drawing: %d batches, %d vertices.\n",session->stats.num_btch_srt, session->stats.num_vert_srt);
-		printf("Attribute instancing: %d batches, %d instances, %d (%d) vertices.\n", session->stats.num_btch_att, session->stats.num_inst_att, session->stats.num_work_att, session->stats.num_vert_att);
-		printf("Hardware instancing: %d batches, %d instances, %d (%d) vertices.\n", session->stats.num_btch_ins, session->stats.num_inst_ins, session->stats.num_work_ins, session->stats.num_vert_ins);
+		printf("Attribute instancing: %d batches, %d instances, %d (%d) vertices.\n", session->stats.num_btch_att,
+			   session->stats.num_inst_att, session->stats.num_work_att, session->stats.num_vert_att);
+		printf("Hardware instancing: %d batches, %d instances, %d (%d) vertices.\n", session->stats.num_btch_ins,
+			   session->stats.num_inst_ins, session->stats.num_work_ins, session->stats.num_vert_ins);
 		printf("Working set estimate (MB): %zd\n",
 					(session->stats.num_vert_srt +
 					 session->stats.num_vert_imm +

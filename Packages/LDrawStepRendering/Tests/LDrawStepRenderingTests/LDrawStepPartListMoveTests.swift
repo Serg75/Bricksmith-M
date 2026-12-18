@@ -185,7 +185,8 @@ extension StepOverlayTests {
             let frame = start.frameRect
             let tracker = LDrawStepPartListMoveTracker()
 
-            #expect(tracker.begin(at: Point2(x: frame.origin.x - 20, y: frame.origin.y - 20), presentation: start) == false)
+            #expect(tracker.begin(at: Point2(x: frame.origin.x - 20, y: frame.origin.y - 20),
+                                  presentation: start) == false)
 
             let middle = Point2(x: frame.origin.x + frame.size.width / 2, y: frame.origin.y + frame.size.height / 2)
             #expect(tracker.begin(at: middle, presentation: start))
@@ -222,7 +223,8 @@ extension StepOverlayTests {
             let corner = Point2(x: frame.origin.x + frame.size.width, y: frame.origin.y)
 
             #expect(placed.placementPinned)
-            #expect(isClose(Point2(x: pin.origin.x + pin.size.width / 2, y: pin.origin.y + pin.size.height / 2), corner))
+            #expect(isClose(Point2(x: pin.origin.x + pin.size.width / 2, y: pin.origin.y + pin.size.height / 2),
+                            corner))
             #expect(placed.control(at: corner) == .placementPin)
 
             // It is drawn in the pin color, just outside the frame's corner.

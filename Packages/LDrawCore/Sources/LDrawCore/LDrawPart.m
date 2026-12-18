@@ -587,7 +587,11 @@ int floatNearGrid(double v, double grid, double epsi)
 		assert(boundsOnly == NO);
 		if(boundsOnly == NO)
 		{
-			if([modelToDraw boxTest:bounds transform:combinedTransform boundsOnly:NO creditObject:creditObject hits:hits])
+			if([modelToDraw boxTest:bounds
+						  transform:combinedTransform
+						 boundsOnly:NO
+					   creditObject:creditObject
+							   hits:hits])
 				if(creditObject != nil)
 					return TRUE;
 		}
@@ -628,7 +632,12 @@ int floatNearGrid(double v, double grid, double epsi)
 		[self resolvePart];
 		modelToDraw	= cacheModel;
 
-		[modelToDraw depthTest:pt inBox:bounds transform:combinedTransform creditObject:creditObject bestObject:bestObject bestDepth:bestDepth];
+		[modelToDraw depthTest:pt
+						 inBox:bounds
+					 transform:combinedTransform
+				  creditObject:creditObject
+					bestObject:bestObject
+					 bestDepth:bestDepth];
 	}
 }//end depthTest:inBox:transform:creditObject:bestObject:bestDepth:
 
@@ -1548,7 +1557,8 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 - (void) observableSaysGoodbyeCruelWorld:(id<LDrawObservable>) doomedObservable
 {
 	if(cacheType == LDrawPartTypeUnresolved || cacheType == LDrawPartTypeNotFound)
-		NSLog(@"WARNING: LDraw part is receiving a notification that its observer is dying but it thinks it should have no observer.\n");
+		NSLog(@"WARNING: LDraw part is receiving a notification that its observer is dying "
+			  @"but it thinks it should have no observer.\n");
 	if(doomedObservable != cacheModel)
 		NSLog(@"WARNING: LDraw part is receiving a notification from an observer that is not its cached drawable.\n");
 
@@ -1802,7 +1812,8 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 			}
 			else
 			{
-				cacheModel = [[LDrawModelManager sharedModelManager] requestModel:referenceName withDocument:[self enclosingFile]];
+				cacheModel = [[LDrawModelManager sharedModelManager] requestModel:referenceName
+																	 withDocument:[self enclosingFile]];
 				if(cacheModel)
 				{
 					cacheType = LDrawPartTypePeerFile;
@@ -1816,9 +1827,12 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 					cacheDrawable = nil;
 					cacheModel = nil;
 					[self invalCache:CacheFlagBounds];
-					// If we are not found, listen to the "sub-model-added" notification; ideally this would be on our enclosing LDrawFile but for
-					// now listen to all instances.
-					[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(addedMPDModel:) name:LDrawMPDSubModelAdded object:nil];
+					// If we are not found, listen to the "sub-model-added" notification; ideally this would be on our
+					// enclosing LDrawFile but for now listen to all instances.
+					[[NSNotificationCenter defaultCenter] addObserver:self
+															 selector:@selector(addedMPDModel:)
+																 name:LDrawMPDSubModelAdded
+															   object:nil];
 				}
 			}
 		}

@@ -424,7 +424,8 @@
 	NSAssert( image != NULL, @"CGBitmapContextCreate failure");
 
 	// Save the image to the file
-	dest = CGImageDestinationCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:path], CFSTR("public.tiff"), 1, nil);
+	dest = CGImageDestinationCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:path], CFSTR("public.tiff"), 1,
+										   nil);
 	NSAssert( dest != 0, @"CGImageDestinationCreateWithURL failed");
 
 	// Set the image in the image destination to be `image' with

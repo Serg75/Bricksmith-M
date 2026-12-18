@@ -171,7 +171,8 @@
 
 	NSRect					sourceViewFrame 	= NSZeroRect;
 	NSRect					newViewFrame		= NSZeroRect;
-	BOOL					makeNewColumn		= (([[NSApp currentEvent] modifierFlags] & NSEventModifierFlagOption) != 0);
+	NSEventModifierFlags	modifierFlags		= [[NSApp currentEvent] modifierFlags];
+	BOOL					makeNewColumn		= ((modifierFlags & NSEventModifierFlagOption) != 0);
 
 	if(makeNewColumn == YES)
 	{
@@ -297,7 +298,8 @@
 
 		// If removing the first row, the row underneath it grows upward to fill
 		// the empty space. Otherwise, the row above it grows downward.
-		preceedingRow	= (LDrawViewerContainer*)[rows objectAtIndex:[LDrawHostChrome inheritIndexWhenRemovingAt:sourceViewIndex]];
+		NSUInteger inheritIndex = [LDrawHostChrome inheritIndexWhenRemovingAt:sourceViewIndex];
+		preceedingRow	= (LDrawViewerContainer*)[rows objectAtIndex:inheritIndex];
 
 		newViewFrame                = [preceedingRow frame];
 		newViewFrame.size.height	+= NSHeight([sourceViewport frame]) + [sourceColumn dividerThickness];
@@ -429,7 +431,8 @@
 - (ViewportArrangerPlacard *) newSplitPlacard
 {
 	NSButton				*splitButton		= [self newSplitButton];
-	ViewportArrangerPlacard *placardContainer	= [[ViewportArrangerPlacard alloc] initWithFrame:NSMakeRect(0, 0, 12, 12)];
+	ViewportArrangerPlacard *placardContainer	= [[ViewportArrangerPlacard alloc]
+												   initWithFrame:NSMakeRect(0, 0, 12, 12)];
 
 	[placardContainer addSubview:splitButton];
 
@@ -452,7 +455,8 @@
 {
 	NSButton*					splitButton 		= [self newSplitButton];
 	NSButton*					closeButton 		= [self newCloseButton];
-	ViewportArrangerPlacard*	placardContainer	= [[ViewportArrangerPlacard alloc] initWithFrame:NSMakeRect(0, 0, 12, 24)];
+	ViewportArrangerPlacard*	placardContainer	= [[ViewportArrangerPlacard alloc]
+													   initWithFrame:NSMakeRect(0, 0, 12, 24)];
 
 	[placardContainer addSubview:splitButton];
 	[placardContainer addSubview:closeButton];
@@ -566,7 +570,8 @@
 - (void) restoreViewportsWithAutosaveName:(NSString *)autosaveNameIn
 {
 	NSUserDefaults			*userDefaults		= [NSUserDefaults standardUserDefaults];
-	NSString				*preferenceKey		= [LDrawHostChrome viewsPerColumnPreferenceKeyForAutosaveName:autosaveNameIn];
+	NSString				*preferenceKey		= [LDrawHostChrome
+												   viewsPerColumnPreferenceKeyForAutosaveName:autosaveNameIn];
 	NSArray 				*viewCountPerColumn = [userDefaults objectForKey:preferenceKey];
 	ExtendedSplitView		*columnView 		= nil;
 	LDrawViewerContainer	*rowView			= nil;
@@ -615,9 +620,10 @@
 	{
 		NSRect  firstColumnFrame    = [[[self subviews] objectAtIndex:0] frame];
 		NSRect  secondColumnFrame   = [[[self subviews] objectAtIndex:1] frame];
+		CGFloat totalWidth          = NSWidth([self frame]);
 
-		firstColumnFrame.size.width     = NSWidth([self frame]) * [LDrawHostChrome defaultMainViewportColumnWidthFraction];
-		secondColumnFrame.size.width    = NSWidth([self frame]) * [LDrawHostChrome defaultDetailViewportColumnWidthFraction];
+		firstColumnFrame.size.width     = totalWidth * [LDrawHostChrome defaultMainViewportColumnWidthFraction];
+		secondColumnFrame.size.width    = totalWidth * [LDrawHostChrome defaultDetailViewportColumnWidthFraction];
 
 		firstColumnFrame    = NSIntegralRect(firstColumnFrame);
 		secondColumnFrame   = NSIntegralRect(secondColumnFrame);

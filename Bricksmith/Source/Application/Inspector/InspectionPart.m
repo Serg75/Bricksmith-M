@@ -116,10 +116,13 @@
 - (void) commitChanges:(id)sender
 {
 	LDrawPart			*representedObject	= [self object];
+	NSArray				*locationFields		= @[_locationXField, _locationYField, _locationZField];
+	NSArray				*scaleFields		= @[_scaleXField, _scaleYField, _scaleZField];
+	NSArray				*shearFields		= @[_shearXYField, _shearXZField, _shearYZField];
 	TransformComponents	 oldComponents		= [representedObject transformComponents];
-	Point3				 position			= [self coordinateValueFromFields:@[_locationXField, _locationYField, _locationZField]];
-	Vector3				 scaling			= [self coordinateValueFromFields:@[_scaleXField, _scaleYField, _scaleZField]];
-	Tuple3				 shear				= [self coordinateValueFromFields:@[_shearXYField, _shearXZField, _shearYZField]];
+	Point3				 position			= [self coordinateValueFromFields:locationFields];
+	Vector3				 scaling			= [self coordinateValueFromFields:scaleFields];
+	Tuple3				 shear				= [self coordinateValueFromFields:shearFields];
 
 	[representedObject setDisplayName:[_partNameField stringValue]];
 
@@ -145,7 +148,8 @@
 {
 	LDrawPart			*representedObject	= [self object];
 	TransformComponents	 components			= [representedObject transformComponents];
-	NSString			*description		= [[LDrawPartLibrary sharedPartLibrary] descriptionForPart:representedObject];
+	NSString			*description		= [[LDrawPartLibrary sharedPartLibrary]
+											   descriptionForPart:representedObject];
 	Point3				 position			= ZeroPoint3;
 	Vector3				 scaling			= ZeroPoint3;
 	Tuple3				 shear				= ZeroPoint3;
@@ -193,10 +197,11 @@
 - (void) setRotationAngles
 {
 	LDrawPart					*representedObject	= [self object];
-	TransformComponents			 components			= [representedObject transformComponents];
-	LDrawPartInspectorRotationT	 rotationType		= (LDrawPartInspectorRotationT)[[_rotationTypePopUp selectedItem] tag];
-	Tuple3						 rotation			= [LDrawInspection partInspectorRotationDegreesForComponents:components
-																									rotationType:rotationType];
+	TransformComponents			 components		= [representedObject transformComponents];
+	LDrawPartInspectorRotationT	 rotationType	= (LDrawPartInspectorRotationT)[[_rotationTypePopUp selectedItem] tag];
+	Tuple3						 rotation		= [LDrawInspection
+												   partInspectorRotationDegreesForComponents:components
+																				rotationType:rotationType];
 
 	[_rotationXField setDoubleValue:rotation.x];
 	[_rotationYField setDoubleValue:rotation.y];
@@ -219,8 +224,8 @@
 - (IBAction) applyRotationClicked:(id)sender
 {
 	LDrawPart					*representedObject  = [self object];
-	LDrawDocument				*currentDocument    = [[NSDocumentController sharedDocumentController] currentDocument];
-	LDrawPartInspectorRotationT	 rotationType       = (LDrawPartInspectorRotationT)[[_rotationTypePopUp selectedItem] tag];
+	LDrawDocument				*currentDocument = [[NSDocumentController sharedDocumentController] currentDocument];
+	LDrawPartInspectorRotationT	 rotationType    = (LDrawPartInspectorRotationT)[[_rotationTypePopUp selectedItem] tag];
 
 	//Save out the current state.
 	[currentDocument preserveDirectiveState:representedObject];
@@ -243,8 +248,9 @@
 		rotationDegrees.y = [_rotationYField doubleValue];
 		rotationDegrees.z = [_rotationZField doubleValue];
 
-		[representedObject setTransformComponents:[LDrawInspection componentsByApplyingAbsoluteRotationDegrees:rotationDegrees
-																								  toComponents:components]];
+		components = [LDrawInspection componentsByApplyingAbsoluteRotationDegrees:rotationDegrees
+																	 toComponents:components];
+		[representedObject setTransformComponents:components];
 	}
 
 	//Note that the part has changed.
@@ -269,7 +275,8 @@
 //==============================================================================
 - (IBAction) locationEndedEditing:(id)sender
 {
-	Point3				formContents	= [self coordinateValueFromFields:@[_locationXField, _locationYField, _locationZField]];
+	NSArray				*fields			= @[_locationXField, _locationYField, _locationZField];
+	Point3				formContents	= [self coordinateValueFromFields:fields];
 	TransformComponents	components		= [[self object] transformComponents];
 
 	//If the values really did change, then update.
@@ -364,7 +371,8 @@
 //==============================================================================
 - (IBAction) shearEndedEditing:(id)sender
 {
-	Vector3				formContents	= [self coordinateValueFromFields:@[_shearXYField, _shearXZField, _shearYZField]];
+	NSArray				*fields			= @[_shearXYField, _shearXZField, _shearYZField];
+	Vector3				formContents	= [self coordinateValueFromFields:fields];
 	TransformComponents	components		= [[self object] transformComponents];
 
 	//If the values really did change, then update.

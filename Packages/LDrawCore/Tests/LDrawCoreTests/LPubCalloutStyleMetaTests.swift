@@ -433,7 +433,8 @@ struct LPubCalloutStyleMetaTests {
         #expect(annotate.isItalic)
         #expect(annotate.write() == annotateLine)
 
-        let annotateColor = try #require(parse("0 !LPUB PLI ANNOTATE FONT_COLOR GLOBAL \"#0080ff\"") as? LPubCalloutFont)
+        let annotateColor = try #require(
+            parse("0 !LPUB PLI ANNOTATE FONT_COLOR GLOBAL \"#0080ff\"") as? LPubCalloutFont)
 
         #expect(annotateColor.part == .annotation)
         #expect(annotateColor.isColor)

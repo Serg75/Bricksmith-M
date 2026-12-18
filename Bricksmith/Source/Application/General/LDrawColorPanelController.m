@@ -391,7 +391,9 @@ LDrawColorPanelController *sharedColorPanel = nil;
 	if(savedDescriptorData != nil) {
 		NSError *unarchiveError = nil;
 		NSSet *allowedClasses = [NSSet setWithObjects:[NSArray class], [NSSortDescriptor class], nil];
-		savedDescriptors = [NSKeyedUnarchiver unarchivedObjectOfClasses:allowedClasses fromData:savedDescriptorData error:&unarchiveError];
+		savedDescriptors = [NSKeyedUnarchiver unarchivedObjectOfClasses:allowedClasses
+															   fromData:savedDescriptorData
+																  error:&unarchiveError];
 		if (unarchiveError != nil) {
 			NSLog(@"Failed to unarchive color sort descriptors: %@", unarchiveError);
 		}
@@ -695,7 +697,9 @@ LDrawColorPanelController *sharedColorPanel = nil;
 	else if([keyPath isEqualToString:@"sortDescriptors"])
 	{
 		NSArray			*newDescriptors			= [self->colorListController sortDescriptors];;
-		NSData			*savedDescriptorData	= [NSKeyedArchiver archivedDataWithRootObject:newDescriptors requiringSecureCoding:NO error:nil];
+		NSData			*savedDescriptorData	= [NSKeyedArchiver archivedDataWithRootObject:newDescriptors
+																		requiringSecureCoding:NO
+																						error:nil];
 		NSUserDefaults	*userDefaults			= [NSUserDefaults standardUserDefaults];
 
 		// Set the object in preferences.

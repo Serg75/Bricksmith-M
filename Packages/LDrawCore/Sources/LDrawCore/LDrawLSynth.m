@@ -204,13 +204,15 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 			if (parserState == LDrawLSynthParserReadyToParse &&
 				[currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+BEGIN\\s+(\\S+?)\\s+(\\S+)"]) {
 
-				NSArray *paramMatches = [currentLine arrayOfCaptureComponentsMatchedByRegex:@"0\\s+SYNTH\\s+BEGIN\\s+(\\S+?)\\s+(\\S+)"];
+				NSString *beginPattern = @"0\\s+SYNTH\\s+BEGIN\\s+(\\S+?)\\s+(\\S+)";
+				NSArray *paramMatches = [currentLine arrayOfCaptureComponentsMatchedByRegex:beginPattern];
 
 				NSString *type = [[paramMatches objectAtIndex:0] objectAtIndex:1];
 				NSString *synthColor = [[paramMatches objectAtIndex:0] objectAtIndex:2];
 
 				[self setLsynthType:type];
-				[self setLDrawColor:[[LDrawColorLibrary sharedColorLibrary] colorForCode:(LDrawColorT) [synthColor integerValue]]];
+				LDrawColorT colorCode = (LDrawColorT) [synthColor integerValue];
+				[self setLDrawColor:[[LDrawColorLibrary sharedColorLibrary] colorForCode:colorCode]];
 
 				[[LDrawLSynth configSource] setLSynthClassForDirective:self withType:type];
 				parserState = LDrawLSynthParserParsingBegun;
@@ -248,7 +250,8 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 			else if (parserState == LDrawLSynthParserParsingConstraints &&
 				[currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+(INSIDE|OUTSIDE|CROSS)"]) {
 
-				NSString *direction = [[[currentLine arrayOfCaptureComponentsMatchedByRegex:@"(INSIDE|OUTSIDE|CROSS)"] objectAtIndex:0] objectAtIndex:0];
+				NSArray *matches = [currentLine arrayOfCaptureComponentsMatchedByRegex:@"(INSIDE|OUTSIDE|CROSS)"];
+				NSString *direction = [[matches objectAtIndex:0] objectAtIndex:0];
 				LDrawLSynthDirective *directive = [[LDrawLSynthDirective alloc] init];
 				[directive setCommandString:direction];
 				[[self subdirectives] addObject:directive];
@@ -271,7 +274,9 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 																	  inLines:lines
 																	 maxIndex:NSMaxRange(range) - 1];
 
-				LDrawDirective *newDirective = [[CommandClass alloc] initWithLines:lines inRange:commandRange parentGroup:parentGroup];
+				LDrawDirective *newDirective = [[CommandClass alloc] initWithLines:lines
+																		   inRange:commandRange
+																	   parentGroup:parentGroup];
 				if ([newDirective isKindOfClass:[LDrawPart class]]) {
 					((LDrawPart *)newDirective).group = nil;
 				}
@@ -304,7 +309,8 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 			//
 
 			else {
-				NSLog(@"Unexpected line in LSynth definition at line %lu: %@ (state: %i)", (long)(lineIndex + 1), currentLine, (int)parserState);
+				NSLog(@"Unexpected line in LSynth definition at line %lu: %@ (state: %i)", (long)(lineIndex + 1),
+					  currentLine, (int)parserState);
 			}
 
 			lineIndex += 1;
@@ -1176,7 +1182,8 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 	[task setStandardError:errorPipe];
 	[task setLaunchPath:lsynthPath];
 	[task setArguments:arguments];
-	//    [task setArguments:[NSArray arrayWithObject:@"-"]]; // Our built-in LSynth accepts STDIN/STDOUT with this argument
+	// Our built-in LSynth accepts STDIN/STDOUT with this argument
+	//    [task setArguments:[NSArray arrayWithObject:@"-"]];
 
 	inFile = [inPipe fileHandleForWriting];
 	outFile = [outPipe fileHandleForReading];
@@ -1575,7 +1582,8 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 	// Only add valid parts as constraints; invalid ones are passed to our container
 	// This arises if a synth part is selected and a part is dragged from the
 	// part chooser to the view.
-	if (	([directive isKindOfClass:[LDrawPart class]] && [[LDrawLSynth configSource] isLSynthConstraint:(LDrawPart*)directive])
+	if (	([directive isKindOfClass:[LDrawPart class]]
+			 && [[LDrawLSynth configSource] isLSynthConstraint:(LDrawPart*)directive])
 		||	[directive isKindOfClass:[LDrawLSynthDirective class]])
 	{
 		return YES;

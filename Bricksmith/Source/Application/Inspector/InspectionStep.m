@@ -138,14 +138,16 @@
 
 	if(stepRotationType == LDrawStepRotationRelative)
 	{
-		NSInteger tag = [LDrawInspection relativeRotationShortcutTagForAngle:rotationAngle
-																  currentTag:[self->relativeRotationPopUpMenu selectedTag]];
+		NSInteger tag = [LDrawInspection
+						 relativeRotationShortcutTagForAngle:rotationAngle
+												  currentTag:[self->relativeRotationPopUpMenu selectedTag]];
 		[self->relativeRotationPopUpMenu selectItemWithTag:tag];
 	}
 	else if(stepRotationType == LDrawStepRotationAbsolute)
 	{
-		NSInteger tag = [LDrawInspection absoluteRotationShortcutTagForAngle:rotationAngle
-																  currentTag:[self->absoluteRotationPopUpMenu selectedTag]];
+		NSInteger tag = [LDrawInspection
+						 absoluteRotationShortcutTagForAngle:rotationAngle
+												  currentTag:[self->absoluteRotationPopUpMenu selectedTag]];
 		[self->absoluteRotationPopUpMenu selectItemWithTag:tag];
 	}
 

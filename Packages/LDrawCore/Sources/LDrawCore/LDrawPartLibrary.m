@@ -855,8 +855,10 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 {
 	PartCatalogBuilder	*builder	= [[PartCatalogBuilder alloc] init];
 	NSMutableDictionary	*catalog	= [self->partCatalog mutableCopy] ?: [NSMutableDictionary dictionary];
-	NSMutableDictionary	*list		= [[catalog objectForKey:PARTS_LIST_KEY] mutableCopy] ?: [NSMutableDictionary dictionary];
-	NSMutableDictionary	*categories	= [[catalog objectForKey:PARTS_CATALOG_KEY] mutableCopy] ?: [NSMutableDictionary dictionary];
+	NSMutableDictionary	*list		= [[catalog objectForKey:PARTS_LIST_KEY] mutableCopy]
+									  ?: [NSMutableDictionary dictionary];
+	NSMutableDictionary	*categories	= [[catalog objectForKey:PARTS_CATALOG_KEY] mutableCopy]
+									  ?: [NSMutableDictionary dictionary];
 	NSMutableArray		*added		= [NSMutableArray array];
 	NSString			*catalogPath = [[LDrawPaths sharedPaths] partCatalogPath];
 
@@ -1165,7 +1167,8 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 //==============================================================================
 + (uint8_t *)copyPowerOfTwoPixelsForImage:(CGImageRef)image size:(CGSize *)outSize
 {
-	CGRect			canvasRect		= CGRectMake( 0, 0, FloorPowerOfTwo(CGImageGetWidth(image)), FloorPowerOfTwo(CGImageGetHeight(image)) );
+	CGRect			canvasRect		= CGRectMake( 0, 0, FloorPowerOfTwo(CGImageGetWidth(image)),
+												  FloorPowerOfTwo(CGImageGetHeight(image)) );
 	uint8_t 		*imageBuffer	= malloc( (canvasRect.size.width) * (canvasRect.size.height) * 4 );
 	CGColorSpaceRef colorSpace		= CGColorSpaceCreateDeviceRGB();
 	CGContextRef	bitmapContext	= CGBitmapContextCreate(imageBuffer,

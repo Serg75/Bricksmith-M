@@ -158,7 +158,8 @@ extension StepPartListStaticSettings {
                 let allowed = room(in: page, pointsPerPageInch: pointsPerPageInch)
                 let fitted = LDrawStepPartListPolicy.metrics(scaled, fittingAllowedSize: allowed)
 
-                #expect(abs(fitted.maximumHeight - (11 - 0.1 - 2 * 0.08125) * pointsPerPageInch) < 0.0001, "at \(pointsPerPageInch)")
+                #expect(abs(fitted.maximumHeight - (11 - 0.1 - 2 * 0.08125) * pointsPerPageInch) < 0.0001,
+                        "at \(pointsPerPageInch)")
             }
         }
 
@@ -1023,14 +1024,18 @@ extension StepPartListStaticSettings {
                 return step
             }
 
-            #expect(LDrawStepPartListPolicy.constrainDirective(inStep: step([constrain(.width, 2, scope: .unspecified)])) == nil)
-            #expect(LDrawStepPartListPolicy.constrainDirective(inStep: step([constrain(.width, 3, scope: .global)])) == nil)
+            #expect(LDrawStepPartListPolicy.constrainDirective(
+                inStep: step([constrain(.width, 2, scope: .unspecified)])) == nil)
+            #expect(LDrawStepPartListPolicy.constrainDirective(
+                inStep: step([constrain(.width, 3, scope: .global)])) == nil)
 
             let local = constrain(.width, 3, scope: .local)
-            #expect(LDrawStepPartListPolicy.constrainDirective(inStep: step([constrain(.width, 2, scope: .unspecified), local])) === local)
+            #expect(LDrawStepPartListPolicy.constrainDirective(
+                inStep: step([constrain(.width, 2, scope: .unspecified), local])) === local)
 
             let width = constrain(.width, 4, scope: .unspecified)
-            #expect(LDrawStepPartListPolicy.constrainDirective(inStep: step([constrain(.height, 1, scope: .local), width])) === width)
+            #expect(LDrawStepPartListPolicy.constrainDirective(
+                inStep: step([constrain(.height, 1, scope: .local), width])) === width)
         }
 
         // MARK: - LPub3D's parts list angle
@@ -1081,20 +1086,24 @@ extension StepPartListStaticSettings {
             let camera = LDrawStepPartListLayout.viewTransform(latitude: 23, longitude: -45)
 
             // ABS: straight on, so only the rotation shows.
-            let absolute = V3MulPointByProjMatrix(alongX, view([meta(LPubPliPartRotation.self, "PLI PART_ROTATION 0 90 0 ABS")]))
+            let absolute = V3MulPointByProjMatrix(
+                alongX, view([meta(LPubPliPartRotation.self, "PLI PART_ROTATION 0 90 0 ABS")]))
             #expect(close(absolute, turnedX))
 
             // REL: rotated, then through the default camera.
-            let relative = V3MulPointByProjMatrix(alongX, view([meta(LPubPliPartRotation.self, "PLI PART_ROTATION 0 90 0 REL")]))
+            let relative = V3MulPointByProjMatrix(
+                alongX, view([meta(LPubPliPartRotation.self, "PLI PART_ROTATION 0 90 0 REL")]))
             #expect(close(relative, V3MulPointByProjMatrix(turnedX, camera)))
 
             // No type: no rotation, just the default camera.
-            let untyped = V3MulPointByProjMatrix(alongX, view([meta(LPubPliPartRotation.self, "PLI PART_ROTATION 0 90 0")]))
+            let untyped = V3MulPointByProjMatrix(
+                alongX, view([meta(LPubPliPartRotation.self, "PLI PART_ROTATION 0 90 0")]))
             #expect(close(untyped, V3MulPointByProjMatrix(alongX, camera)))
 
             // ABS under a custom viewpoint keeps that viewpoint.
-            let custom = V3MulPointByProjMatrix(alongX, view([meta(LPubPliCameraAngles.self, "PLI CAMERA_ANGLES LAT_LON 23 -45"),
-                                                              meta(LPubPliPartRotation.self, "PLI PART_ROTATION 0 90 0 ABS")]))
+            let custom = V3MulPointByProjMatrix(
+                alongX, view([meta(LPubPliCameraAngles.self, "PLI CAMERA_ANGLES LAT_LON 23 -45"),
+                              meta(LPubPliPartRotation.self, "PLI PART_ROTATION 0 90 0 ABS")]))
             #expect(close(custom, V3MulPointByProjMatrix(turnedX, camera)))
         }
 
@@ -1110,7 +1119,8 @@ extension StepPartListStaticSettings {
                 command.lPubCommandString = text
                 return command
             }
-            func rotated(_ type: LDrawStepRotationT, _ angle: Tuple3, _ directives: [LDrawDirective] = []) -> LDrawModel {
+            func rotated(_ type: LDrawStepRotationT, _ angle: Tuple3,
+                         _ directives: [LDrawDirective] = []) -> LDrawModel {
                 let document = model([directives])
                 let step = document.steps().first as! LDrawStep
                 step.setStepRotationType(type)
@@ -1177,13 +1187,16 @@ extension StepPartListStaticSettings {
                 }
             }
 
-            for (latitude, longitude) in [(23.0, 45.0), (0, 0), (0, 180), (90, 0), (-90, 0), (90, 30), (-90, -60), (45, -120)] {
+            for (latitude, longitude) in [(23.0, 45.0), (0, 0), (0, 180), (90, 0), (-90, 0), (90, 30), (-90, -60),
+                                          (45, -120)] {
                 let view = LDrawStepPartListLayout.viewTransform(latitude: latitude, longitude: longitude)
                 var readLatitude = 0.0
                 var readLongitude = 0.0
 
-                #expect(LDrawStepPartListLayout.getLatitude(&readLatitude, longitude: &readLongitude, ofViewTransform: view))
-                #expect(sees(LDrawStepPartListLayout.viewTransform(latitude: readLatitude, longitude: readLongitude), as: view),
+                #expect(LDrawStepPartListLayout.getLatitude(&readLatitude, longitude: &readLongitude,
+                                                            ofViewTransform: view))
+                #expect(sees(LDrawStepPartListLayout.viewTransform(latitude: readLatitude, longitude: readLongitude),
+                             as: view),
                         "\(latitude), \(longitude)")
             }
 
@@ -1191,7 +1204,8 @@ extension StepPartListStaticSettings {
             var longitude = 0.0
             let tilted = Matrix4Rotate(IdentityMatrix4, Tuple3(x: 10, y: 20, z: 30))
 
-            #expect(LDrawStepPartListLayout.getLatitude(&latitude, longitude: &longitude, ofViewTransform: tilted) == false)
+            #expect(LDrawStepPartListLayout.getLatitude(&latitude, longitude: &longitude,
+                                                        ofViewTransform: tilted) == false)
         }
 
         // MARK: - LPub3D's page
@@ -1421,7 +1435,8 @@ extension StepPartListStaticSettings {
             #expect(size.width == 0)
             #expect(size.height == 0)
 
-            #expect(LDrawStepPartListPolicy.assemblyScaleFittingPage(inHostSize: Size2(width: 800, height: 600), inModel: silent) == 0.0)
+            #expect(LDrawStepPartListPolicy.assemblyScaleFittingPage(inHostSize: Size2(width: 800, height: 600),
+                                                                     inModel: silent) == 0.0)
 
             let rect = LDrawStepPartListPolicy.pageRect(centeredOn: Point2(x: 400, y: 300), assemblyScale: 1.0,
                                                         hostSize: Size2(width: 1000, height: 800), inModel: silent)

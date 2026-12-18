@@ -161,7 +161,8 @@ final class LDrawPartLimitCheckerTests {
         try store.saveCombinedInventory(bin)
         let session = session(store, LDrawPartLimit.none())
 
-        #expect(session.choosableLimits(withOptionsOf: session.limit).map { $0.inventoryIdentifier ?? "\($0.kind.rawValue)" }
+        #expect(session.choosableLimits(withOptionsOf: session.limit)
+                    .map { $0.inventoryIdentifier ?? "\($0.kind.rawValue)" }
                 == ["0", "1", "42115-1", bin.identifier])
         #expect(session.needsPartsData)
         #expect(LDrawPartLimitSession(store: LDrawInventoryStore(folderURL: folder.appendingPathComponent("empty")))

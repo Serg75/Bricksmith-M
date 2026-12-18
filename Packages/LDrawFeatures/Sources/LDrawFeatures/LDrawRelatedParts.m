@@ -440,7 +440,10 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 				for (pidx = 0; pidx < num_parents; ++pidx)
 				{
 					NSString * pname = [parents objectAtIndex:pidx];
-					LDrawRelatedPart * p = [[LDrawRelatedPart alloc] initWithParent:pname offset:offset relation:relName childLine:line];
+					LDrawRelatedPart * p = [[LDrawRelatedPart alloc] initWithParent:pname
+																			 offset:offset
+																		   relation:relName
+																		  childLine:line];
 					[arr addObject:p];
 				}
 			}
@@ -479,7 +482,8 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 	}
 
 	NSArray * kids_sorted = [kids allObjects];
-	return [kids_sorted sortedArrayUsingFunction:sort_by_part_description context:(__bridge void *)([LDrawPartLibrary sharedPartLibrary])];
+	return [kids_sorted sortedArrayUsingFunction:sort_by_part_description
+										 context:(__bridge void *)([LDrawPartLibrary sharedPartLibrary])];
 
 } // end getChildPartList:
 
@@ -641,8 +645,8 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 		LDrawRelatedPartsMenuGroup *group = [[LDrawRelatedPartsMenuGroup alloc] init];
 		group.title   = [[choices objectAtIndex:0] childName];
 		group.choices = choices;
-		// If this particular relation has only one child fo the role, we will 'flatten' the menu, rather than having a menu item that has a submenu with
-		// only one meu item.
+		// If this particular relation has only one child fo the role, we will 'flatten' the menu, rather than having a
+		// menu item that has a submenu with only one meu item.
 		group.style = (is_flat || [choices count] == 1) ? LDrawRelatedPartsMenuMerged : LDrawRelatedPartsMenuListRole;
 		[childGroups addObject:group];
 	}

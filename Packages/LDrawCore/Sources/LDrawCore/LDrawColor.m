@@ -361,9 +361,12 @@ void RGBtoHSV( float r, float g, float b, float *h, float *s, float *v );
 	// Derive the components. Hold your nose.
 	// Obviously, we don't support dithering. We average the colors to produce
 	// something which looks nicer.
-	blendedComponents[0] = (float)(ldrawEXEColorTable[blendCode1][0] + ldrawEXEColorTable[blendCode2][0]) / 2 / 255; // red
-	blendedComponents[1] = (float)(ldrawEXEColorTable[blendCode1][1] + ldrawEXEColorTable[blendCode2][1]) / 2 / 255; // green
-	blendedComponents[2] = (float)(ldrawEXEColorTable[blendCode1][2] + ldrawEXEColorTable[blendCode2][2]) / 2 / 255; // blue
+	// red
+	blendedComponents[0] = (float)(ldrawEXEColorTable[blendCode1][0] + ldrawEXEColorTable[blendCode2][0]) / 2 / 255;
+	// green
+	blendedComponents[1] = (float)(ldrawEXEColorTable[blendCode1][1] + ldrawEXEColorTable[blendCode2][1]) / 2 / 255;
+	// blue
+	blendedComponents[2] = (float)(ldrawEXEColorTable[blendCode1][2] + ldrawEXEColorTable[blendCode2][2]) / 2 / 255;
 	blendedComponents[3] = 1.0; // alpha
 
 	// Create a color to hold them.
@@ -633,7 +636,10 @@ void RGBtoHSV( float r, float g, float b, float *h, float *s, float *v );
 		// have a bunch of unsightly underscores in them. We don't want to show
 		// that to the user.
 		NSMutableString *fixedName = [[self name] mutableCopy];
-		[fixedName replaceOccurrencesOfString:@"_" withString:@" " options:NSLiteralSearch range:NSMakeRange(0, [fixedName length])];
+		[fixedName replaceOccurrencesOfString:@"_"
+								   withString:@" "
+									  options:NSLiteralSearch
+										range:NSMakeRange(0, [fixedName length])];
 		colorName = fixedName;
 
 		// Alas! 10.5 only!

@@ -110,11 +110,11 @@ struct LDrawStepPartListEditTests {
         document.setStepDisplay(true)
         document.setMaximumStepIndexForStepDisplay(1)
 
-        let edit = LDrawStepPartListEdit.edit(settingAxis: .width,
-                                              toInches: 3.0,
-                                              inStep: own,
-                                              inheritedInches: LDrawStepPartListPolicy.inheritedInches(forAxis: .width,
-                                                                                                       inModel: document))
+        let edit = LDrawStepPartListEdit.edit(
+            settingAxis: .width,
+            toInches: 3.0,
+            inStep: own,
+            inheritedInches: LDrawStepPartListPolicy.inheritedInches(forAxis: .width, inModel: document))
         #expect(edit.kind == .insert)
         #expect(edit.insertIndex == 2)
 
@@ -200,7 +200,8 @@ struct LDrawStepPartListEditTests {
         own.add(last)
 
         let inherited = LDrawStepPartListPolicy.inheritedInches(forAxis: .width, inModel: document)
-        let kept = LDrawStepPartListEdit.edit(settingAxis: .width, toInches: inherited, inStep: own, inheritedInches: inherited)
+        let kept = LDrawStepPartListEdit.edit(settingAxis: .width, toInches: inherited, inStep: own,
+                                              inheritedInches: inherited)
 
         #expect(inherited == 3.0)
         #expect(kept.kind == .remove)

@@ -180,7 +180,9 @@
 			// objects be be deeply recursive, which means we would pile
 			// up a lot of dispatch_group_wait calls, resulting in so
 			// many threads we run out of stack space.
-			LDrawDirective *newDirective = [[CommandClass alloc] initWithLines:lines inRange:commandRange parentGroup:NULL];
+			LDrawDirective *newDirective = [[CommandClass alloc] initWithLines:lines
+																	   inRange:commandRange
+																   parentGroup:NULL];
 
 			// Store non-retaining, but *thread-safe* container
 			// (NSMutableArray is NOT). Since it doesn't retain, we mustn't
@@ -425,7 +427,12 @@
 	for (counter = 0; counter < commandCount; counter++)
 	{
 		currentDirective = [commandsInStep objectAtIndex:counter];
-		[currentDirective hitTest:pickRay transform:transform viewScale:scaleFactor boundsOnly:boundsOnly creditObject:creditObject hits:hits];
+		[currentDirective hitTest:pickRay
+						transform:transform
+						viewScale:scaleFactor
+					   boundsOnly:boundsOnly
+					 creditObject:creditObject
+							 hits:hits];
 	}
 } // end hitTest:transform:viewScale:boundsOnly:creditObject:hits:
 
@@ -458,7 +465,11 @@
 	for (counter = 0; counter < commandCount; counter++)
 	{
 		currentDirective = [commandsInStep objectAtIndex:counter];
-		if ([currentDirective boxTest:bounds transform:transform boundsOnly:boundsOnly creditObject:creditObject hits:hits])
+		if ([currentDirective boxTest:bounds
+							transform:transform
+						   boundsOnly:boundsOnly
+						 creditObject:creditObject
+								 hits:hits])
 			if (creditObject != nil)
 				return TRUE;
 	}
@@ -492,7 +503,12 @@
 	for (counter = 0; counter < commandCount; counter++)
 	{
 		currentDirective = [commandsInStep objectAtIndex:counter];
-		[currentDirective depthTest:pt inBox:bounds transform:transform creditObject:creditObject bestObject:bestObject bestDepth:bestDepth];
+		[currentDirective depthTest:pt
+							  inBox:bounds
+						  transform:transform
+					   creditObject:creditObject
+						 bestObject:bestObject
+						  bestDepth:bestDepth];
 	}
 } // end depthTest:inBox:transform:creditObject:bestObject:bestDepth:
 
@@ -1012,7 +1028,8 @@
 
 	// explicitly disregard self-references if the dropped directive is a model "part"
 	else if ([directive isKindOfClass:[LDrawPart class]] &&
-		[[((LDrawPart *)directive) referenceName] isEqualToString:[((LDrawMPDModel *)[self enclosingModel]) modelName]]) {
+		[[((LDrawPart *)directive) referenceName]
+		 isEqualToString:[((LDrawMPDModel *)[self enclosingModel]) modelName]]) {
 		return NO;
 	}
 

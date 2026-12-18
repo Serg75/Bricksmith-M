@@ -1269,7 +1269,8 @@ extension StepOverlayTests {
             let ys = points.map(\.y)
 
             return Box2(origin: Point2(x: xs.min() ?? 0, y: ys.min() ?? 0),
-                        size: Size2(width: (xs.max() ?? 0) - (xs.min() ?? 0), height: (ys.max() ?? 0) - (ys.min() ?? 0)))
+                        size: Size2(width: (xs.max() ?? 0) - (xs.min() ?? 0),
+                                    height: (ys.max() ?? 0) - (ys.min() ?? 0)))
         }
 
         @Test("While arranging, the previous step's outline is where it sat on its page, and the step lines up with it")
@@ -1436,7 +1437,10 @@ extension StepOverlayTests {
             return LDrawStepPartListPolicy.assemblyViewingAngle(forStepAt: UInt(index), inModel: model)
         }
 
-        @Test("A view turned away from the step's angle is marked, and one written another way but turned the same is not")
+        @Test("""
+            A view turned away from the step's angle is marked, \
+            and one written another way but turned the same is not
+            """)
         func turnedViewIsMarked() throws {
             let shown = shown(assembly: CGSize(width: 200, height: 100))
             let presenter = shown.presenter

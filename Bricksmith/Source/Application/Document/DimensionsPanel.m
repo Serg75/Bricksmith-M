@@ -220,10 +220,11 @@
 		else if([[tableColumn identifier] isEqualToString:HEIGHT_COLUMN])
 			value = height;
 
+		NSString *feetAndInchesFormat = NSLocalizedString([LDrawUtilities feetAndInchesFormatKey], nil);
 		object = [LDrawUtilities formattedDimensionDisplayFromLDU:value
 															 unit:unit
 														 isHeight:isHeight
-										feetAndInchesFormatString:NSLocalizedString([LDrawUtilities feetAndInchesFormatKey], nil)];
+										feetAndInchesFormatString:feetAndInchesFormat];
 	}
 
 	return object;

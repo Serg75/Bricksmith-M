@@ -478,7 +478,8 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 - (NSString *)MLCadIniPathWithBundledPath:(NSString *)bundledPath
 {
 	NSFileManager	*fileManager		= [[NSFileManager alloc] init];
-	NSString		*preferredPath		= [[self preferredLDrawPath] stringByAppendingPathComponent:MLCAD_INI_FILE_NAME];
+	NSString		*preferredPath		= [[self preferredLDrawPath]
+										   stringByAppendingPathComponent:MLCAD_INI_FILE_NAME];
 
 	// we want MLCad.ini to be in the LDraw folder.
 	if ([fileManager isReadableFileAtPath:preferredPath] == YES)
@@ -540,10 +541,14 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 
 	NSString    *applicationFolder      = [applicationPath stringByDeletingLastPathComponent];
 	NSString    *siblingFolder          = [applicationFolder stringByDeletingLastPathComponent];
-	NSString    *library                = [NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSLocalDomainMask, YES) objectAtIndex:0];
-	NSString    *userLibrary            = [NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSUserDomainMask,  YES) objectAtIndex:0];
-	NSString    *applicationSupport     = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSLocalDomainMask,  YES) objectAtIndex:0];
-	NSString    *userApplicationSupport = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask,  YES) objectAtIndex:0];
+	NSString    *library                = [NSSearchPathForDirectoriesInDomains(NSLibraryDirectory,
+																			   NSLocalDomainMask, YES) objectAtIndex:0];
+	NSString    *userLibrary            = [NSSearchPathForDirectoriesInDomains(NSLibraryDirectory,
+																			   NSUserDomainMask,  YES) objectAtIndex:0];
+	NSString    *applicationSupport     = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,
+																			   NSLocalDomainMask, YES) objectAtIndex:0];
+	NSString    *userApplicationSupport = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,
+																			   NSUserDomainMask,  YES) objectAtIndex:0];
 
 	// Try User Defaults first; maybe we've already saved one.
 	NSString    *preferencePath         = [self preferredLDrawPath];

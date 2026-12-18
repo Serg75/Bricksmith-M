@@ -62,7 +62,8 @@ struct LDrawStepPartListModelBuilderTests {
                              entry("gone.dat", missing: true),
                              entry("wheel.ldr", submodel: true)])
 
-        let model = LDrawStepPartListModelBuilder.model(forLayout: packed, viewTransform: IdentityMatrix4, submodelsFrom: nil)
+        let model = LDrawStepPartListModelBuilder.model(forLayout: packed, viewTransform: IdentityMatrix4,
+                                                        submodelsFrom: nil)
         let drawable = packed.placements.filter { LDrawStepPartListModelBuilder.isDrawablePlacement($0) }
 
         #expect(parts(of: model).count == 2)
@@ -75,7 +76,8 @@ struct LDrawStepPartListModelBuilderTests {
     @Test("An empty layout gives an empty model, not nil")
     func emptyLayoutGivesEmptyModel() {
         let packed = layout([])
-        let model = LDrawStepPartListModelBuilder.model(forLayout: packed, viewTransform: IdentityMatrix4, submodelsFrom: nil)
+        let model = LDrawStepPartListModelBuilder.model(forLayout: packed, viewTransform: IdentityMatrix4,
+                                                        submodelsFrom: nil)
 
         #expect(parts(of: model).isEmpty)
     }
@@ -138,7 +140,8 @@ struct LDrawStepPartListModelBuilderTests {
         let packed = layout([entry("3001.dat", width: 40, height: 24)])
         let placement = try #require(packed.placements.first)
 
-        let model = LDrawStepPartListModelBuilder.model(forLayout: packed, viewTransform: IdentityMatrix4, submodelsFrom: nil)
+        let model = LDrawStepPartListModelBuilder.model(forLayout: packed, viewTransform: IdentityMatrix4,
+                                                        submodelsFrom: nil)
         let part = try #require(parts(of: model).first)
 
         let expectedX = (placement.iconFrame.origin.x + placement.iconFrame.size.width / 2) / packed.scale
@@ -174,7 +177,8 @@ struct LDrawStepPartListModelBuilderTests {
 
         let packed = layout([submodel])
         let placement = try #require(packed.placements.first)
-        let model = LDrawStepPartListModelBuilder.model(forLayout: packed, viewTransform: IdentityMatrix4, submodelsFrom: nil)
+        let model = LDrawStepPartListModelBuilder.model(forLayout: packed, viewTransform: IdentityMatrix4,
+                                                        submodelsFrom: nil)
         let part = try #require(parts(of: model).first)
 
         let expectedX = (placement.iconFrame.origin.x + placement.iconFrame.size.width / 2) / packed.scale
@@ -186,7 +190,8 @@ struct LDrawStepPartListModelBuilderTests {
     @Test("Two parts land on two different cells")
     func partsDoNotStack() throws {
         let packed = layout([entry("3001.dat"), entry("3002.dat")])
-        let model = LDrawStepPartListModelBuilder.model(forLayout: packed, viewTransform: IdentityMatrix4, submodelsFrom: nil)
+        let model = LDrawStepPartListModelBuilder.model(forLayout: packed, viewTransform: IdentityMatrix4,
+                                                        submodelsFrom: nil)
 
         let placed = parts(of: model)
         #expect(placed.count == 2)

@@ -106,8 +106,8 @@ struct LDrawPartLimitCheckTests {
         let file = LDrawFile()
         model("main.ldr", in: file, steps: [[part("wheel.ldr", Self.blue), part("wheel.ldr", Self.red)]])
         let wheel = model("wheel.ldr", in: file, steps: [[part("hub.ldr", Self.red), part("hub.ldr", Self.blue)],
-                                                         [bracket("PART BEGIN IGN"), part("hub.ldr"), bracket("PART END"),
-                                                          part("3002.dat", Self.main)]])
+                                                         [bracket("PART BEGIN IGN"), part("hub.ldr"),
+                                                          bracket("PART END"), part("3002.dat", Self.main)]])
         model("hub.ldr", in: file, steps: [[part("3003.dat", Self.main)]])
         let spare = model("spare.ldr", in: file, steps: [[part("3004.dat")]])
 
@@ -180,7 +180,8 @@ struct LDrawPartLimitCheckTests {
         let file = LDrawFile()
         model("main.ldr", in: file, steps: [
             [bracket("PLI BEGIN IGN"), part("wing.ldr", Self.blue), part("3001.dat"), bracket("PLI END")],
-            [bracket("PLI BEGIN IGN"), bracket("PART BEGIN IGN"), part("wing.ldr"), bracket("PART END"), bracket("PLI END")],
+            [bracket("PLI BEGIN IGN"), bracket("PART BEGIN IGN"), part("wing.ldr"), bracket("PART END"),
+             bracket("PLI END")],
             [bracket("PLI BEGIN SUB 73983.dat 0"), bracket("PLI BEGIN IGN"), part("wing.ldr"), bracket("PLI END"),
              bracket("PLI END")],
         ])

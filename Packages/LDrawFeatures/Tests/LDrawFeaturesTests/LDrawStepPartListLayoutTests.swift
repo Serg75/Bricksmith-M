@@ -514,8 +514,10 @@ struct LDrawStepPartListLayoutTests {
         let entries = (0..<6).map { entry("300\($0).dat", width: Double(20 + $0 * 20), height: 24) }
         let result = layout(entries, constraint(.columns, columns: 3))
 
-        let firstRow = result.placements.filter { $0.rowIndex == 0 }.sorted { $0.cellFrame.origin.x < $1.cellFrame.origin.x }
-        let secondRow = result.placements.filter { $0.rowIndex == 1 }.sorted { $0.cellFrame.origin.x < $1.cellFrame.origin.x }
+        let firstRow = result.placements.filter { $0.rowIndex == 0 }
+            .sorted { $0.cellFrame.origin.x < $1.cellFrame.origin.x }
+        let secondRow = result.placements.filter { $0.rowIndex == 1 }
+            .sorted { $0.cellFrame.origin.x < $1.cellFrame.origin.x }
 
         #expect(firstRow.count == 3)
         #expect(secondRow.count == 3)
@@ -1065,7 +1067,8 @@ struct LDrawStepPartListLayoutTests {
         // A count too wide to sit beside the plate leaves the badge free.
         let unheld = try plateIn(angledLayout([plate], pinned, wideCount))
         // A tiny part has no room for its count, so the shelf keeps a strip.
-        let onShelf = try plateIn(angledLayout([plate, entry("tiny.dat", width: 2, height: 2, depth: 2)], pinned, settings))
+        let onShelf = try plateIn(angledLayout([plate, entry("tiny.dat", width: 2, height: 2, depth: 2)],
+                                               pinned, settings))
 
         #expect(beside.labelFrame.origin.y < maxY(beside.iconFrame))
         #expect(distance(badgeOffset(beside), badgeOffset(unheld)) > 1)
@@ -1862,7 +1865,8 @@ struct LDrawStepPartListLayoutTests {
 
             // Every count found room, so none spans its cell.
             #expect(placement.labelFrame.size.width < placement.cellFrame.size.width, "\(name)")
-            #expect(abs(maxY(placement.labelFrame) - (maxY(placement.iconFrame) + settings.cellPadding)) < 0.001, "\(name)")
+            #expect(abs(maxY(placement.labelFrame) - (maxY(placement.iconFrame) + settings.cellPadding)) < 0.001,
+                    "\(name)")
             #expect(abs(maxY(placement.labelFrame) - line) < 0.001, "\(name)")
         }
     }

@@ -86,7 +86,9 @@ static LDrawPartLibraryMTL *SharedPartLibrary = nil;
 			uint8_t 		*imageBuffer	= [LDrawPartLibrary copyPowerOfTwoPixelsForImage:image size:&canvasSize];
 			CGColorSpaceRef colorSpace		= CGColorSpaceCreateDeviceRGB();
 
-			NSData *imageData = [NSData dataWithBytesNoCopy:imageBuffer length:(canvasSize.width * canvasSize.height * 4) freeWhenDone:YES];
+			NSData *imageData = [NSData dataWithBytesNoCopy:imageBuffer
+													 length:(canvasSize.width * canvasSize.height * 4)
+											   freeWhenDone:YES];
 			CGDataProviderRef dataProvider = CGDataProviderCreateWithCFData((CFDataRef)imageData);
 			CGImageRef processedImage = CGImageCreate(
 				canvasSize.width,
@@ -113,7 +115,9 @@ static LDrawPartLibraryMTL *SharedPartLibrary = nil;
 			};
 
 			NSError *error = nil;
-			metalTexture = [textureLoader newTextureWithCGImage:processedImage options:textureLoaderOptions error:&error];
+			metalTexture = [textureLoader newTextureWithCGImage:processedImage
+														options:textureLoaderOptions
+														  error:&error];
 
 			if (error) {
 				NSLog(@"Error loading texture: %@", error.localizedDescription);

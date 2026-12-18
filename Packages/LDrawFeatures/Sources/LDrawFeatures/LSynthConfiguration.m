@@ -180,7 +180,8 @@ static LSynthConfiguration* instance = nil;
 				char type[128];
 
 				while (! [[lines objectAtIndex:lineIndex] isEqualToString:@"0 SYNTH END"]) {
-					if (sscanf([[lines objectAtIndex:lineIndex] UTF8String],"1 %d %f %f %f %f %f %f %f %f %f %f %f %f %s",
+					if (sscanf([[lines objectAtIndex:lineIndex] UTF8String],
+							   "1 %d %f %f %f %f %f %f %f %f %f %f %f %f %s",
 							   &flip,
 							   &offset[0],    &offset[1],    &offset[2],
 							   &orient[0][0], &orient[0][1], &orient[0][2],
@@ -251,7 +252,8 @@ static LSynthConfiguration* instance = nil;
 				char type[128];
 
 				while (! [[lines objectAtIndex:lineIndex] isEqualToString:@"0 SYNTH END"]) {
-					if (sscanf([[lines objectAtIndex:lineIndex] UTF8String],"1 %d %f %f %f %f %f %f %f %f %f %f %f %f %s",
+					if (sscanf([[lines objectAtIndex:lineIndex] UTF8String],
+							   "1 %d %f %f %f %f %f %f %f %f %f %f %f %f %s",
 							   &radius,
 							   &offset[0],    &offset[1],    &offset[2],
 							   &orient[0][0], &orient[0][1], &orient[0][2],
@@ -298,7 +300,8 @@ static LSynthConfiguration* instance = nil;
 				NSString *titleString = @(title);
 				NSMutableDictionary *part = [@{
 					@"product": @(product),
-					@"title": [[titleString stringByReplacingOccurrencesOfString:@"_" withString:@" "] capitalizedString],
+					@"title": [[titleString stringByReplacingOccurrencesOfString:@"_"
+																	  withString:@" "] capitalizedString],
 					@"method": @(type),
 					@"LSYNTH_TYPE": titleString,
 					@"LSYNTH_CLASS": @"",
@@ -316,10 +319,12 @@ static LSynthConfiguration* instance = nil;
 			//
 			// We don't care about the rest of the definition (LSynth does)
 
-			else if (sscanf([[lines objectAtIndex:lineIndex] UTF8String], "0 SYNTH BEGIN DEFINE %s HOSE %s %d %d %f", type, stretch, &d, &st, &t) == 5) {
+			else if (sscanf([[lines objectAtIndex:lineIndex] UTF8String], "0 SYNTH BEGIN DEFINE %s HOSE %s %d %d %f",
+							type, stretch, &d, &st, &t) == 5) {
 				NSString *typeString = @(type);
 				NSDictionary *hose_def = @{
-					@"title": [[typeString stringByReplacingOccurrencesOfString:@"_" withString:@" "] capitalizedString],
+					@"title": [[typeString stringByReplacingOccurrencesOfString:@"_"
+																	 withString:@" "] capitalizedString],
 					@"LSYNTH_TYPE": typeString,
 					@"LSYNTH_CLASS": @(LDrawLSynthClassHose),
 				};
@@ -334,10 +339,12 @@ static LSynthConfiguration* instance = nil;
 			//
 			// We don't care about the rest of the definition (LSynth does)
 
-			else if (sscanf([[lines objectAtIndex:lineIndex] UTF8String], "0 SYNTH BEGIN DEFINE %s BAND %s %f %f", type, fill, &scale, &thresh) == 4) {
+			else if (sscanf([[lines objectAtIndex:lineIndex] UTF8String], "0 SYNTH BEGIN DEFINE %s BAND %s %f %f",
+							type, fill, &scale, &thresh) == 4) {
 				NSString *typeString = @(type);
 				NSDictionary *band_def = @{
-					@"title": [[typeString stringByReplacingOccurrencesOfString:@"_" withString:@" "] capitalizedString],
+					@"title": [[typeString stringByReplacingOccurrencesOfString:@"_"
+																	 withString:@" "] capitalizedString],
 					@"LSYNTH_TYPE": typeString,
 					@"LSYNTH_CLASS": @(LDrawLSynthClassBand),
 				};

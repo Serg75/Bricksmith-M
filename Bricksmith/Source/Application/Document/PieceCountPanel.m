@@ -417,7 +417,8 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 //	}
 //
 //	else if([identifier isEqualToString:PART_NAME_KEY])
-//		object = [[LDrawPartLibrary sharedPartLibrary] descriptionForPartName:[partRecord objectForKey:PART_NUMBER_KEY]];
+//		object = [[LDrawPartLibrary sharedPartLibrary]
+//					descriptionForPartName:[partRecord objectForKey:PART_NUMBER_KEY]];
 //
 //	else if([identifier isEqualToString:COLOR_NAME])
 //		object = [LDrawColor nameForLDrawColor:[[partRecord objectForKey:LDRAW_COLOR] intValue]];

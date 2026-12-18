@@ -565,7 +565,8 @@ struct LPubPliMetaTests {
 
     @Test("A plain command retyped as CONSTRAIN is replaced by one")
     func plainCommandRetypedAsConstrainIsReplaced() throws {
-        let replacement = try #require(LPubCommand().replacement(forText: "PLI CONSTRAIN LOCAL WIDTH 3") as? LPubPliConstrain)
+        let replacement = try #require(
+            LPubCommand().replacement(forText: "PLI CONSTRAIN LOCAL WIDTH 3") as? LPubPliConstrain)
 
         #expect(replacement.mode == .width)
         #expect(replacement.inches == 3)

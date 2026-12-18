@@ -137,7 +137,8 @@
 {
 	self = [super init];
 
-	NSString *iniPath = [[LDrawPaths sharedPaths] MLCadIniPathWithBundledPath:[LDrawMLCadIni bundledIniPathInBundle:[NSBundle mainBundle]]];
+	NSString *bundledIniPath = [LDrawMLCadIni bundledIniPathInBundle:[NSBundle mainBundle]];
+	NSString *iniPath = [[LDrawPaths sharedPaths] MLCadIniPathWithBundledPath:bundledIniPath];
 	iniFile = [LDrawMLCadIni sharedIniFileWithPath:iniPath]; // KVC: XIB binds array controllers to iniFile.minifigure*
 	[self setMinifigureName:NSLocalizedString([LDrawHostChrome untitledMinifigureLocalizationKey], nil)];
 

@@ -35,7 +35,9 @@ static NSOpenGLContext *SharedGLContext = nil;
 {
 	NSOpenGLPixelFormat				*pixelFormat		= nil;
 	NSOpenGLPixelFormatAttribute	pixelAttributes[]	= {
-															NSOpenGLPFANoRecovery, // Enable automatic use of OpenGL "share" contexts for Core Animation.
+															// Enable automatic use of OpenGL "share" contexts for Core
+															// Animation.
+															NSOpenGLPFANoRecovery,
 															NSOpenGLPFADoubleBuffer,
 															NSOpenGLPFADepthSize,		32,
 															NSOpenGLPFASampleBuffers,	1, // enable line antialiasing

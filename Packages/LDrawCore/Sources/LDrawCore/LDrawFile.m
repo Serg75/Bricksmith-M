@@ -196,7 +196,9 @@
 																  inLines:lines
 																 maxIndex:NSMaxRange(range) - 1];
 			// Parse
-			LDrawMPDModel *newModel    = [[LDrawMPDModel alloc] initWithLines:lines inRange:modelRange parentGroup:NULL];
+			LDrawMPDModel *newModel    = [[LDrawMPDModel alloc] initWithLines:lines
+																	  inRange:modelRange
+																  parentGroup:NULL];
 
 			// Store non-retaining, but *thread-safe* container
 			// (NSMutableArray is NOT). Since it doesn't retain, we mustn't
@@ -355,7 +357,12 @@
 	creditObject:(id)creditObject
 			hits:(NSMutableDictionary *)hits
 {
-	[activeModel hitTest:pickRay transform:transform viewScale:scaleFactor boundsOnly:boundsOnly creditObject:creditObject hits:hits];
+	[activeModel hitTest:pickRay
+			   transform:transform
+			   viewScale:scaleFactor
+			  boundsOnly:boundsOnly
+			creditObject:creditObject
+					hits:hits];
 }//end hitTest:transform:viewScale:boundsOnly:creditObject:hits:
 
 
@@ -388,7 +395,12 @@
 		   bestObject:(id *)bestObject
 			bestDepth:(float *)bestDepth
 {
-	[activeModel depthTest:pt inBox:bounds transform:transform creditObject:creditObject bestObject:bestObject bestDepth:bestDepth];
+	[activeModel depthTest:pt
+					 inBox:bounds
+				 transform:transform
+			  creditObject:creditObject
+				bestObject:bestObject
+				 bestDepth:bestDepth];
 }//end depthTest:inBox:transform:creditObject:bestObject:bestDepth:
 
 
@@ -508,7 +520,8 @@
 //==============================================================================
 - (LDrawMPDModel *) modelWithName:(NSString *)soughtName
 {
-	NSString		*referenceName	= [soughtName lowercaseString]; // we standardized on lower-case names for searching.
+	NSString		*referenceName	= [soughtName lowercaseString]; // we standardized on lower-case names for
+																	// searching.
 	LDrawMPDModel	*foundModel 	= [self->nameModelDict objectForKey:referenceName];
 
 	return foundModel;

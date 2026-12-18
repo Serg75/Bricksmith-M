@@ -129,7 +129,8 @@ final class LDrawPartLimitSessionTests {
     func preparingACatalogTable() async throws {
         let store = LDrawInventoryStore(folderURL: folder)
         try store.saveRebrickableIdentityData(LDrawPartIdentity.rebrickableData(
-            withPartLinks: nil, colorLinks: [1: 1, 4: 4], relations: nil, knownPartNumbers: nil, rubberPartNumbers: nil))
+            withPartLinks: nil, colorLinks: [1: 1, 4: 4], relations: nil, knownPartNumbers: nil,
+            rubberPartNumbers: nil))
         let builder = LDrawPartAvailabilityBuilder()
         builder.notePartNumber("3001", colorID: 4, year: 1990, inDatabaseSet: false)
         try store.saveAvailability(builder.availability(with: nil))

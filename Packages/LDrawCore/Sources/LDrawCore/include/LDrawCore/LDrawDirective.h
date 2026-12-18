@@ -197,7 +197,9 @@ typedef void(^LDrawPartVisitor)(LDrawPart *);
 
 // Initialization
 - (nullable instancetype)initWithLines:(NSArray *)lines inRange:(NSRange)range;
-- (nullable instancetype)initWithLines:(NSArray *)lines inRange:(NSRange)range parentGroup:(nullable dispatch_group_t)parentGroup;
+- (nullable instancetype)initWithLines:(NSArray *)lines
+							   inRange:(NSRange)range
+						   parentGroup:(nullable dispatch_group_t)parentGroup;
 + (NSRange)rangeOfDirectiveBeginningAtIndex:(NSUInteger)index inLines:(NSArray *)lines maxIndex:(NSUInteger)maxIndex;
 
 // Directives
@@ -206,9 +208,23 @@ typedef void(^LDrawPartVisitor)(LDrawPart *);
 - (Box3)boundingBox3;
 
 // Hit testing primitives
-- (void)hitTest:(Ray3)pickRay transform:(Matrix4)transform viewScale:(float)scaleFactor boundsOnly:(BOOL)boundsOnly creditObject:(nullable id)creditObject hits:(NSMutableDictionary *)hits;
-- (BOOL)boxTest:(Box2)bounds transform:(Matrix4)transform boundsOnly:(BOOL)boundsOnly creditObject:(nullable id)creditObject hits:(NSMutableSet *)hits;
-- (void)depthTest:(Point2)testPt inBox:(Box2)bounds transform:(Matrix4)transform creditObject:(nullable id)creditObject bestObject:(id _Nullable * _Nonnull)bestObject bestDepth:(float *)bestDepth;
+- (void)hitTest:(Ray3)pickRay
+	  transform:(Matrix4)transform
+	  viewScale:(float)scaleFactor
+	 boundsOnly:(BOOL)boundsOnly
+   creditObject:(nullable id)creditObject
+		   hits:(NSMutableDictionary *)hits;
+- (BOOL)boxTest:(Box2)bounds
+	  transform:(Matrix4)transform
+	 boundsOnly:(BOOL)boundsOnly
+   creditObject:(nullable id)creditObject
+		   hits:(NSMutableSet *)hits;
+- (void)depthTest:(Point2)testPt
+			inBox:(Box2)bounds
+		transform:(Matrix4)transform
+	 creditObject:(nullable id)creditObject
+	   bestObject:(id _Nullable * _Nonnull)bestObject
+		bestDepth:(float *)bestDepth;
 
 - (NSString *)write;
 
@@ -247,8 +263,10 @@ typedef void(^LDrawPartVisitor)(LDrawPart *);
 // Obj-C doesn't give us compiler-level support to stop externals from calling them.
 
 - (void)sendMessageToObservers:(LDrawObserverMessage) msg;	// Send a specific message to all observers.
-- (void)invalCache:(CacheFlagsT) flags;			// Invalidate cache bits - this notifies observers as needed.  Flags are the bits to invalidate, not the net effect.
-- (CacheFlagsT)revalCache:(CacheFlagsT) flags;	// Revalidate flags - no notifications are sent, but internals are updated.  Returns which flags _were_ dirty.
+- (void)invalCache:(CacheFlagsT) flags;			// Invalidate cache bits - this notifies observers as needed.  Flags are
+												// the bits to invalidate, not the net effect.
+- (CacheFlagsT)revalCache:(CacheFlagsT) flags;	// Revalidate flags - no notifications are sent, but internals are
+												// updated.  Returns which flags _were_ dirty.
 
 @end
 

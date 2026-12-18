@@ -31,7 +31,8 @@
 #include "OpenGLDebugState.h"
 
 
-#define WANT_TWOPASS_BOXTEST		0	// this enables the two-pass box-test.  It is actually faster to _not_ do this now that hit testing is optimized.
+#define WANT_TWOPASS_BOXTEST		0	// this enables the two-pass box-test.  It is actually faster to _not_ do this
+										// now that hit testing is optimized.
 #define DEBUG_BOUNDING_BOX			0	// attempts to draw debug bounding box visualization on the model.
 
 
@@ -214,7 +215,9 @@
 	glLoadMatrixf([camera modelView]);
 
 	// DRAW!
-	LDrawShaderRenderer * ren = [[LDrawShaderRenderer alloc] initWithScale:[self zoomPercentageForViewport]/100. modelView:[camera modelView] projection:[camera projection]];
+	LDrawShaderRenderer * ren = [[LDrawShaderRenderer alloc] initWithScale:[self zoomPercentageForViewport]/100.
+																 modelView:[camera modelView]
+																projection:[camera projection]];
 	if (ren != nil) {
 		[ren setBoundsOnlyDrawing:boundsOnly];
 		[self->fileBeingDrawn drawSelf:ren];

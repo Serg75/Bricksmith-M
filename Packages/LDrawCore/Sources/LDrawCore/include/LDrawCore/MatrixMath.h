@@ -297,7 +297,8 @@ extern Vector3	V3Cross(Vector3 a, Vector3 b);
 extern Point3	V3Midpoint(Point3 point1, Point3 point2);
 extern Vector3	V3IsolateGreatestComponent(Vector3 vector);
 extern void		V3Print(Point3 point);
-extern bool		V3RayIntersectsTriangle(Ray3 ray, Point3 vert0, Point3 vert1, Point3 vert2, double *distanceOut, Point2 *intersectPointOut);
+extern bool		V3RayIntersectsTriangle(Ray3 ray, Point3 vert0, Point3 vert1, Point3 vert2, double *distanceOut,
+										Point2 *intersectPointOut);
 extern bool		V3RayIntersectsSegment(Ray3 segment1, Segment3 segment2, double tolerance, double *distanceOut);
 extern bool		V3RayIntersectsSphere(Ray3 ray, Point3 sphereCenter, double radius, double *distanceOut);
 
@@ -364,7 +365,8 @@ extern bool		VolumeCanIntersectBox(
 extern bool		VolumeCanIntersectPoint(
 						Box3		boundingVolume,
 						Matrix4		transform,
-						Box2		testPoint,			// We provide a RANGE that our point is inside - this is how we get 'fuzzy' hits for infinitely thin geometry like lines.
+						Box2		testPoint,			// We provide a RANGE that our point is inside - this is how we
+														// get 'fuzzy' hits for infinitely thin geometry like lines.
 						double		testDepthSoFar);
 
 // Column-major 16-float matrices (the layout OpenGL and Metal both use).

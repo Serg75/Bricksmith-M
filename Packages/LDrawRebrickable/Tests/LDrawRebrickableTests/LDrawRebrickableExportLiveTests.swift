@@ -87,7 +87,8 @@ struct LDrawRebrickableExportLiveTests {
             for tokens in files[name] ?? [] where tokens.count >= 15 && tokens[0] == "1" {
                 let own = Int(tokens[1]) ?? 16
                 let lineColor = (own == 16) ? color : own
-                let reference = tokens[14...].joined(separator: " ").lowercased().replacingOccurrences(of: "\\", with: "/")
+                let reference = tokens[14...].joined(separator: " ").lowercased()
+                    .replacingOccurrences(of: "\\", with: "/")
                 if files[reference] != nil, depth < 30, !isPart(reference) {
                     walk(reference, lineColor, depth + 1)
                 } else {

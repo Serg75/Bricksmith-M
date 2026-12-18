@@ -142,14 +142,16 @@
 
 	// Duplicate model names are not allowed, because they cause nasty things to
 	// happen when automatically renaming references to them.
+	BOOL nameExists = ([[[self object] enclosingFile] modelWithName:newValue] != nil);
 	if([LDrawStructure shouldRejectDuplicateModelRenameFrom:oldValue
 														 to:newValue
-										whenModelNameExists:[[[self object] enclosingFile] modelWithName:newValue] != nil])
+										whenModelNameExists:nameExists])
 	{
 		NSAlert		*alert		= [[NSAlert alloc] init];
 		NSString	*message	= nil;
 
-		message = [NSString stringWithFormat:NSLocalizedString([LDrawStructure duplicateModelNameMessageFormatKey], nil), newValue];
+		NSString *messageFormat = NSLocalizedString([LDrawStructure duplicateModelNameMessageFormatKey], nil);
+		message = [NSString stringWithFormat:messageFormat, newValue];
 
 		[alert setMessageText:message];
 		[alert setInformativeText:NSLocalizedString([LDrawStructure duplicateModelNameInformativeKey], nil)];
