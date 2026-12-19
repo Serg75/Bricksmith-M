@@ -356,6 +356,21 @@ CGSize LDrawStepTextSize(NSString *text, LDrawStepFont font)
 }//end LDrawStepTextSize
 
 
+//========== LDrawStepDrawTextAtPoint ==========================================
+void LDrawStepDrawTextAtPoint(CGContextRef context, NSString *text, CGPoint point, LDrawStepFont font,
+							  const double *rgba)
+{
+	CGColorRef	color	= LDrawStepColorCreateRGBA(rgba);
+	CTLineRef	line	= CreateLine(text, font, color);
+
+	DrawLine(context, line, point.x, point.y, font);
+
+	CFRelease(line);
+	CGColorRelease(color);
+
+}//end LDrawStepDrawTextAtPoint
+
+
 //========== LDrawStepDrawTextCentered =========================================
 void LDrawStepDrawTextCentered(CGContextRef context, NSString *text, CGRect rect, LDrawStepFont font,
 							   const double *rgba)

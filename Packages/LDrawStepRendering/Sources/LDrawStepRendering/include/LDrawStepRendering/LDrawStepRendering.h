@@ -15,6 +15,7 @@
 //
 //==============================================================================
 
+#import <LDrawStepRendering/LDrawStepBookletPage.h>
 #import <LDrawStepRendering/LDrawStepCalloutPath.h>
 #import <LDrawStepRendering/LDrawStepCalloutPictureStore.h>
 #import <LDrawStepRendering/LDrawStepLayoutCache.h>

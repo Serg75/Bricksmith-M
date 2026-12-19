@@ -69,6 +69,10 @@ extern void LDrawStepFontRelease(LDrawStepFont font);
 /// The room one line of text takes.
 extern CGSize LDrawStepTextSize(NSString *text, LDrawStepFont font);
 
+/// Draws one line of text with its top left corner at a point.
+extern void LDrawStepDrawTextAtPoint(CGContextRef context, NSString *text, CGPoint point, LDrawStepFont font,
+									 const double *rgba);
+
 /// Draws one line of text with its middle at the middle of the rect. The text
 /// is not cut short when the rect is too small for it.
 extern void LDrawStepDrawTextCentered(CGContextRef context, NSString *text, CGRect rect, LDrawStepFont font,

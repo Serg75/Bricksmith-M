@@ -22,6 +22,22 @@ NS_ASSUME_NONNULL_BEGIN
 
 //------------------------------------------------------------------------------
 ///
+/// @enum       LDrawStepGhosting
+///
+/// @abstract   Whether one model draws the steps before the one on display as
+///             ghosts.
+///
+//------------------------------------------------------------------------------
+typedef NS_ENUM(NSInteger, LDrawStepGhosting) {
+	/// As +ghostsPreviousSteps says.
+	LDrawStepGhostingShared	= 0,
+	LDrawStepGhostingNever	= 1,
+	LDrawStepGhostingAlways	= 2
+};
+
+
+//------------------------------------------------------------------------------
+///
 /// @class      LDrawModel
 ///
 /// @abstract   Represents a collection of Lego bricks that form a single model.
@@ -37,6 +53,8 @@ NS_ASSUME_NONNULL_BEGIN
 	LDrawColorLibrary		*colorLibrary;			// in-scope !COLOURS local to the model
 	BOOL					 stepDisplayActive;		// YES if we are only display steps 1-currentStepDisplayed
 	NSUInteger				 currentStepDisplayed;	// display up to and including this step index
+	LDrawStepGhosting		 stepGhosting;			// this model's own answer to +ghostsPreviousSteps
+	float					 stepGhostAlpha;		// and to +ghostAlpha; 0 follows it
 
 	BOOL					 anyGroupSuppressed;	// YES if any subdirective is currently dropped or ghosted
 													// by an !LPUB REMOVE GROUP, so a clearing pass is owed
@@ -84,6 +102,15 @@ NS_ASSUME_NONNULL_BEGIN
 + (float) ghostAlpha;
 + (void) setGhostAlpha:(float)alpha;
 
+// One model's own answers to the two above, for a copy that is drawn apart
+// from the host's views, such as the pages of a printed book. They are not
+// saved or copied with the model. An alpha of 0, the default, follows
+// +ghostAlpha; any other is clamped as it is.
+- (LDrawStepGhosting) stepGhosting;
+- (void) setStepGhosting:(LDrawStepGhosting)ghosting;
+- (float) stepGhostAlpha;
+- (void) setStepGhostAlpha:(float)alpha;
+
 //Accessors
 - (NSString *) category;
 
@@ -123,8 +150,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// exposed so that a test can drive the derivation without a part library.
 - (void) updateGroupSuppressionIfNeeded;
 /// Whether the steps built before the one on display draw as translucent
-/// ghosts. Exposed so a test can check the rule without a renderer.
+/// ghosts, and how solid. Exposed so a test can check the rule without a
+/// renderer.
 - (BOOL) drawsPreviousStepsAsGhosts;
+- (float) alphaOfPreviousSteps;
 - (NSUInteger) numberElements;
 - (void) optimizeStructure;
 - (NSUInteger) parseHeaderFromLines:(NSArray *)lines beginningAtIndex:(NSUInteger)index;

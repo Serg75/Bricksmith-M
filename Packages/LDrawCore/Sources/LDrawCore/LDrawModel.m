@@ -538,7 +538,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		BOOL		ghostEarlierSteps	= [self drawsPreviousStepsAsGhosts];
 
 		if(ghostEarlierSteps == YES)
-			[renderer pushAlphaModulation:[LDrawModel ghostAlpha]];
+			[renderer pushAlphaModulation:[self alphaOfPreviousSteps]];
 
 		for(counter = 0; counter <= maxIndex; counter++)
 		{
@@ -1421,6 +1421,70 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 }
 
 
+//========== stepGhosting ======================================================
+///
+/// @abstract	This model's own answer to +ghostsPreviousSteps.
+///
+//==============================================================================
+- (LDrawStepGhosting) stepGhosting
+{
+	return self->stepGhosting;
+
+}//end stepGhosting
+
+
+//========== setStepGhosting: ==================================================
+///
+/// @abstract	Sets whether this model draws its earlier steps as ghosts,
+///				whatever +ghostsPreviousSteps says.
+///
+/// @discussion	For a copy drawn apart from the host's views. The host's own
+///				setting can change while such a copy is drawn.
+///
+//==============================================================================
+- (void) setStepGhosting:(LDrawStepGhosting)ghosting
+{
+	if(self->stepGhosting != ghosting)
+	{
+		self->stepGhosting = ghosting;
+		[self noteNeedsDisplay];
+	}
+
+}//end setStepGhosting:
+
+
+//========== stepGhostAlpha ====================================================
+///
+/// @abstract	This model's own answer to +ghostAlpha, or 0 when it has none.
+///
+//==============================================================================
+- (float) stepGhostAlpha
+{
+	return self->stepGhostAlpha;
+
+}//end stepGhostAlpha
+
+
+//========== setStepGhostAlpha: ================================================
+///
+/// @abstract	Sets how solid this model's earlier steps draw as ghosts. 0
+///				follows +ghostAlpha again. Any other value is clamped as
+///				+setGhostAlpha: clamps.
+///
+//==============================================================================
+- (void) setStepGhostAlpha:(float)alpha
+{
+	float	clamped	= (alpha > 0.0f) ? MAX(LDRAW_MIN_GHOST_ALPHA, MIN(LDRAW_MAX_GHOST_ALPHA, alpha)) : 0.0f;
+
+	if(self->stepGhostAlpha != clamped)
+	{
+		self->stepGhostAlpha = clamped;
+		[self noteNeedsDisplay];
+	}
+
+}//end setStepGhostAlpha:
+
+
 //========== setStepDisplay ====================================================
 //
 // Purpose:		Sets whether the receiver only displays the steps through
@@ -1606,11 +1670,28 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 //==============================================================================
 - (BOOL) drawsPreviousStepsAsGhosts
 {
-	return	GhostsPreviousSteps
+	BOOL	ghosts	= (self->stepGhosting == LDrawStepGhostingShared)
+					? GhostsPreviousSteps
+					: (self->stepGhosting == LDrawStepGhostingAlways);
+
+	return	ghosts
 		&&	self->stepDisplayActive
 		&&	[self maxStepIndexToOutput] > 0;
 
 }//end drawsPreviousStepsAsGhosts
+
+
+//========== alphaOfPreviousSteps ==============================================
+///
+/// @abstract	How solid the steps before the one on display draw as ghosts:
+///				this model's own alpha, or +ghostAlpha when it has none.
+///
+//==============================================================================
+- (float) alphaOfPreviousSteps
+{
+	return (self->stepGhostAlpha > 0.0f) ? self->stepGhostAlpha : GhostAlpha;
+
+}//end alphaOfPreviousSteps
 
 
 //========== updateGroupSuppressionIfNeeded ====================================

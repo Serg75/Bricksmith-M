@@ -161,4 +161,76 @@ final class LDrawStepGhostingTests {
         // notice -- the host only has to ask for a redraw.
         #expect(model.drawsPreviousStepsAsGhosts() == false)
     }
+
+    // MARK: - One model's own answer
+
+    @Test("A model that always fades does so with the preference off")
+    func aModelCanAlwaysFade() {
+        let model = self.model(atStep: 2)
+
+        model.setStepGhosting(.always)
+
+        #expect(LDrawModel.ghostsPreviousSteps() == false)
+        #expect(model.drawsPreviousStepsAsGhosts() == true)
+    }
+
+    @Test("A model that never fades does not with the preference on")
+    func aModelCanNeverFade() {
+        LDrawModel.setGhostsPreviousSteps(true)
+        let model = self.model(atStep: 2)
+
+        model.setStepGhosting(.never)
+
+        #expect(model.drawsPreviousStepsAsGhosts() == false)
+        #expect(self.model(atStep: 2).drawsPreviousStepsAsGhosts() == true)
+    }
+
+    @Test("Its own answer still needs step display and a step behind")
+    func itsOwnAnswerKeepsTheOtherConditions() {
+        let first = self.model(atStep: 0)
+        first.setStepGhosting(.always)
+        #expect(first.drawsPreviousStepsAsGhosts() == false)
+
+        let whole = self.model(atStep: 2)
+        whole.setStepGhosting(.always)
+        whole.setStepDisplay(false)
+        #expect(whole.drawsPreviousStepsAsGhosts() == false)
+    }
+
+    @Test("Going back to the shared answer follows the preference again")
+    func goingBackToTheSharedAnswer() {
+        let model = self.model(atStep: 2)
+
+        model.setStepGhosting(.always)
+        model.setStepGhosting(.shared)
+
+        #expect(model.drawsPreviousStepsAsGhosts() == false)
+    }
+
+    @Test("A model with no alpha of its own fades as much as the others")
+    func theAlphaFollowsTheSharedOne() {
+        let model = self.model(atStep: 2)
+
+        #expect(model.stepGhostAlpha() == 0)
+        #expect(model.alphaOfPreviousSteps() == LDrawModel.ghostAlpha())
+    }
+
+    @Test("A model's own alpha is used for it alone, and clamped as the shared one")
+    func aModelCanHaveItsOwnAlpha() {
+        let model = self.model(atStep: 2)
+        let other = self.model(atStep: 2)
+
+        model.setStepGhostAlpha(0.3)
+        #expect(model.alphaOfPreviousSteps() == 0.3)
+        #expect(other.alphaOfPreviousSteps() == LDrawModel.ghostAlpha())
+
+        model.setStepGhostAlpha(5)
+        #expect(model.alphaOfPreviousSteps() == LDRAW_MAX_GHOST_ALPHA)
+
+        model.setStepGhostAlpha(0.01)
+        #expect(model.alphaOfPreviousSteps() == LDRAW_MIN_GHOST_ALPHA)
+
+        model.setStepGhostAlpha(0)
+        #expect(model.alphaOfPreviousSteps() == LDrawModel.ghostAlpha())
+    }
 }
