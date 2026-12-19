@@ -20,6 +20,7 @@
 #import <LDrawCore/LPubPliSubstitute.h>
 
 #import "LDrawLPubRangeTracker.h"
+#import "LDrawPartUsageInternal.h"
 #import "LDrawStepPartListInternal.h"
 
 
@@ -90,6 +91,10 @@
 	NSHashTable<LDrawModel *>				*walkPath;		// models being walked, against a loop
 	NSHashTable<LDrawModel *>				*walked;		// models walked or skipped at least once
 	LDrawPartLibrary						*library;		// nil in a host with no catalog
+	NSMapTable<LDrawModel *, NSNumber *>	*buildCounts;	// how many times each model is built
+	NSMapTable<LDrawStep *, NSMutableArray<LDrawModel *> *>
+											*firstBuilt;	// the models each step is the first to place
+	LDrawStep								*walkedStep;	// the step being walked, or nil
 }
 
 
@@ -106,6 +111,10 @@
 	usage->walkPath		= [NSHashTable hashTableWithOptions:NSPointerFunctionsObjectPointerPersonality];
 	usage->walked		= [NSHashTable hashTableWithOptions:NSPointerFunctionsObjectPointerPersonality];
 	usage->library		= [LDrawPartLibrary sharedPartLibraryIfRegistered];
+	usage->buildCounts	= [NSMapTable mapTableWithKeyOptions:NSPointerFunctionsObjectPointerPersonality
+												valueOptions:NSPointerFunctionsStrongMemory];
+	usage->firstBuilt	= [NSMapTable mapTableWithKeyOptions:NSPointerFunctionsObjectPointerPersonality
+												valueOptions:NSPointerFunctionsStrongMemory];
 	return usage;
 
 }//end emptyUsage
@@ -176,6 +185,8 @@
 
 	[self->walkPath addObject:model];
 	[self->walked addObject:model];
+	if (counted)
+		[self noteBuildOfModel:model];
 
 	for (LDrawStep *step in [model steps])
 		[self walkStep:step inheritingColor:inheritedColor counted:counted];
@@ -195,7 +206,10 @@
 //==============================================================================
 - (void) walkStep:(LDrawStep *)step inheritingColor:(LDrawColor *)inheritedColor counted:(BOOL)counted
 {
-	LDrawLPubRangeTracker *ranges = [[LDrawLPubRangeTracker alloc] init];
+	LDrawLPubRangeTracker	*ranges	= [[LDrawLPubRangeTracker alloc] init];
+	LDrawStep				*outer	= self->walkedStep;
+
+	self->walkedStep = step;
 
 	for (LDrawDirective *directive in [LDrawStepPartList flattenedDirectives:[step subdirectives]])
 	{
@@ -243,7 +257,36 @@
 	for (LDrawLPubRange *range in ranges.openRanges)
 		[self addSubstituteOfRange:range counted:counted];
 
+	self->walkedStep = outer;
+
 }//end walkStep:inheritingColor:counted:
+
+
+//========== noteBuildOfModel: =================================================
+///
+/// @abstract	Counts one more build of a model. The first time, the step
+/// 			being walked is noted as the one that first places it.
+///
+//==============================================================================
+- (void) noteBuildOfModel:(LDrawModel *)model
+{
+	NSUInteger count = [[self->buildCounts objectForKey:model] unsignedIntegerValue];
+
+	[self->buildCounts setObject:@(count + 1) forKey:model];
+
+	if (count == 0 && self->walkedStep != nil)
+	{
+		NSMutableArray<LDrawModel *> *models = [self->firstBuilt objectForKey:self->walkedStep];
+
+		if (models == nil)
+		{
+			models = [NSMutableArray array];
+			[self->firstBuilt setObject:models forKey:self->walkedStep];
+		}
+		[models addObject:model];
+	}
+
+}//end noteBuildOfModel:
 
 
 //========== walkPart:inheritingColor:counted: =================================
@@ -407,6 +450,25 @@
 	return placed;
 
 }//end modelsPlacedInFile:
+
+
+// MARK: - BUILDS -
+
+
+//========== buildCountOfModel: ================================================
+//==============================================================================
+- (NSUInteger) buildCountOfModel:(LDrawModel *)model
+{
+	return [[self->buildCounts objectForKey:model] unsignedIntegerValue];
+}
+
+
+//========== modelsFirstBuiltInStep: ===========================================
+//==============================================================================
+- (NSArray<LDrawModel *> *) modelsFirstBuiltInStep:(LDrawStep *)step
+{
+	return [[self->firstBuilt objectForKey:step] copy] ?: @[];
+}
 
 
 // MARK: - COPIES -

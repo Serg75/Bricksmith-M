@@ -65,6 +65,13 @@ NS_ASSUME_NONNULL_BEGIN
 + (BOOL) includesSubmodels;
 + (void) setIncludesSubmodels:(BOOL)flag;
 
+/// Whether a submodel a callout shows the steps of is listed like any other
+/// placement: by a row of its own when submodels have rows, never by its
+/// parts. Default NO. For a host that builds a called-out submodel on pages
+/// of its own. The step on display then shows no box for a callout.
++ (BOOL) listsCalledOutSubmodels;
++ (void) setListsCalledOutSubmodels:(BOOL)flag;
+
 /// Whether a model is a part rather than an assembly. True when its header
 /// says so, or when it holds nothing but primitives, subparts, raw geometry,
 /// LSynth hoses and bands, and submodels that are themselves part-like. One

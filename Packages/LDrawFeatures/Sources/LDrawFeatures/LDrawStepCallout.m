@@ -180,10 +180,14 @@ static BOOL IsDividerPointer(LDrawDirective *directive)
 ///
 /// @abstract	The callouts of the step the model has on display.
 ///
+/// @discussion	None for a host that lists a called-out submodel as a row: it
+/// 			builds the submodel on pages of its own, so the step shows no
+/// 			box for it.
+///
 //------------------------------------------------------------------------------
 + (NSArray<LDrawStepCallout *> *) calloutsForVisibleStepOfModel:(nullable LDrawModel *)model
 {
-	if (model == nil) {
+	if (model == nil || [LDrawStepPartList listsCalledOutSubmodels]) {
 		return @[];
 	}
 

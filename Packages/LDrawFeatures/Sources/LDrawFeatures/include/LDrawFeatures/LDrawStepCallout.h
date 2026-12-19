@@ -45,7 +45,8 @@ NS_ASSUME_NONNULL_BEGIN
 + (NSArray<LDrawStepCallout *> *) calloutsForStep:(nullable LDrawStep *)step
 	NS_SWIFT_NAME(callouts(forStep:));
 
-/// The callouts of the step the model has on display.
+/// The callouts of the step the model has on display. None while
+/// +[LDrawStepPartList listsCalledOutSubmodels] is on.
 + (NSArray<LDrawStepCallout *> *) calloutsForVisibleStepOfModel:(nullable LDrawModel *)model
 	NS_SWIFT_NAME(callouts(forVisibleStepOf:));
 

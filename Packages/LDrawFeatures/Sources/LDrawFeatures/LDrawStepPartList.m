@@ -65,6 +65,7 @@ static const NSUInteger MAXIMUM_SHAPE_DEPTH = 24;
 
 static BOOL		StepPartList_enabled				= NO;
 static BOOL		StepPartList_includesSubmodels		= NO;
+static BOOL		StepPartList_listsCalledOut			= NO;
 static BOOL		StepPartList_followsStepRotation	= YES;
 static BOOL		StepPartList_usesLPubScale			= NO;
 static BOOL		StepPartList_placesCallouts			= NO;
@@ -380,6 +381,7 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 		LDrawModel *calledOut = nil;
 
 		if (openCallout != nil && openCallout.mode == LPubCalloutModeUnassembled
+			&& [self listsCalledOutSubmodels] == NO
 			&& [directive isKindOfClass:[LDrawPart class]]) {
 			calledOut = [self assemblyPlacedByPart:(LDrawPart *)directive];
 		}
@@ -742,6 +744,17 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 + (void) setIncludesSubmodels:(BOOL)flag
 {
 	StepPartList_includesSubmodels = flag;
+}
+
+
++ (BOOL) listsCalledOutSubmodels
+{
+	return StepPartList_listsCalledOut;
+}
+
++ (void) setListsCalledOutSubmodels:(BOOL)flag
+{
+	StepPartList_listsCalledOut = flag;
 }
 
 + (nullable LDrawPartListOrientations *) partOrientations

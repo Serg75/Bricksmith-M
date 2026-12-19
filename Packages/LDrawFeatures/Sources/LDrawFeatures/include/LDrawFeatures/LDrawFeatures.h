@@ -49,6 +49,7 @@
 #import <LDrawFeatures/LDrawStepCalloutStyle.h>
 #import <LDrawFeatures/LDrawStepPageNumberStyle.h>
 #import <LDrawFeatures/LDrawStepPageNumbers.h>
+#import <LDrawFeatures/LDrawStepPageOrder.h>
 #import <LDrawFeatures/LDrawStepPartList.h>
 #import <LDrawFeatures/LDrawStepPartListEdit.h>
 #import <LDrawFeatures/LDrawStepPartListLayout.h>
