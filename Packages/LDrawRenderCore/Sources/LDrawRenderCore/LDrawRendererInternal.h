@@ -44,6 +44,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 	CGFloat					outlineWidth;			// in points; 0 for edge lines a pixel wide
 	CGFloat					edgeLineWidth;			// in points; 0 for a pixel wide
+	BOOL					edgeLinesHidden;		// only the faces are drawn
 }
 
 - (Matrix4)getInverseMatrix;

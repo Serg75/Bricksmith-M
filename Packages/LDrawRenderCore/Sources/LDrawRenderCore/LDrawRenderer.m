@@ -606,6 +606,33 @@
 } //end setEdgeLineWidth:
 
 
+//========== edgeLinesHidden ===================================================
+- (BOOL)edgeLinesHidden
+{
+	return self->edgeLinesHidden;
+
+} //end edgeLinesHidden
+
+
+//========== setEdgeLinesHidden: ===============================================
+//
+// Purpose:		Leaves the edge lines out, or draws them again.
+//
+//==============================================================================
+- (void)setEdgeLinesHidden:(BOOL)hidden
+{
+	if (hidden == self->edgeLinesHidden)
+	{
+		return;
+	}
+
+	self->edgeLinesHidden = hidden;
+
+	[self->delegate LDrawRendererNeedsRedisplay:self];
+
+} //end setEdgeLinesHidden:
+
+
 //========== boundsForCamera ===================================================
 - (Box3)boundsForCamera
 {

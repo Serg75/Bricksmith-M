@@ -132,6 +132,11 @@ typedef NS_ENUM(NSInteger, LDrawDetailMode)
 - (CGFloat)edgeLineWidth;
 - (void)setEdgeLineWidth:(CGFloat)width;
 
+/// Leaves the edge lines out, so only the faces are drawn. A wireframe keeps
+/// its lines, and an outline width wins over it.
+- (BOOL)edgeLinesHidden;
+- (void)setEdgeLinesHidden:(BOOL)hidden;
+
 @end
 
 

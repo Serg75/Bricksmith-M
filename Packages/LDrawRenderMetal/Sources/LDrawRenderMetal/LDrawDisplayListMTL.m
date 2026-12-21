@@ -850,7 +850,11 @@ static void drawLines(id<MTLRenderCommandEncoder>	renderEncoder,
 {
 	struct LDrawDLWideLines * wide = &session->wide_lines;
 
-	if (wide->line_pipeline == nil)
+	if (wide->hidden)
+	{
+		return;
+	}
+	else if (wide->line_pipeline == nil)
 	{
 		if (tptr->line_count)
 		{
@@ -1513,7 +1517,9 @@ static void immediateDraw(id<MTLRenderCommandEncoder>	renderEncoder,
 		setup_tex_spec(NULL, session, renderEncoder);
 
 		#if WANT_SMOOTH
-		if (tptr->line_count)
+		BOOL lines = (is_wire_frame || session->wide_lines.hidden == 0);
+
+		if (lines && tptr->line_count)
 			[renderEncoder drawIndexedPrimitives:MTLPrimitiveTypeLine
 									  indexCount:tptr->line_count
 									   indexType:MTLIndexTypeUInt32
@@ -1521,7 +1527,7 @@ static void immediateDraw(id<MTLRenderCommandEncoder>	renderEncoder,
 							   indexBufferOffset:tptr->line_off * sizeof(uint32_t)
 								   instanceCount:1];
 
-		if (tptr->cond_line_count)
+		if (lines && tptr->cond_line_count)
 			[renderEncoder drawIndexedPrimitives:MTLPrimitiveTypeLine
 									  indexCount:tptr->cond_line_count
 									   indexType:MTLIndexTypeUInt32
@@ -2568,7 +2574,9 @@ void LDrawDLSessionDrawAndDestroy(id<MTLRenderCommandEncoder> renderEncoder, str
 
 				#if WANT_SMOOTH
 				// Wide lines are drawn after every segment's faces, below.
-				if (s->dl->line_count && (s->is_wireframe || session->wide_lines.line_pipeline == nil))
+				if (s->dl->line_count && (s->is_wireframe
+										  || (session->wide_lines.line_pipeline == nil
+											  && session->wide_lines.hidden == 0)))
 					[renderEncoder drawIndexedPrimitives:MTLPrimitiveTypeLine
 											  indexCount:s->dl->line_count
 											   indexType:MTLIndexTypeUInt32

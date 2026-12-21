@@ -33,6 +33,8 @@ struct LDrawDLWideLines {
 	// Nonzero: edge lines keep the part's edge color, as thin lines do, and
 	// conditional lines are left out.
 	int															edge_colors;
+	// Nonzero: no lines are drawn but a wireframe's. Set with no line pipeline.
+	int															hidden;
 };
 
 void LDrawDLSessionSetWideLines(id<MTLRenderCommandEncoder> renderEncoder,

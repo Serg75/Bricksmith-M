@@ -1810,7 +1810,8 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 // Purpose:		Has the drawing outline its parts -outlineWidth points wide, on
 //				a surface of this many pixels, or draw its edge lines
 //				-edgeLineWidth points wide. With both 0 it does nothing, and
-//				the usual edge lines are drawn.
+//				the usual edge lines are drawn, unless -edgeLinesHidden leaves
+//				them out.
 //
 //==============================================================================
 - (void)applyOutlineToShaderRenderer:(LDrawShaderRenderer *)ren pixelSize:(CGSize)pixelSize
@@ -1819,6 +1820,12 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	BOOL	edgeColors	= NO;
 	Size2	surfaceSize	= [self viewport].size;
 
+	if (width <= 0.0 && [self edgeLinesHidden]) {
+		struct LDrawDLWideLines none = { .hidden = 1 };
+
+		[ren setWideLines:&none];
+		return;
+	}
 	if (width <= 0.0) {
 		width		= [self edgeLineWidth];
 		edgeColors	= YES;
@@ -1827,7 +1834,7 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 		return;
 	}
 
-	struct LDrawDLWideLines lines;
+	struct LDrawDLWideLines lines = { 0 };
 
 	lines.line_pipeline		= _wideLinePipelineState;
 	lines.face_pipeline		= _pipelineState;
