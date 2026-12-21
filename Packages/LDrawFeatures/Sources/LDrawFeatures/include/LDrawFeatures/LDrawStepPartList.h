@@ -78,6 +78,12 @@ NS_ASSUME_NONNULL_BEGIN
 /// catalog part makes it an assembly. An empty model and nil are not parts.
 + (BOOL) isPartLikeModel:(nullable LDrawModel *)model NS_SWIFT_NAME(isPartLike(_:));
 
+/// The catalog part a model says it is, such as "32580.dat", or nil. A part
+/// bent along an LDCad path names the part it was made from in its
+/// `!LDCAD PATH_LENGTH` line, among the lines before its first piece. Such a
+/// model is part-like, and is counted and listed as that part.
++ (nullable NSString *) catalogPartNameOfModel:(nullable LDrawModel *)model NS_SWIFT_NAME(catalogPartName(of:));
+
 /// Whether the icons follow the step's own rotation, so they match the
 /// assembly beside them. When NO they hold one fixed angle for the whole
 /// document, like LPub3D's `PLI VIEW_ANGLE`. Default YES.

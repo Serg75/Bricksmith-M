@@ -117,6 +117,19 @@ struct LDrawPartLimitCheckTests {
         #expect(LDrawPartUsage(model: spare).copies.map { $0.isCounted } == [true])
     }
 
+    @Test("A part bent along a path counts as the catalog part it names, and its pieces are not counted")
+    func bentPart() {
+        let file = LDrawFile()
+        let length = LDrawMetaCommand()
+        length.commandString = "!LDCAD PATH_LENGTH [lenTarget=140] [lenMargin=0] [partName=32580.dat] [partDescr=axle]"
+        model("main.ldr", in: file, steps: [[part("32580 bent.ldr", Self.black), part("32580.dat", Self.black),
+                                             part("3001.dat")]])
+        model("32580 bent.ldr", in: file, steps: [[length, part("s\\faxle1.dat", Self.main),
+                                                    part("71533k03.dat", Self.main)]])
+
+        #expect(usage(file) == ["32580.dat/0", "32580.dat/0", "3001.dat/4"])
+    }
+
     @Test("A part in color 16 in the main model keeps color 16")
     func mainColorAtTop() {
         let file = LDrawFile()

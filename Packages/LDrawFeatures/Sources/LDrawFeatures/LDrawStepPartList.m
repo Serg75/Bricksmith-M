@@ -24,6 +24,7 @@
 #import <LDrawCore/LDrawGroupable.h>
 #import <LDrawCore/LDrawLine.h>
 #import <LDrawCore/LDrawLSynth.h>
+#import <LDrawCore/LDrawMetaCommand.h>
 #import <LDrawCore/LDrawModel.h>
 #import <LDrawCore/LDrawPart.h>
 #import <LDrawCore/LDrawPartLibrary.h>
@@ -928,6 +929,22 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 	LDrawModel			*referenced	= [self submodelForPart:part library:library];
 	BOOL				isSubmodel	= (referenced != nil);
 	BOOL				isMissing	= NO;
+	NSString			*bentFrom	= isSubmodel ? [self catalogPartNameOfModel:referenced] : nil;
+
+	// A part bent along a path is listed as the catalog part it was made
+	// from, so it shares a row with the straight ones.
+	if (bentFrom != nil) {
+		LDrawModel	*straight	= [library modelForName:bentFrom];
+		NSString	*described	= [library descriptionForPartName:bentFrom];
+
+		return [[LDrawStepPartListEntry alloc] initWithPartName:bentFrom
+												   displayTitle:(described.length > 0) ? described : bentFrom
+														  color:[part LDrawColor]
+													   quantity:1
+													modelBounds:(straight != nil) ? [straight boundingBox3] : InvalidBox
+													  isMissing:NO
+													 isSubmodel:NO];
+	}
 
 	if (isSubmodel == NO && library != nil) {
 		isMissing	= [part partIsMissing];
@@ -1078,6 +1095,55 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 }//end isPartLikeModel:
 
 
+//---------- catalogPartNameOfModel: ---------------------------------[static]--
+///
+/// @abstract	The catalog part a model says it is, or nil.
+///
+/// @discussion	Only the lines before the first piece are read, where LDCad
+/// 			keeps a path, so asking is cheap for any other model.
+///
+//------------------------------------------------------------------------------
++ (nullable NSString *) catalogPartNameOfModel:(nullable LDrawModel *)model
+{
+	static NSRegularExpression	*pattern	= nil;
+	static dispatch_once_t		 once;
+
+	dispatch_once(&once, ^{
+		pattern = [NSRegularExpression regularExpressionWithPattern:@"\\[partName=([^\\]]+)\\]"
+															options:NSRegularExpressionCaseInsensitive
+															  error:NULL];
+	});
+
+	for (LDrawStep *step in [model steps]) {
+
+		for (LDrawDirective *directive in [step subdirectives]) {
+
+			if ([directive isKindOfClass:[LDrawMetaCommand class]] == NO) {
+				return nil;
+			}
+
+			NSString *line = [(LDrawMetaCommand *)directive commandString] ?: @"";
+
+			if ([line hasPrefix:@"!LDCAD PATH_LENGTH"]) {
+				NSRange					whole	= NSMakeRange(0, line.length);
+				NSTextCheckingResult	*match	= [pattern firstMatchInString:line options:0 range:whole];
+				NSString				*name	= @"";
+
+				if (match != nil) {
+					name = [line substringWithRange:[match rangeAtIndex:1]];
+				}
+
+				name = [[name stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet] lowercaseString];
+				return (name.length > 0) ? name : nil;
+			}
+		}
+	}
+
+	return nil;
+
+}//end catalogPartNameOfModel:
+
+
 //---------- partnessOfModel:path: -----------------------------------[static]--
 ///
 /// @abstract	Whether a model is part-like, an assembly, or unknown.
@@ -1089,7 +1155,7 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 //------------------------------------------------------------------------------
 + (LDrawStepPartListPartness) partnessOfModel:(LDrawModel *)model path:(NSHashTable *)path
 {
-	if ([model isInlinePart]) {
+	if ([model isInlinePart] || [self catalogPartNameOfModel:model] != nil) {
 		return LDrawStepPartListPartnessPartLike;
 	}
 	if ([path containsObject:model]) {

@@ -535,6 +535,40 @@ extension StepPartListStaticSettings {
             }
         }
 
+        @Test("A part bent along a path is listed as the catalog part it names")
+        func bentPartIsListedAsItsCatalogPart() throws {
+            let file = LDrawFile()
+            let main = submodel("main.ldr", in: file, description: "main")
+            let bent = submodel("14657 bent.ldr", in: file, description: "Technic Pneumatic Tube 7L, bent")
+            let plain = submodel("tube.ldr", in: file, description: "tube")
+
+            let content = LDrawMetaCommand()
+            content.commandString = "!LDCAD CONTENT [type=path] [addFallBack=never] [looped=false]"
+            let length = LDrawMetaCommand()
+            length.commandString = "!LDCAD PATH_LENGTH [lenTarget=140] [lenMargin=0] [partName=14657-F2.dat]"
+
+            // The pieces of a tube are files of the parts folder.
+            addStep(to: bent, [content, length, part("71533k01.dat"), part("71533k03.dat")])
+            addStep(to: plain, [part("71533k01.dat"), part("71533k03.dat")])
+
+            let step = addStep(to: main, [part("14657 bent.ldr"), part("14657-f2.dat"), part("3001.dat")])
+
+            #expect(LDrawStepPartList.catalogPartName(of: bent) == "14657-f2.dat")
+            #expect(LDrawStepPartList.catalogPartName(of: plain) == nil)
+            #expect(LDrawStepPartList.catalogPartName(of: nil) == nil)
+            #expect(LDrawStepPartList.isPartLike(bent))
+            #expect(LDrawStepPartList.isPartLike(plain) == false)
+
+            LDrawStepPartList.setIncludesSubmodels(false)
+            let result = LDrawStepPartList.entries(forStep: step)
+
+            #expect(names(result).sorted() == ["14657-f2.dat", "3001.dat"])
+            let tube = try #require(result.first { $0.partName == "14657-f2.dat" })
+            #expect(tube.quantity == 2)
+            #expect(tube.isSubmodel == false)
+            #expect(LDrawStepPartList.entries(forStep: bent.steps().last as? LDrawStep).isEmpty)
+        }
+
         @Test("One catalog part, or an empty model, makes a submodel an assembly")
         func aRealPartOrNothingIsNotAPart() {
             let file = LDrawFile()

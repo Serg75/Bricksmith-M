@@ -183,6 +183,10 @@
 	if ([self->walkPath containsObject:model])
 		return;
 
+	// A part bent along a path is one part. Its pieces are not parts.
+	if ([LDrawStepPartList catalogPartNameOfModel:model] != nil)
+		return;
+
 	[self->walkPath addObject:model];
 	[self->walked addObject:model];
 	if (counted)
@@ -320,6 +324,10 @@
 		}
 		return;
 	}
+
+	// A part bent along a path counts as the catalog part it was made from.
+	if (submodel != nil)
+		name = [LDrawStepPartList catalogPartNameOfModel:submodel] ?: name;
 
 	if ([name length] == 0 || [LDrawStepPartList isPrimitiveOrSubpartName:name library:self->library])
 		return;
