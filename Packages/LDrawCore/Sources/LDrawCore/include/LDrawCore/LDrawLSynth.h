@@ -61,6 +61,26 @@ typedef NS_ENUM(NSInteger, LDrawLSynthParserState)
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class LDrawLSynth;
+@class LDrawPart;
+
+//------------------------------------------------------------------------------
+///
+/// @protocol   LDrawLSynthBender
+///
+/// @abstract   Makes the parts a hose or band is drawn with. A host installs
+///             one to do the work of the LSynth program.
+///
+//------------------------------------------------------------------------------
+@protocol LDrawLSynthBender <NSObject>
+
+// The parts for the hose or band as its constraints stand now. Nil when the
+// bender does not make this one; the parts it has then stay.
+- (nullable NSArray<LDrawPart *> *)partsForLSynth:(LDrawLSynth *)lsynth;
+
+@end
+
+
 //------------------------------------------------------------------------------
 ///
 /// @class      LDrawLSynth
@@ -77,6 +97,7 @@ NS_ASSUME_NONNULL_BEGIN
 	LDrawColor      *color;
 	double			 transformation[16];	// column-major, see LDrawPart
 	BOOL             hidden;
+	BOOL             constraintsHidden;		// the block says 0 SYNTH HIDE
 	BOOL             subdirectiveSelected;
 	Box3			 cachedBounds;			// cached bounds of the enclosed directives
 }
@@ -102,6 +123,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSString *)determineIconName:(LDrawDirective *)directive;
 - (NSMutableArray *)prepareAutoHullData;
 - (int)synthesizedPartsCount;
+- (NSArray<LDrawDirective *> *)synthesizedParts;
 
 + (BOOL)lineIsLSynthBeginning:(NSString*)line;
 + (BOOL)lineIsLSynthTerminator:(NSString*)line;
@@ -118,6 +140,11 @@ NS_ASSUME_NONNULL_BEGIN
 // not look up the app main bundle or standardUserDefaults.
 + (nullable id<LDrawLSynthRuntimeSource>)runtimeSource;
 + (void)setRuntimeSource:(nullable id<LDrawLSynthRuntimeSource>)source;
+
+// Host-injected maker of synthesized parts, asked before the LSynth program
+// is. When neither can make parts, the ones a block has stay.
++ (nullable id<LDrawLSynthBender>)bender;
++ (void)setBender:(nullable id<LDrawLSynthBender>)bender;
 
 // Selection color from the injected runtime source. Falls back to opaque
 // red when no source is installed or the preference is missing.

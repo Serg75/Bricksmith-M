@@ -36,6 +36,7 @@
 // application layer.
 static id<LDrawLSynthConfigSource> config_source = nil;
 static id<LDrawLSynthRuntimeSource> runtime_source = nil;
+static id<LDrawLSynthBender> lsynth_bender = nil;
 
 //---------- configSource -------------------------------------------[static]--
 //
@@ -84,6 +85,29 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 + (void)setRuntimeSource:(id<LDrawLSynthRuntimeSource>)source
 {
 	runtime_source = source;
+}
+
+
+//---------- bender -------------------------------------------------[static]--
+//
+// Purpose:		Return the host's maker of synthesized parts, if it has one.
+//
+//------------------------------------------------------------------------------
++ (id<LDrawLSynthBender>)bender
+{
+	return lsynth_bender;
+}
+
+
+//---------- setBender: ---------------------------------------------[static]--
+//
+// Purpose:		Install the host's maker of synthesized parts. It is asked
+//				before the LSynth program.
+//
+//------------------------------------------------------------------------------
++ (void)setBender:(id<LDrawLSynthBender>)bender
+{
+	lsynth_bender = bender;
 }
 
 
@@ -229,6 +253,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 			// 0 SYNTH HIDE
 			else if (parserState == LDrawLSynthParserParsingBegun &&
 					 [currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+(?:SHOW|HIDE)"]) {
+				self->constraintsHidden = [currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+HIDE"];
 				parserState = LDrawLSynthParserParsingConstraints;
 			}
 
@@ -420,11 +445,21 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 	[self setLsynthType:[decoder decodeObjectForKey:@"synthType"]];
 	[self setLDrawColor:[decoder decodeObjectForKey:@"color"]];
 
+	self->constraintsHidden = [decoder decodeBoolForKey:@"constraintsHidden"];
+
 	// Constraints' icons should have been encoded/decoded correctly so we do
 	// nothing in that respect.
 
-	// Ask for resynthesis since we don't preserve synthesized parts during a copy/paste
-	[self invalCache:ContainerInvalid];
+	for (LDrawDirective *part in [decoder decodeObjectForKey:@"synthesizedParts"]) {
+		[part setEnclosingDirective:self];
+		[part addObserver:self];
+		[synthesizedParts addObject:part];
+	}
+
+	// Parts that came along are kept. Without them the constraints are synthesized.
+	if ([synthesizedParts count] == 0) {
+		[self invalCache:ContainerInvalid];
+	}
 
 	return self;
 
@@ -437,8 +472,8 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 //				which is assumed to always be a keyed decoder. This allows us to
 //				read and write LDraw objects as NSData.
 //
-//              We don't store synthesized parts since they'll be recreated when
-//              we initWithCoder.
+//              The synthesized parts are stored too, so a host that cannot
+//              make them again still has them.
 //
 //==============================================================================
 - (void)encodeWithCoder:(NSCoder *)encoder
@@ -449,8 +484,48 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 	[encoder encodeInt:(int)lsynthClass forKey:@"lsynthClass"];
 	[encoder encodeObject:synthType forKey:@"synthType"];
 	[encoder encodeObject:color forKey:@"color"];
+	[encoder encodeBool:constraintsHidden forKey:@"constraintsHidden"];
+	[encoder encodeObject:synthesizedParts forKey:@"synthesizedParts"];
 
 } // end encodeWithCoder:
+
+
+//========== copyWithZone: =====================================================
+//
+// Purpose:		Returns a duplicate of this object: its type, color and
+//				group, its constraints in the same order, and its synthesized
+//				parts. The copy is not synthesized again.
+//
+//==============================================================================
+- (id)copyWithZone:(NSZone *)zone
+{
+	LDrawLSynth     *copied      = (LDrawLSynth *)[super copyWithZone:zone];
+	NSMutableArray  *constraints = (NSMutableArray *)[copied subdirectives];
+
+	// The container's copy holds what it copied in the other order.
+	[constraints setArray:[[constraints reverseObjectEnumerator] allObjects]];
+
+	[copied setLsynthClass:self->lsynthClass];
+	[copied setLsynthType:[self->synthType copy]];
+	[copied setLDrawColor:self->color];
+	[copied setHidden:self->hidden];
+	copied->constraintsHidden = self->constraintsHidden;
+	copied.group              = self.group;
+
+	for (LDrawDirective *part in self->synthesizedParts) {
+		LDrawDirective *copiedPart = [part copy];
+
+		[copiedPart setEnclosingDirective:copied];
+		[copiedPart addObserver:copied];
+		[copied->synthesizedParts addObject:copiedPart];
+	}
+
+	// Inserting the constraints asked for new parts. The copied ones stand.
+	[copied revalCache:ContainerInvalid];
+
+	return copied;
+
+} // end copyWithZone:
 
 
 #pragma mark -
@@ -704,7 +779,7 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 {
 	NSMutableString *written        = [NSMutableString string];
 	NSString        *CRLF           = [NSString CRLF];
-	NSString        *lsynthVisibility = @"SHOW";
+	NSString        *lsynthVisibility = self->constraintsHidden ? @"HIDE" : @"SHOW";
 	NSArray         *constraints    = [self subdirectives];
 	LDrawDirective  *currentCommand = nil;
 	NSString		*commandString	= nil;
@@ -1117,8 +1192,13 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 		//[self doAutoHullOnBand];
 	}
 
-	// Clean up first
-	[synthesizedParts removeAllObjects];
+	// A host's own bender is asked first.
+	NSArray *bent = [lsynth_bender partsForLSynth:self];
+
+	if (bent != nil) {
+		[synthesizedParts setArray:bent];
+		return;
+	}
 
 	NSString *input = @"";
 	Class CommandClass = Nil;
@@ -1156,6 +1236,9 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 
 	if ([lsynthPath length] == 0)
 		return;
+
+	// The old parts go only now that the program can make new ones.
+	[synthesizedParts removeAllObjects];
 
 	// Setup the STDIN/OUT pipes and NSTask
 	NSTask *task = [[NSTask alloc] init];
@@ -1619,6 +1702,17 @@ static id<LDrawLSynthRuntimeSource> runtime_source = nil;
 - (int)synthesizedPartsCount
 {
 	return (int)[synthesizedParts count];
+}
+
+
+//========== synthesizedParts ==================================================
+//
+// Purpose:		Returns the parts synthesized to create the shape.
+//
+//==============================================================================
+- (NSArray<LDrawDirective *> *)synthesizedParts
+{
+	return [synthesizedParts copy];
 }
 
 
