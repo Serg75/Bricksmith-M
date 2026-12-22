@@ -154,6 +154,8 @@ struct LDrawDL {
 #endif
 	float					bounds[6];			// Least and greatest x, y and z of its vertices; unknown when the
 												// least x is above the greatest.
+	struct LDrawDL *		solid;				// When only some faces have a transparent color of their own, all but
+	struct LDrawDL *		clear;				// those faces, and those faces, in the same buffers. Otherwise NULL.
 	int						tex_count;			// Number of per-textures; untex case is always first if present.
 	#if WANT_STATS
 	int						vrt_count;
@@ -1675,6 +1677,104 @@ int LDrawDLSupportedPrimitives(void)
 } // end LDrawDLSupportedPrimitives
 
 
+#if WANT_SMOOTH
+
+//========== hasTransparentColor =================================================
+//
+// Purpose:	Whether a vertex of a mesh being built has a transparent color of
+//			its own. A meta color has an alpha of 0 there.
+//
+//================================================================================
+static BOOL hasTransparentColor(const volatile float * vertex)
+{
+	float alpha = vertex[VERT_STRIDE - 1];
+
+	return alpha != 0.0f && LDrawRenderColorIsTranslucent(alpha);
+
+} // end hasTransparentColor
+
+
+//========== moveTransparentTrianglesLast ========================================
+//
+// Purpose:	Puts the triangles with a transparent color of their own after the
+//			others, and keeps the order within each kind. Returns the number of
+//			their indices.
+//
+//================================================================================
+static int moveTransparentTrianglesLast(const volatile float *	vertices,
+										volatile uint32_t *		indices,
+										int						index_count,
+										struct LDrawPool *		pool)
+{
+	uint32_t *	moved		= (uint32_t *) LDrawPoolAllocate(pool, sizeof(uint32_t) * MAX(index_count, 1));
+	int			moved_count	= 0;
+	int			kept_count	= 0;
+
+	for (int i = 0; i < index_count; i += 3)
+	{
+		BOOL transparent = hasTransparentColor(vertices + indices[i] * VERT_STRIDE);
+
+		for (int corner = 0; corner < 3; ++corner)
+		{
+			if (transparent)
+				moved[moved_count++] = indices[i + corner];
+			else
+				indices[kept_count++] = indices[i + corner];
+		}
+	}
+
+	for (int i = 0; i < moved_count; ++i)
+		indices[kept_count + i] = moved[i];
+
+	return moved_count;
+
+} // end moveTransparentTrianglesLast
+
+
+//========== newPartOfDL =========================================================
+//
+// Purpose:	A DL that draws from the buffers of another: only its last
+//			clear_count indices of each texture's triangles, or everything else.
+//
+//================================================================================
+static struct LDrawDL * newPartOfDL(const struct LDrawDL * dl, const int * clear_count, BOOL clear)
+{
+	struct LDrawDL * part = (struct LDrawDL *) calloc(1, sizeof(*dl) + sizeof(struct LDrawDLPerTex) * dl->tex_count);
+
+	part->flags				= clear ? dl->flags : (dl->flags & ~dl_has_alpha);
+	part->vertexBuffer		= dl->vertexBuffer;
+	part->indexBuffer		= dl->indexBuffer;
+	part->condIndexBuffer	= dl->condIndexBuffer;
+	part->tex_count			= dl->tex_count;
+	memcpy(part->bounds, dl->bounds, sizeof(part->bounds));
+
+	for (int t = 0; t < dl->tex_count; ++t)
+	{
+		struct LDrawDLPerTex * tex = part->texes + t;
+
+		memcpy((void *)tex, (const void *)(dl->texes + t), sizeof(*tex));
+
+		if (clear)
+		{
+			tex->tri_off			+= tex->tri_count - clear_count[t];
+			tex->tri_count			= clear_count[t];
+			tex->line_count			= 0;
+			tex->cond_line_count	= 0;
+			tex->cond_quad_count	= 0;
+		}
+		else
+		{
+			tex->tri_count -= clear_count[t];
+		}
+	}
+
+	return part;
+
+} // end newPartOfDL
+
+#endif // WANT_SMOOTH
+
+
 //========== LDrawDLBuilderFinish ================================================
 //
 // Purpose:	Take all of the accumulated data in a DL and bake it down to one
@@ -1884,6 +1984,33 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 		quad_start,
 		quad_count);
 
+	// Faces with a transparent color of their own go last, so they can be drawn
+	// apart from the others. A mesh with such lines stays whole.
+	int *	clear_count		= (int *) LDrawPoolAllocate(ctx->alloc, sizeof(int) * total_texes);
+	int		all_clear_count	= 0;
+	int		all_tri_count	= 0;
+	BOOL	clear_lines		= NO;
+
+	if (dl->flags & dl_has_alpha)
+	{
+		for (s = ctx->head; s; s = s->next)
+		{
+			for (l = s->line_head; l; l = l->next)
+				clear_lines = clear_lines || hasTransparentColor(l->data);
+
+			for (l = s->cond_line_head; l; l = l->next)
+				clear_lines = clear_lines || hasTransparentColor(l->data);
+		}
+
+		for (ti = 0; ti < total_texes && clear_lines == NO; ++ti)
+		{
+			clear_count[ti] = moveTransparentTrianglesLast(vertex_ptr, index_ptr + tri_start[ti], tri_count[ti],
+														   ctx->alloc);
+			all_clear_count	+= clear_count[ti];
+			all_tri_count	+= tri_count[ti];
+		}
+	}
+
 	// The box around the vertices, to tell where on the screen a highlighted
 	// part is.
 	const float * vertices = (const float *)vertex_ptr;
@@ -2013,6 +2140,12 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 		++cur_tex;
 	}
 
+	if (all_clear_count > 0 && all_clear_count < all_tri_count)
+	{
+		dl->solid = newPartOfDL(dl, clear_count, NO);
+		dl->clear = newPartOfDL(dl, clear_count, YES);
+	}
+
 	destroy_mesh(M);
 
 	#if WANT_STATS
@@ -2074,6 +2207,8 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 	dl->deferred_count = 0;
 	dl->bounds[0] = 1.0f;		// unknown
 	dl->bounds[3] = 0.0f;
+	dl->solid = NULL;
+	dl->clear = NULL;
 
 	dl->tex_count = total_texes;
 
@@ -2204,6 +2339,11 @@ void LDrawDLDestroy(struct LDrawDL * dl)
 	// when: (1) we build a temp DL and don't mark it as temp or (2) we for some
 	// reason inval a DL mid-draw, which is usually a sign of coding error.
 	assert(dl->instance_head == NULL);
+
+	if (dl->solid)
+		LDrawDLDestroy(dl->solid);
+	if (dl->clear)
+		LDrawDLDestroy(dl->clear);
 
 	// free() does not release the buffers.
 	dl->vertexBuffer = nil;
@@ -2807,9 +2947,16 @@ void LDrawDLDraw(id<MTLRenderCommandEncoder>	renderEncoder,
 			// Sort case.  We want sort if:
 			// 1. There is alpha baked into our meshes permanently or
 			// 2. Our mesh uses meta colors and the current meta colors have alpha.
+			// In a solid color, only the faces with alpha baked in are sorted. The rest draws as a solid part.
 
-			saveForDeferredDraw(session, dl, spec, cur_color, cmp_color, transform, DeferredSorted, 1.0f, mark);
-			return;
+			BOOL splits = (dl->clear != NULL && !meta_alpha);
+
+			saveForDeferredDraw(session, splits ? dl->clear : dl, spec, cur_color, cmp_color, transform,
+								DeferredSorted, 1.0f, mark);
+			if (splits == NO)
+				return;
+
+			dl = dl->solid;
 		}
 
 		if ((spec == NULL || spec->tex_obj == NULL) && (dl->flags & dl_has_tex) == 0)
