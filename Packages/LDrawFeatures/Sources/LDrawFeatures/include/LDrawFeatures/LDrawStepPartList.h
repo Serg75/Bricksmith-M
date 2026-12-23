@@ -120,6 +120,16 @@ NS_ASSUME_NONNULL_BEGIN
 + (BOOL) placesCalloutsAutomatically;
 + (void) setPlacesCalloutsAutomatically:(BOOL)flag;
 
+/// Whether a callout's box that the file gives no place is put on LPub3D's
+/// page by itself. Default NO. When on, a callout with no PLACEMENT line of
+/// its own goes beside the step's assembly, clear of the parts list and of
+/// the other boxes, where LPub3D puts every such box on the same spot. A box
+/// the file places stays where the file puts it. A box put by itself can
+/// still be dragged: the drag writes its PLACEMENT line, and the file places
+/// it from then on.
++ (BOOL) placesUnplacedCalloutsAutomatically;
++ (void) setPlacesUnplacedCalloutsAutomatically:(BOOL)flag;
+
 /// Whether LPub3D's page takes the shape of the view it is shown in. Default
 /// NO. When on, the page keeps the file's measurements and grows on one side
 /// until it has the view's shape: taller in a tall view, wider in a wide one.
@@ -140,6 +150,22 @@ NS_ASSUME_NONNULL_BEGIN
 /// as the file says.
 + (BOOL) showsStepNumbers;
 + (void) setShowsStepNumbers:(BOOL)flag;
+
+/// The numbers a host gives the steps of a model, one for each step in the
+/// steps' order. Nil, the default, counts the model's steps from 1. A host
+/// whose book prints a submodel's steps on pages between the steps of the
+/// model that uses it can number the steps of the whole book in one run this
+/// way. A step given no number, or 0, keeps its place in the model. The
+/// numbers are kept until the model goes away.
++ (nullable NSArray<NSNumber *> *) stepNumbersOfModel:(nullable LDrawModel *)model
+	NS_SWIFT_NAME(stepNumbers(of:));
++ (void) setStepNumbers:(nullable NSArray<NSNumber *> *)numbers ofModel:(LDrawModel *)model
+	NS_SWIFT_NAME(setStepNumbers(_:of:));
+
+/// The number a page shows for the step at a place among the model's steps:
+/// the host's, or else the place counted from 1.
++ (NSUInteger) numberOfStepAtIndex:(NSUInteger)index inModel:(nullable LDrawModel *)model
+	NS_SWIFT_NAME(numberOfStep(at:in:));
 
 /// Whether the parts on LPub3D's page are outlined boldly, as printed
 /// instructions draw them. Default NO, for the usual thin edge lines.

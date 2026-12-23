@@ -367,7 +367,8 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 		return;
 	}
 
-	NSString				*number	= [NSString stringWithFormat:@"%lu", (unsigned long)index + 1];
+	NSString				*number	= [NSString stringWithFormat:@"%lu", (unsigned long)
+									   [LDrawStepPartList numberOfStepAtIndex:index inModel:model]];
 	LDrawStepCalloutText	*text	= [LDrawStepPageNumberStyle textForVisibleStepOfModel:model];
 	double					 scale	= self->_pointsPerPageInch;
 	Size2					 size	= [[self class] sizeOfStepNumber:number text:text pointsPerPageInch:scale];
@@ -654,7 +655,8 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 		}
 
 		for (LDrawStepCalloutBox *other in self->_calloutBoxes) {
-			if (other == box) {
+			// A box that is put by itself has no place in the file.
+			if (other == box || other.isPlacedAutomatically) {
 				continue;
 			}
 
@@ -1258,6 +1260,41 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 }//end calloutBoxAtPoint:
 
 
+//========== calloutBoxesPlacedAutomatically:of:found: =========================
+///
+/// @abstract	The boxes that are put by themselves, or the ones the file
+/// 			places. `outFound` gets what `values` has for each of them.
+/// 			`values` is in the order of all the boxes, or nil.
+///
+//==============================================================================
+- (NSArray<LDrawStepCalloutBox *> *) calloutBoxesPlacedAutomatically:(BOOL)isAutomatic
+																  of:(nullable NSArray<NSData *> *)values
+															   found:(NSArray<NSData *> * _Nullable * _Nullable)outFound
+{
+	NSMutableArray<LDrawStepCalloutBox *>	*boxes	= [NSMutableArray array];
+	NSMutableArray<NSData *>				*found	= [NSMutableArray array];
+
+	for (NSUInteger index = 0; index < self->_calloutBoxes.count; index++) {
+		LDrawStepCalloutBox *box = self->_calloutBoxes[index];
+
+		if (box.isPlacedAutomatically != isAutomatic) {
+			continue;
+		}
+
+		[boxes addObject:box];
+		// A box with no value keeps the place of one, so the rest stay in step.
+		[found addObject:(index < values.count) ? values[index] : [NSData data]];
+	}
+
+	if (outFound != NULL) {
+		*outFound = found;
+	}
+
+	return boxes;
+
+}//end calloutBoxesPlacedAutomatically:of:found:
+
+
 //========== moveCalloutBoxesFrom:to:arrangement: ==============================
 - (void) moveCalloutBoxesFrom:(NSArray<NSData *> *)laidOutPlaces
 						   to:(NSArray<NSData *> *)places
@@ -1267,9 +1304,16 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 		return;
 	}
 
-	[LDrawStepCalloutFollower moveBoxes:self->_calloutBoxes
-								   from:laidOutPlaces
-									 to:places
+	NSArray<NSData *>				*from	= nil;
+	NSArray<NSData *>				*to		= nil;
+	NSArray<LDrawStepCalloutBox *>	*boxes	= nil;
+
+	boxes = [self calloutBoxesPlacedAutomatically:NO of:laidOutPlaces found:&from];
+	[self calloutBoxesPlacedAutomatically:NO of:places found:&to];
+
+	[LDrawStepCalloutFollower moveBoxes:boxes
+								   from:from
+									 to:to
 								 onPage:self->_pageRect
 							  listFrame:[self drawnListFrame]
 						pageNumberFrame:[self pageNumberFrame]
@@ -1285,21 +1329,88 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 								  places:(NSArray<NSData *> *)places
 							 arrangement:(nullable LDrawStepCalloutArrangement *)arrangement
 {
+	[self placeCalloutBoxesAroundAssembly:assemblyRect
+								  outline:assemblyOutline
+									 from:places
+									   to:places
+							  arrangement:arrangement];
+
+}//end placeCalloutBoxesAroundAssembly:outline:places:arrangement:
+
+
+//========== placeCalloutBoxesAroundAssembly:outline:from:to:arrangement: ======
+- (void) placeCalloutBoxesAroundAssembly:(Box2)assemblyRect
+								 outline:(nullable NSData *)assemblyOutline
+									from:(NSArray<NSData *> *)laidOutPlaces
+									  to:(NSArray<NSData *> *)places
+							 arrangement:(nullable LDrawStepCalloutArrangement *)arrangement
+{
 	if (self->_isOnPage == NO) {
 		return;
 	}
 
-	[LDrawStepCalloutFollower placeBoxes:self->_calloutBoxes
+	[self placeCalloutBoxesAroundAssembly:assemblyRect
+								  outline:assemblyOutline
+									 from:laidOutPlaces
+									   to:places
+								   inRoom:self->_pageRect
+								listFrame:[self drawnListFrame]
+						  pageNumberFrame:[self pageNumberFrame]
+							  arrangement:arrangement];
+
+}//end placeCalloutBoxesAroundAssembly:outline:from:to:arrangement:
+
+
+//========== placeCalloutBoxesAroundAssembly:outline:from:to:inRoom:... ========
+///
+/// @abstract	Puts by themselves the boxes that are placed so, in the room
+/// 			given, clear of the boxes the file places.
+///
+//==============================================================================
+- (void) placeCalloutBoxesAroundAssembly:(Box2)assemblyRect
+								 outline:(nullable NSData *)assemblyOutline
+									from:(NSArray<NSData *> *)laidOutPlaces
+									  to:(NSArray<NSData *> *)places
+								  inRoom:(Box2)room
+							   listFrame:(Box2)listFrame
+						 pageNumberFrame:(Box2)pageNumberFrame
+							 arrangement:(nullable LDrawStepCalloutArrangement *)arrangement
+{
+	NSArray<NSData *>				*from	= nil;
+	NSArray<NSData *>				*to		= nil;
+	NSArray<LDrawStepCalloutBox *>	*fixed	= [self calloutBoxesPlacedAutomatically:NO of:nil found:NULL];
+	NSArray<LDrawStepCalloutBox *>	*boxes	= nil;
+
+	boxes = [self calloutBoxesPlacedAutomatically:YES of:laidOutPlaces found:&from];
+	[self calloutBoxesPlacedAutomatically:YES of:places found:&to];
+
+	[LDrawStepCalloutFollower placeBoxes:boxes
+							clearOfBoxes:fixed
 						  aroundAssembly:assemblyRect
 								 outline:assemblyOutline
-								  places:places
-								  onPage:self->_pageRect
-							   listFrame:[self drawnListFrame]
-						 pageNumberFrame:[self pageNumberFrame]
+									from:from
+									  to:to
+								  onPage:room
+							   listFrame:listFrame
+						 pageNumberFrame:pageNumberFrame
 					   pointsPerPageInch:self->_pointsPerPageInch
 							 arrangement:arrangement];
 
-}//end placeCalloutBoxesAroundAssembly:outline:places:arrangement:
+}//end placeCalloutBoxesAroundAssembly:outline:from:to:inRoom:listFrame:pageNumberFrame:arrangement:
+
+
+//========== hasCalloutBoxesPlacedAutomatically ================================
+- (BOOL) hasCalloutBoxesPlacedAutomatically
+{
+	for (LDrawStepCalloutBox *box in self->_calloutBoxes) {
+		if (box.isPlacedAutomatically) {
+			return YES;
+		}
+	}
+
+	return NO;
+
+}//end hasCalloutBoxesPlacedAutomatically
 
 
 //========== drawnListFrame ====================================================
@@ -1351,7 +1462,7 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 		return;
 	}
 
-	[LDrawStepCalloutFollower restBoxes:self->_calloutBoxes
+	[LDrawStepCalloutFollower restBoxes:[self calloutBoxesPlacedAutomatically:NO of:nil found:NULL]
 								 onPage:self->_pageRect
 					  pointsPerPageInch:self->_pointsPerPageInch
 							arrangement:arrangement];

@@ -237,6 +237,29 @@ static const double NEW_POINTER_LOCATION = 0.5;
 }//end editMovingBox:toOrigin:inStep:
 
 
+//---------- editRemovingPlacementOfCallout: -------------------------[static]--
+///
+/// @abstract	The edit that takes a callout's own PLACEMENT line out, so its
+/// 			box goes where a box with no line goes.
+///
+/// @discussion	Nothing to do for a callout with no such line.
+///
+//------------------------------------------------------------------------------
++ (instancetype) editRemovingPlacementOfCallout:(LDrawStepCallout *)callout
+{
+	LDrawStepCalloutEdit	*edit		= [self editWithUndoActionKey:@"UndoStepCalloutUnplace"];
+	LPubPlacement			*placement	= callout.placement;
+
+	if (placement != nil) {
+		edit.kind				= LDrawStepCalloutEditKindRewrite;
+		edit.directivesToRemove	= @[placement];
+	}
+
+	return edit;
+
+}//end editRemovingPlacementOfCallout:
+
+
 //---------- indexBeforeEndOfCallout:inStep: -------------------------[static]--
 ///
 /// @abstract	Where a new line of a callout goes in its step: just before the

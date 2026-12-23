@@ -234,6 +234,10 @@ static Box2 BoxAroundPoints(NSData *points)
 	/// under way.
 	LDrawStepCalloutArrangement			*calloutArrangement;
 
+	/// The sides of the boxes that are put by themselves on a page where the
+	/// file places others.
+	LDrawStepCalloutArrangement			*unplacedArrangement;
+
 	/// Where the middle of the page was last drawn, and the viewing angle
 	/// then. A turn keeps the page there.
 	BOOL				 hasPageMiddle;
@@ -309,7 +313,8 @@ static Box2 BoxAroundPoints(NSData *points)
 
 		self->_previousStepOutline = [NSData data];
 
-		self->calloutArrangement = [[LDrawStepCalloutArrangement alloc] init];
+		self->calloutArrangement	= [[LDrawStepCalloutArrangement alloc] init];
+		self->unplacedArrangement	= [[LDrawStepCalloutArrangement alloc] init];
 	}
 	return self;
 
@@ -333,6 +338,7 @@ static Box2 BoxAroundPoints(NSData *points)
 	[self->submodelPlaces removeAllObjects];
 	[self->pageOutlines removeAllObjects];
 	[self->calloutArrangement reset];
+	[self->unplacedArrangement reset];
 
 }//end reset
 
@@ -349,6 +355,7 @@ static Box2 BoxAroundPoints(NSData *points)
 - (void) forgetCalloutSides
 {
 	[self->calloutArrangement forgetSides];
+	[self->unplacedArrangement forgetSides];
 
 }//end forgetCalloutSides
 
@@ -356,7 +363,7 @@ static Box2 BoxAroundPoints(NSData *points)
 //========== isMovingCallouts ==================================================
 - (BOOL) isMovingCallouts
 {
-	return self->calloutArrangement.isMoving;
+	return self->calloutArrangement.isMoving || self->unplacedArrangement.isMoving;
 
 }//end isMovingCallouts
 
@@ -1531,6 +1538,7 @@ static Box2 BoxAroundPoints(NSData *points)
 
 	if (keepsCallouts == NO) {
 		[self->calloutArrangement reset];
+		[self->unplacedArrangement reset];
 	}
 
 	self->layoutViewingAngle = [self.camera viewingAngle];
@@ -1848,10 +1856,12 @@ static Box2 BoxAroundPoints(NSData *points)
 	if (self.camera == nil || presentation.isOnPage == NO || boxes.count == 0
 		|| V2BoxWidth(assemblyRect) <= 0.0 || V2BoxHeight(assemblyRect) <= 0.0) {
 		[self->calloutArrangement reset];
+		[self->unplacedArrangement reset];
 		return;
 	}
 
-	self->calloutArrangement.time = (self.clock != nil) ? self.clock() : [NSProcessInfo processInfo].systemUptime;
+	self->calloutArrangement.time	= (self.clock != nil) ? self.clock() : [NSProcessInfo processInfo].systemUptime;
+	self->unplacedArrangement.time	= self->calloutArrangement.time;
 
 	BOOL						 isTurned		= [self isTurnedSinceLayout];
 	Point2						 middle			= V2BoxMid(assemblyRect);
@@ -1879,9 +1889,19 @@ static Box2 BoxAroundPoints(NSData *points)
 		[laidOutPlaces addObject:MovedPlaces(kept, inViewOrigin, scale)];
 	}
 
-	// Where the file puts the boxes is not read: they go beside the assembly
+	BOOL placesAll = [LDrawStepPartList placesCalloutsAutomatically];
+
+	// The boxes the file places. Ones that are put by themselves are left out.
+	if (placesAll == NO && isTurned) {
+		[presentation moveCalloutBoxesFrom:laidOutPlaces to:places arrangement:self->calloutArrangement];
+	}
+	else if (placesAll == NO) {
+		[presentation restCalloutBoxesWithArrangement:self->calloutArrangement];
+	}
+
+	// Where the file puts the others is not read: they go beside the assembly
 	// as the camera draws it now, at every angle.
-	if ([LDrawStepPartList placesCalloutsAutomatically]) {
+	if (presentation.hasCalloutBoxesPlacedAutomatically) {
 		Box2	 assembly	= [self assemblyRect];
 		NSData	*outline	= nil;
 
@@ -1890,16 +1910,13 @@ static Box2 BoxAroundPoints(NSData *points)
 			outline = LDrawStepConvexOutline([self.camera viewPointsForModelPoints:self->assemblyOutline]);
 		}
 
+		// Boxes of a page where the file places others keep sides of their own.
 		[presentation placeCalloutBoxesAroundAssembly:assembly
 											  outline:outline
-											   places:places
-										  arrangement:self->calloutArrangement];
-	}
-	else if (isTurned) {
-		[presentation moveCalloutBoxesFrom:laidOutPlaces to:places arrangement:self->calloutArrangement];
-	}
-	else {
-		[presentation restCalloutBoxesWithArrangement:self->calloutArrangement];
+												 from:placesAll ? places : laidOutPlaces
+												   to:places
+										  arrangement:placesAll ? self->calloutArrangement
+																: self->unplacedArrangement];
 	}
 
 }//end moveCalloutsWithSubmodelsInPresentation:aroundAssembly:

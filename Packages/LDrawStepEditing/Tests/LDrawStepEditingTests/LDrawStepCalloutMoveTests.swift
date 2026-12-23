@@ -127,6 +127,42 @@ struct LDrawStepCalloutMoveTests {
         #expect(line.position == .right)
     }
 
+    @Test("Where the host places unplaced boxes, a box with no line can be dragged, and the drop writes its place")
+    func droppingAnUnplacedBoxWritesItsPlace() throws {
+        LDrawStepPartList.setPlacesUnplacedCalloutsAutomatically(true)
+        defer { LDrawStepPartList.setPlacesUnplacedCalloutsAutomatically(false) }
+
+        let dragged = try draggable()
+        let origin = dragged.box.frameRect.origin
+
+        #expect(dragged.box.isPlacedAutomatically)
+        #expect(dragged.box.isPlacedByFile)
+
+        let edit = LDrawStepCalloutEdit.edit(movingBox: dragged.box,
+                                             toOrigin: Point2(x: origin.x - 40, y: origin.y + 50),
+                                             inStep: dragged.step)
+
+        #expect(edit.kind == .insert)
+        #expect((edit.directiveToInsert as? LPubPlacement)?.lPubCommandString
+                == "CALLOUT PLACEMENT RIGHT CENTER ASSEM OUTSIDE -0.2000 0.5000")
+    }
+
+    @Test("Taking a callout's PLACEMENT line out removes that line and nothing else")
+    func removingThePlacement() throws {
+        let placement: LPubPlacement = lpub("CALLOUT PLACEMENT RIGHT CENTER ASSEM OUTSIDE 0.1000 -0.1000")
+        let dragged = try draggable([placement])
+        let edit = LDrawStepCalloutEdit.edit(removingPlacementOf: dragged.box.callout)
+
+        #expect(edit.kind == .rewrite)
+        #expect(edit.directivesToRemove.count == 1)
+        #expect(edit.directivesToRemove.first === placement)
+        #expect(edit.directivesToInsert.isEmpty)
+        #expect(edit.undoActionKey == "UndoStepCalloutUnplace")
+
+        let plain = try draggable()
+        #expect(LDrawStepCalloutEdit.edit(removingPlacementOf: plain.box.callout).kind == .none)
+    }
+
     @Test("Off the page a box cannot be moved")
     func stackedBoxesAreNotMoved() throws {
         let dragged = try draggable(onPage: false)

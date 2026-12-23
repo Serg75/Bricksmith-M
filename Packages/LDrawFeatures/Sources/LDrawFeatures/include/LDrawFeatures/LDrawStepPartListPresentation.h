@@ -221,8 +221,9 @@ typedef struct LDrawStepPartListHostState {
 @property (nonatomic, readonly) Box2 pageNumberRect;
 @property (nonatomic, readonly, nullable) LDrawStepCalloutText *pageNumberText;
 
-/// The number of the step, such as "12": its place among the steps of its
-/// model. Nil off the page, and unless the host shows step numbers.
+/// The number of the step, such as "12": the one the host gives it, or else
+/// its place among the steps of its model. Nil off the page, and unless the
+/// host shows step numbers.
 @property (nonatomic, readonly, nullable) NSString *stepNumber;
 
 /// Where the step's number is drawn in the view, and its font and color.
@@ -308,6 +309,38 @@ typedef struct LDrawStepPartListHostState {
 								  places:(NSArray<NSData *> *)places
 							 arrangement:(nullable LDrawStepCalloutArrangement *)arrangement
 	NS_SWIFT_NAME(placeCalloutBoxes(aroundAssembly:outline:places:arrangement:));
+
+/// The same, with `laidOutPlaces` as for moving the boxes. It does not change
+/// where a box goes: a box learns from it how far its submodel has moved,
+/// which a drag needs to write a place for the file.
+///
+/// Where only some boxes are put by themselves, the ones with no PLACEMENT
+/// line while the host places such boxes, only those are put here. The boxes
+/// the file places stay where they are drawn, and are in the way as the parts
+/// list is. Moving the boxes with their submodels and putting them where the
+/// file puts them then leave these boxes out.
+- (void) placeCalloutBoxesAroundAssembly:(Box2)assemblyRect
+								 outline:(nullable NSData *)assemblyOutline
+									from:(NSArray<NSData *> *)laidOutPlaces
+									  to:(NSArray<NSData *> *)places
+							 arrangement:(nullable LDrawStepCalloutArrangement *)arrangement
+	NS_SWIFT_NAME(placeCalloutBoxes(aroundAssembly:outline:from:to:arrangement:));
+
+/// The same in a room of the caller's own, with what is in the way there. It
+/// is for a step that shares its page: the step has its own room on the
+/// page, and nothing of the page's is beside it. An empty box for the list
+/// or the page number leaves that out.
+- (void) placeCalloutBoxesAroundAssembly:(Box2)assemblyRect
+								 outline:(nullable NSData *)assemblyOutline
+									from:(NSArray<NSData *> *)laidOutPlaces
+									  to:(NSArray<NSData *> *)places
+								  inRoom:(Box2)room
+							   listFrame:(Box2)listFrame
+						 pageNumberFrame:(Box2)pageNumberFrame
+							 arrangement:(nullable LDrawStepCalloutArrangement *)arrangement;
+
+/// Whether any of the callouts' boxes is put on the page by itself.
+@property (nonatomic, readonly) BOOL hasCalloutBoxesPlacedAutomatically;
 
 /// Puts the callouts' boxes where the file puts them, for a camera at the
 /// angle the step was laid out at. A box that had gone to another side moves

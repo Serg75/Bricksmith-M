@@ -122,6 +122,13 @@ typedef NS_ENUM(NSInteger, LDrawStepCalloutEditKind) {
 						inStep:(nullable LDrawStep *)step
 	NS_SWIFT_NAME(edit(movingBox:toOrigin:inStep:));
 
+/// The edit that takes a callout's own PLACEMENT line out of its step. The box
+/// then goes where a box with no such line goes: to the right of the assembly,
+/// or beside it where the host places such boxes by itself. Nothing to do for
+/// a callout with no such line.
++ (instancetype) editRemovingPlacementOfCallout:(LDrawStepCallout *)callout
+	NS_SWIFT_NAME(edit(removingPlacementOf:));
+
 /// The edit that calls out the submodel a row of the parts list shows, in the
 /// model's visible step. Every placement the row counts goes between one BEGIN
 /// and one END line, followed by an arrow for each. Placements with other

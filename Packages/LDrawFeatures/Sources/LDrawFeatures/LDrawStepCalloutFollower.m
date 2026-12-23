@@ -1753,6 +1753,7 @@ static BOOL UseKeptSides(FollowedBox *boxes, NSUInteger count, NSArray<LDrawStep
 				 to:places
 	 aroundAssembly:NULL
 			outline:nil
+	   clearOfBoxes:@[]
 			 onPage:pageRect
 		  listFrame:listFrame
 	pageNumberFrame:pageNumberFrame
@@ -1783,6 +1784,7 @@ static BOOL UseKeptSides(FollowedBox *boxes, NSUInteger count, NSArray<LDrawStep
 				 to:places
 	 aroundAssembly:&assemblyRect
 			outline:assemblyOutline
+	   clearOfBoxes:@[]
 			 onPage:pageRect
 		  listFrame:listFrame
 	pageNumberFrame:pageNumberFrame
@@ -1790,6 +1792,40 @@ static BOOL UseKeptSides(FollowedBox *boxes, NSUInteger count, NSArray<LDrawStep
 		arrangement:arrangement];
 
 }//end placeBoxes:aroundAssembly:outline:places:onPage:listFrame:pageNumberFrame:pointsPerPageInch:arrangement:
+
+
+//---------- placeBoxes:clearOfBoxes:aroundAssembly:outline:from:to:... [static]--
+///
+/// @abstract	Puts by themselves the boxes of a page where the file places
+/// 			others. Those stay where they are drawn, and are in the way as
+/// 			the parts list is.
+///
+//------------------------------------------------------------------------------
++ (void) placeBoxes:(NSArray<LDrawStepCalloutBox *> *)boxes
+	   clearOfBoxes:(NSArray<LDrawStepCalloutBox *> *)fixedBoxes
+	 aroundAssembly:(Box2)assemblyRect
+			outline:(nullable NSData *)assemblyOutline
+			   from:(NSArray<NSData *> *)laidOutPlaces
+				 to:(NSArray<NSData *> *)places
+			 onPage:(Box2)pageRect
+		  listFrame:(Box2)listFrame
+	pageNumberFrame:(Box2)pageNumberFrame
+  pointsPerPageInch:(double)pointsPerPageInch
+		arrangement:(nullable LDrawStepCalloutArrangement *)arrangement
+{
+	[self moveBoxes:boxes
+			   from:laidOutPlaces
+				 to:places
+	 aroundAssembly:&assemblyRect
+			outline:assemblyOutline
+	   clearOfBoxes:fixedBoxes
+			 onPage:pageRect
+		  listFrame:listFrame
+	pageNumberFrame:pageNumberFrame
+  pointsPerPageInch:pointsPerPageInch
+		arrangement:arrangement];
+
+}//end placeBoxes:clearOfBoxes:aroundAssembly:outline:from:to:onPage:listFrame:pageNumberFrame:...
 
 
 //---------- moveBoxes:from:to:aroundAssembly:onPage:listFrame:... ---[static]--
@@ -1803,12 +1839,16 @@ static BOOL UseKeptSides(FollowedBox *boxes, NSUInteger count, NSArray<LDrawStep
 ///
 /// 			An assembly with no outline has the box around it as one.
 ///
+/// 			`fixedBoxes` are boxes that are not moved here. They are in the
+/// 			way where they are drawn, as the parts list is.
+///
 //------------------------------------------------------------------------------
 + (void) moveBoxes:(NSArray<LDrawStepCalloutBox *> *)boxes
 			  from:(NSArray<NSData *> *)laidOutPlaces
 				to:(NSArray<NSData *> *)places
 	aroundAssembly:(nullable const Box2 *)assemblyRect
 		   outline:(nullable NSData *)assemblyOutline
+	  clearOfBoxes:(NSArray<LDrawStepCalloutBox *> *)fixedBoxes
 			onPage:(Box2)pageRect
 		 listFrame:(Box2)listFrame
    pageNumberFrame:(Box2)pageNumberFrame
@@ -1825,7 +1865,8 @@ static BOOL UseKeptSides(FollowedBox *boxes, NSUInteger count, NSArray<LDrawStep
 	NSUInteger		 boxCount		= boxes.count;
 	BOOL			 hasList		= (V2BoxWidth(listFrame) > 0.0 && V2BoxHeight(listFrame) > 0.0);
 	BOOL			 hasNumber		= (V2BoxWidth(pageNumberFrame) > 0.0 && V2BoxHeight(pageNumberFrame) > 0.0);
-	NSUInteger		 count			= boxCount + (hasList ? 1 : 0) + (hasNumber ? 1 : 0);
+	NSUInteger		 fixedCount		= fixedBoxes.count;
+	NSUInteger		 count			= boxCount + (hasList ? 1 : 0) + fixedCount + (hasNumber ? 1 : 0);
 	NSMutableData	*followedData	= [NSMutableData dataWithLength:count * sizeof(FollowedBox)];
 	NSMutableData	*orderData		= [NSMutableData dataWithLength:2 * count * count * sizeof(BoxOrder)];
 	NSMutableData	*lagData		= [NSMutableData dataWithLength:count * sizeof(Point2)];
@@ -1881,6 +1922,16 @@ static BOOL UseKeptSides(FollowedBox *boxes, NSUInteger count, NSArray<LDrawStep
 
 	if (hasList) {
 		followed[boxCount] = MakeFollowedBox(listFrame, V2MakeSize(pageMargin, pageMargin));
+	}
+	for (NSUInteger index = 0; index < fixedCount; index++) {
+		LDrawStepCalloutStyle	*style		= fixedBoxes[index].style;
+		Size2					 margins	= V2MakeSize(pageMargin, pageMargin);
+
+		if (style != nil) {
+			margins = V2MakeSize(style.margins.width * pointsPerPageInch, style.margins.height * pointsPerPageInch);
+		}
+
+		followed[boxCount + (hasList ? 1 : 0) + index] = MakeFollowedBox(fixedBoxes[index].frameRect, margins);
 	}
 	if (hasNumber) {
 		FollowedBox *number = &followed[count - 1];

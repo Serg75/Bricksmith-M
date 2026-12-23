@@ -18,6 +18,7 @@ It builds on the step parts list. Read [step_part_list_frame.md](step_part_list_
 | `callout_direction` | Turning the steps of one callout, down or across, from its box's menu | completed |
 | `callout_follow` | A box moves with its submodel while the model is turned on the page | completed |
 | `callout_automatic` | A preference that has the callouts placed automatically, with the file's placement of them not read | completed |
+| `callout_unplaced` | A host's switch that has only the callouts with no `PLACEMENT` line placed automatically, and an edit that takes that line out | completed |
 
 ## What a callout is in the file
 
@@ -256,7 +257,21 @@ The preference *Place callouts automatically* (Settings, Steps, Callouts; `Step 
 - **A box cannot be dragged.** A drag writes a `PLACEMENT` line, which would not be read. `isPlacedByFile` is NO for every box, so the tracker picks none up. A click still shows the submodel's steps, and the menus are as before.
 - **Turning the preference on or off** puts the boxes afresh, at once and with no move. The sides the boxes had are forgotten (`-useSidesPlacedAutomatically:`): a side means one of eight places around the assembly when the boxes are placed automatically, and one of four around the submodel when the file places them. The presenter keeps where each submodel is drawn at the angle of the layout whichever way the boxes are placed. So with the preference turned off in a turned view, the boxes are where they would have followed their submodels to from the file's places.
 
-The presenter calls `-placeCalloutBoxesAroundAssembly:places:arrangement:` with the box around the assembly measured through the camera for each layout, where it otherwise moves the boxes from the file's places. `LDrawStepCalloutFollower` does both: for a box with an assembly beside it, the four sides are the sides of the assembly, the file's sides are never tried, and every box may move.
+The presenter calls `-placeCalloutBoxesAroundAssembly:outline:from:to:arrangement:` with the box around the assembly measured through the camera for each layout, where it otherwise moves the boxes from the file's places. `LDrawStepCalloutFollower` does both: for a box with an assembly beside it, the four sides are the sides of the assembly, the file's sides are never tried, and every box may move.
+
+### Placing only the callouts the file gives no place
+
+LPub3D puts a callout with no `PLACEMENT` line of its own to the right of the assembly, in the middle. Two such callouts in one step are then drawn on the same spot, one over the other. A host can have these boxes, and only these, put on the page by themselves: `+[LDrawStepPartList setPlacesUnplacedCalloutsAutomatically:]`, off by default. The Mac app leaves it off.
+
+- **Which boxes.** A box whose callout has no `PLACEMENT` line between its `BEGIN` and `END` (`callout.placement == nil`). `isPlacedAutomatically` is YES for it. A box with such a line is placed by the file as before: it is put where the line says, follows its submodel through a turn, and comes back.
+- **Where they go.** As under *Placing the callouts automatically*: beside the assembly, past the side nearest what the box calls out, clear of the parts list and the page number. The boxes the file places are in the way too, where they are drawn in this layout (`+placeBoxes:clearOfBoxes:...` of the follower). The file's boxes are moved first, so they do not make way for a box that is put by itself.
+- **Two arrangements.** The presenter keeps the sides of the file's boxes in one `LDrawStepCalloutArrangement` and the sides of the boxes put by themselves in another. A side means another thing for each kind, and the two kinds are on one page here.
+- **A box put by itself can be dragged.** The drop writes `CALLOUT PLACEMENT RIGHT CENTER ASSEM OUTSIDE x y`, as for any box with no line, and the file places the box from then on. So a box a user has put somewhere stays there, even over another box. The offset is measured from where LPub3D puts a box with no line, not from where the box was drawn before the drag, so the box is where it was dropped in LPub3D as well.
+- **Giving a box back.** `+[LDrawStepCalloutEdit editRemovingPlacementOfCallout:]` takes the callout's `PLACEMENT` line out, as one undoable edit named *Place Callout Automatically*. The box is then put by itself again.
+- **The step is centered without these boxes**, as it is without a box that has been dragged.
+- **On a page of several steps** each step has its own room, and nothing of the page's is beside its assembly. The boxes of a step are put once, when the step is first measured, in a room that reaches past the assembly on every side by the longest side of a box and an inch (`-placeUnplacedCalloutsOfCell:`). Every later layout of the step keeps each box that far from the assembly's corner. So the step's block is the size it was measured at, and the page is planned and drawn from the same sizes.
+
+Nothing is written to the file by this. In LPub3D such boxes are still on one spot until they are dragged.
 
 ### Following a callout
 
@@ -435,6 +450,7 @@ Text that does not fit its rectangle is the one difference: it is cut short by C
 | The sides the boxes have taken in a turn, and the moves under way | `LDrawStepCalloutArrangement` (LDrawFeatures), kept by `LDrawStepOverlayPresenter` |
 | Drawing a box that is on its way again | `-[StepPartListController reload]`, while `-[LDrawStepOverlayPresenter isMovingCallouts]` (app) |
 | Placing the boxes automatically | `+[LDrawStepPartList placesCalloutsAutomatically]`, `-[LDrawStepPartListPresentation placeCalloutBoxesAroundAssembly:places:arrangement:]`, `+[LDrawStepCalloutFollower placeBoxes:aroundAssembly:…]` (LDrawFeatures), and the switch in `PreferencesDialogController` (app) |
+| Placing only the boxes the file gives no place | `+[LDrawStepPartList placesUnplacedCalloutsAutomatically]`, `-[LDrawStepCalloutBox isPlacedAutomatically]`, `-[LDrawStepPartListPresentation placeCalloutBoxesAroundAssembly:outline:from:to:arrangement:]`, `+[LDrawStepCalloutFollower placeBoxes:clearOfBoxes:…]`, `-[LDrawStepGroupPresentation placeUnplacedCalloutsOfCell:]` (LDrawFeatures), `+[LDrawStepCalloutEdit editRemovingPlacementOfCallout:]` (LDrawStepEditing) |
 | Which lines put a divider before a step | `+[LDrawStepCallout dividerLinesBeforeStep:]`, `+stepShownBeforeStep:` (LDrawFeatures) |
 | The steps a box shows, and the step and the submodel at a point | `LDrawStepCalloutStep`, `-[LDrawStepCalloutBox steps]`, `-stepAtPoint:`, `-submodelAtPoint:` (LDrawFeatures) |
 | The box and the row of the parts list under a point | `-[LDrawStepPartListPresentation calloutBoxAtPoint:]`, `-entryAtPoint:` (LDrawFeatures) |

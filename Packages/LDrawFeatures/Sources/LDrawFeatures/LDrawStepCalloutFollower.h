@@ -95,6 +95,26 @@ NS_ASSUME_NONNULL_BEGIN
   pointsPerPageInch:(double)pointsPerPageInch
 		arrangement:(nullable LDrawStepCalloutArrangement *)arrangement;
 
+/// Puts boxes by themselves on a page where the file places others. The
+/// boxes are put as above. `fixedBoxes` are the ones the file places: they
+/// stay where they are drawn, and are in the way as the parts list is.
+///
+/// `laidOutPlaces` has what `places` has as it was drawn when the step was
+/// laid out, as for moving the boxes. It does not change where a box goes. A
+/// box learns from it how far its submodel has moved, which a drag needs to
+/// write a place for the file.
++ (void) placeBoxes:(NSArray<LDrawStepCalloutBox *> *)boxes
+	   clearOfBoxes:(NSArray<LDrawStepCalloutBox *> *)fixedBoxes
+	 aroundAssembly:(Box2)assemblyRect
+			outline:(nullable NSData *)assemblyOutline
+			   from:(NSArray<NSData *> *)laidOutPlaces
+				 to:(NSArray<NSData *> *)places
+			 onPage:(Box2)pageRect
+		  listFrame:(Box2)listFrame
+	pageNumberFrame:(Box2)pageNumberFrame
+  pointsPerPageInch:(double)pointsPerPageInch
+		arrangement:(nullable LDrawStepCalloutArrangement *)arrangement;
+
 /// Puts each box where the file puts it, for a camera at the angle the step
 /// was laid out at. A box that had taken another side moves there over a
 /// short time.

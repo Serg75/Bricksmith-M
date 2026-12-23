@@ -70,11 +70,16 @@ static BOOL		StepPartList_listsCalledOut			= NO;
 static BOOL		StepPartList_followsStepRotation	= YES;
 static BOOL		StepPartList_usesLPubScale			= NO;
 static BOOL		StepPartList_placesCallouts			= NO;
+static BOOL		StepPartList_placesUnplacedCallouts	= NO;
 static BOOL		StepPartList_pageFollowsHostShape	= NO;
 static BOOL		StepPartList_showsPageNumber		= NO;
 static BOOL		StepPartList_showsStepNumbers		= NO;
 static BOOL		StepPartList_drawsBoldOutlines		= NO;
 static LDrawPartListOrientations *StepPartList_partOrientations = nil;
+
+/// The numbers a host gives each model's steps. A model that goes away takes
+/// its numbers along.
+static NSMapTable<LDrawModel *, NSArray<NSNumber *> *> *StepPartList_stepNumbers = nil;
 
 /// The step a layout is made for in place of the one a model has on display,
 /// while +performShowingStep:ofModel:block: runs.
@@ -855,6 +860,17 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 }
 
 
++ (BOOL) placesUnplacedCalloutsAutomatically
+{
+	return StepPartList_placesUnplacedCallouts;
+}
+
++ (void) setPlacesUnplacedCalloutsAutomatically:(BOOL)flag
+{
+	StepPartList_placesUnplacedCallouts = flag;
+}
+
+
 + (BOOL) pageFollowsHostShape
 {
 	return StepPartList_pageFollowsHostShape;
@@ -885,6 +901,38 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 + (void) setShowsStepNumbers:(BOOL)flag
 {
 	StepPartList_showsStepNumbers = flag;
+}
+
+
++ (nullable NSArray<NSNumber *> *) stepNumbersOfModel:(nullable LDrawModel *)model
+{
+	return (model != nil) ? [StepPartList_stepNumbers objectForKey:model] : nil;
+}
+
++ (void) setStepNumbers:(nullable NSArray<NSNumber *> *)numbers ofModel:(LDrawModel *)model
+{
+	if (StepPartList_stepNumbers == nil) {
+		NSPointerFunctionsOptions weakObjects = NSPointerFunctionsWeakMemory
+											  | NSPointerFunctionsObjectPointerPersonality;
+
+		StepPartList_stepNumbers = [NSMapTable mapTableWithKeyOptions:weakObjects
+														 valueOptions:NSPointerFunctionsStrongMemory];
+	}
+
+	if (numbers != nil) {
+		[StepPartList_stepNumbers setObject:[numbers copy] forKey:model];
+	}
+	else {
+		[StepPartList_stepNumbers removeObjectForKey:model];
+	}
+}
+
++ (NSUInteger) numberOfStepAtIndex:(NSUInteger)index inModel:(nullable LDrawModel *)model
+{
+	NSArray<NSNumber *>	*numbers	= [self stepNumbersOfModel:model];
+	NSUInteger			 given		= (index < numbers.count) ? numbers[index].unsignedIntegerValue : 0;
+
+	return (given > 0) ? given : index + 1;
 }
 
 

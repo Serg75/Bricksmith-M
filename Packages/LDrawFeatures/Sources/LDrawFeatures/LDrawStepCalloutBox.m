@@ -904,8 +904,11 @@ static BOOL BoxHasArea(Box2 box)
 - (void) placeWithOptions:(LDrawStepCalloutBoxOptions)options
 {
 	// A box that is put by itself starts where one with no line goes. Its
-	// line is not read.
-	BOOL					 isAutomatic	= [LDrawStepPartList placesCalloutsAutomatically];
+	// line is not read, or it has none and the host places such boxes.
+	BOOL					 placesAll		= [LDrawStepPartList placesCalloutsAutomatically];
+	BOOL					 isUnplaced		= (self.callout.placement == nil)
+										   && [LDrawStepPartList placesUnplacedCalloutsAutomatically];
+	BOOL					 isAutomatic	= (placesAll || isUnplaced);
 	LPubPlacement			*placement		= isAutomatic ? nil : self.callout.placement;
 	LPubPlacementPosition	 position		= LPubPlacementPositionRight;
 	LPubPlacementPosition	 justification	= LPubPlacementPositionCenter;
@@ -914,6 +917,7 @@ static BOOL BoxHasArea(Box2 box)
 	Point2					 offset			= ZeroPoint2;
 	Box2					 anchor			= options.assemblyRect;
 
+	self->_isPlacedAutomatically	= isAutomatic;
 	self->_isCenteredWithAssembly	= (isAutomatic == NO);
 	self->_isPlacedAgainstAssembly	= YES;
 
@@ -959,8 +963,9 @@ static BOOL BoxHasArea(Box2 box)
 
 	// A drag is written as a share of the size of what the line names. The
 	// assembly is another size, so a box it stands in for is not dragged.
-	// Neither is one whose line is not read.
-	self->_isPlacedByFile	= (isStandIn == NO && isAutomatic == NO);
+	// Neither is one whose line is not read. A box with no line is: the drag
+	// gives it one.
+	self->_isPlacedByFile	= (isStandIn == NO && placesAll == NO);
 
 	// The offset is a share of the size of what the box is placed against.
 	origin.x += V2BoxWidth(anchor) * offset.x;

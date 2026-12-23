@@ -320,8 +320,13 @@ typedef struct LDrawStepCalloutArrow
 /// YES when the box sits where its PLACEMENT line says, or where LPub3D puts
 /// a box with no such line. Only then can it be dragged. NO for a box placed
 /// against something that is not drawn here, where the assembly stands in,
-/// and while the boxes are placed automatically.
+/// and while all the boxes are placed automatically. Also YES for a box that
+/// is put by itself for want of a line: a drag gives it one.
 @property (nonatomic, readonly) BOOL				isPlacedByFile;
+
+/// YES when the box is put on the page by itself: every box is, or the box
+/// has no PLACEMENT line of its own and the host places such boxes.
+@property (nonatomic, readonly) BOOL				isPlacedAutomatically;
 
 /// The offset a PLACEMENT line needs for the box's corner to land at `origin`.
 /// On the page the step is centered again once the line is written, which

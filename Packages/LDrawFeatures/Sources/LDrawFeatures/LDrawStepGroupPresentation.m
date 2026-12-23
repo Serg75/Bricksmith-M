@@ -43,6 +43,10 @@ static const NSUInteger	NARROWING_ROUNDS		= 4;
 /// that stacks its parts, until it is narrow enough.
 static const NSUInteger	NARROWING_TRIES			= 4;
 
+/// The room a callout's box has past each side of its step's assembly, more
+/// than its own size, in page inches. It is enough for an arrow.
+static const double CALLOUT_ROOM_INCHES = 1.0;
+
 
 @interface LDrawStepGroupCell ()
 {
@@ -62,6 +66,10 @@ static const NSUInteger	NARROWING_TRIES			= 4;
 	/// The height the list is packed to, in inches. 0 packs it as the file
 	/// says.
 	double		 listInches;
+
+	/// Where each callout's box is from the assembly's corner, as Point2
+	/// values, once the boxes the file gives no place are put. Nil before.
+	NSData		*calloutOffsets;
 
 	LDrawStepGroupSlot *slot;
 }
@@ -375,7 +383,89 @@ static const NSUInteger	NARROWING_TRIES			= 4;
 																	pageNumbers:pageNumbers];
 	}];
 
+	[self placeUnplacedCalloutsOfCell:cell];
+
 }//end layOutCell:inModel:host:pageNumbers:
+
+
+//========== placeUnplacedCalloutsOfCell: ======================================
+///
+/// @abstract	Puts the callouts the file gives no place beside the cell's
+/// 			assembly, where the host places such boxes.
+///
+/// @discussion	They are put once, with room on every side of the assembly.
+/// 			Every later layout of the cell keeps them that far from the
+/// 			assembly's corner, so the box around the step stays the size
+/// 			it was measured at.
+///
+//==============================================================================
+- (void) placeUnplacedCalloutsOfCell:(LDrawStepGroupCell *)cell
+{
+	LDrawStepPartListPresentation	*presentation	= cell.presentation;
+	NSArray<LDrawStepCalloutBox *>	*boxes			= presentation.calloutBoxes;
+	Point2							 corner			= cell->assemblyRect.origin;
+
+	if (presentation.hasCalloutBoxesPlacedAutomatically == NO) {
+		return;
+	}
+
+	const Point2	*offsets	= cell->calloutOffsets.bytes;
+	NSUInteger		 kept		= cell->calloutOffsets.length / sizeof(Point2);
+
+	if (kept == boxes.count) {
+		for (NSUInteger index = 0; index < boxes.count; index++) {
+			if (boxes[index].isPlacedAutomatically) {
+				[boxes[index] followTo:V2Add(corner, offsets[index]) submodelShift:ZeroPoint2];
+			}
+		}
+		return;
+	}
+
+	NSMutableArray<NSData *>	*places	= [NSMutableArray array];
+	double						 reach	= 0.0;
+
+	for (LDrawStepCalloutBox *box in boxes) {
+		NSMutableData	*drawn	= [NSMutableData data];
+		Point2			 middle	= [cell viewPointForModelPoint:box.placementsMiddle];
+		Box2			 place	= V2MakeBox(middle.x, middle.y, 0.0, 0.0);
+
+		[drawn appendBytes:&place length:sizeof(Box2)];
+
+		for (NSUInteger index = 0; index < box.tipCount; index++) {
+			Point2 tip = [cell viewPointForModelPoint:[box tipModelPointAtIndex:index]];
+
+			place = V2MakeBox(tip.x, tip.y, 0.0, 0.0);
+			[drawn appendBytes:&place length:sizeof(Box2)];
+		}
+		[places addObject:drawn];
+
+		if (box.isPlacedAutomatically) {
+			reach = MAX(reach, MAX(V2BoxWidth(box.frameRect), V2BoxHeight(box.frameRect)));
+		}
+	}
+
+	reach += CALLOUT_ROOM_INCHES * presentation.pointsPerPageInch;
+
+	[presentation placeCalloutBoxesAroundAssembly:cell->assemblyRect
+										  outline:nil
+											 from:places
+											   to:places
+										   inRoom:V2BoxInset(cell->assemblyRect, -reach, -reach)
+										listFrame:ZeroBox2
+								  pageNumberFrame:ZeroBox2
+									  arrangement:nil];
+
+	NSMutableData *found = [NSMutableData data];
+
+	for (LDrawStepCalloutBox *box in boxes) {
+		Point2 offset = V2Sub(box.frameRect.origin, corner);
+
+		[found appendBytes:&offset length:sizeof(Point2)];
+	}
+
+	cell->calloutOffsets = found;
+
+}//end placeUnplacedCalloutsOfCell:
 
 
 //========== readMeasuresWithPageMargins:inModel: ==============================

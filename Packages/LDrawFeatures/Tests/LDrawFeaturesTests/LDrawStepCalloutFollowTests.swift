@@ -26,6 +26,7 @@ extension StepPartListStaticSettings {
             LDrawStepPartList.setEnabled(false)
             LDrawStepPartList.setUsesLPubScale(false)
             LDrawStepPartList.setPlacesCalloutsAutomatically(false)
+            LDrawStepPartList.setPlacesUnplacedCalloutsAutomatically(false)
         }
 
         // MARK: - Fixtures
@@ -1696,6 +1697,158 @@ extension StepPartListStaticSettings {
             // The three shifts together change by under 8 points a step.
             #expect(furthest < 8)
             #expect(furthest > 1)
+        }
+
+        // MARK: - Callouts the file gives no place
+
+        /// A callout with no PLACEMENT line of its own.
+        private let unplaced = "CALLOUT MARGINS LOCAL 0.05 0.05"
+
+        @Test("Where the host places unplaced boxes, only a box with no PLACEMENT line is put by itself")
+        func onlyUnplacedBoxesArePutByThemselves() throws {
+            LDrawStepPartList.setPlacesUnplacedCalloutsAutomatically(true)
+            defer { LDrawStepPartList.setPlacesUnplacedCalloutsAutomatically(false) }
+
+            let fixture = pageModel([unplaced, "CALLOUT PLACEMENT LEFT CENTER ASSEM OUTSIDE"])
+            let presentation = LDrawStepPartListPresentation(model: fixture.model, host: host())
+            let boxes = presentation.calloutBoxes
+            var offset = Point2(x: 0, y: 0)
+
+            try #require(boxes.count == 2)
+            #expect(boxes[0].isPlacedAutomatically)
+            #expect(boxes[1].isPlacedAutomatically == false)
+            #expect(presentation.hasCalloutBoxesPlacedAutomatically)
+
+            // Both can be dragged. A drag gives the first its line.
+            #expect(boxes[0].isPlacedByFile)
+            #expect(boxes[1].isPlacedByFile)
+            #expect(boxes[0].getPlacementOffset(&offset, forOrigin: boxes[0].frameRect.origin))
+
+            LDrawStepPartList.setPlacesUnplacedCalloutsAutomatically(false)
+            let plain = LDrawStepPartListPresentation(model: fixture.model, host: host())
+            #expect(plain.calloutBoxes.allSatisfy { $0.isPlacedAutomatically == false })
+            #expect(plain.hasCalloutBoxesPlacedAutomatically == false)
+            withExtendedLifetime(fixture.file) {}
+        }
+
+        @Test("Unplaced boxes are put apart, clear of a box the file places, which stays where it is")
+        func unplacedBoxesKeepClearOfPlacedOnes() throws {
+            let lines = [unplaced, unplaced, "CALLOUT PLACEMENT RIGHT CENTER ASSEM OUTSIDE"]
+            let fixture = pageModel(lines)
+            let assembly = host().assemblyRect
+
+            // With the option off the three are on one spot.
+            let stacked = LDrawStepPartListPresentation(model: fixture.model, host: host()).calloutBoxes
+            try #require(stacked.count == 3)
+            #expect(same(stacked[0].frameRect.origin, stacked[1].frameRect.origin))
+            #expect(same(stacked[0].frameRect.origin, stacked[2].frameRect.origin))
+
+            LDrawStepPartList.setPlacesUnplacedCalloutsAutomatically(true)
+            defer { LDrawStepPartList.setPlacesUnplacedCalloutsAutomatically(false) }
+
+            let presentation = LDrawStepPartListPresentation(model: fixture.model, host: host())
+            let boxes = presentation.calloutBoxes
+            let fixed = boxes[2].frameRect
+
+            // All three call out something by the assembly's right edge.
+            let aim = Point2(x: maxX(assembly) - 5, y: assembly.origin.y + assembly.size.height / 2)
+            let places = (0..<3).map { _ in arrowPlaces(aim) }
+            presentation.placeCalloutBoxes(aroundAssembly: assembly, outline: nil, from: places, to: places,
+                                           arrangement: nil)
+
+            #expect(same(boxes[2].frameRect.origin, fixed.origin))
+            #expect(overlap(boxes[0].frameRect, boxes[1].frameRect) == false)
+            #expect(overlap(boxes[0].frameRect, fixed) == false)
+            #expect(overlap(boxes[1].frameRect, fixed) == false)
+            #expect(overlap(boxes[0].frameRect, presentation.frameRect) == false)
+            #expect(overlap(boxes[1].frameRect, presentation.frameRect) == false)
+            #expect(holds(presentation.pageRect, boxes[0].frameRect))
+            #expect(holds(presentation.pageRect, boxes[1].frameRect))
+            withExtendedLifetime(fixture.file) {}
+        }
+
+        @Test("Moving the boxes with their submodels, and putting them back, leaves an unplaced box alone")
+        func unplacedBoxesDoNotFollowTheFile() throws {
+            LDrawStepPartList.setPlacesUnplacedCalloutsAutomatically(true)
+            defer { LDrawStepPartList.setPlacesUnplacedCalloutsAutomatically(false) }
+
+            let fixture = pageModel([unplaced, "CALLOUT PLACEMENT LEFT CENTER ASSEM OUTSIDE"])
+            let presentation = LDrawStepPartListPresentation(model: fixture.model, host: host())
+            let boxes = presentation.calloutBoxes
+            let assembly = host().assemblyRect
+            let aim = Point2(x: maxX(assembly) - 5, y: assembly.origin.y + assembly.size.height / 2)
+            let places = [arrowPlaces(aim), arrowPlaces(Point2(x: assembly.origin.x + 5, y: aim.y))]
+
+            presentation.placeCalloutBoxes(aroundAssembly: assembly, outline: nil, from: places, to: places,
+                                           arrangement: nil)
+
+            let byItself = boxes[0].frameRect.origin
+            let byFile = boxes[1].frameRect.origin
+
+            // The placed box goes up with its submodel. The other stays.
+            move(presentation, by: [Point2(x: 0, y: -30), Point2(x: 0, y: -30)])
+            #expect(same(boxes[0].frameRect.origin, byItself))
+            #expect(boxes[1].frameRect.origin.y < byFile.y - 1)
+
+            let arrangement = LDrawStepCalloutArrangement()
+            layOut(presentation, arrangement)
+            #expect(same(boxes[0].frameRect.origin, byItself))
+            withExtendedLifetime(fixture.file) {}
+        }
+
+        @Test("In a step that shares its page, unplaced boxes are put apart and stay in the step's room")
+        func unplacedBoxesOfASharedPage() throws {
+            let file = LDrawFile()
+            let main = LDrawMPDModel.model() as! LDrawMPDModel
+            main.setModelName("main.ldr")
+            file.addSubmodel(main)
+            let sub = LDrawMPDModel.model() as! LDrawMPDModel
+            sub.setModelName("sub.ldr")
+            file.addSubmodel(sub)
+            sub.addStep().add(part("3001.dat") as LDrawDirective)
+
+            // Two steps on one page. The first calls sub.ldr out twice.
+            for index in 0..<2 {
+                let step = main.addStep()
+
+                if index == 0 {
+                    step.add(lpub("PAGE SIZE 8.5 11"))
+                    step.add(lpub("MULTI_STEP BEGIN"))
+
+                    for position in [Point3(x: -40, y: 0, z: 0), Point3(x: 40, y: 0, z: 0)] {
+                        step.add(lpub("CALLOUT BEGIN"))
+                        step.add(part("sub.ldr", at: position) as LDrawDirective)
+                        step.add(lpub("CALLOUT END"))
+                    }
+                }
+                step.add(part("3001.dat") as LDrawDirective)
+            }
+            try #require(main.steps().last as? LDrawStep).add(lpub("MULTI_STEP END"))
+            main.setStepDisplay(true)
+
+            let group = try #require(LDrawStepGroup.groups(of: main).first)
+            var host = LDrawStepGroupHostState()
+            host.viewSize = Size2(width: 1000, height: 800)
+            host.pointsPerPageInch = 72
+            host.pageCenterInView = Point2(x: 500, y: 400)
+
+            // With the option off the two are on one spot.
+            let stacked = try #require(LDrawStepGroupPresentation(group: group, host: host, pageNumbers: nil))
+            try #require(stacked.calloutBoxes.count == 2)
+            #expect(same(stacked.calloutBoxes[0].frameRect.origin, stacked.calloutBoxes[1].frameRect.origin))
+
+            LDrawStepPartList.setPlacesUnplacedCalloutsAutomatically(true)
+            defer { LDrawStepPartList.setPlacesUnplacedCalloutsAutomatically(false) }
+
+            let page = try #require(LDrawStepGroupPresentation(group: group, host: host, pageNumbers: nil))
+            let boxes = page.calloutBoxes
+            let cell = try #require(page.cells.first)
+
+            try #require(boxes.count == 2)
+            #expect(overlap(boxes[0].frameRect, boxes[1].frameRect) == false)
+            #expect(holds(cell.rect, boxes[0].frameRect))
+            #expect(holds(cell.rect, boxes[1].frameRect))
+            withExtendedLifetime(file) {}
         }
 
         @Test("A box follows the middle of what its callout places")

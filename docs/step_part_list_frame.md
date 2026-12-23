@@ -698,7 +698,7 @@ This is how LPub3D lays a book out with one step per page, with no cover pages, 
 
 A host can have the page show the number of its step: `+[LDrawStepPartList setShowsStepNumbers:]`, off by default. The presentation then gives `stepNumber`, `stepNumberRect` and `stepNumberText`, drawn by `-[LDrawStepOverlayRenderer drawStepNumberInContext:]`.
 
-- The number is the step's place among all the steps of its model, from 1.
+- The number is the step's place among all the steps of its model, from 1. A host can give a model's steps other numbers with `+[LDrawStepPartList setStepNumbers:ofModel:]`, one for each step. A host whose book prints a submodel's steps on pages of their own can then count the steps of the whole book in one run, so the numbers do not start again at 1 in each submodel. `+numberOfStepAtIndex:inModel:` answers the number in use.
 - It stands in the page's top left corner, inside the gap the parts list keeps to the page's edge. A list that would lie over it is moved to its right, as LPub3D puts a list beside the step's number. A list that is being dragged is drawn where the drag has it.
 - It is drawn in the page number's font and color.
 - The switch is the host's own. The file's `ASSEM SHOW_STEP_NUMBER`, its step number font and its step number placement are not read, and a callout's box numbers its steps as the file says.

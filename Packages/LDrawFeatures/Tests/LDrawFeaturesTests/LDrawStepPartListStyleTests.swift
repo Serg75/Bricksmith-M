@@ -704,6 +704,33 @@ extension StepPartListStaticSettings {
             #expect(number.origin.y - page.origin.y < 0.5 * scale)
         }
 
+        @Test("A host can give a model's steps other numbers, and a step with none keeps its place")
+        func stepNumbersGivenByTheHost() throws {
+            LDrawStepPartList.setShowsStepNumbers(true)
+
+            let (file, presentation) = numberedPage([], steps: 3)
+            let model = try #require(file.submodels().first as? LDrawModel)
+
+            #expect(presentation.stepNumber == "3")
+            #expect(LDrawStepPartList.stepNumbers(of: model) == nil)
+            #expect(LDrawStepPartList.numberOfStep(at: 2, in: model) == 3)
+
+            LDrawStepPartList.setStepNumbers([40, 41, 42], of: model)
+            #expect(LDrawStepPartList.numberOfStep(at: 2, in: model) == 42)
+            #expect(LDrawStepPartListPresentation(model: model, host: host()).stepNumber == "42")
+
+            // A step past the numbers given, or given 0, is counted in its model.
+            LDrawStepPartList.setStepNumbers([40, 0], of: model)
+            #expect(LDrawStepPartList.numberOfStep(at: 0, in: model) == 40)
+            #expect(LDrawStepPartList.numberOfStep(at: 1, in: model) == 2)
+            #expect(LDrawStepPartList.numberOfStep(at: 2, in: model) == 3)
+
+            LDrawStepPartList.setStepNumbers(nil, of: model)
+            #expect(LDrawStepPartList.stepNumbers(of: model) == nil)
+            #expect(LDrawStepPartList.numberOfStep(at: 2, in: model) == 3)
+            withExtendedLifetime(file) {}
+        }
+
         @Test("The parts list goes beside the step's number, and stays in its corner with none")
         func listBesideStepNumber() {
             LDrawStepPartList.setShowsStepNumbers(false)
