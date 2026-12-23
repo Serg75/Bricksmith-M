@@ -617,6 +617,64 @@ extension StepOverlayTests {
             #expect(isClose(switched[1], followed[1]))
         }
 
+        @Test("An arrow is filled as its box is, with the box's outline round it")
+        func arrowLooksAsItsBox() throws {
+            let shown = shownWithTwoArrows()
+            let size = Size2(width: 1000, height: 800)
+            let yellow: [UInt8] = [255, 255, 0, 255]
+            let blue: [UInt8] = [0, 0, 255, 255]
+
+            /// Draws the callouts, and gives the colors in the head of the
+            /// first arrow and just outside its edge, two thirds from the tip.
+            func colors(background: String) throws -> (inside: [UInt8], rim: [UInt8]) {
+                let fill = lpub(LPubCalloutBackground(), "CALLOUT BACKGROUND GLOBAL \(background)")
+                let border = lpub(LPubCalloutBorder(),
+                                  "CALLOUT BORDER GLOBAL SQUARE #0000ff 0.05 MARGINS 0.1 0.1")
+
+                shown.fixture.step.insert(fill, at: 0)
+                shown.fixture.step.insert(border, at: 0)
+                defer {
+                    shown.fixture.step.remove(fill)
+                    shown.fixture.step.remove(border)
+                }
+                shown.presenter.reload()
+                shown.presenter.reload()
+
+                let presentation = try #require(shown.presenter.presentation)
+                let arrow = try #require(shown.presenter.calloutArrows.first).withUnsafeBytes {
+                    $0.load(as: LDrawStepCalloutArrow.self)
+                }
+                let scale = presentation.pointsPerPageInch
+                let length = hypot(arrow.tip.x - arrow.start.x, arrow.tip.y - arrow.start.y)
+                let along = Point2(x: (arrow.tip.x - arrow.start.x) / length, y: (arrow.tip.y - arrow.start.y) / length)
+                let back = scale * 5 / 16 * 2 / 3
+
+                try #require(length > scale * 5 / 16, "The arrow has its whole head")
+
+                // The head is a third of an eighth of an inch wide there, to each side.
+                let middle = Point2(x: arrow.tip.x - along.x * back, y: arrow.tip.y - along.y * back)
+                let out = scale / 8 / 3 + scale * 0.05 / 2
+                let renderer = LDrawStepOverlayRenderer()
+                let canvas = Canvas(width: 1000, height: 800)
+
+                renderer.presentation = presentation
+                renderer.calloutArrows = shown.presenter.calloutArrows
+                renderer.drawCallouts(in: canvas.context, viewSize: size)
+
+                return (canvas.color(Int(middle.x), Int(middle.y)),
+                        canvas.color(Int(middle.x - along.y * out), Int(middle.y + along.x * out)))
+            }
+
+            let filled = try colors(background: "COLOR \"#ffff00\"")
+            #expect(filled.inside == yellow)
+            #expect(filled.rim == blue)
+
+            // A box that is see-through has a plain arrow in its outline's color.
+            let clear = try colors(background: "TRANSPARENT")
+            #expect(clear.inside == blue)
+            #expect(clear.rim[3] == 0)
+        }
+
         @Test("A move is not said to go on once the page is gone")
         func noMoveOffThePage() throws {
             let shown = shownWithTwoArrows()

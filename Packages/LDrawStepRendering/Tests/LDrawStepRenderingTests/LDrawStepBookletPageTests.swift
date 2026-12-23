@@ -18,14 +18,6 @@ private let margin: CGFloat = 36
 
 fileprivate extension Canvas {
 
-    /// Red, green, blue and alpha of the pixel at this column and row.
-    func color(_ x: Int, _ y: Int) -> [UInt8] {
-        let pixels = context.data!.bindMemory(to: UInt8.self, capacity: width * height * 4)
-        let at = (y * width + x) * 4
-
-        return [pixels[at], pixels[at + 1], pixels[at + 2], pixels[at + 3]]
-    }
-
     /// Whether any pixel of the rect was drawn on.
     func isInked(in rect: CGRect) -> Bool {
         for y in max(Int(rect.minY), 0)..<min(Int(rect.maxY), height) {

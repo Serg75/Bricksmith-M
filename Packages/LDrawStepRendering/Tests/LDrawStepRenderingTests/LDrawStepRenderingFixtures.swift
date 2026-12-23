@@ -114,6 +114,14 @@ final class Canvas {
         return pixels[(y * width + x) * 4 + 3] != 0
     }
 
+    /// Red, green, blue and alpha of the pixel at this column and row, from the top left.
+    func color(_ x: Int, _ y: Int) -> [UInt8] {
+        let pixels = context.data!.bindMemory(to: UInt8.self, capacity: width * height * 4)
+        let at = (y * width + x) * 4
+
+        return [pixels[at], pixels[at + 1], pixels[at + 2], pixels[at + 3]]
+    }
+
     /// The box around every pixel that was drawn on, or nil when none was.
     var inkBounds: Box2? {
         let pixels = context.data!.bindMemory(to: UInt8.self, capacity: width * height * 4)

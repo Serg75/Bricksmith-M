@@ -35,8 +35,9 @@ static const CGFloat ARROW_HEAD_LENGTH_FACTOR	= 6.0;
 static const CGFloat ARROW_HEAD_WIDTH_FACTOR	= 4.5;
 
 /// On the page an arrow's head is as long and as wide as LPub3D prints it, in
-/// page inches. Its shaft is as thick as the box's outline, or this thick for
-/// a box with none.
+/// page inches. Its shaft is this thick, before the box's outline goes round
+/// it. A see-through box has a shaft as thick as its outline, or this thick
+/// with no outline.
 static const CGFloat PAGE_ARROW_HEAD_LENGTH		= 5.0 / 16.0;
 static const CGFloat PAGE_ARROW_HEAD_WIDTH		= 1.0 / 8.0;
 static const CGFloat PAGE_ARROW_SHAFT_WIDTH		= 1.0 / 32.0;
@@ -926,18 +927,28 @@ typedef struct TurnedViewStripLayout {
 }//end drawArrangeEdgeInContext:viewSize:
 
 
-//========== drawArrow:ofBox:inContext: ========================================
+//========== drawArrow:ofBox:asOutline:inContext: ==============================
 ///
-/// @abstract	Draws one arrow of a box.
+/// @abstract	Draws one arrow of a box, or the outline that goes round it.
+///
+/// @discussion	On the page an arrow looks as its box does: filled in the
+///				box's color, with the box's outline round it. The outline is
+///				the arrow's shape drawn wider, so the arrow itself is drawn
+///				over it afterwards. A box that is see-through has plain arrows
+///				in the color of its outline, as thick as that.
 ///
 //==============================================================================
-- (void) drawArrow:(LDrawStepCalloutArrow)arrow ofBox:(LDrawStepCalloutBox *)box inContext:(CGContextRef)context
+- (void) drawArrow:(LDrawStepCalloutArrow)arrow
+			 ofBox:(LDrawStepCalloutBox *)box
+		 asOutline:(BOOL)isOutline
+		 inContext:(CGContextRef)context
 {
 	LDrawStepPartListChrome	 chrome		= [self calloutChrome];
 	LDrawStepCalloutStyle	*style		= box.style;
 	CGFloat					 shaftWidth	= MAX(ARROW_MINIMUM_SHAFT_WIDTH, chrome.borderWidth);
 	CGFloat					 headLength	= shaftWidth * ARROW_HEAD_LENGTH_FACTOR;
 	CGFloat					 headWidth	= shaftWidth * ARROW_HEAD_WIDTH_FACTOR;
+	CGFloat					 outline	= 0.0;
 	CGFloat					 dx			= arrow.tip.x - arrow.start.x;
 	CGFloat					 dy			= arrow.tip.y - arrow.start.y;
 	CGFloat					 length		= hypot(dx, dy);
@@ -949,16 +960,16 @@ typedef struct TurnedViewStripLayout {
 	// The round end of the shaft is for this arrow alone.
 	CGContextSaveGState(context);
 
-	// On the page an arrow is drawn in the color of its box's outline.
 	if (style != nil) {
 		CGFloat scale		= self.presentation.pointsPerPageInch;
 		CGFloat thickness	= (style.borderThickness > 0.0) ? style.borderThickness : PAGE_ARROW_SHAFT_WIDTH;
 
-		shaftWidth	= thickness * scale;
+		shaftWidth	= (style.hasFill ? PAGE_ARROW_SHAFT_WIDTH : thickness) * scale;
 		headLength	= style.hidesArrowTips ? 0.0 : PAGE_ARROW_HEAD_LENGTH * scale;
 		headWidth	= PAGE_ARROW_HEAD_WIDTH * scale;
+		outline		= isOutline ? style.borderThickness * scale : 0.0;
 
-		LDrawStepSetColorComponents(context, style.borderColor);
+		LDrawStepSetColorComponents(context, (style.hasFill && isOutline == NO) ? style.fillColor : style.borderColor);
 	}
 	else {
 		LDrawStepSetRGBA(context, chrome.borderRGBA);
@@ -977,7 +988,7 @@ typedef struct TurnedViewStripLayout {
 
 	CGContextMoveToPoint(context, arrow.start.x, arrow.start.y);
 	CGContextAddLineToPoint(context, neck.x, neck.y);
-	CGContextSetLineWidth(context, shaftWidth);
+	CGContextSetLineWidth(context, shaftWidth + 2.0 * outline);
 	CGContextSetLineCap(context, kCGLineCapRound);
 	CGContextStrokePath(context);
 
@@ -986,18 +997,24 @@ typedef struct TurnedViewStripLayout {
 		CGContextAddLineToPoint(context, neck.x - alongY * headWidth / 2.0, neck.y + alongX * headWidth / 2.0);
 		CGContextAddLineToPoint(context, neck.x + alongY * headWidth / 2.0, neck.y - alongX * headWidth / 2.0);
 		CGContextClosePath(context);
-		CGContextFillPath(context);
+		CGContextSetLineWidth(context, 2.0 * outline);
+		// A pointed corner would carry the outline far past the tip.
+		CGContextSetLineJoin(context, kCGLineJoinRound);
+		CGContextDrawPath(context, (outline > 0.0) ? kCGPathFillStroke : kCGPathFill);
 	}
 
 	CGContextRestoreGState(context);
 
-}//end drawArrow:ofBox:inContext:
+}//end drawArrow:ofBox:asOutline:inContext:
 
 
 //========== drawCalloutBoxesInContext: ========================================
 ///
 /// @abstract	Draws the arrows of the presentation's callouts, then their
 ///				boxes over them.
+///
+/// @discussion	The outlines of a box's arrows are all drawn before the arrows,
+///				so no outline runs over an arrow where two of them meet.
 ///
 //==============================================================================
 - (void) drawCalloutBoxesInContext:(CGContextRef)context
@@ -1006,11 +1023,17 @@ typedef struct TurnedViewStripLayout {
 	NSArray<NSData *>				*arrows	= self.calloutArrows;
 
 	for (NSUInteger index = 0; index < boxes.count && index < arrows.count; index++) {
-		const LDrawStepCalloutArrow	*ofBox	= arrows[index].bytes;
-		NSUInteger					 count	= arrows[index].length / sizeof(LDrawStepCalloutArrow);
+		const LDrawStepCalloutArrow	*ofBox		= arrows[index].bytes;
+		NSUInteger					 count		= arrows[index].length / sizeof(LDrawStepCalloutArrow);
+		LDrawStepCalloutStyle		*style		= boxes[index].style;
+		BOOL						 isOutlined	= (style.hasFill && style.borderThickness > 0.0);
+
+		for (NSUInteger arrowIndex = 0; isOutlined && arrowIndex < count; arrowIndex++) {
+			[self drawArrow:ofBox[arrowIndex] ofBox:boxes[index] asOutline:YES inContext:context];
+		}
 
 		for (NSUInteger arrowIndex = 0; arrowIndex < count; arrowIndex++) {
-			[self drawArrow:ofBox[arrowIndex] ofBox:boxes[index] inContext:context];
+			[self drawArrow:ofBox[arrowIndex] ofBox:boxes[index] asOutline:NO inContext:context];
 		}
 	}
 

@@ -74,7 +74,8 @@ NS_ASSUME_NONNULL_BEGIN
 /// The room between the outline and what is inside.
 @property (nonatomic, readonly) Size2				borderMargins;
 
-/// Arrows are drawn in the outline's color. YES draws them with no head.
+/// Arrows are filled as the box is, with its outline round them. YES draws
+/// them with no head.
 @property (nonatomic, readonly) BOOL				hidesArrowTips;
 
 /// The fill. NO for a box that is see-through.
