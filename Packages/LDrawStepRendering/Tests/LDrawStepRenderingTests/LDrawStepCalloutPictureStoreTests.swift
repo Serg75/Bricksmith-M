@@ -31,6 +31,29 @@ private final class CountingSource: NSObject, LDrawStepCalloutPictureSource {
     }
 }
 
+/// Draws each picture itself, and keeps the pictures it was asked for.
+private final class PictureSource: NSObject, LDrawStepCalloutPictureSource {
+
+    var asked: [LDrawStepCalloutPicture] = []
+    var askedForModel = 0
+
+    func newImage(of model: LDrawModel, center: Point3, zoomPercentage: Double, size: Size2,
+                  scale: Double) -> CGImage? {
+        askedForModel += 1
+        return nil
+    }
+
+    func newImage(of picture: LDrawStepCalloutPicture, scale: Double) -> CGImage? {
+        asked.append(picture)
+
+        let context = CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+
+        return context.makeImage()
+    }
+}
+
 extension StepOverlayTests {
 
     @Suite("The pictures of a callout's box")
@@ -148,6 +171,21 @@ extension StepOverlayTests {
             store.discardPictures()
 
             #expect(store.image(for: picture) === shown)
+        }
+
+        @Test("A source that draws a picture itself is handed the picture, not its model")
+        func sourceDrawsThePicture() throws {
+            let box = try CalloutFixture().box()
+            let source = PictureSource()
+            let store = LDrawStepCalloutPictureStore()
+
+            store.source = source
+            store.makePictures(for: [box], waitingForZoom: false)
+
+            #expect(source.asked.count == box.pictures.count)
+            #expect(source.asked.first === box.pictures.first)
+            #expect(source.askedForModel == 0)
+            #expect(store.image(for: try #require(box.pictures.first)) != nil)
         }
 
         @Test("With nothing to draw pictures, there are none")

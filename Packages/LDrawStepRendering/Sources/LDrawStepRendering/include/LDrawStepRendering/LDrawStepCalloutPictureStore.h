@@ -39,6 +39,17 @@ NS_ASSUME_NONNULL_BEGIN
 								   size:(Size2)size
 								  scale:(double)scale CF_RETURNS_RETAINED;
 
+@optional
+
+/// A picture of what one of a box's pictures shows, on a clear background, as
+/// big as the picture's `rect` at `scale` pixels per point. A source that has
+/// this is asked it in place of the method above, so it can draw the parts
+/// the picture's step adds its own way. The store keeps a picture by what it
+/// shows, so the source discards the pictures when it draws them another way.
+/// NULL when no picture can be drawn off screen.
+- (nullable CGImageRef) newImageOfPicture:(LDrawStepCalloutPicture *)picture
+									scale:(double)scale CF_RETURNS_RETAINED;
+
 @end
 
 

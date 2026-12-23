@@ -320,6 +320,36 @@ extension StepPartListStaticSettings {
             #expect(first.contentKey != second.contentKey)
         }
 
+        @Test("A step's picture says which of its parts the step adds")
+        func stripPicturesSayWhatTheStepAdds() throws {
+            let box = try onPage(calloutFixture(before: [handedOver()]))
+            let first = try #require(box.pictures.first)
+            let second = try #require(box.pictures.last)
+
+            #expect(first.addedParts.map { $0.referenceName() } == ["3003.dat"])
+            #expect(second.addedParts.map { $0.referenceName() } == ["3004.dat"])
+
+            let drawn = second.model.steps().compactMap { $0 as? LDrawStep }
+                .flatMap { $0.subdirectives().compactMap { $0 as? LDrawPart } }
+
+            #expect(second.addedParts.allSatisfy { added in drawn.contains { $0 === added } })
+        }
+
+        @Test("A picture that shows no step of its own adds no parts")
+        func otherPicturesAddNothing() throws {
+            let finished = try #require(boxes(calloutFixture(before: [handedOver()])).first?.pictures.first)
+            let model = LDrawModel()
+            model.addStep().add(part("3003.dat") as LDrawDirective)
+
+            let rect = Box2(origin: Point2(x: 0, y: 0), size: Size2(width: 300, height: 200))
+            let plain = LDrawStepCalloutPicture(model: model, throughStep: 0, viewTransform: IdentityMatrix4,
+                                                rect: rect, zoomPercentage: 100,
+                                                center: Point3(x: 0, y: 0, z: 0), subjectKey: "plain")
+
+            #expect(finished.addedParts.isEmpty)
+            #expect(plain.addedParts.isEmpty)
+        }
+
         @Test("A picture in perspective keeps the camera it is drawn with, and others have none")
         func perspectivePictureKeepsItsCamera() throws {
             let model = LDrawModel()

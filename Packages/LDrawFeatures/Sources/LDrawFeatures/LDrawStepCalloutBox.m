@@ -605,6 +605,36 @@ static BOOL BoxHasArea(Box2 box)
 }//end model
 
 
+//========== addedParts ========================================================
+///
+/// @abstract	The parts of the model that the picture's step adds.
+///
+/// @discussion	Only a step's picture can ghost the steps before it, and its
+///				model keeps the step's own parts in its last step. Any other
+///				picture shows no step of its own, so it adds nothing.
+///
+//==============================================================================
+- (NSArray<LDrawPart *> *) addedParts
+{
+	NSMutableArray<LDrawPart *> *parts = [NSMutableArray array];
+
+	if (self->_layout != nil || self->_ghostsEarlierSteps == NO) {
+		return parts;
+	}
+
+	LDrawStep *last = [[[self model] steps] lastObject];
+
+	for (LDrawDirective *directive in [last subdirectives]) {
+		if ([directive isKindOfClass:[LDrawPart class]]) {
+			[parts addObject:(LDrawPart *)directive];
+		}
+	}
+
+	return parts;
+
+}//end addedParts
+
+
 //========== isPerspective =====================================================
 - (BOOL) isPerspective
 {

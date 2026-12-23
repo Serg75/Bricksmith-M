@@ -158,11 +158,19 @@ static const double DEFAULT_SCALE = 2.0;
 //========== makeImageForPicture: ===============================================
 - (nullable id) makeImageForPicture:(LDrawStepCalloutPicture *)picture
 {
-	CGImageRef image = [self.source newImageOfModel:picture.model
-											 center:picture.center
-									 zoomPercentage:picture.zoomPercentage
-											   size:picture.rect.size
-											  scale:self.scale];
+	id<LDrawStepCalloutPictureSource>	source	= self.source;
+	CGImageRef							image	= NULL;
+
+	if ([source respondsToSelector:@selector(newImageOfPicture:scale:)]) {
+		image = [source newImageOfPicture:picture scale:self.scale];
+	}
+	else {
+		image = [source newImageOfModel:picture.model
+								 center:picture.center
+						 zoomPercentage:picture.zoomPercentage
+								   size:picture.rect.size
+								  scale:self.scale];
+	}
 
 	return CFBridgingRelease(image);
 
