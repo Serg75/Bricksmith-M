@@ -3,9 +3,11 @@
 //  File:       LPubCalloutSeparator.m
 //  Package:    LDrawCore
 //
-//  Purpose:    The line between two groups of steps in a callout's box.
+//  Purpose:    The line between two groups of steps in a callout's box, or
+//              between two columns of the steps printed on one page.
 //
-//              Line format, after 0 !LPUB CALLOUT SEPARATOR [GLOBAL|LOCAL]:
+//              Line format, after 0 !LPUB CALLOUT SEPARATOR [GLOBAL|LOCAL]
+//              or 0 !LPUB MULTI_STEP SEPARATOR [GLOBAL|LOCAL]:
 //              [<length>] [THICKNESS] <thickness> <color> [MARGINS] <x> <y>
 //
 //              where <length> is DEFAULT, PAGE, PAGE_LENGTH, or CUSTOM or
@@ -58,9 +60,16 @@ static const double DEFAULT_MARGIN		= 0.05;
 //------------------------------------------------------------------------------
 + (LPubCommand *) lpubCommandInstance:(NSArray<NSString *> *)parameters
 {
-	if (parameters.count < 6
-		|| [parameters[0] isEqualToString:LPUB_CALLOUT] == NO
-		|| [parameters[1] isEqualToString:LPUB_CALLOUT_SEPARATOR] == NO) {
+	if (parameters.count < 6 || [parameters[1] isEqualToString:LPUB_CALLOUT_SEPARATOR] == NO) {
+		return nil;
+	}
+
+	LPubStyleBranch branch = LPubStyleBranchCallout;
+
+	if ([parameters[0] isEqualToString:LPUB_MULTI_STEP]) {
+		branch = LPubStyleBranchStepGroup;
+	}
+	else if ([parameters[0] isEqualToString:LPUB_CALLOUT] == NO) {
 		return nil;
 	}
 
@@ -113,6 +122,7 @@ static const double DEFAULT_MARGIN		= 0.05;
 
 	LPubCalloutSeparator *command = [LPubCalloutSeparator new];
 
+	command->_branch	= branch;
 	command->_scope		= scope;
 	command->_thickness	= thickness;
 	command->_color		= color;
@@ -134,7 +144,8 @@ static const double DEFAULT_MARGIN		= 0.05;
 //==============================================================================
 - (NSString *) browsingDescription
 {
-	return [NSString stringWithFormat:@"%@ %@ [%g]", LPUB_CALLOUT, LPUB_CALLOUT_SEPARATOR, self.thickness];
+	return [NSString stringWithFormat:@"%@ %@ [%g]", [LPubCommand keywordForStyleBranch:self.branch],
+			LPUB_CALLOUT_SEPARATOR, self.thickness];
 
 }//end browsingDescription
 
@@ -151,6 +162,7 @@ static const double DEFAULT_MARGIN		= 0.05;
 {
 	LPubCalloutSeparator *other = (LPubCalloutSeparator *)command;
 
+	self->_branch		= other->_branch;
 	self->_scope		= other->_scope;
 	self->_thickness	= other->_thickness;
 	self->_color		= other->_color;

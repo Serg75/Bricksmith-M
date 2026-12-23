@@ -60,6 +60,10 @@ static NSString *KeywordForBranch(LPubModelScaleBranch branch)
 }//end KeywordForBranch
 
 
+// How big the renderer draws against LPub3D's standard. See rendererScale.
+static double RendererScale = 1.0;
+
+
 @implementation LPubModelScale
 
 
@@ -134,9 +138,27 @@ static NSString *KeywordForBranch(LPubModelScaleBranch branch)
 //------------------------------------------------------------------------------
 + (double) inchesPerLDU
 {
-	return 1.0 / 64.0;
+	return RendererScale / 64.0;
 
 }//end inchesPerLDU
+
+
+//---------- rendererScale -------------------------------------------[static]--
++ (double) rendererScale
+{
+	return RendererScale;
+
+}//end rendererScale
+
+
+//---------- setRendererScale: ---------------------------------------[static]--
++ (void) setRendererScale:(double)scale
+{
+	if (scale > 0.0) {
+		RendererScale = scale;
+	}
+
+}//end setRendererScale:
 
 
 //========== adoptPropertiesFromCommand: =======================================

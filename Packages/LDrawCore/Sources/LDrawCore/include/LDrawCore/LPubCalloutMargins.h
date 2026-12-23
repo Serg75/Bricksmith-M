@@ -42,9 +42,11 @@ typedef NS_ENUM(NSInteger, LPubCalloutPart) {
 /// @class      LPubCalloutMargins
 ///
 /// @abstract   The room kept around a callout or something in it, around a
-///             parts list or its counts, inside the page, or around its
-///             number:
+///             group of steps or something in it, around a parts list or its
+///             counts, inside the page, or around its number:
 ///             0 !LPUB CALLOUT [ASSEM | PLI | STEP_NUMBER | INSTANCE_COUNT]
+///                 MARGINS [GLOBAL|LOCAL] <x> <y>
+///             0 !LPUB MULTI_STEP [ASSEM | PLI | STEP_NUMBER | INSTANCE_COUNT]
 ///                 MARGINS [GLOBAL|LOCAL] <x> <y>
 ///             0 !LPUB PLI [INSTANCE_COUNT] MARGINS [GLOBAL|LOCAL] <x> <y>
 ///             0 !LPUB PAGE [NUMBER] MARGINS [GLOBAL|LOCAL] <x> <y>

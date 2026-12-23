@@ -127,6 +127,9 @@ static NSString * const	LPUB_PAGE_NUMBER			= @"NUMBER";
 static NSString * const	LPUB_PAGE_DISPLAY_NUMBER	= @"DISPLAY_PAGE_NUMBER";
 static NSString * const	LPUB_PAGE_TOGGLE_NUMBER		= @"TOGGLE_PAGE_NUMBER_PLACEMENT";
 
+// LPub MULTI_STEP. Its BEGIN, END and DIVIDER are the callout's words.
+static NSString * const	LPUB_MULTI_STEP				= @"MULTI_STEP";
+
 // LPub CALLOUT.
 static NSString * const	LPUB_CALLOUT				= @"CALLOUT";
 static NSString * const	LPUB_CALLOUT_BEGIN			= @"BEGIN";

@@ -105,6 +105,11 @@ NS_ASSUME_NONNULL_BEGIN
 - (void) makePicturesForBoxes:(NSArray<LDrawStepCalloutBox *> *)boxes waitingForZoom:(BOOL)waits
 	NS_SWIFT_NAME(makePictures(for:waitingForZoom:));
 
+/// The same for pictures that are in no box, such as those of a page that
+/// prints a group of steps. The pictures made before are let go.
+- (void) makePictures:(NSArray<LDrawStepCalloutPicture *> *)pictures waitingForZoom:(BOOL)waits
+	NS_SWIFT_NAME(makePictures(_:waitingForZoom:));
+
 /// The picture to draw for one of those boxes' pictures, or NULL when none
 /// could be made.
 - (nullable CGImageRef) imageForPicture:(LDrawStepCalloutPicture *)picture

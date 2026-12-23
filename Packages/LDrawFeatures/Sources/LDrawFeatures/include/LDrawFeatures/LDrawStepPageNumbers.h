@@ -40,10 +40,11 @@ NS_ASSUME_NONNULL_BEGIN
 ///
 /// @abstract   Which pages of the instruction book show each step of a file.
 ///
-/// @discussion The pages are counted as LPub3D prints the file's first model,
-///             one step per page. A submodel called out with its steps is
-///             shown on the page of the step that places it. The count is
-///             made once: make a new one after the file changes.
+/// @discussion The pages are counted as LPub3D prints the file's first model:
+///             one step per page, and the steps of a `MULTI_STEP` group on
+///             one page. A submodel called out with its steps is shown on the
+///             page of the step that places it. The count is made once: make
+///             a new one after the file changes.
 ///
 //------------------------------------------------------------------------------
 @interface LDrawStepPageNumbers : NSObject

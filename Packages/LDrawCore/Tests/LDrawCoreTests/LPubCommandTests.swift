@@ -31,6 +31,7 @@ struct LPubCommandTests {
                                "LPubPageSize",
                                "LPubPageOrientation",
                                "LPubCallout",
+                               "LPubStepGroup",
                                "LPubCalloutPointer",
                                "LPubPlacement",
                                "LPubCalloutAlloc",

@@ -686,6 +686,16 @@ struct LPubPliMetaTests {
         #expect(abs(20 * LPubModelScale.inchesPerLDU() * 25.4 - 7.9375) < 0.0001)
     }
 
+    /// The standard holds until a host says otherwise, and a factor that is
+    /// not above zero changes nothing.
+    @Test("The renderer's scale is 1 and ignores values not above zero")
+    func rendererScaleKeepsStandard() throws {
+        LPubModelScale.setRendererScale(0.0)
+        LPubModelScale.setRendererScale(-2.0)
+        #expect(LPubModelScale.rendererScale() == 1.0)
+        #expect(LPubModelScale.inchesPerLDU() == 1.0 / 64.0)
+    }
+
     // MARK: - RESOLUTION
 
     @Test("RESOLUTION carries a value and its unit")

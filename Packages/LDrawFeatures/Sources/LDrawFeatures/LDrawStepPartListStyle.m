@@ -21,6 +21,7 @@
 #import <LDrawCore/LPubPlacement.h>
 
 #import "LDrawStepStyleInternal.h"
+#import "LDrawStepPartListInternal.h"
 
 
 /// LPub3D's parts list for a file that says nothing: a white fill and a bold
@@ -47,7 +48,7 @@ static const double					DEFAULT_COUNT_SIZE	= 36.0;
 		return nil;
 	}
 
-	LDrawStep	*step		= [model visibleStep];
+	LDrawStep	*step		= [LDrawStepPartList shownStepOfModel:model];
 	double		 unit		= [LDrawStepPartListPolicy inchesPerUnitInModel:model];
 	double		 dotInches	= [LDrawStepPartListPolicy inchesPerDotInModel:model];
 

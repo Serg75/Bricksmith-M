@@ -627,7 +627,8 @@ static double PageRatioForPointsPerPageInch(double pointsPerPageInch)
 //------------------------------------------------------------------------------
 + (LDrawStepPartListConstraint) constraintForVisibleStepOfModel:(nullable LDrawModel *)model
 {
-	LPubPliConstrain *directive = [self constrainInForceForStep:[model visibleStep] excluding:nil];
+	LDrawStep			*step		= [LDrawStepPartList shownStepOfModel:model];
+	LPubPliConstrain	*directive	= [self constrainInForceForStep:step excluding:nil];
 
 	return [LDrawStepPartListLayout constraintForDirective:directive];
 
@@ -668,7 +669,7 @@ static double PageRatioForPointsPerPageInch(double pointsPerPageInch)
 //------------------------------------------------------------------------------
 + (double) inheritedInchesForAxis:(LPubPliAxis)axis inModel:(nullable LDrawModel *)model
 {
-	LDrawStep			*step		= [model visibleStep];
+	LDrawStep			*step		= [LDrawStepPartList shownStepOfModel:model];
 	LPubPliConstrain	*inherited	= [self constrainInForceForStep:step
 														  excluding:[self constrainDirectiveInStep:step]];
 
@@ -890,7 +891,7 @@ static double PageRatioForPointsPerPageInch(double pointsPerPageInch)
 //------------------------------------------------------------------------------
 + (Matrix4) partListViewTransformInModel:(nullable LDrawModel *)model
 {
-	LDrawStep *step = [model visibleStep];
+	LDrawStep *step = [LDrawStepPartList shownStepOfModel:model];
 
 	LPubPliCameraAngles *angles = [self directiveInForceForStep:step
 													  excluding:nil
@@ -947,6 +948,8 @@ static double PageRatioForPointsPerPageInch(double pointsPerPageInch)
 + (Tuple3) viewingAngleForVisibleStepOfModel:(nullable LDrawModel *)model
 {
 	NSUInteger stepIndex = [model maximumStepIndexForStepDisplay];
+
+	[LDrawStepPartList getShownStepIndex:&stepIndex ofModel:model];
 
 	if ([self drawsPageInModel:model]) {
 		return [self assemblyViewingAngleForStepAtIndex:stepIndex inModel:model];
@@ -1127,7 +1130,7 @@ static double PageRatioForPointsPerPageInch(double pointsPerPageInch)
 			 forViewingAngle:(Tuple3)angle
 					 inModel:(nullable LDrawModel *)model
 {
-	NSUInteger	index		= [[model steps] indexOfObjectIdenticalTo:[model visibleStep]];
+	NSUInteger	index		= [[model steps] indexOfObjectIdenticalTo:[LDrawStepPartList shownStepOfModel:model]];
 	Matrix4		rotation	= [self assemblyRotationForStepAtIndex:index inModel:model];
 	Matrix4		camera		= Matrix4Multiply(Matrix4Invert(rotation), Matrix4Rotate(IdentityMatrix4, angle));
 
@@ -1145,7 +1148,7 @@ static double PageRatioForPointsPerPageInch(double pointsPerPageInch)
 								 longitude:(double)longitude
 								   inModel:(nullable LDrawModel *)model
 {
-	NSUInteger	index		= [[model steps] indexOfObjectIdenticalTo:[model visibleStep]];
+	NSUInteger	index		= [[model steps] indexOfObjectIdenticalTo:[LDrawStepPartList shownStepOfModel:model]];
 	Matrix4		rotation	= [self assemblyRotationForStepAtIndex:index inModel:model];
 	Matrix4		camera		= [LDrawStepPartListLayout viewTransformForLatitude:latitude longitude:longitude];
 
@@ -1164,7 +1167,7 @@ static double PageRatioForPointsPerPageInch(double pointsPerPageInch)
 //------------------------------------------------------------------------------
 + (float) modelScaleForBranch:(LPubModelScaleBranch)branch inModel:(nullable LDrawModel *)model
 {
-	LPubModelScale *scaleDirective = [self directiveInForceForStep:[model visibleStep]
+	LPubModelScale *scaleDirective = [self directiveInForceForStep:[LDrawStepPartList shownStepOfModel:model]
 														 excluding:nil
 														  matching:^BOOL(LDrawDirective *directive) {
 		return [directive isKindOfClass:[LPubModelScale class]]
@@ -1188,7 +1191,7 @@ static double PageRatioForPointsPerPageInch(double pointsPerPageInch)
 //------------------------------------------------------------------------------
 + (Size2) pageSizeInInchesInModel:(nullable LDrawModel *)model
 {
-	LDrawStep *step = [model visibleStep];
+	LDrawStep *step = [LDrawStepPartList shownStepOfModel:model];
 
 	LPubPageSize *size = [self directiveInForceForStep:step
 											 excluding:nil
@@ -1265,7 +1268,7 @@ static double PageRatioForPointsPerPageInch(double pointsPerPageInch)
 //---------- assemblyPlacementForVisibleStepOfModel: -----------------[static]--
 + (nullable LPubPlacement *) assemblyPlacementForVisibleStepOfModel:(nullable LDrawModel *)model
 {
-	return [self directiveInForceForStep:[model visibleStep]
+	return [self directiveInForceForStep:[LDrawStepPartList shownStepOfModel:model]
 							   excluding:nil
 								matching:^BOOL(LDrawDirective *directive) {
 		return [directive isKindOfClass:[LPubPlacement class]]
@@ -1373,7 +1376,7 @@ static double PageRatioForPointsPerPageInch(double pointsPerPageInch)
 //------------------------------------------------------------------------------
 + (nullable LPubResolution *) resolutionInModel:(nullable LDrawModel *)model
 {
-	return [self directiveInForceForStep:[model visibleStep]
+	return [self directiveInForceForStep:[LDrawStepPartList shownStepOfModel:model]
 							   excluding:nil
 								matching:^BOOL(LDrawDirective *directive) {
 		return [directive isKindOfClass:[LPubResolution class]];
@@ -1529,7 +1532,7 @@ static double PageRatioForPointsPerPageInch(double pointsPerPageInch)
 + (nullable NSData *) earlierAssemblyOutlinePointsInModel:(nullable LDrawModel *)model
 {
 	NSArray<LDrawStep *>	*steps	= [model steps];
-	NSUInteger				 count	= [steps indexOfObjectIdenticalTo:[model visibleStep]];
+	NSUInteger				 count	= [steps indexOfObjectIdenticalTo:[LDrawStepPartList shownStepOfModel:model]];
 	NSMutableData			*points	= [NSMutableData data];
 
 	if (count == NSNotFound) {

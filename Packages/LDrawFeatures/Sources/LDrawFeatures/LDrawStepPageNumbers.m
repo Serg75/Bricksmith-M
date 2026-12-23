@@ -12,6 +12,8 @@
 
 #import <LDrawFeatures/LDrawStepPageNumbers.h>
 
+#import <LDrawFeatures/LDrawStepGroup.h>
+
 #import <LDrawCore/LDrawFile.h>
 #import <LDrawCore/LDrawLSynth.h>
 #import <LDrawCore/LDrawMPDModel.h>
@@ -115,6 +117,21 @@ static NSString * const PAGE_SEPARATOR		= @"/";
 {
 	[self->visitedModels addObject:model];
 
+	// The last step of each group. The group's page is counted there, after
+	// the pages of every submodel its steps place.
+	NSMapTable<LDrawStep *, LDrawStep *> *lastStepsOfGroups
+		= [NSMapTable mapTableWithKeyOptions:NSMapTableObjectPointerPersonality
+								valueOptions:NSMapTableObjectPointerPersonality];
+
+	for (LDrawStepGroup *group in [LDrawStepGroup groupsOfModel:model]) {
+		for (LDrawStep *step in group.steps) {
+			[lastStepsOfGroups setObject:group.steps.lastObject forKey:step];
+		}
+	}
+
+	NSMutableArray<LDrawStep *>							*waitingSteps		= [NSMutableArray array];
+	NSMutableArray<NSOrderedSet<LDrawModel *> *>		*waitingCallouts	= [NSMutableArray array];
+
 	for (LDrawStep *step in [model steps]) {
 		BOOL								 placesSomething	= NO;
 		BOOL								 inStepsCallout		= NO;
@@ -147,14 +164,31 @@ static NSString * const PAGE_SEPARATOR		= @"/";
 			}
 		}
 
-		if (placesSomething) {
-			self->pageCount += 1;
-			[self notePage:self->pageCount ofStep:step isInCallout:NO];
+		if (placesSomething == NO) {
+			continue;
+		}
 
-			for (LDrawModel *submodel in calledOut) {
+		LDrawStep *lastOfGroup = [lastStepsOfGroups objectForKey:step];
+
+		[waitingSteps addObject:step];
+		[waitingCallouts addObject:calledOut];
+
+		// A step of a group waits for the group's last step.
+		if (lastOfGroup != nil && lastOfGroup != step) {
+			continue;
+		}
+
+		self->pageCount += 1;
+
+		for (NSUInteger index = 0; index < waitingSteps.count; index++) {
+			[self notePage:self->pageCount ofStep:waitingSteps[index] isInCallout:NO];
+
+			for (LDrawModel *submodel in waitingCallouts[index]) {
 				[self noteCalloutPage:self->pageCount ofModel:submodel];
 			}
 		}
+		[waitingSteps removeAllObjects];
+		[waitingCallouts removeAllObjects];
 	}
 
 }//end addPagesOfModel:

@@ -342,7 +342,8 @@ BOOL LDrawStepReadTextColor(LDrawStepStyleLookup lookup, LPubStyleBranch branch,
 - (void) readSeparatorOfCallout:(LDrawStepCallout *)callout unit:(double)unit
 {
 	LPubCalloutSeparator *separator = [callout directiveInForceMatching:^BOOL(LDrawDirective *directive) {
-		return [directive isKindOfClass:[LPubCalloutSeparator class]];
+		return [directive isKindOfClass:[LPubCalloutSeparator class]]
+			&& ((LPubCalloutSeparator *)directive).branch == LPubStyleBranchCallout;
 	}];
 
 	// LPub3D's own line is in inches whatever unit the file is in.

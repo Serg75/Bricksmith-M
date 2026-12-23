@@ -21,6 +21,7 @@
 #import <LDrawFeatures/LDrawStepCalloutStyle.h>
 #import <LDrawFeatures/LDrawStepPartListLayout.h>
 #import <LDrawFeatures/LDrawStepPartListModelBuilder.h>
+#import <LDrawFeatures/LDrawStepGroupPresentation.h>
 #import <LDrawFeatures/LDrawStepPartListPresentation.h>
 #import <LDrawStepRendering/LDrawStepCalloutPictureStore.h>
 
@@ -748,25 +749,10 @@ typedef struct TurnedViewStripLayout {
 //==============================================================================
 - (void) drawCalloutsInContext:(CGContextRef)context viewSize:(Size2)viewSize
 {
-	NSArray<LDrawStepCalloutBox *>	*boxes	= self.presentation.calloutBoxes;
-	NSArray<NSData *>				*arrows	= self.calloutArrows;
-
 	CGContextSaveGState(context);
 	CGContextSetFlatness(context, CURVE_FLATNESS);
 
-	for (NSUInteger index = 0; index < boxes.count && index < arrows.count; index++) {
-		const LDrawStepCalloutArrow	*ofBox	= arrows[index].bytes;
-		NSUInteger					 count	= arrows[index].length / sizeof(LDrawStepCalloutArrow);
-
-		for (NSUInteger arrowIndex = 0; arrowIndex < count; arrowIndex++) {
-			[self drawArrow:ofBox[arrowIndex] ofBox:boxes[index] inContext:context];
-		}
-	}
-
-	for (LDrawStepCalloutBox *box in boxes) {
-		[self drawCalloutBox:box inContext:context];
-	}
-
+	[self drawCalloutBoxesInContext:context];
 	[self drawSelectionInContext:context];
 	[self drawGuidesInContext:context];
 	[self drawArrangeFrameInContext:context];
@@ -985,6 +971,149 @@ typedef struct TurnedViewStripLayout {
 	CGContextRestoreGState(context);
 
 }//end drawArrow:ofBox:inContext:
+
+
+//========== drawCalloutBoxesInContext: ========================================
+///
+/// @abstract	Draws the arrows of the presentation's callouts, then their
+///				boxes over them.
+///
+//==============================================================================
+- (void) drawCalloutBoxesInContext:(CGContextRef)context
+{
+	NSArray<LDrawStepCalloutBox *>	*boxes	= self.presentation.calloutBoxes;
+	NSArray<NSData *>				*arrows	= self.calloutArrows;
+
+	for (NSUInteger index = 0; index < boxes.count && index < arrows.count; index++) {
+		const LDrawStepCalloutArrow	*ofBox	= arrows[index].bytes;
+		NSUInteger					 count	= arrows[index].length / sizeof(LDrawStepCalloutArrow);
+
+		for (NSUInteger arrowIndex = 0; arrowIndex < count; arrowIndex++) {
+			[self drawArrow:ofBox[arrowIndex] ofBox:boxes[index] inContext:context];
+		}
+	}
+
+	for (LDrawStepCalloutBox *box in boxes) {
+		[self drawCalloutBox:box inContext:context];
+	}
+
+}//end drawCalloutBoxesInContext:
+
+
+// MARK: - A GROUP OF STEPS -
+
+
+//========== drawGroupPage:inContext:viewSize: =================================
+///
+/// @abstract	Draws the page of a group of steps.
+///
+/// @discussion	Each step is a presentation of its own, so the renderer draws
+///				them one after another as it draws a page of one step.
+///
+//==============================================================================
+- (void) drawGroupPage:(LDrawStepGroupPresentation *)page inContext:(CGContextRef)context viewSize:(Size2)viewSize
+{
+	LDrawStepPartListPresentation	*presentationBefore	= self.presentation;
+	NSArray<NSData *>				*arrowsBefore		= self.calloutArrows;
+
+	CGContextSaveGState(context);
+	CGContextSetFlatness(context, CURVE_FLATNESS);
+
+	// The page is the same in every step's presentation.
+	self.presentation = page.cells.firstObject.presentation;
+	[self drawPageSurroundInContext:context viewSize:viewSize];
+
+	if (page.pageNumber != nil) {
+		DrawStyledText(context, page.pageNumber, LDrawStepRectFromBox(page.pageNumberRect),
+					   page.pageNumberText, page.pointsPerPageInch);
+	}
+
+	const Box2	*lines		= page.separatorRects.bytes;
+	NSUInteger	 lineCount	= page.separatorRects.length / sizeof(Box2);
+
+	LDrawStepSetColorComponents(context, page.separatorColor);
+
+	for (NSUInteger index = 0; index < lineCount; index++) {
+		CGContextFillRect(context, LDrawStepRectFromBox(lines[index]));
+	}
+
+	for (LDrawStepGroupCell *cell in page.cells) {
+		self.presentation	= cell.presentation;
+		self.calloutArrows	= cell.calloutArrows;
+
+		[self drawAssemblyOfCell:cell inContext:context];
+		[self drawListOfCell:cell inContext:context];
+		[self drawCalloutBoxesInContext:context];
+	}
+
+	CGContextRestoreGState(context);
+
+	self.presentation	= presentationBefore;
+	self.calloutArrows	= arrowsBefore;
+
+}//end drawGroupPage:inContext:viewSize:
+
+
+//========== drawAssemblyOfCell:inContext: =====================================
+- (void) drawAssemblyOfCell:(LDrawStepGroupCell *)cell inContext:(CGContextRef)context
+{
+	CGImageRef	image	= [self.pictureStore imageForPicture:cell.assemblyPicture];
+	CGRect		rect	= LDrawStepRectFromBox(cell.assemblyPicture.rect);
+
+	if (image == NULL) {
+		return;
+	}
+
+	if (cell.assemblyPicture == self.stretchedPicture && self.pictureStretch > 0.0) {
+		CGFloat width	= CGRectGetWidth(rect) * self.pictureStretch;
+		CGFloat height	= CGRectGetHeight(rect) * self.pictureStretch;
+
+		rect = CGRectMake(CGRectGetMidX(rect) - width / 2.0, CGRectGetMidY(rect) - height / 2.0, width, height);
+	}
+
+	LDrawStepDrawImage(context, image, rect);
+
+}//end drawAssemblyOfCell:inContext:
+
+
+//========== drawListOfCell:inContext: =========================================
+///
+/// @abstract	Draws a step's parts list: its frame, its parts and their
+///				counts.
+///
+//==============================================================================
+- (void) drawListOfCell:(LDrawStepGroupCell *)cell inContext:(CGContextRef)context
+{
+	LDrawStepPartListPresentation	*presentation	= cell.presentation;
+	LDrawStepCalloutPicture			*picture		= cell.listPicture;
+
+	if (picture == nil || presentation.layout == nil) {
+		return;
+	}
+
+	CGRect		rect	= LDrawStepRectFromBox(picture.rect);
+	CGImageRef	image	= [self.pictureStore imageForPicture:picture];
+
+	[self drawListFrameInContext:context];
+
+	if (image != NULL) {
+		LDrawStepDrawImage(context, image, rect);
+	}
+
+	// The labels are measured from the list's corner.
+	CGContextSaveGState(context);
+	CGContextTranslateCTM(context, CGRectGetMinX(rect), CGRectGetMinY(rect));
+
+	[LDrawStepOverlayRenderer drawLabelsOfLayout:presentation.layout
+										  chrome:presentation.chrome
+									   countText:presentation.countText
+								  annotationText:presentation.annotationText
+									contentWidth:CGRectGetWidth(rect)
+								  overflowFormat:self.overflowFormat
+									   inContext:context];
+	CGContextRestoreGState(context);
+
+}//end drawListOfCell:inContext:
 
 
 //========== drawCalloutBox:inContext: =========================================

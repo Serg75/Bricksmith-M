@@ -535,7 +535,10 @@ typedef NSMutableArray<NSMutableArray<LDrawStepCalloutCell *> *> LDrawStepCallou
 			}
 		}
 
-		angle = [model rotationAngleForStepAtIndex:[model maximumStepIndexForStepDisplay]];
+		NSUInteger stepIndex = [model maximumStepIndexForStepDisplay];
+
+		[LDrawStepPartList getShownStepIndex:&stepIndex ofModel:model];
+		angle = [model rotationAngleForStepAtIndex:stepIndex];
 
 		return Matrix4Multiply(placed, [LDrawStepPartListLayout viewTransformForAngle:angle]);
 	}

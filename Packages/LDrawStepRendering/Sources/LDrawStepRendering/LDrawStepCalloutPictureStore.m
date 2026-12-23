@@ -35,8 +35,8 @@ static const double DEFAULT_SCALE = 2.0;
 	/// The pictures on show were discarded. They are drawn until new ones are
 	/// made, so the boxes do not go blank, but no picture waits on them.
 	BOOL								 shownAreStale;
-	/// The boxes pictures were last made for.
-	NSArray<LDrawStepCalloutBox *>		*boxes;
+	/// The pictures last made.
+	NSArray<LDrawStepCalloutPicture *>	*wanted;
 	/// Pictures left on show at another size were not drawn again when the
 	/// zoom settled, so the next pass draws them without waiting.
 	BOOL								 owesPictures;
@@ -51,7 +51,7 @@ static const double DEFAULT_SCALE = 2.0;
 		self->_scale		= DEFAULT_SCALE;
 		self->pictures		= [NSMutableDictionary dictionary];
 		self->shownPictures	= [NSMutableDictionary dictionary];
-		self->boxes			= @[];
+		self->wanted		= @[];
 	}
 	return self;
 
@@ -59,13 +59,27 @@ static const double DEFAULT_SCALE = 2.0;
 
 
 //========== makePicturesForBoxes:waitingForZoom: ==============================
-- (void) makePicturesForBoxes:(NSArray<LDrawStepCalloutBox *> *)newBoxes waitingForZoom:(BOOL)waits
+- (void) makePicturesForBoxes:(NSArray<LDrawStepCalloutBox *> *)boxes waitingForZoom:(BOOL)waits
+{
+	NSMutableArray<LDrawStepCalloutPicture *> *pictures = [NSMutableArray array];
+
+	for (LDrawStepCalloutBox *box in boxes) {
+		[pictures addObjectsFromArray:box.pictures];
+	}
+
+	[self makePictures:pictures waitingForZoom:waits];
+
+}//end makePicturesForBoxes:waitingForZoom:
+
+
+//========== makePictures:waitingForZoom: ======================================
+- (void) makePictures:(NSArray<LDrawStepCalloutPicture *> *)newPictures waitingForZoom:(BOOL)waits
 {
 	NSMutableSet<NSString *>			*inUse		= [NSMutableSet set];
 	NSMutableDictionary<NSString *, id>	*shown		= [NSMutableDictionary dictionary];
 	BOOL								 isWaiting	= NO;
 
-	self->boxes = [newBoxes copy];
+	self->wanted = [newPictures copy];
 
 	// This pass decides again whether anything is left to draw later.
 	[self cancelUpdate];
@@ -75,29 +89,27 @@ static const double DEFAULT_SCALE = 2.0;
 		self->owesPictures = NO;
 	}
 
-	for (LDrawStepCalloutBox *box in self->boxes) {
-		for (LDrawStepCalloutPicture *picture in box.pictures) {
-			NSString	*key	= [self keyForPicture:picture];
-			id			 image	= self->pictures[key];
-			id			 kept	= self->shownAreStale ? nil : self->shownPictures[picture.subjectKey];
+	for (LDrawStepCalloutPicture *picture in self->wanted) {
+		NSString	*key	= [self keyForPicture:picture];
+		id			 image	= self->pictures[key];
+		id			 kept	= self->shownAreStale ? nil : self->shownPictures[picture.subjectKey];
 
-			[inUse addObject:key];
+		[inUse addObject:key];
 
-			if (image == nil && kept != nil && waits) {
-				image		= kept;
-				isWaiting	= YES;
-			}
-			else if (image == nil) {
-				image = [self makeImageForPicture:picture];
-
-				if (image != nil) {
-					self->pictures[key] = image;
-				}
-			}
+		if (image == nil && kept != nil && waits) {
+			image		= kept;
+			isWaiting	= YES;
+		}
+		else if (image == nil) {
+			image = [self makeImageForPicture:picture];
 
 			if (image != nil) {
-				shown[picture.subjectKey] = image;
+				self->pictures[key] = image;
 			}
+		}
+
+		if (image != nil) {
+			shown[picture.subjectKey] = image;
 		}
 	}
 
@@ -116,7 +128,7 @@ static const double DEFAULT_SCALE = 2.0;
 		}
 	}
 
-}//end makePicturesForBoxes:waitingForZoom:
+}//end makePictures:waitingForZoom:
 
 
 //========== imageForPicture: ==================================================
@@ -214,7 +226,7 @@ static const double DEFAULT_SCALE = 2.0;
 		return;
 	}
 
-	[self makePicturesForBoxes:self->boxes waitingForZoom:NO];
+	[self makePictures:self->wanted waitingForZoom:NO];
 	[delegate calloutPictureStoreDidUpdatePictures:self];
 
 }//end updateAfterZoom

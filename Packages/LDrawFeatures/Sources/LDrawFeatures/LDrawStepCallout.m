@@ -194,7 +194,7 @@ static BOOL IsDividerPointer(LDrawDirective *directive)
 	// Which parts a REMOVE GROUP drops depends on the step on display.
 	[model updateGroupSuppressionIfNeeded];
 
-	return [self calloutsForStep:[model visibleStep]];
+	return [self calloutsForStep:[LDrawStepPartList shownStepOfModel:model]];
 
 }//end calloutsForVisibleStepOfModel:
 

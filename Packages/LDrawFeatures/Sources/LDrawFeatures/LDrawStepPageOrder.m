@@ -11,6 +11,8 @@
 
 #import <LDrawFeatures/LDrawStepPageOrder.h>
 
+#import <LDrawFeatures/LDrawStepGroup.h>
+
 #import <LDrawCore/LDrawFile.h>
 #import <LDrawCore/LDrawLSynth.h>
 #import <LDrawCore/LDrawMPDModel.h>
@@ -33,11 +35,34 @@
 {
 	self = [super init];
 	if (self) {
-		self->_model		= model;
-		self->_step			= step;
-		self->_stepIndex	= stepIndex;
-		self->_buildCount	= buildCount;
-		self->_placingStep	= placingStep;
+		self->_model			= model;
+		self->_step				= step;
+		self->_stepIndex		= stepIndex;
+		self->_steps			= @[step];
+		self->_lastStepIndex	= stepIndex;
+		self->_buildCount		= buildCount;
+		self->_placingStep		= placingStep;
+	}
+	return self;
+}
+
+
+//========== initWithModel:group:buildCount:placingStep: =======================
+//==============================================================================
+- (instancetype) initWithModel:(LDrawModel *)model
+						 group:(LDrawStepGroup *)group
+					buildCount:(NSUInteger)buildCount
+				   placingStep:(nullable LDrawStep *)placingStep
+{
+	self = [self initWithModel:model
+						  step:group.steps.firstObject
+					 stepIndex:group.firstStepIndex
+					buildCount:buildCount
+				   placingStep:placingStep];
+	if (self) {
+		self->_steps			= group.steps;
+		self->_lastStepIndex	= group.lastStepIndex;
+		self->_group			= group;
 	}
 	return self;
 }
@@ -52,24 +77,35 @@
 	NSMutableArray<LDrawStepPage *>			*collected;
 	NSMapTable<LDrawStep *, NSNumber *>		*indexesOfSteps;
 	LDrawPartUsage							*usage;
+	BOOL									 groupsSteps;
 }
 
 //---------- pageOrderOfFile: ----------------------------------------[static]--
 //------------------------------------------------------------------------------
 + (instancetype) pageOrderOfFile:(nullable LDrawFile *)file
 {
-	return [[self alloc] initWithFile:file];
+	return [[self alloc] initWithFile:file groupsSteps:YES];
 }
 
 
-//========== initWithFile: =====================================================
+//---------- pageOrderOfFile:groupsSteps: ----------------------------[static]--
+//------------------------------------------------------------------------------
++ (instancetype) pageOrderOfFile:(nullable LDrawFile *)file groupsSteps:(BOOL)groupsSteps
+{
+	return [[self alloc] initWithFile:file groupsSteps:groupsSteps];
+}
+
+
+//========== initWithFile:groupsSteps: =========================================
 //==============================================================================
-- (instancetype) initWithFile:(nullable LDrawFile *)file
+- (instancetype) initWithFile:(nullable LDrawFile *)file groupsSteps:(BOOL)groupsSteps
 {
 	self = [super init];
 	if (self == nil) {
 		return nil;
 	}
+
+	self->groupsSteps = groupsSteps;
 
 	LDrawModel *main = ([[file submodels] count] > 0) ? [file firstModel] : nil;
 
@@ -93,8 +129,8 @@
 //========== addPagesOfModel:placingStep: ======================================
 ///
 /// @abstract	Adds a page for each step of the model that holds something,
-/// 			with the pages of a submodel before the step that first places
-/// 			it.
+/// 			and one for each group of steps, with the pages of a submodel
+/// 			before the page that first places it.
 ///
 //==============================================================================
 - (void) addPagesOfModel:(LDrawModel *)model placingStep:(nullable LDrawStep *)placingStep
@@ -102,13 +138,40 @@
 	NSUInteger buildCount	= [self->usage buildCountOfModel:model];
 	NSUInteger stepIndex	= 0;
 
+	NSMapTable<LDrawStep *, LDrawStepGroup *> *groupsOfSteps
+		= [NSMapTable mapTableWithKeyOptions:NSPointerFunctionsObjectPointerPersonality
+								valueOptions:NSPointerFunctionsStrongMemory];
+
+	for (LDrawStepGroup *group in (self->groupsSteps ? [LDrawStepGroup groupsOfModel:model] : @[])) {
+		for (LDrawStep *step in group.steps) {
+			[groupsOfSteps setObject:group forKey:step];
+		}
+	}
+
 	for (LDrawStep *step in [model steps]) {
 		// The usage names a model once, so its pages are added once.
 		for (LDrawModel *submodel in [self->usage modelsFirstBuiltInStep:step]) {
 			[self addPagesOfModel:submodel placingStep:step];
 		}
 
-		if ([LDrawStepPageOrder stepHoldsSomething:step]) {
+		LDrawStepGroup *group = [groupsOfSteps objectForKey:step];
+
+		// A group's page comes after the pages of every submodel its steps
+		// place, so it is added at its last step.
+		if (group != nil) {
+			if (step == group.steps.lastObject) {
+				LDrawStepPage *page = [[LDrawStepPage alloc] initWithModel:model
+																	 group:group
+																buildCount:buildCount
+															   placingStep:placingStep];
+
+				for (LDrawStep *printed in group.steps) {
+					[self->indexesOfSteps setObject:@(self->collected.count) forKey:printed];
+				}
+				[self->collected addObject:page];
+			}
+		}
+		else if ([LDrawStepPageOrder stepHoldsSomething:step]) {
 			LDrawStepPage *page = [[LDrawStepPage alloc] initWithModel:model
 																  step:step
 															 stepIndex:stepIndex

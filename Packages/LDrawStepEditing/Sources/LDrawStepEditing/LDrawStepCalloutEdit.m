@@ -48,6 +48,7 @@
 
 #import <LDrawFeatures/LDrawStepCallout.h>
 #import <LDrawFeatures/LDrawStepCalloutBox.h>
+#import <LDrawFeatures/LDrawStepPartList.h>
 #import <LDrawFeatures/LDrawStepPartListLayout.h>
 #import <LDrawFeatures/LDrawStepPartListPolicy.h>
 
@@ -276,7 +277,7 @@ static const double NEW_POINTER_LOCATION = 0.5;
 + (instancetype) editCallingOutEntry:(LDrawStepPartListEntry *)entry inModel:(nullable LDrawModel *)model
 {
 	LDrawStepCalloutEdit	*edit		= [self editWithUndoActionKey:@"UndoStepCalloutAdd"];
-	LDrawStep				*step		= [model visibleStep];
+	LDrawStep				*step		= [LDrawStepPartList shownStepOfModel:model];
 	NSArray<LDrawPart *>	*placements	= [LDrawStepCallout placementsOfEntry:entry inStep:step];
 	NSUInteger				 count		= placements.count;
 
@@ -320,6 +321,8 @@ static const double NEW_POINTER_LOCATION = 0.5;
 	}
 
 	NSUInteger stepIndex = [model maximumStepIndexForStepDisplay];
+
+	[LDrawStepPartList getShownStepIndex:&stepIndex ofModel:model];
 
 	for (NSString *text in [self pointerTextsForPlacements:placements
 												   inModel:model

@@ -44,7 +44,10 @@ typedef NS_ENUM(NSInteger, LPubStyleBranch) {
 	/// 0 !LPUB PLI ..., a step's parts list.
 	LPubStyleBranchPartsList	= 1,
 	/// 0 !LPUB PAGE ...
-	LPubStyleBranchPage			= 2
+	LPubStyleBranchPage			= 2,
+	/// 0 !LPUB MULTI_STEP ..., the steps printed on one page. Only the
+	/// margins and the separator are read for it.
+	LPubStyleBranchStepGroup	= 3
 };
 
 

@@ -112,6 +112,21 @@ struct LDrawStepAssemblyEditTests {
         #expect(abs(LDrawStepPartListPolicy.modelScale(forBranch: .assembly, inModel: fixture.model) - 1.2) < 0.0001)
     }
 
+    @Test("A size goes to the step a layout names, not the one the model shows")
+    func scaleForANamedStep() throws {
+        let fixture = AssemblyFixture([[], [], []], visible: 2)
+        let named = fixture.model.steps()[1] as! LDrawStep
+        var edit: LDrawStepAssemblyEdit?
+
+        LDrawStepPartList.performShowing(named, of: fixture.model) {
+            edit = LDrawStepAssemblyEdit.edit(settingScale: 1.2, scope: .step, inModel: fixture.model)
+        }
+        try apply(edit)
+
+        #expect(fixture.lines(1) == ["ASSEM MODEL_SCALE LOCAL 1.2000"])
+        #expect(fixture.lines(2).isEmpty)
+    }
+
     @Test("The step's own size line is changed, and taken out when the step has that size anyway")
     func scaleChangesOrDropsTheStepsLine() throws {
         let changed = AssemblyFixture([["ASSEM MODEL_SCALE 1.1"], ["ASSEM MODEL_SCALE LOCAL 1.2"]], visible: 1)

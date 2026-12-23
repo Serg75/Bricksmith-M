@@ -19,6 +19,7 @@
 
 #import "LDrawStepCalloutContent.h"
 #import "LDrawStepStyleInternal.h"
+#import "LDrawStepPartListInternal.h"
 
 
 /// LPub3D's page number for a file that says nothing: bold, 24 dots high.
@@ -67,7 +68,7 @@ static LPubPlacementPosition MirroredPosition(LPubPlacementPosition position)
 //---------- styleForVisibleStepOfModel: -----------------------------[static]--
 + (nullable instancetype) styleForVisibleStepOfModel:(LDrawModel *)model
 {
-	LDrawStep *step = [model visibleStep];
+	LDrawStep *step = [LDrawStepPartList shownStepOfModel:model];
 
 	LDrawStepStyleLookup lookup = ^id (BOOL (NS_NOESCAPE ^matching)(LDrawDirective *)) {
 		return [LDrawStepPartListPolicy directiveInForceForStep:step excluding:nil matching:matching];

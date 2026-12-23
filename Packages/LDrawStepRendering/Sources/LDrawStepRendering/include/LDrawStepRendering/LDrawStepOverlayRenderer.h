@@ -13,8 +13,10 @@
 #import <LDrawCore/MatrixMath.h>
 #import <LDrawFeatures/LDrawStepPartListPolicy.h>
 
+@class LDrawStepCalloutPicture;
 @class LDrawStepCalloutPictureStore;
 @class LDrawStepCalloutText;
+@class LDrawStepGroupPresentation;
 @class LDrawStepPartListLayout;
 @class LDrawStepPartListPresentation;
 
@@ -127,6 +129,21 @@ typedef NS_ENUM(NSInteger, LDrawStepTurnedViewButton) {
 /// button that leads back, and the strip of a turned view.
 - (void) drawCalloutsInContext:(CGContextRef)context viewSize:(Size2)viewSize
 	NS_SWIFT_NAME(drawCallouts(in:viewSize:));
+
+/// One assembly picture of a group's page that is drawn at another size,
+/// grown or shrunk from its middle: for a host that tries a size before the
+/// page is laid out for it. `pictureStretch` is the new size over the one
+/// the picture was made at. Nil stretches none.
+@property (nonatomic, strong, nullable) LDrawStepCalloutPicture *stretchedPicture;
+@property (nonatomic) double pictureStretch;
+
+/// The page of a group of steps, whole: the dimming around the page, its
+/// number, the lines between its columns, and each step's parts list with its
+/// counts, its assembly and its callouts. The pictures come from
+/// `pictureStore`. The renderer's own presentation and arrows are left as
+/// they were.
+- (void) drawGroupPage:(LDrawStepGroupPresentation *)page inContext:(CGContextRef)context viewSize:(Size2)viewSize
+	NS_SWIFT_NAME(drawGroupPage(_:in:viewSize:));
 
 /// Where the button is in a view of this size: its bottom left corner, as far
 /// in as the list is from the top. An empty box when there is no title.

@@ -99,6 +99,7 @@
 #import <LDrawCore/LPubPliSubstitute.h>
 #import <LDrawCore/LPubRemoveGroup.h>
 #import <LDrawCore/LPubResolution.h>
+#import <LDrawCore/LPubStepGroup.h>
 
 // Support utilities
 #import <LDrawCore/LDrawUtilities.h>

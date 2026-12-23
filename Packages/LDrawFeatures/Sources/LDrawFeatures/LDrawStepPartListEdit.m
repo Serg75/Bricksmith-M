@@ -14,6 +14,7 @@
 #import <LDrawCore/LDrawModel.h>
 #import <LDrawCore/LDrawStep.h>
 
+#import <LDrawFeatures/LDrawStepPartList.h>
 #import <LDrawFeatures/LDrawStepPartListPolicy.h>
 
 
@@ -125,7 +126,7 @@ static const double INCHES_EPSILON = 0.0005;
 
 	return [self editSettingAxis:axis
 						toInches:inches
-						  inStep:[model visibleStep]
+						  inStep:[LDrawStepPartList shownStepOfModel:model]
 				 inheritedInches:inherited];
 
 }//end editForDraggingAxis:toInches:inModel:

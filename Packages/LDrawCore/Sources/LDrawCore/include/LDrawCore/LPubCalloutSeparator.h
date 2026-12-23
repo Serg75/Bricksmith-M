@@ -17,9 +17,10 @@ NS_ASSUME_NONNULL_BEGIN
 ///
 /// @class      LPubCalloutSeparator
 ///
-/// @abstract   The line between two groups of steps in a callout's box:
-///             0 !LPUB CALLOUT SEPARATOR [GLOBAL|LOCAL] <thickness> <color>
-///                 <margin x> <margin y>
+/// @abstract   The line between two groups of steps in a callout's box, or
+///             between two columns of the steps printed on one page:
+///             0 !LPUB (CALLOUT | MULTI_STEP) SEPARATOR [GLOBAL|LOCAL]
+///                 <thickness> <color> <margin x> <margin y>
 ///
 /// @discussion LPub3D also writes forms that start with how long the line is,
 ///             and that name the thickness and the margins.
@@ -28,8 +29,10 @@ NS_ASSUME_NONNULL_BEGIN
 ///             to change them.
 ///
 //------------------------------------------------------------------------------
-@interface LPubCalloutSeparator : LPubCommand
+@interface LPubCalloutSeparator : LPubCommand <LPubStyleLine>
 
+/// A callout, or a group of steps.
+@property (nonatomic, readonly) LPubStyleBranch		branch;
 @property (nonatomic, readonly) LPubMetaScope		scope;
 
 /// How thick the line is, in inches.

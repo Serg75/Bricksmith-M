@@ -75,6 +75,11 @@ static BOOL		StepPartList_showsPageNumber		= NO;
 static BOOL		StepPartList_drawsBoldOutlines		= NO;
 static LDrawPartListOrientations *StepPartList_partOrientations = nil;
 
+/// The step a layout is made for in place of the one a model has on display,
+/// while +performShowingStep:ofModel:block: runs.
+static LDrawModel	*StepPartList_shownModel	= nil;
+static LDrawStep	*StepPartList_shownStep		= nil;
+
 
 //========== OutlineDirections() ===============================================
 ///
@@ -697,9 +702,69 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 	// flags are brought up to date first.
 	[model updateGroupSuppressionIfNeeded];
 
-	return [self entriesForStep:[model visibleStep]];
+	return [self entriesForStep:[LDrawStepPartList shownStepOfModel:model]];
 
 }//end entriesForVisibleStepOfModel:
+
+
+//---------- shownStepOfModel: ---------------------------------------[static]--
++ (nullable LDrawStep *) shownStepOfModel:(nullable LDrawModel *)model
+{
+	if (model != nil && model == StepPartList_shownModel) {
+		return StepPartList_shownStep;
+	}
+
+	return [model visibleStep];
+
+}//end shownStepOfModel:
+
+
+//---------- getShownStepIndex:ofModel: ------------------------------[static]--
++ (BOOL) getShownStepIndex:(NSUInteger *)outIndex ofModel:(nullable LDrawModel *)model
+{
+	if (model == nil || model != StepPartList_shownModel) {
+		return NO;
+	}
+
+	NSUInteger index = [[model steps] indexOfObjectIdenticalTo:StepPartList_shownStep];
+
+	if (index == NSNotFound) {
+		return NO;
+	}
+
+	*outIndex = index;
+
+	return YES;
+
+}//end getShownStepIndex:ofModel:
+
+
+//---------- performShowingStep:ofModel:block: -----------------------[static]--
+///
+/// @abstract	Runs the block with `step` standing for the step `model` has on
+/// 			display.
+///
+/// @discussion	Every layout asks +shownStepOfModel: for its step, so the block
+/// 			can lay out a step the model does not show. One block can run
+/// 			inside another.
+///
+//------------------------------------------------------------------------------
++ (void) performShowingStep:(LDrawStep *)step
+					ofModel:(LDrawModel *)model
+					  block:(void (NS_NOESCAPE ^)(void))block
+{
+	LDrawModel	*modelBefore	= StepPartList_shownModel;
+	LDrawStep	*stepBefore		= StepPartList_shownStep;
+
+	StepPartList_shownModel	= model;
+	StepPartList_shownStep	= step;
+
+	block();
+
+	StepPartList_shownModel	= modelBefore;
+	StepPartList_shownStep	= stepBefore;
+
+}//end performShowingStep:ofModel:block:
 
 
 //---------- isShownForVisibleStepOfModel: ---------------------------[static]--
@@ -713,9 +778,10 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 		return NO;
 	}
 
-	LPubPliShow *showDirective = [LDrawStepPartListPolicy directiveInForceForStep:[model visibleStep]
-																		excluding:nil
-																		 matching:^BOOL(LDrawDirective *directive) {
+	LDrawStep	*shownStep		= [LDrawStepPartList shownStepOfModel:model];
+	LPubPliShow	*showDirective	= [LDrawStepPartListPolicy directiveInForceForStep:shownStep
+																		 excluding:nil
+																		  matching:^BOOL(LDrawDirective *directive) {
 		return [directive isKindOfClass:[LPubPliShow class]];
 	}];
 
@@ -1342,6 +1408,8 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 	[path addObject:model];
 
 	NSUInteger lastStepIndex = MIN([model maxStepIndexToOutput], steps.count - 1);
+
+	[self getShownStepIndex:&lastStepIndex ofModel:model];
 
 	for (NSUInteger index = 0; index <= lastStepIndex; index++) {
 		[self appendOutlinePointsOfStep:steps[index]

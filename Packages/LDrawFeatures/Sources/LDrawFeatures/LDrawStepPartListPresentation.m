@@ -30,6 +30,7 @@
 
 #import "LDrawStepCalloutContent.h"
 #import "LDrawStepCalloutFollower.h"
+#import "LDrawStepPartListInternal.h"
 
 
 /// Below this size there is nothing worth drawing, and a camera cannot make a
@@ -308,7 +309,7 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 		pageNumbers = [LDrawStepPageNumbers pageNumbersOfFile:file];
 	}
 
-	NSArray<LDrawStepPageNumber *> *pages = [pageNumbers pagesShowingStep:[model visibleStep]];
+	NSArray<LDrawStepPageNumber *> *pages = [pageNumbers pagesShowingStep:[LDrawStepPartList shownStepOfModel:model]];
 
 	if (pages.count == 0) {
 		return;
@@ -1021,6 +1022,22 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 }//end iconModel
 
 
+//========== listPicture =======================================================
+- (nullable LDrawStepCalloutPicture *) listPicture
+{
+	if (self->_layout == nil) {
+		return nil;
+	}
+
+	return [[LDrawStepCalloutPicture alloc] initWithLayout:self->_layout
+											 viewTransform:self->stepViewTransform
+													  file:self->iconFile
+													origin:self->_contentRect.origin
+											   isPartsList:YES];
+
+}//end listPicture
+
+
 //========== controlAtPoint: ===================================================
 - (LDrawStepPartListControl) controlAtPoint:(Point2)point
 {
@@ -1126,7 +1143,7 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 		return;
 	}
 
-	LDrawStep *step = [model visibleStep];
+	LDrawStep *step = [LDrawStepPartList shownStepOfModel:model];
 
 	self->_widthPinned	= [LDrawStepPartListPolicy isAxis:LPubPliAxisWidth pinnedInStep:step];
 	self->_heightPinned	= [LDrawStepPartListPolicy isAxis:LPubPliAxisHeight pinnedInStep:step];

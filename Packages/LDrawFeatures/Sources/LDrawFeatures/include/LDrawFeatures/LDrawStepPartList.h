@@ -44,6 +44,22 @@ NS_ASSUME_NONNULL_BEGIN
 + (NSArray<LDrawStepPartListEntry *> *) entriesForVisibleStepOfModel:(nullable LDrawModel *)model
 	NS_SWIFT_NAME(entries(forVisibleStepOf:));
 
+/// The step a layout or an edit is made for: the one the model has on
+/// display, unless +performShowingStep:ofModel:block: names another.
++ (nullable LDrawStep *) shownStepOfModel:(nullable LDrawModel *)model NS_SWIFT_NAME(shownStep(of:));
+
+/// Gives that step's place among the model's steps, when another step than
+/// the one on display is named. NO, and `outIndex` as it was, when none is.
++ (BOOL) getShownStepIndex:(NSUInteger *)outIndex ofModel:(nullable LDrawModel *)model;
+
+/// Runs the block with `step` standing for the step `model` has on display,
+/// in every layout and every page edit made while it runs. The model itself
+/// is not changed. One block can run inside another.
++ (void) performShowingStep:(LDrawStep *)step
+					ofModel:(LDrawModel *)model
+					  block:(void (NS_NOESCAPE ^)(void))block
+	NS_SWIFT_NAME(performShowing(_:of:block:));
+
 /// Whether a list should be shown for the model's visible step. The preference
 /// must be on. A `PLI SHOW FALSE` in force for the step then hides it, read
 /// with the same scope rules as every other LPub meta. Steps view mode is not

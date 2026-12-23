@@ -20,4 +20,5 @@
 #import <LDrawStepEditing/LDrawStepCalloutEdit.h>
 #import <LDrawStepEditing/LDrawStepCalloutMenuItem.h>
 #import <LDrawStepEditing/LDrawStepCalloutTracker.h>
+#import <LDrawStepEditing/LDrawStepGroupEdit.h>
 #import <LDrawStepEditing/LDrawStepPartListMoveTracker.h>

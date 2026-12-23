@@ -283,6 +283,7 @@ static LPubMetaScope ScopeForKeyword(NSString *keyword)
 	switch (branch) {
 		case LPubStyleBranchPartsList:	return LPUB_PLI;
 		case LPubStyleBranchPage:		return LPUB_PAGE;
+		case LPubStyleBranchStepGroup:	return LPUB_MULTI_STEP;
 		default:						return LPUB_CALLOUT;
 	}
 

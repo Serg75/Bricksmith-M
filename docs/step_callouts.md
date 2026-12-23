@@ -498,7 +498,7 @@ The book also confirms the page scale: a stud in it measures 46.7 pixels of a 20
 - **A divider cannot be dragged** to another step. Removing it and adding one before the other step does the same in two steps of undo.
 - **`CALLOUT DIVIDER STEPS`**, LPub3D's line between two steps of one column, is not read, drawn or offered. Neither are a divider's arrows, `DIVIDER_POINTER`: they are kept as typed, and go when their divider is removed.
 - **Only callouts are counted with the assembly.** LPub3D also counts a parts list, a step number, a rotate icon or a submodel preview placed against the assembly. Bricksmith always draws the parts list in the page's corner and has none of the others.
-- **Steps of a step group.** LPub3D prints the steps of a `MULTI_STEP` together on one page. Bricksmith shows one step at a time and centers each as a page of its own.
+- **Steps of a step group.** LPub3D prints the steps of a `MULTI_STEP` together on one page. Bricksmith shows one step at a time and centers each as a page of its own. The packages lay such a page out for a host that shows a book: see [step_groups.md](step_groups.md).
 - **`ASSEM MARGINS`** is not read, and **`PAGE MARGINS`** only for the step and the parts list. The room between a box and what it is placed against is the callout's margin alone, where LPub3D takes the larger of the two.
 - **An assembly placed anywhere but `CENTER PAGE INSIDE`** uses LPub3D's default margin, and a line that places it against anything but the page is read as none.
 - **`CALLOUT ASSEM MODEL_SCALE`** is not read. The callout's assembly is drawn at 1.0.

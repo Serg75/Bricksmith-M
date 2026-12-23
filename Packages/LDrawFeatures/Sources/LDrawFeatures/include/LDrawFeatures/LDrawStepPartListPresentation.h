@@ -19,6 +19,7 @@
 @class LDrawModel;
 @class LDrawStepCalloutArrangement;
 @class LDrawStepCalloutBox;
+@class LDrawStepCalloutPicture;
 @class LDrawStepCalloutText;
 @class LDrawStepPageNumbers;
 @class LDrawStepPartListEntry;
@@ -231,6 +232,10 @@ typedef struct LDrawStepPartListHostState {
 /// What the icons show, as bytes. A host already showing icons of the same
 /// key can keep them and never ask for the model. Nil with no list.
 @property (nonatomic, readonly, copy, nullable) NSData *iconKey;
+
+/// The same icons as a picture, where they go in the view, for a host that
+/// has no icon view to draw them in. Nil with no list.
+@property (nonatomic, readonly, nullable) LDrawStepCalloutPicture *listPicture;
 
 /// One box per callout of the step, stacked under the frame. Empty when the
 /// step has none.

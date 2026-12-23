@@ -27,6 +27,7 @@
 #import <LDrawCore/LPubPlacement.h>
 #import <LDrawCore/LPubPliCameraAngles.h>
 
+#import <LDrawFeatures/LDrawStepPartList.h>
 #import <LDrawFeatures/LDrawStepPartListLayout.h>
 #import <LDrawFeatures/LDrawStepPartListPolicy.h>
 
@@ -391,7 +392,7 @@ static Matrix4 InheritedView(LDrawModel *model, NSUInteger index, NSArray *ownCa
 //==============================================================================
 static Tuple3 InheritedViewingAngle(LDrawModel *model, BOOL keepsRotation)
 {
-	LDrawStep	*step	= [model visibleStep];
+	LDrawStep	*step	= [LDrawStepPartList shownStepOfModel:model];
 	NSUInteger	 index	= [[model steps] indexOfObjectIdenticalTo:step];
 
 	if (step == nil) {
@@ -688,7 +689,7 @@ static BOOL PlacesAlike(LPubPlacement *first, LPubPlacement *second)
 			scope:(LDrawStepAssemblyScope)scope
 		  inModel:(nullable LDrawModel *)model
 {
-	LDrawStep *step = [model visibleStep];
+	LDrawStep *step = [LDrawStepPartList shownStepOfModel:model];
 
 	if (step == nil) {
 		return;
@@ -854,7 +855,7 @@ static BOOL PlacesAlike(LPubPlacement *first, LPubPlacement *second)
 										  inModel:(nullable LDrawModel *)model
 {
 	LDrawStepAssemblyEdit	*edit	= [self editWithUndoActionKey:@"UndoStepAssemblyTurn"];
-	LDrawStep				*step	= [model visibleStep];
+	LDrawStep				*step	= [LDrawStepPartList shownStepOfModel:model];
 
 	if (step == nil) {
 		return edit;
@@ -981,7 +982,7 @@ static BOOL PlacesAlike(LPubPlacement *first, LPubPlacement *second)
 //---------- inheritedScaleInModel: ----------------------------------[static]--
 + (double) inheritedScaleInModel:(nullable LDrawModel *)model
 {
-	LDrawStep				*step	= [model visibleStep];
+	LDrawStep				*step	= [LDrawStepPartList shownStepOfModel:model];
 	LDrawStepAssemblyValue	*value	= [self scaleValue:1.0];
 
 	if (step == nil) {
@@ -1006,7 +1007,7 @@ static BOOL PlacesAlike(LPubPlacement *first, LPubPlacement *second)
 //------------------------------------------------------------------------------
 + (BOOL) getInheritedOffset:(Point2 *)outOffset inModel:(nullable LDrawModel *)model
 {
-	LDrawStep				*step		= [model visibleStep];
+	LDrawStep				*step		= [LDrawStepPartList shownStepOfModel:model];
 	LDrawStepAssemblyValue	*value		= [self offsetValue:ZeroPoint2 placedLike:nil];
 	LPubPlacement			*current	= nil;
 	LPubPlacement			*inherited	= nil;
@@ -1092,7 +1093,7 @@ static BOOL PlacesAlike(LPubPlacement *first, LPubPlacement *second)
 //------------------------------------------------------------------------------
 + (Tuple3) resetViewingAngleForScope:(LDrawStepAssemblyScope)scope inModel:(nullable LDrawModel *)model
 {
-	LDrawStep	*step	= [model visibleStep];
+	LDrawStep	*step	= [LDrawStepPartList shownStepOfModel:model];
 	NSUInteger	 index	= [[model steps] indexOfObjectIdenticalTo:step];
 
 	if (step != nil && scope == LDrawStepAssemblyScopeModel) {
@@ -1144,7 +1145,7 @@ static BOOL PlacesAlike(LPubPlacement *first, LPubPlacement *second)
 + (instancetype) editResettingListPlacementInModel:(nullable LDrawModel *)model
 {
 	LDrawStepAssemblyEdit	*edit	= [self editWithUndoActionKey:@"UndoStepPartListResetPosition"];
-	LDrawStep				*step	= [model visibleStep];
+	LDrawStep				*step	= [LDrawStepPartList shownStepOfModel:model];
 
 	if (step != nil) {
 		[edit removeLines:OwnLinesInStep(step, ^BOOL(LDrawDirective *directive) {
@@ -1274,7 +1275,7 @@ static BOOL PlacesAlike(LPubPlacement *first, LPubPlacement *second)
 + (Tuple3) rotationForViewingAngle:(Tuple3)angle inModel:(nullable LDrawModel *)model
 {
 	NSArray<LDrawStep *>	*steps	= [model steps];
-	LDrawStep				*step	= [model visibleStep];
+	LDrawStep				*step	= [LDrawStepPartList shownStepOfModel:model];
 	NSUInteger				 index	= [steps indexOfObjectIdenticalTo:step];
 
 	if (step == nil) {
@@ -1329,7 +1330,7 @@ static BOOL PlacesAlike(LPubPlacement *first, LPubPlacement *second)
 //------------------------------------------------------------------------------
 + (Tuple3) viewingAngleForRotation:(Tuple3)rotation inModel:(nullable LDrawModel *)model
 {
-	LDrawStep	*step	= [model visibleStep];
+	LDrawStep	*step	= [LDrawStepPartList shownStepOfModel:model];
 	NSUInteger	 index	= [[model steps] indexOfObjectIdenticalTo:step];
 
 	if (step == nil) {

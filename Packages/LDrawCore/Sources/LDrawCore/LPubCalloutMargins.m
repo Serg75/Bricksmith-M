@@ -76,7 +76,14 @@ static NSDictionary<NSNumber *, NSString *> *PartNames(void)
 {
 	LPubStyleBranch branch = LPubStyleBranchCallout;
 
-	if (parameters.count < 4 || [LPubCommand getStyleBranch:&branch fromToken:parameters[0]] == NO) {
+	if (parameters.count < 4) {
+		return nil;
+	}
+
+	if ([parameters[0] isEqualToString:LPUB_MULTI_STEP]) {
+		branch = LPubStyleBranchStepGroup;
+	}
+	else if ([LPubCommand getStyleBranch:&branch fromToken:parameters[0]] == NO) {
 		return nil;
 	}
 
@@ -84,10 +91,11 @@ static NSDictionary<NSNumber *, NSString *> *PartNames(void)
 	LPubCalloutPart	part	= LPubCalloutPartBox;
 
 	if ([self getPart:&part fromToken:parameters[index]]) {
-		// A parts list has only its count inside it, a callout has no
-		// annotation or page number, and a page has only its number.
+		// A parts list has only its count inside it, a callout and a group
+		// of steps have no annotation or page number, and a page has only
+		// its number.
 		if ((branch == LPubStyleBranchPartsList && part != LPubCalloutPartInstanceCount)
-			|| (branch == LPubStyleBranchCallout
+			|| ((branch == LPubStyleBranchCallout || branch == LPubStyleBranchStepGroup)
 				&& (part == LPubCalloutPartAnnotation || part == LPubCalloutPartPageNumber))
 			|| (branch == LPubStyleBranchPage && part != LPubCalloutPartPageNumber)) {
 			return nil;
