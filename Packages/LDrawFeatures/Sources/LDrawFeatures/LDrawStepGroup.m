@@ -173,6 +173,40 @@
 }//end groupOfStep:
 
 
+//---------- indexAfterPageBeforeInStep: -----------------------------[static]--
++ (NSUInteger) indexAfterPageBeforeInStep:(nullable LDrawStep *)step
+{
+	NSUInteger after = 0;
+	NSUInteger index = 0;
+
+	for (LDrawDirective *directive in [step subdirectives]) {
+		BOOL holdsPart = NO;
+
+		for (LDrawDirective *inner in [LDrawStepPartList flattenedDirectives:@[directive]]) {
+			if ([inner isKindOfClass:[LDrawPart class]] || [inner isKindOfClass:[LDrawLSynth class]]) {
+				holdsPart = YES;
+				break;
+			}
+		}
+
+		// An END after the step's parts closes this step's own page.
+		if (holdsPart) {
+			break;
+		}
+
+		index += 1;
+
+		if ([directive isKindOfClass:[LPubStepGroup class]]
+			&& ((LPubStepGroup *)directive).line != LPubStepGroupLineBegin) {
+			after = index;
+		}
+	}
+
+	return after;
+
+}//end indexAfterPageBeforeInStep:
+
+
 //========== initWithModel: ====================================================
 - (instancetype) initWithModel:(LDrawModel *)model
 {

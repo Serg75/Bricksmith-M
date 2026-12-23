@@ -14,6 +14,7 @@
 #import <LDrawCore/LDrawModel.h>
 #import <LDrawCore/LDrawStep.h>
 
+#import <LDrawFeatures/LDrawStepGroup.h>
 #import <LDrawFeatures/LDrawStepPartList.h>
 #import <LDrawFeatures/LDrawStepPartListPolicy.h>
 
@@ -157,8 +158,8 @@ static const double INCHES_EPSILON = 0.0005;
 
 //---------- indexAfterLastConstrainInStep: --------------------------[static]--
 ///
-/// @abstract	The index just after the step's last CONSTRAIN, or 0 when it
-/// 			has none.
+/// @abstract	The index just after the step's last CONSTRAIN. With none,
+/// 			where the step's own lines start.
 ///
 //------------------------------------------------------------------------------
 + (NSUInteger) indexAfterLastConstrainInStep:(LDrawStep *)step
@@ -172,7 +173,7 @@ static const double INCHES_EPSILON = 0.0005;
 		}
 	}
 
-	return index;
+	return MAX(index, [LDrawStepGroup indexAfterPageBeforeInStep:step]);
 
 }//end indexAfterLastConstrainInStep:
 

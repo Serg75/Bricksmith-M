@@ -132,20 +132,16 @@ static NSString * const GLOBAL_WORD = @"GLOBAL";
 //========== insertLine:atTopOfStep:host: ======================================
 ///
 /// @abstract	Writes a group line at the top of a step. A BEGIN goes after
-/// 			the END or the dividers there, which are of the page before.
+/// 			the END or the dividers of the page before, wherever they
+/// 			stand among the step's first lines.
 ///
 //==============================================================================
 - (void) insertLine:(LPubStepGroupLine)line atTopOfStep:(LDrawStep *)step host:(id<LDrawStepCalloutEditHost>)host
 {
-	NSUInteger					 index		= [self topIndexOfStep:step];
-	NSArray<LDrawDirective *>	*directives	= [step subdirectives];
+	NSUInteger index = [self topIndexOfStep:step];
 
 	if (line == LPubStepGroupLineBegin) {
-		while (index < directives.count
-			   && [directives[index] isKindOfClass:[LPubStepGroup class]]
-			   && ((LPubStepGroup *)directives[index]).line != LPubStepGroupLineBegin) {
-			index += 1;
-		}
+		index = MAX(index, [LDrawStepGroup indexAfterPageBeforeInStep:step]);
 	}
 
 	[host addDirective:[LPubStepGroup stepGroupWithLine:line] toParent:step atIndex:(NSInteger)index];

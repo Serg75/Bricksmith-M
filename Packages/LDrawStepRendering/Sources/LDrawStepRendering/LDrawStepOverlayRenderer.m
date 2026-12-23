@@ -404,6 +404,7 @@ typedef struct TurnedViewStripLayout {
 	[self drawPageSurroundInContext:context viewSize:viewSize];
 	[self drawGhostInContext:context];
 	[self drawPageNumberInContext:context];
+	[self drawStepNumberInContext:context];
 	[self drawListFrameInContext:context];
 
 	CGContextRestoreGState(context);
@@ -500,6 +501,26 @@ typedef struct TurnedViewStripLayout {
 				   presentation.pageNumberText, presentation.pointsPerPageInch);
 
 }//end drawPageNumberInContext:
+
+
+//========== drawStepNumberInContext: ==========================================
+///
+/// @abstract	Writes the step's number where the presentation has it, when
+///				the host shows step numbers.
+///
+//==============================================================================
+- (void) drawStepNumberInContext:(CGContextRef)context
+{
+	LDrawStepPartListPresentation *presentation = self.presentation;
+
+	if (presentation.stepNumber == nil) {
+		return;
+	}
+
+	DrawStyledText(context, presentation.stepNumber, LDrawStepRectFromBox(presentation.stepNumberRect),
+				   presentation.stepNumberText, presentation.pointsPerPageInch);
+
+}//end drawStepNumberInContext:
 
 
 //========== drawListFrameInContext: ===========================================
@@ -1042,6 +1063,7 @@ typedef struct TurnedViewStripLayout {
 		self.calloutArrows	= cell.calloutArrows;
 
 		[self drawAssemblyOfCell:cell inContext:context];
+		[self drawStepNumberInContext:context];
 		[self drawListOfCell:cell inContext:context];
 		[self drawCalloutBoxesInContext:context];
 	}

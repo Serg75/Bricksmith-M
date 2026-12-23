@@ -35,6 +35,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// Nil when PAGE DISPLAY_PAGE_NUMBER hides the number.
 + (nullable instancetype) styleForVisibleStepOfModel:(LDrawModel *)model NS_SWIFT_NAME(init(visibleStepOf:));
 
+/// The font and color of the page's number for the model's visible step,
+/// also where the file hides the number. A host draws a step's number
+/// with it.
++ (LDrawStepCalloutText *) textForVisibleStepOfModel:(LDrawModel *)model NS_SWIFT_NAME(text(forVisibleStepOf:));
+
 /// From PAGE NUMBER FONT and FONT_COLOR. LPub3D's own is a bold Arial 24
 /// dots high, in black.
 @property (nonatomic, readonly) LDrawStepCalloutText			*text;

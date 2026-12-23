@@ -93,6 +93,12 @@ struct LDrawStepPartListEditTests {
         #expect(setWidth(4.0, in: step()).insertIndex == 0)
     }
 
+    @Test("A new LOCAL goes after the END of the page before")
+    func insertGoesAfterTheEndOfThePageBefore() {
+        #expect(setWidth(4.0, in: step([LPubStepGroup(line: .end), part()])).insertIndex == 1)
+        #expect(setWidth(4.0, in: step([part(), LPubStepGroup(line: .end)])).insertIndex == 0)
+    }
+
     /// Put first, the new line would be overridden by the step's later
     /// HEIGHT, and that HEIGHT would stop carrying on.
     @Test("An inserted LOCAL holds for its step, and the next step keeps what carries on")

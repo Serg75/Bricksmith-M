@@ -48,6 +48,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// and for a step that is not printed.
 + (nullable LDrawStepGroup *) groupOfStep:(nullable LDrawStep *)step NS_SWIFT_NAME(group(of:));
 
+/// Where a step's own lines start: just after the last END or DIVIDER that
+/// stands before the step's first part, or 0. Those lines are of the page
+/// before, so a line of this step goes after them.
++ (NSUInteger) indexAfterPageBeforeInStep:(nullable LDrawStep *)step NS_SWIFT_NAME(indexAfterPageBefore(in:));
+
 @property (nonatomic, readonly, weak, nullable) LDrawModel *model;
 
 /// The steps the page prints, in order.

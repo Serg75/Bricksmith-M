@@ -85,6 +85,21 @@ static LPubPlacementPosition MirroredPosition(LPubPlacementPosition position)
 }//end styleForVisibleStepOfModel:
 
 
+//---------- textForVisibleStepOfModel: ------------------------------[static]--
++ (LDrawStepCalloutText *) textForVisibleStepOfModel:(LDrawModel *)model
+{
+	LDrawStep *step = [LDrawStepPartList shownStepOfModel:model];
+
+	LDrawStepStyleLookup lookup = ^id (BOOL (NS_NOESCAPE ^matching)(LDrawDirective *)) {
+		return [LDrawStepPartListPolicy directiveInForceForStep:step excluding:nil matching:matching];
+	};
+
+	return LDrawStepReadText(lookup, LPubStyleBranchPage, LPubCalloutPartPageNumber, DEFAULT_SIZE,
+							 [LDrawStepPartListPolicy inchesPerDotInModel:model]);
+
+}//end textForVisibleStepOfModel:
+
+
 //========== initWithLookup:model: =============================================
 - (instancetype) initWithLookup:(LDrawStepStyleLookup)lookup model:(LDrawModel *)model
 {

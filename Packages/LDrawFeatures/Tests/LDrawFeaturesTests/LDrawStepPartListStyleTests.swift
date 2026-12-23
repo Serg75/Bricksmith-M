@@ -24,6 +24,7 @@ extension StepPartListStaticSettings {
             LDrawStepPartList.setEnabled(false)
             LDrawStepPartList.setUsesLPubScale(false)
             LDrawStepPartList.setShowsPageNumber(false)
+            LDrawStepPartList.setShowsStepNumbers(false)
             LDrawStepPartList.setDrawsBoldOutlines(false)
         }
 
@@ -674,6 +675,116 @@ extension StepPartListStaticSettings {
             #expect(hiddenByHost.presentation.pageNumber == nil)
             #expect(hiddenByHost.presentation.pageNumberText == nil)
             withExtendedLifetime([hiddenByFile.file, hiddenByHost.file]) {}
+        }
+
+        // MARK: - The step's number
+
+        @Test("A host that shows step numbers gets the step's in the page's top left corner, drawn like the page's")
+        func stepNumber() throws {
+            LDrawStepPartList.setShowsStepNumbers(true)
+
+            let (file, presentation) = numberedPage([
+                "PAGE NUMBER FONT \"Times,72,-1,5,50,0,0,0,0,0\"",
+                "PAGE DISPLAY_PAGE_NUMBER FALSE",
+            ], steps: 3)
+            let text = try #require(presentation.stepNumberText)
+            let page = presentation.pageRect
+            let number = presentation.stepNumberRect
+            let scale = presentation.pointsPerPageInch
+
+            withExtendedLifetime(file) {}
+            // The model starts with an empty step, and shows the one before its last.
+            #expect(presentation.stepNumber == "3")
+            #expect(presentation.pageNumber == nil)
+            #expect(text.fontFamily == "Times")
+            expectNear(number.size.width, text.size(forCharacterCount: 1).width * scale)
+            #expect(number.origin.x > page.origin.x)
+            #expect(number.origin.y > page.origin.y)
+            #expect(number.origin.x - page.origin.x < 0.5 * scale)
+            #expect(number.origin.y - page.origin.y < 0.5 * scale)
+        }
+
+        @Test("The parts list goes beside the step's number, and stays in its corner with none")
+        func listBesideStepNumber() {
+            LDrawStepPartList.setShowsStepNumbers(false)
+            let plain = numberedPage([])
+
+            LDrawStepPartList.setShowsStepNumbers(true)
+            let numbered = numberedPage([])
+            let number = numbered.presentation.stepNumberRect
+
+            withExtendedLifetime([plain.file, numbered.file]) {}
+            #expect(plain.presentation.stepNumber == nil)
+            #expect(plain.presentation.stepNumberText == nil)
+            #expect(plain.presentation.frameRect.size.width > 0)
+            expectNear(number.origin.x, plain.presentation.frameRect.origin.x)
+            expectNear(number.origin.y, plain.presentation.frameRect.origin.y)
+            #expect(numbered.presentation.frameRect.origin.x >= number.origin.x + number.size.width)
+            expectNear(numbered.presentation.frameRect.origin.y, plain.presentation.frameRect.origin.y)
+        }
+
+        @Test("On a page of several steps each has its number at the left of its list, all as wide as the widest")
+        func stepNumbersOfAGroup() throws {
+            LDrawStepPartList.setEnabled(true)
+            LDrawStepPartList.setUsesLPubScale(true)
+            LDrawStepPartList.setShowsStepNumbers(true)
+
+            let file = LDrawFile()
+            let model = LDrawMPDModel.model() as! LDrawMPDModel
+            model.setModelName("main.ldr")
+            file.addSubmodel(model)
+
+            // Nine steps of a part, and the group is the ninth and the tenth.
+            for index in 0..<11 {
+                let step = model.addStep()
+                if index == 0 {
+                    step.add(lpub("PAGE SIZE 8.5 11"))
+                    step.add(lpub("RESOLUTION 100 DPI"))
+                }
+                if index == 7 {
+                    step.add(lpub("MULTI_STEP BEGIN"))
+                }
+                if index == 9 {
+                    step.add(lpub("MULTI_STEP END"))
+                }
+                step.add(part() as LDrawDirective)
+            }
+            model.setStepDisplay(true)
+
+            let group = try #require(LDrawStepGroup.groups(of: model).first)
+            var host = LDrawStepGroupHostState()
+            host.viewSize = Size2(width: 1000, height: 800)
+            host.pointsPerPageInch = 72
+            host.pageCenterInView = Point2(x: 500, y: 400)
+
+            let page = try #require(LDrawStepGroupPresentation(group: group, host: host, pageNumbers: nil))
+            let cells = page.cells
+
+            #expect(cells.map(\.presentation.stepNumber) == ["9", "10"])
+
+            let first = cells[0].presentation.stepNumberRect
+            let second = cells[1].presentation.stepNumberRect
+
+            expectNear(first.size.width, second.size.width)
+            expectNear(first.origin.x, second.origin.x)
+            #expect(second.origin.y > first.origin.y + first.size.height)
+
+            for cell in cells {
+                let number = cell.presentation.stepNumberRect
+                let list = cell.presentation.frameRect
+
+                #expect(list.size.width > 0)
+                #expect(list.origin.x >= number.origin.x + number.size.width)
+                expectNear(list.origin.y, number.origin.y)
+                #expect(number.origin.x >= cell.rect.origin.x - 0.5)
+            }
+
+            LDrawStepPartList.setShowsStepNumbers(false)
+
+            let plain = try #require(LDrawStepGroupPresentation(group: group, host: host, pageNumbers: nil))
+
+            #expect(plain.cells.map(\.presentation.stepNumber) == [nil, nil])
+            #expect(plain.cells[0].presentation.frameRect.origin.x < cells[0].presentation.frameRect.origin.x)
         }
 
         // MARK: - The parts' outlines

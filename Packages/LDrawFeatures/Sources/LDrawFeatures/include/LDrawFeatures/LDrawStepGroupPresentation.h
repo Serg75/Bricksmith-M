@@ -62,8 +62,9 @@ typedef struct LDrawStepGroupHostState {
 @property (nonatomic, readonly) Box2		 rect;
 
 /// The step laid out by itself, and put where the page has it: the frame of
-/// its parts list, the list's chrome and text, and its callouts' boxes. Its
-/// page, page color and page number are the page's own.
+/// its parts list, the list's chrome and text, its callouts' boxes, and its
+/// number when the host shows step numbers. Its page, page color and page
+/// number are the page's own.
 @property (nonatomic, readonly) LDrawStepPartListPresentation *presentation;
 
 /// The model as built up to this step, seen straight on from the step's

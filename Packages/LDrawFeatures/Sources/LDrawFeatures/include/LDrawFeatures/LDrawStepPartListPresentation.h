@@ -85,6 +85,11 @@ typedef struct LDrawStepPartListHostState {
 	/// corner is held, in the view.
 	BOOL		hasListPreview;
 	Point2		listPreviewOrigin;
+	/// Where the step's number goes when the host shows step numbers and the
+	/// step shares its page, in the view. Without it the number goes in the
+	/// page's top left corner.
+	BOOL		hasStepNumberRect;
+	Box2		stepNumberRect;
 } LDrawStepPartListHostState;
 
 
@@ -215,6 +220,21 @@ typedef struct LDrawStepPartListHostState {
 /// Where the number is drawn in the view, and its font and color.
 @property (nonatomic, readonly) Box2 pageNumberRect;
 @property (nonatomic, readonly, nullable) LDrawStepCalloutText *pageNumberText;
+
+/// The number of the step, such as "12": its place among the steps of its
+/// model. Nil off the page, and unless the host shows step numbers.
+@property (nonatomic, readonly, nullable) NSString *stepNumber;
+
+/// Where the step's number is drawn in the view, and its font and color.
+/// A parts list that would lie over it is put beside it.
+@property (nonatomic, readonly) Box2 stepNumberRect;
+@property (nonatomic, readonly, nullable) LDrawStepCalloutText *stepNumberText;
+
+/// The room a step's number takes on a page, in points.
++ (Size2) sizeOfStepNumber:(NSString *)number
+					  text:(LDrawStepCalloutText *)text
+		 pointsPerPageInch:(double)pointsPerPageInch
+	NS_SWIFT_NAME(sizeOfStepNumber(_:text:pointsPerPageInch:));
 
 /// The packed list, or nil when there is nothing to draw.
 @property (nonatomic, readonly, nullable) LDrawStepPartListLayout *layout;

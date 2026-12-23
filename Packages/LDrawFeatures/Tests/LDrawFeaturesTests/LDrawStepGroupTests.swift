@@ -187,6 +187,22 @@ struct LDrawStepGroupTests {
         #expect(numbers(LDrawStepGroup.group(of: steps[2])?.steps ?? []) == [2, 3])
     }
 
+    @Test("A step's own lines start after the END or DIVIDER of the page before")
+    func ownLinesStart() {
+        let file = LDrawFile()
+        let local = "PLI CONSTRAIN LOCAL HEIGHT 2"
+        let steps = model("main.ldr", in: file, [
+            [lpub(begin), brick()],
+            [lpub(end), lpub(begin), brick()],
+            [lpub(local), lpub(divider), lpub(local), brick()],
+            [brick(), lpub(end)],
+            [lpub(local), brick()],
+        ])
+
+        #expect(steps.map { LDrawStepGroup.indexAfterPageBefore(in: $0) } == [0, 1, 2, 0, 0])
+        #expect(LDrawStepGroup.indexAfterPageBefore(in: nil) == 0)
+    }
+
     // MARK: - The page order
 
     private func name(_ model: LDrawModel) -> String {

@@ -694,6 +694,17 @@ This is how LPub3D lays a book out with one step per page, with no cover pages, 
 
 `FONT`, `FONT_COLOR` and `MARGINS` are the callout's style lines under the `PAGE` branch, with the new part `LPubCalloutPartPageNumber` (`NUMBER`). `PLACEMENT` is an `LPubPlacement` with the branch `LPubPlacementBranchPageNumber`. The two switches are `LPubPageNumberDisplay`. The font size is that many dots at the file's resolution, as for the other text. The number is placed with `+[LDrawStepCalloutBox originForSize:…]` inside the page, the larger of `PAGE MARGINS` and `PAGE NUMBER MARGINS` from its edges (`placement.cpp`), and the line's offset is a share of the page. A placement against anything but the page, such as LPub3D's page header or footer, is read as no line. With the toggle on, an even page swaps left and right, as `formatpage.cpp` does. For a step on several pages the first page decides. The room the number takes is the callout's estimate (`-[LDrawStepCalloutText sizeForText:]`, which counts a symbol outside ASCII as two digits), and the text is drawn in its middle.
 
+### The step's number
+
+A host can have the page show the number of its step: `+[LDrawStepPartList setShowsStepNumbers:]`, off by default. The presentation then gives `stepNumber`, `stepNumberRect` and `stepNumberText`, drawn by `-[LDrawStepOverlayRenderer drawStepNumberInContext:]`.
+
+- The number is the step's place among all the steps of its model, from 1.
+- It stands in the page's top left corner, inside the gap the parts list keeps to the page's edge. A list that would lie over it is moved to its right, as LPub3D puts a list beside the step's number. A list that is being dragged is drawn where the drag has it.
+- It is drawn in the page number's font and color.
+- The switch is the host's own. The file's `ASSEM SHOW_STEP_NUMBER`, its step number font and its step number placement are not read, and a callout's box numbers its steps as the file says.
+
+On a page of several steps each step has its own number: see [step_groups.md](step_groups.md).
+
 ### Which meta line is in force
 
 Every meta the parts list reads goes through one lookup, `+[LDrawStepPartListPolicy directiveInForceForStep:excluding:matching:]`: `PLI CONSTRAIN`, `PLI SHOW`, `PLI CAMERA_ANGLES`, `ASSEM CAMERA_ANGLES`, `PLI PART_ROTATION`, `MODEL_SCALE`, `PAGE SIZE`, `PAGE ORIENTATION`, `PAGE MARGINS`, `PAGE BACKGROUND`, the page number's lines, `RESOLUTION`, `PLI PLACEMENT`, and the style lines `PLI BORDER`, `BACKGROUND`, `MARGINS` and `INSTANCE_COUNT FONT`/`FONT_COLOR`. It reads a file the way LPub3D's parser does (`BranchMeta::parse`, `LeafMeta::pop` and `findPage` in `traverse.cpp`), for one kind of line at a time.

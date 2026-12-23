@@ -27,6 +27,7 @@
 #import <LDrawCore/LPubPlacement.h>
 #import <LDrawCore/LPubPliCameraAngles.h>
 
+#import <LDrawFeatures/LDrawStepGroup.h>
 #import <LDrawFeatures/LDrawStepPartList.h>
 #import <LDrawFeatures/LDrawStepPartListLayout.h>
 #import <LDrawFeatures/LDrawStepPartListPolicy.h>
@@ -261,8 +262,9 @@ static LDrawDirective *LineInForce(LDrawStep *step, LDrawStepLineMatcher matches
 
 //========== IndexAfterLastLine() ==============================================
 ///
-/// @abstract	Just after the step's last line of a kind, or 0 when it has
-/// 			none. A line put there is not overridden by one of its kind.
+/// @abstract	Just after the step's last line of a kind. With none, where
+/// 			the step's own lines start. A line put there is not
+/// 			overridden by one of its kind.
 ///
 //==============================================================================
 static NSUInteger IndexAfterLastLine(LDrawStep *step, LDrawStepLineMatcher matches)
@@ -276,7 +278,7 @@ static NSUInteger IndexAfterLastLine(LDrawStep *step, LDrawStepLineMatcher match
 		}
 	}
 
-	return index;
+	return MAX(index, [LDrawStepGroup indexAfterPageBeforeInStep:step]);
 
 }//end IndexAfterLastLine
 

@@ -138,6 +138,16 @@ struct LDrawStepGroupEditTests {
         #expect(fixture.pages == [[2], [2]])
     }
 
+    @Test("A BEGIN goes after the END of the page before, with a line of the step above that END too")
+    func beginAfterEndBelowOwnLine() {
+        let local = "0 !LPUB ASSEM MODEL_SCALE LOCAL 0.9000"
+        let fixture = GroupFixture([[begin, brick], [brick], [local, end, brick], [brick]])
+
+        #expect(fixture.give([[2], [2]]))
+        #expect(fixture.lines == [[begin, brick], [brick], [local, end, begin, brick], [brick], [end]])
+        #expect(fixture.pages == [[2], [2]])
+    }
+
     @Test("A BEGIN goes after the lines for every step that open a file")
     func keepsGlobalLinesFirst() {
         let global = "0 !LPUB PAGE BACKGROUND GLOBAL COLOR \"#ffffff\""

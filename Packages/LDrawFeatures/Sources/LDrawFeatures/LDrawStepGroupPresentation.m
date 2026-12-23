@@ -119,6 +119,12 @@ static const NSUInteger	NARROWING_TRIES			= 4;
 {
 	/// The room the page gives the steps.
 	LDrawStepGroupMeasures measures;
+
+	/// The room a step's number takes, as wide as the widest of the page's,
+	/// and the room between it and the step's list. The size is zero when
+	/// the host shows no step numbers.
+	Size2	numberSize;
+	double	numberGap;
 }
 
 //---------- presentationForGroup:host:pageNumbers: ------------------[static]--
@@ -232,6 +238,16 @@ static const NSUInteger	NARROWING_TRIES			= 4;
 		return nil;
 	}
 
+	// The numbers of a page share a width, so its lists start in line.
+	for (LDrawStepGroupCell *cell in cells) {
+		if (cell.presentation.stepNumber != nil) {
+			Size2 size = cell.presentation.stepNumberRect.size;
+
+			self->numberSize = V2MakeSize(MAX(self->numberSize.width, size.width),
+										  MAX(self->numberSize.height, size.height));
+		}
+	}
+
 	self->_pageRect			= first.pageRect;
 	self->_hasPageColor		= first.hasPageColor;
 	self->_pageColor		= first.pageColor;
@@ -336,9 +352,16 @@ static const NSUInteger	NARROWING_TRIES			= 4;
 	state.pageNumberRect	= ZeroBox2;
 
 	// The list is held where the page puts it, not where the file's own
-	// line would.
+	// line would. The step's number stands at its left.
+	Point2 corner = (cell->slot != nil) ? cell->slot.listOrigin : ZeroPoint2;
+
 	state.hasListPreview	= YES;
-	state.listPreviewOrigin	= (cell->slot != nil) ? cell->slot.listOrigin : ZeroPoint2;
+	state.listPreviewOrigin	= V2Make(corner.x + [self numberRoom], corner.y);
+
+	if (self->numberSize.width > 0.0) {
+		state.hasStepNumberRect	= YES;
+		state.stepNumberRect	= V2MakeBox(corner.x, corner.y, self->numberSize.width, self->numberSize.height);
+	}
 
 	if (cell->listInches > 0.0) {
 		state.hasPreview	= YES;
@@ -389,6 +412,7 @@ static const NSUInteger	NARROWING_TRIES			= 4;
 													 MAX(pageMargins.width, margins.width / 2.0) * scale,
 													 MAX(pageMargins.height, margins.height / 2.0) * scale);
 	self->measures.listGap				= (list.width + assembly.width) * scale;
+	self->numberGap						= list.width * scale;
 	self->measures.rowGap				= MAX(list.height, assembly.height) * scale;
 	self->measures.separatorMargin		= separator.margins.width * lineUnit * scale;
 	self->measures.separatorThickness	= separator.thickness * lineUnit * scale;
@@ -512,17 +536,18 @@ static const NSUInteger	NARROWING_TRIES			= 4;
 
 	for (LDrawStepGroupCell *cell in crowded) {
 		Size2	before	= cell->slot.listSize;
+		Size2	frame	= cell.presentation.frameRect.size;
 		double	tallest	= cell.presentation.layout.tallestFrameHeight;
 
 		// A list as tall as it can be has its parts in one stack already.
-		if (before.width <= target || tallest <= before.height + 0.5) {
+		if (before.width <= target || tallest <= frame.height + 0.5) {
 			continue;
 		}
 
 		// A taller list packs its parts in fewer columns, at their full size.
 		for (NSUInteger attempt = 1; attempt <= NARROWING_TRIES; attempt++) {
 			// A point over, so rounding does not leave the height just short.
-			double height = before.height + (tallest - before.height) * (double)attempt / (double)NARROWING_TRIES
+			double height = frame.height + (tallest - frame.height) * (double)attempt / (double)NARROWING_TRIES
 							+ 1.0;
 
 			// Measured as the first time: with the assembly anywhere.
@@ -531,7 +556,7 @@ static const NSUInteger	NARROWING_TRIES			= 4;
 
 			[self layOutCell:cell inModel:model host:host pageNumbers:pageNumbers];
 
-			if (V2BoxWidth(cell.presentation.frameRect) <= target + 0.5) {
+			if (V2BoxWidth(cell.presentation.frameRect) + [self numberRoom] <= target + 0.5) {
 				break;
 			}
 		}
@@ -567,12 +592,32 @@ static const NSUInteger	NARROWING_TRIES			= 4;
 		}
 	}
 
-	Size2 block = V2MakeSize(maximum.x - minimum.x, maximum.y - minimum.y);
+	Size2 block	= V2MakeSize(maximum.x - minimum.x, maximum.y - minimum.y);
+	Size2 list	= cell.presentation.frameRect.size;
+
+	// The step's number stands at the left of its list, or alone.
+	if (self->numberSize.width > 0.0) {
+		list.width	= (list.width > 0.0) ? [self numberRoom] + list.width : self->numberSize.width;
+		list.height	= MAX(list.height, self->numberSize.height);
+	}
 
 	cell->assemblyOffset	= V2Make(assembly.origin.x - minimum.x, assembly.origin.y - minimum.y);
-	cell->slot				= [LDrawStepGroupSlot slotWithListSize:cell.presentation.frameRect.size blockSize:block];
+	cell->slot				= [LDrawStepGroupSlot slotWithListSize:list blockSize:block];
 
 }//end measureBlockOfCell:
+
+
+//========== numberRoom ========================================================
+///
+/// @abstract	The room a step's number takes at the left of its list, with
+/// 			the gap between them. 0 when the host shows no step numbers.
+///
+//==============================================================================
+- (double) numberRoom
+{
+	return (self->numberSize.width > 0.0) ? self->numberSize.width + self->numberGap : 0.0;
+
+}//end numberRoom
 
 
 //========== makePicturesOfCell:inModel: =======================================

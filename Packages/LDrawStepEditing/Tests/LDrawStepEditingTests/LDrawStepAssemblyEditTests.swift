@@ -112,6 +112,15 @@ struct LDrawStepAssemblyEditTests {
         #expect(abs(LDrawStepPartListPolicy.modelScale(forBranch: .assembly, inModel: fixture.model) - 1.2) < 0.0001)
     }
 
+    @Test("A size line goes after the END of the page before")
+    func scaleAfterTheEndOfThePageBefore() throws {
+        let fixture = AssemblyFixture([[], ["MULTI_STEP END", "MULTI_STEP BEGIN"]], visible: 1)
+
+        try apply(LDrawStepAssemblyEdit.edit(settingScale: 1.2, scope: .step, inModel: fixture.model))
+
+        #expect(fixture.lines(1) == ["MULTI_STEP END", "ASSEM MODEL_SCALE LOCAL 1.2000", "MULTI_STEP BEGIN"])
+    }
+
     @Test("A size goes to the step a layout names, not the one the model shows")
     func scaleForANamedStep() throws {
         let fixture = AssemblyFixture([[], [], []], visible: 2)

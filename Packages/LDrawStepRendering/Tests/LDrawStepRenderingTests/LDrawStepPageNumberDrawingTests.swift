@@ -2,7 +2,7 @@
 //  LDrawStepPageNumberDrawingTests.swift
 //  LDrawStepRenderingTests
 //
-//  Where the page's number lands in a context.
+//  Where the page's number and the step's number land in a context.
 //
 //  Created by Sergey Slobodenyuk on 2026-10-18.
 //
@@ -23,6 +23,7 @@ extension StepOverlayTests {
             LDrawStepPartList.setEnabled(false)
             LDrawStepPartList.setUsesLPubScale(false)
             LDrawStepPartList.setShowsPageNumber(false)
+            LDrawStepPartList.setShowsStepNumbers(false)
         }
 
         /// Parses the text, so the line gets the class the file would give it.
@@ -35,10 +36,12 @@ extension StepOverlayTests {
 
         /// The second of three steps on a letter page, with no parts list. The
         /// caller keeps the file.
-        private func presentation(showsNumber: Bool) -> (LDrawFile, LDrawStepPartListPresentation) {
+        private func presentation(showsNumber: Bool,
+                                  showsStepNumber: Bool = false) -> (LDrawFile, LDrawStepPartListPresentation) {
             LDrawStepPartList.setEnabled(true)
             LDrawStepPartList.setUsesLPubScale(true)
             LDrawStepPartList.setShowsPageNumber(showsNumber)
+            LDrawStepPartList.setShowsStepNumbers(showsStepNumber)
 
             let file = LDrawFile()
             let model = LDrawMPDModel.model() as! LDrawMPDModel
@@ -98,6 +101,17 @@ extension StepOverlayTests {
 
             withExtendedLifetime(file) {}
             #expect(drawPage(of: presentation).inkBounds == nil)
+        }
+
+        @Test("The step's number is drawn in its own room, when the host shows step numbers")
+        func stepNumberIsDrawn() throws {
+            let (file, presentation) = presentation(showsNumber: false, showsStepNumber: true)
+            let ink = try #require(drawPage(of: presentation).inkBounds)
+
+            withExtendedLifetime(file) {}
+            #expect(presentation.stepNumber == "3")
+            #expect(box(presentation.stepNumberRect, holds: ink))
+            #expect(ink.size.height > presentation.stepNumberRect.size.height / 3)
         }
     }
 }

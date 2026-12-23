@@ -171,6 +171,7 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 
 	self->_calloutChrome		= self->_chrome;
 	self->_pageNumberRect		= ZeroBox2;
+	self->_stepNumberRect		= ZeroBox2;
 	self->hostPageNumberRect	= host.pageNumberRect;
 	self->hostListScale			= host.listScale;
 
@@ -206,6 +207,7 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 		listMetrics = [self applyStyleOfModel:model toMetrics:metrics];
 
 		[self placePageNumberForModel:model pageNumbers:pageNumbers];
+		[self placeStepNumberForModel:model host:host];
 	}
 
 	self->stepViewTransform = [LDrawStepPartListPolicy viewTransformForVisibleStepOfModel:model];
@@ -329,6 +331,59 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 	self->_pageNumberRect	= rect;
 
 }//end placePageNumberForModel:pageNumbers:
+
+
+//---------- sizeOfStepNumber:text:pointsPerPageInch: ----------------[static]--
++ (Size2) sizeOfStepNumber:(NSString *)number
+					  text:(LDrawStepCalloutText *)text
+		 pointsPerPageInch:(double)pointsPerPageInch
+{
+	Size2 inches = [text sizeForText:number];
+
+	return V2MakeSize(inches.width * pointsPerPageInch, inches.height * pointsPerPageInch);
+
+}//end sizeOfStepNumber:text:pointsPerPageInch:
+
+
+//========== placeStepNumberForModel:host: =====================================
+///
+/// @abstract	Finds the visible step's number when the host shows step
+/// 			numbers, and puts it in the page's top left corner or where
+/// 			the host has it.
+///
+/// @discussion	In the corner it keeps the room from the page's edges that the
+/// 			parts list keeps.
+///
+//==============================================================================
+- (void) placeStepNumberForModel:(LDrawModel *)model host:(LDrawStepPartListHostState)host
+{
+	if ([LDrawStepPartList showsStepNumbers] == NO) {
+		return;
+	}
+
+	NSUInteger index = [[model steps] indexOfObjectIdenticalTo:[LDrawStepPartList shownStepOfModel:model]];
+
+	if (index == NSNotFound) {
+		return;
+	}
+
+	NSString				*number	= [NSString stringWithFormat:@"%lu", (unsigned long)index + 1];
+	LDrawStepCalloutText	*text	= [LDrawStepPageNumberStyle textForVisibleStepOfModel:model];
+	double					 scale	= self->_pointsPerPageInch;
+	Size2					 size	= [[self class] sizeOfStepNumber:number text:text pointsPerPageInch:scale];
+	Size2					 gap	= [self gapOnPageForMargins:self->listStyle.margins];
+	Point2					 corner	= V2Make(V2BoxMinX(self->_pageRect) + gap.width,
+											 V2BoxMinY(self->_pageRect) + gap.height);
+
+	self->_stepNumber		= number;
+	self->_stepNumberText	= text;
+	self->_stepNumberRect	= V2MakeBox(corner.x, corner.y, size.width, size.height);
+
+	if (host.hasStepNumberRect) {
+		self->_stepNumberRect = host.stepNumberRect;
+	}
+
+}//end placeStepNumberForModel:host:
 
 
 //========== gapOnPageForMargins: ==============================================
@@ -944,7 +999,17 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 	origin.x += V2BoxWidth(anchor) * offset.x;
 	origin.y += V2BoxHeight(anchor) * offset.y;
 
-	return V2MakeBox(origin.x, origin.y, size.width, size.height);
+	Box2 frame	= V2MakeBox(origin.x, origin.y, size.width, size.height);
+	Box2 number	= self->_stepNumberRect;
+
+	// A list that would lie over the step's number goes beside it.
+	if (self->_stepNumber != nil
+		&& V2BoxMinX(frame) < V2BoxMaxX(number) && V2BoxMaxX(frame) > V2BoxMinX(number)
+		&& V2BoxMinY(frame) < V2BoxMaxY(number) && V2BoxMaxY(frame) > V2BoxMinY(number)) {
+		frame.origin.x = V2BoxMaxX(number) + self->listStyle.margins.width * scale;
+	}
+
+	return frame;
 
 }//end placeFrameOnPageWithHost:
 

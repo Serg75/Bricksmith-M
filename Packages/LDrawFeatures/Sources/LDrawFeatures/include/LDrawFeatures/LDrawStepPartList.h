@@ -133,6 +133,14 @@ NS_ASSUME_NONNULL_BEGIN
 + (BOOL) showsPageNumber;
 + (void) setShowsPageNumber:(BOOL)flag;
 
+/// Whether LPub3D's page shows the number of its step in its top left
+/// corner, with the parts list beside it. Default NO. It is the host's own
+/// switch: the file's SHOW_STEP_NUMBER line is not asked, and the number is
+/// drawn like the page's number. The steps in a callout's box are numbered
+/// as the file says.
++ (BOOL) showsStepNumbers;
++ (void) setShowsStepNumbers:(BOOL)flag;
+
 /// Whether the parts on LPub3D's page are outlined boldly, as printed
 /// instructions draw them. Default NO, for the usual thin edge lines.
 + (BOOL) drawsBoldOutlines;

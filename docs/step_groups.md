@@ -20,10 +20,11 @@ The Bricksmith app itself still shows one step at a time. Everything here is in 
 0 !LPUB MULTI_STEP END
 ```
 
-- `BEGIN` stands at the top of the group's first step, after any `GLOBAL` lines.
+- `BEGIN` stands at the top of the group's first step, after any `GLOBAL` lines and after an `END` or `DIVIDER` of the page before.
 - `END` stands after the `STEP` line of the group's last step. In the file's steps that makes it the first line of the step that follows.
 - `DIVIDER` stands after a step's `STEP` line too. The step after it starts a new column of the page.
 - A group that ends its model has its `END` alone in a last step that builds nothing.
+- An `END` or `DIVIDER` that stands before a step's first part closes the page before, so a line written for the step goes after it: `+[LDrawStepGroup indexAfterPageBeforeInStep:]`. The edits of the group, the assembly and the parts list all write there. A `BEGIN` above such an `END` would open a group that the `END` closes at once.
 
 Only a step that holds a part, a hose or a band is printed. A group that prints no step is not a group, and a group that prints one step is a page of one step.
 
@@ -37,6 +38,7 @@ Each step of the page is laid out as a page of one step is: its parts list, its 
 - Down the page the spare room is shared out: above, between and below one or two steps, and only between three or more.
 - Across the page the spare room is shared equally by the columns, and each assembly is centered in what its column has beside the lists.
 - Steps that need more than the room keep their least gaps and are centered over it. `fitsPage` says so, for a host that warns of it.
+- When the host shows step numbers (`+[LDrawStepPartList setShowsStepNumbers:]`), each step has its number at the top left of its room, with its list at the number's right. The numbers of a page take the width of the widest, so the lists stay in line.
 
 The room the steps fill is the page less the larger of its `PAGE MARGINS` and half the group's `MULTI_STEP MARGINS`. A list and its assembly are the group's parts list and assembly margins apart, and two steps at least the larger of those two. The line between two columns is the file's `MULTI_STEP SEPARATOR`.
 
@@ -110,14 +112,14 @@ While a host tries a size, before the page is laid out for it, the renderer can 
 
 ## How it was checked
 
-The package tests cover the lines, the groups of a model, the layout, the plan and each of its changes, the edit and the text it writes, the page order, and an edit made for a named step. They run with no part catalog.
+The package tests cover the lines, the groups of a model, the layout, the plan and each of its changes, the edit and the text it writes, the page order, an edit made for a named step, where a step's own lines start, and the step numbers of a page. They run with no part catalog.
 
 Against a printed book of 155 pages, of which most hold several steps: the pages come out with the same steps in the same columns as the book's. Filling the pages of the same model with its groups taken out gives 166 pages, and many of them are the book's own.
 
 ## Limits
 
 - **`MULTI_STEP PLACEMENT`** and the placements of a list or a callout against the group are not read. A list is beside its step, and a callout against its step's assembly.
-- **Step numbers** are not drawn, on a shared page or any other.
+- **Step numbers** are the host's switch, not the file's: `ASSEM SHOW_STEP_NUMBER` and the step number's own font and placement are not read. The number is drawn in the page number's font and color.
 - **A column's line cannot be dragged**, and neither can a step, a list or a callout on a shared page. The page places them.
 - **Steps that do not fit** are drawn past the page's edge. Nothing makes them smaller: the host warns, and its user takes a step off, adds a column or sets a smaller size.
 - **Filling never changes a page that holds several steps**, and gives a page no more columns than the host allows.
