@@ -10,6 +10,7 @@
 #import <Foundation/Foundation.h>
 
 @class LDrawInventoryStore;
+@class LDrawPaths;
 @class LDrawPartIdentity;
 @class LDrawPartLimit;
 @class LDrawPartLimitTable;
@@ -40,7 +41,11 @@ extern NSString * const LDrawPartLimitDidChangeNotification;
 //------------------------------------------------------------------------------
 @interface LDrawPartLimitSession : NSObject
 
-- (instancetype) initWithStore:(LDrawInventoryStore *)store NS_DESIGNATED_INITIALIZER;
+/// `paths` finds the part library's files.
+- (instancetype) initWithStore:(LDrawInventoryStore *)store paths:(LDrawPaths *)paths NS_DESIGNATED_INITIALIZER;
+
+/// A session with the shared paths.
+- (instancetype) initWithStore:(LDrawInventoryStore *)store;
 - (instancetype) init NS_UNAVAILABLE;
 
 /// Where the sets, inventories and parts data come from.
@@ -103,7 +108,8 @@ extern NSString * const LDrawPartLimitDidChangeNotification;
 /// Once the parts data is needed, the session reads which of the records'
 /// parts are shortcuts and then sets shortcuts. The read opens every part
 /// file, so it runs on a background queue, and never for a user who never
-/// limits parts.
+/// limits parts. The store keeps what was read, so the files are read again
+/// only when the library changes.
 - (void) setCatalogRecords:(nullable NSArray<NSDictionary *> *)catalogRecords
 		  rubberColorCodes:(nullable NSSet<NSNumber *> *)rubberColorCodes;
 
@@ -114,6 +120,11 @@ extern NSString * const LDrawPartLimitDidChangeNotification;
 /// When the read of them ends, the tables are built again and the notification
 /// posts.
 @property (nonatomic, readonly, nullable) LDrawShortcutMap *shortcuts;
+
+/// Whether the parts data is needed and the shortcuts are not here yet. Until
+/// they are, a part that sets only have inside an assembly, such as half of a
+/// hinge, looks as if no set had it. The notification posts when they come.
+@property (nonatomic, readonly) BOOL awaitsShortcuts;
 
 @end
 

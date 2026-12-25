@@ -12,6 +12,7 @@
 #import <LDrawFeatures/LDrawPartLimitSession.h>
 
 #import <LDrawCore/LDrawPartLibrary.h>
+#import <LDrawCore/LDrawPaths.h>
 #import <LDrawInventory/LDrawInventoryStore.h>
 #import <LDrawInventory/LDrawPartAvailability.h>
 #import <LDrawInventory/LDrawPartIdentity.h>
@@ -32,6 +33,7 @@ NSString * const LDrawPartLimitDidChangeNotification = @"LDrawPartLimitDidChange
 
 @implementation LDrawPartLimitSession
 {
+	LDrawPaths												*paths;
 	NSArray<NSDictionary *>									*catalogRecords;
 	NSSet<NSNumber *>										*rubberColorCodes;
 	NSMutableDictionary										*limitTables;			// other limits', until data changes
@@ -55,15 +57,24 @@ NSString * const LDrawPartLimitDidChangeNotification = @"LDrawPartLimitDidChange
 
 
 //========== initWithStore: ====================================================
+//==============================================================================
+- (instancetype) initWithStore:(LDrawInventoryStore *)store
+{
+	return [self initWithStore:store paths:[LDrawPaths sharedPaths]];
+}
+
+
+//========== initWithStore:paths: ==============================================
 ///
 /// @abstract	No limit until the host sets one. Follows the store's changes.
 ///
 //==============================================================================
-- (instancetype) initWithStore:(LDrawInventoryStore *)store
+- (instancetype) initWithStore:(LDrawInventoryStore *)store paths:(LDrawPaths *)libraryPaths
 {
 	self = [super init];
 	if (self) {
 		self->_store		= store;
+		self->paths			= libraryPaths;
 		self->_limit		= [LDrawPartLimit noLimit];
 		self->_currentYear	= [[NSCalendar currentCalendar] component:NSCalendarUnitYear fromDate:[NSDate date]];
 
@@ -76,7 +87,7 @@ NSString * const LDrawPartLimitDidChangeNotification = @"LDrawPartLimitDidChange
 	}
 	return self;
 
-}//end initWithStore:
+}//end initWithStore:paths:
 
 
 //========== dealloc ===========================================================
@@ -190,6 +201,14 @@ NSString * const LDrawPartLimitDidChangeNotification = @"LDrawPartLimitDidChange
 			||	self->hasRestrictingLimits
 			||	[[self.store setNumbers] count] > 0
 			||	[[self.store combinedInventories] count] > 0;
+}
+
+
+//========== awaitsShortcuts ===================================================
+//==============================================================================
+- (BOOL) awaitsShortcuts
+{
+	return self.shortcuts == nil && [self needsPartsData];
 }
 
 
@@ -466,30 +485,88 @@ NSString * const LDrawPartLimitDidChangeNotification = @"LDrawPartLimitDidChange
 
 //========== readShortcutsIfNeeded =============================================
 ///
-/// @abstract	Reads the records' shortcuts once the parts data is needed. A
-/// 			read of older records is dropped when it ends.
+/// @abstract	Gets the records' shortcuts once the parts data is needed: the
+/// 			saved ones when they are this library's, else from every part
+/// 			file, which takes long and can wait for other work.
 ///
 //==============================================================================
 - (void) readShortcutsIfNeeded
 {
-	NSArray		*records	= self->catalogRecords;
-	NSUInteger	 generation	= 0;
+	NSArray				*records		= self->catalogRecords;
+	LDrawInventoryStore	*store			= self.store;
+	LDrawPaths			*libraryPaths	= self->paths;
+	NSUInteger			 generation		= 0;
+	NSString			*stamp			= nil;
 
 	if (self->shortcutsAreCurrent || [records count] == 0 || [self needsPartsData] == NO)
 		return;
 
 	self->shortcutsAreCurrent	= YES;
 	generation					= ++self->shortcutsGeneration;
+	stamp						= [LDrawShortcutMap libraryStampWithPartCount:[records count] paths:libraryPaths];
+
+	dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+		LDrawShortcutMap *saved = (stamp != nil) ? [store shortcutsForLibraryStamp:stamp] : nil;
+
+		if (saved != nil)
+		{
+			dispatch_async(dispatch_get_main_queue(), ^{
+				[self takeShortcuts:saved generation:generation];
+			});
+			return;
+		}
+
+		dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+			NSSet				*partNames	= [NSSet setWithArray:[records valueForKey:PART_NUMBER_KEY]];
+			LDrawShortcutMap	*map		= [LDrawShortcutMap libraryMapWithPartNames:partNames
+																				  paths:libraryPaths];
+
+			[map readPartsNamed:partNames];
+			dispatch_async(dispatch_get_main_queue(), ^{
+				if ([self takeShortcuts:map generation:generation])
+					[self saveShortcuts:map partCount:[records count] stamp:stamp];
+			});
+		});
+	});
+
+}//end readShortcutsIfNeeded
+
+
+//========== takeShortcuts:generation: =========================================
+///
+/// @abstract	Sets the shortcuts, or drops those of older records and returns
+/// 			NO.
+///
+//==============================================================================
+- (BOOL) takeShortcuts:(LDrawShortcutMap *)map generation:(NSUInteger)generation
+{
+	if (generation != self->shortcutsGeneration)
+		return NO;
+
+	[self setShortcuts:map];
+	return YES;
+}
+
+
+//========== saveShortcuts:partCount:stamp: ====================================
+///
+/// @abstract	Saves the shortcuts for the next launch, unless the library was
+/// 			written again while they were read.
+///
+//==============================================================================
+- (void) saveShortcuts:(LDrawShortcutMap *)map partCount:(NSUInteger)partCount stamp:(NSString *)stamp
+{
+	LDrawInventoryStore	*store	= self.store;
+	NSString			*now	= [LDrawShortcutMap libraryStampWithPartCount:partCount paths:self->paths];
+
+	if (stamp == nil || [stamp isEqualToString:now] == NO)
+		return;
 
 	dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
-		NSSet				*partNames	= [NSSet setWithArray:[records valueForKey:PART_NUMBER_KEY]];
-		LDrawShortcutMap	*map		= [LDrawShortcutMap libraryMapWithPartNames:partNames];
+		NSError *error = nil;
 
-		[map readPartsNamed:partNames];
-		dispatch_async(dispatch_get_main_queue(), ^{
-			if (generation == self->shortcutsGeneration)
-				[self setShortcuts:map];
-		});
+		if ([store saveShortcuts:map libraryStamp:stamp error:&error] == NO)
+			NSLog(@"Could not save the library's shortcuts: %@", [error localizedDescription]);
 	});
 }
 

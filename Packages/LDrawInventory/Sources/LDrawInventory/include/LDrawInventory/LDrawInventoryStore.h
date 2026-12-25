@@ -44,6 +44,8 @@ extern NSString * const LDrawInventoryStoreDidChangeNotification;
 ///             - `export-numbers.json`: BrickLink's numbers and LEGO's
 ///               elements for Rebrickable's parts and colors.
 ///             - `bricklink-overrides.json`: BrickLink numbers the user typed.
+///             - `shortcuts.json`: the part library's shortcuts, saved since
+///               reading them opens every part file.
 ///
 ///             Read and written on one thread. What is read is kept in memory,
 ///             and a save changes the file and the memory together.
@@ -159,6 +161,18 @@ extern NSString * const LDrawInventoryStoreDidChangeNotification;
 
 /// The identity map from the store's data and the part library's records.
 - (LDrawPartIdentity *) identityWithCatalogRecords:(nullable NSArray<NSDictionary *> *)catalogRecords;
+
+/// The saved shortcuts of the library with this stamp, which
+/// `+[LDrawShortcutMap libraryStampWithPartCount:paths:]` gives. Nil when none
+/// are saved, or those of another library. Read from the file at each call.
+/// Safe on any thread.
+- (nullable LDrawShortcutMap *) shortcutsForLibraryStamp:(NSString *)stamp
+	NS_SWIFT_NAME(shortcuts(forLibraryStamp:));
+
+/// Replaces the saved shortcuts. Posts no change, since the store's data stays
+/// as it was. Safe on any thread.
+- (BOOL) saveShortcuts:(LDrawShortcutMap *)shortcuts libraryStamp:(NSString *)stamp error:(NSError **)error
+	NS_SWIFT_NAME(saveShortcuts(_:libraryStamp:));
 
 
 // MARK: - Numbers for shops

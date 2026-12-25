@@ -148,6 +148,81 @@ final class LDrawPartLimitSessionTests {
         #expect(table.status(forPartNamed: "3001.dat", colorCode: LDrawColorT(rawValue: 1)!) == .notInColor)
     }
 
+    @Test("Half of a hinge is allowed once the shortcuts are read, and the next session reads no part files",
+          .timeLimit(.minutes(1)))
+    @MainActor
+    func savedShortcuts() async throws {
+        let library = folder.appendingPathComponent("library", isDirectory: true)
+        let parts = library.appendingPathComponent("parts", isDirectory: true)
+        let data = folder.appendingPathComponent("data", isDirectory: true)
+        let white = LDrawColorT(rawValue: 15)!
+        let files = [
+            "73983.dat": """
+                0 Hinge Plate  1 x  4 (Complete)
+                0 !LDRAW_ORG Shortcut UPDATE 2004-03
+                1 16 0 0 0 1 0 0 0 1 0 0 0 1 2429.dat
+                1 16 0 0 0 1 0 0 0 1 0 0 0 1 2430.dat
+                """,
+            "2429.dat": "0 Hinge Plate  1 x  4 Base\n0 !LDRAW_ORG Part UPDATE 2004-03",
+            "2430.dat": "0 Hinge Plate  1 x  4 Top\n0 !LDRAW_ORG Part UPDATE 2004-03",
+        ]
+        try FileManager.default.createDirectory(at: parts, withIntermediateDirectories: true)
+        for (name, text) in files {
+            try text.write(to: parts.appendingPathComponent(name), atomically: true, encoding: .utf8)
+        }
+        let paths = LDrawPaths()
+        paths.setPreferredLDrawPath(library.path)
+        let catalog = URL(fileURLWithPath: paths.partCatalogPath())
+        try Data("catalog".utf8).write(to: catalog)
+
+        // Sets have the whole hinge, and never one half alone.
+        let store = LDrawInventoryStore(folderURL: data)
+        try store.saveRebrickableIdentityData(LDrawPartIdentity.rebrickableData(
+            withPartLinks: nil, colorLinks: [15: 15], relations: nil, knownPartNumbers: nil, rubberPartNumbers: nil))
+        let builder = LDrawPartAvailabilityBuilder()
+        builder.notePartNumber("73983", colorID: 15, year: 1990, inDatabaseSet: false)
+        try store.saveAvailability(builder.availability(with: nil))
+        let everMade = try #require(LDrawPartLimit.availableNow().mutableCopy() as? LDrawMutablePartLimit)
+        everMade.yearsBack = 0
+
+        func launch() -> LDrawPartLimitSession {
+            let session = LDrawPartLimitSession(store: LDrawInventoryStore(folderURL: data), paths: paths)
+            #expect(session.awaitsShortcuts == false)
+            session.limit = everMade
+            session.setCatalogRecords(files.keys.sorted().map { [PART_NUMBER_KEY: $0] }, rubberColorCodes: nil)
+            #expect(session.awaitsShortcuts)
+            return session
+        }
+        func shortcuts(of session: LDrawPartLimitSession) async throws -> LDrawShortcutMap {
+            while session.awaitsShortcuts {
+                try await Task.sleep(for: .milliseconds(5))
+            }
+            return try #require(session.shortcuts)
+        }
+
+        let first = launch()
+        #expect(first.table.status(forPartNamed: "2429.dat", colorCode: white) == .notAvailable)
+        _ = try await shortcuts(of: first)
+        #expect(first.table.status(forPartNamed: "2429.dat", colorCode: white) == .allowed)
+        #expect(first.table.status(forPartNamed: "2430.dat", colorCode: white) == .allowed)
+        let saved = data.appendingPathComponent("shortcuts.json")
+        while FileManager.default.fileExists(atPath: saved.path) == false {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+
+        // With the files gone, only the saved shortcuts know the pieces.
+        try FileManager.default.removeItem(at: parts)
+        let second = launch()
+        #expect(try await shortcuts(of: second).pieces(ofPartNamed: "73983.dat")?.count == 2)
+        #expect(second.table.status(forPartNamed: "2429.dat", colorCode: white) == .allowed)
+
+        // A catalog written again means another library, so its files are read.
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: 60)],
+                                              ofItemAtPath: catalog.path)
+        let third = launch()
+        #expect(try await shortcuts(of: third).hasPart(named: "73983.dat") == false)
+    }
+
     @Test("The year Available now counts back from can be set")
     func year() {
         let session = LDrawPartLimitSession(store: LDrawInventoryStore(folderURL: folder))

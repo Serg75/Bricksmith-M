@@ -12,6 +12,8 @@
 #import <LDrawCore/LDrawColor.h>
 #import <LDrawCore/MatrixMath.h>
 
+@class LDrawPaths;
+
 NS_ASSUME_NONNULL_BEGIN
 
 //------------------------------------------------------------------------------
@@ -63,10 +65,25 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype) initWithFileReader:(NSString * _Nullable (^)(NSString *partName))reader NS_DESIGNATED_INITIALIZER;
 - (instancetype) init NS_UNAVAILABLE;
 
-/// A map that reads the LDraw library's parts through `LDrawPaths`, only
-/// those named in `partNames`, such as every part in the part catalog.
+/// A map that reads the LDraw library's parts through `paths`, only those
+/// named in `partNames`, such as every part in the part catalog.
 + (instancetype) libraryMapWithPartNames:(NSSet<NSString *> *)partNames
-	NS_SWIFT_NAME(library(partNames:));
+								   paths:(LDrawPaths *)paths
+	NS_SWIFT_NAME(library(partNames:paths:));
+
+/// The map a dictionary holds, or nil when it holds something else. It reads
+/// no files: the library has no part that the dictionary does not name.
++ (nullable instancetype) mapWithDictionary:(nullable NSDictionary<NSString *, id> *)dictionary;
+
+/// The parts read so far and their pieces, for a JSON file.
+- (NSDictionary<NSString *, id> *) dictionaryRepresentation;
+
+/// Tells one state of the library from another, so a saved map is only used
+/// with the library it was read from. It changes when the part catalog is
+/// written again. Nil when the library has no saved catalog.
++ (nullable NSString *) libraryStampWithPartCount:(NSUInteger)partCount
+											paths:(LDrawPaths *)paths
+	NS_SWIFT_NAME(libraryStamp(partCount:paths:));
 
 /// Reads these parts now, so later lookups of them read no files. Can run on
 /// a background thread before the map is handed over.

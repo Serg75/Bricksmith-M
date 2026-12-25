@@ -225,6 +225,34 @@ final class LDrawInventoryStoreTests {
         #expect(self.store().bricklinkOverrides() == ["x": "1"])
     }
 
+    @Test("Saved shortcuts are read back only for their own library, and saving them posts no change")
+    func shortcuts() throws {
+        let hinge = """
+            0 Hinge Plate  1 x  4 (Complete)
+            0 !LDRAW_ORG Shortcut UPDATE 2004-03
+            1 16 0 0 0 1 0 0 0 1 0 0 0 1 2429.dat
+            1 16 0 0 0 1 0 0 0 1 0 0 0 1 2430.dat
+            """
+        let map = LDrawShortcutMap(fileReader: { $0 == "73983.dat" ? hinge : nil })
+        map.readPartsNamed(["73983.dat"])
+
+        let store = store()
+        var posts = 0
+        let observer = NotificationCenter.default.addObserver(forName: .LDrawInventoryStoreDidChange,
+                                                              object: store, queue: nil) { _ in posts += 1 }
+        defer { NotificationCenter.default.removeObserver(observer) }
+
+        #expect(store.shortcuts(forLibraryStamp: "one") == nil)
+        try store.saveShortcuts(map, libraryStamp: "one")
+        #expect(posts == 0)
+        #expect(self.store().shortcuts(forLibraryStamp: "two") == nil)
+        let saved = try #require(self.store().shortcuts(forLibraryStamp: "one"))
+        #expect(saved.pieces(ofPartNamed: "73983.dat")?.map(\.partName) == ["2429.dat", "2430.dat"])
+
+        try Data("{".utf8).write(to: folder.appendingPathComponent("shortcuts.json"))
+        #expect(self.store().shortcuts(forLibraryStamp: "one") == nil)
+    }
+
     @Test("Saving posts a change")
     func notification() throws {
         let store = store()

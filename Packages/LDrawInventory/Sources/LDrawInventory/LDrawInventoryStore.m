@@ -21,6 +21,7 @@
 #import <LDrawInventory/LDrawPartLimit.h>
 #import <LDrawInventory/LDrawPartLimitTable.h>
 #import <LDrawInventory/LDrawSetInventory.h>
+#import <LDrawInventory/LDrawShortcutMap.h>
 
 #import <LDrawInventory/LDrawInventoryJSON.h>
 
@@ -33,10 +34,12 @@ static NSString * const IdentityFileName		= @"identity.json";
 static NSString * const OverridesFileName		= @"identity-overrides.json";
 static NSString * const ExportNumbersFileName	= @"export-numbers.json";
 static NSString * const BrickLinkFileName		= @"bricklink-overrides.json";
+static NSString * const ShortcutsFileName		= @"shortcuts.json";
 
 static NSString * const VersionKey				= @"version";
 static NSString * const InventoriesKey			= @"inventories";
 static NSString * const OverridesKey			= @"links";
+static NSString * const LibraryStampKey			= @"library";
 
 
 @implementation LDrawInventoryStore
@@ -433,6 +436,30 @@ static NSString * const OverridesKey			= @"links";
 	return [LDrawPartIdentity identityWithCatalogRecords:catalogRecords
 										 rebrickableData:[self rebrickableIdentityData]
 											   overrides:[self identityOverrides]];
+}
+
+
+//========== shortcutsForLibraryStamp: =========================================
+//==============================================================================
+- (LDrawShortcutMap *) shortcutsForLibraryStamp:(NSString *)stamp
+{
+	NSDictionary *file = LDrawJSONReadFile([self urlForFile:ShortcutsFileName]);
+
+	if ([LDrawJSONString(file[LibraryStampKey]) isEqualToString:stamp] == NO)
+		return nil;
+	return [LDrawShortcutMap mapWithDictionary:file];
+}
+
+
+//========== saveShortcuts:libraryStamp:error: =================================
+//==============================================================================
+- (BOOL) saveShortcuts:(LDrawShortcutMap *)shortcuts libraryStamp:(NSString *)stamp error:(NSError **)error
+{
+	NSMutableDictionary *file = [[shortcuts dictionaryRepresentation] mutableCopy];
+
+	file[VersionKey]		= @(LDrawInventoryFileVersion);
+	file[LibraryStampKey]	= stamp;
+	return LDrawJSONWriteFile(file, [self urlForFile:ShortcutsFileName], NO, error);
 }
 
 

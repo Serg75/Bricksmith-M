@@ -13,8 +13,10 @@
 #import <LDrawInventory/LDrawShortcutMap.h>
 
 #import <fcntl.h>
+#import <math.h>
 #import <unistd.h>
 
+#import <LDrawInventory/LDrawInventoryJSON.h>
 #import <LDrawInventory/LDrawPartIdentity.h>
 
 #import <LDrawCore/LDrawPaths.h>
@@ -22,6 +24,15 @@
 
 // How much of a part the library map reads first. A header fits in it.
 static const NSUInteger LibraryReadLength = 4096;
+
+// Raise it when files are read in another way, so saved maps are not used.
+static const NSInteger ReadingVersion = 1;
+
+static NSString * const PartsKey		= @"parts";
+static NSString * const ShortcutsKey	= @"shortcuts";
+
+// A saved piece: its name, its color, and three numbers of each matrix row.
+static const NSUInteger PieceFieldCount	= 14;
 
 
 //========== Fields ============================================================
@@ -125,6 +136,9 @@ static Matrix4 PlacementInFields(NSArray<NSString *> *fields)
 						colorCode:(LDrawColorT)colorCode
 						placement:(Matrix4)placement;
 
+- (nullable instancetype) initWithFields:(nullable NSArray *)fields;
+- (NSArray *) fields;
+
 @end
 
 
@@ -143,6 +157,56 @@ static Matrix4 PlacementInFields(NSArray<NSString *> *fields)
 		self->_placement	= placement;
 	}
 	return self;
+}
+
+
+//========== initWithFields: ===================================================
+///
+/// @abstract	A piece as `fields` gave it, or nil for anything else.
+///
+//==============================================================================
+- (instancetype) initWithFields:(NSArray *)fields
+{
+	NSString	*partName	= LDrawJSONString([fields firstObject]);
+	Matrix4		 placement	= IdentityMatrix4;
+
+	if (partName == nil || [fields count] != PieceFieldCount)
+		return nil;
+
+	for (NSUInteger index = 1; index < PieceFieldCount; index++)
+	{
+		if ([fields[index] isKindOfClass:[NSNumber class]] == NO)
+			return nil;
+	}
+	for (NSUInteger index = 0; index < 12; index++)
+		placement.element[index / 3][index % 3] = [fields[2 + index] doubleValue];
+
+	return [self initWithPartName:partName
+						colorCode:(LDrawColorT)[fields[1] intValue]
+						placement:placement];
+
+}//end initWithFields:
+
+
+//========== fields ============================================================
+///
+/// @abstract	The piece as a JSON list. The last number of each matrix row is
+/// 			left out, since it is the same for every part.
+///
+//==============================================================================
+- (NSArray *) fields
+{
+	NSMutableArray	*fields		= [NSMutableArray arrayWithObjects:self.partName, @(self.colorCode), nil];
+	Matrix4			 placement	= self.placement;
+
+	for (NSUInteger index = 0; index < 12; index++)
+	{
+		double number = placement.element[index / 3][index % 3];
+
+		// JSON has no infinity, and writing one throws.
+		[fields addObject:@(isfinite(number) ? number : 0.0)];
+	}
+	return fields;
 }
 
 
@@ -191,7 +255,7 @@ static Matrix4 PlacementInFields(NSArray<NSString *> *fields)
 }
 
 
-//---------- libraryMapWithPartNames: --------------------------------[static]--
+//---------- libraryMapWithPartNames:paths: --------------------------[static]--
 ///
 /// @abstract	Reads the start of each part. A shortcut or a moved part is read
 /// 			whole; any other part only needs its header. The files of all
@@ -199,19 +263,20 @@ static Matrix4 PlacementInFields(NSArray<NSString *> *fields)
 ///
 //------------------------------------------------------------------------------
 + (instancetype) libraryMapWithPartNames:(NSSet<NSString *> *)partNames
+								   paths:(LDrawPaths *)paths
 {
 	NSSet					*names	= [partNames copy];
-	__block NSDictionary	*paths	= nil;
+	__block NSDictionary	*files	= nil;
 
 	return [[self alloc] initWithFileReader:^NSString *(NSString *partName) {
 		NSString	*path	= nil;
 		NSData		*start	= nil;
 		NSString	*text	= nil;
 
-		if (paths == nil)
-			paths = [[LDrawPaths sharedPaths] pathsForPartNames:names];
+		if (files == nil)
+			files = [paths pathsForPartNames:names];
 
-		path	= paths[partName];
+		path	= files[partName];
 		start	= (path != nil) ? FileStart(path, LibraryReadLength) : nil;
 		text	= (start != nil) ? [LDrawUtilities stringFromFileData:start] : nil;
 
@@ -220,7 +285,106 @@ static Matrix4 PlacementInFields(NSArray<NSString *> *fields)
 		return text;
 	}];
 
-}//end libraryMapWithPartNames:
+}//end libraryMapWithPartNames:paths:
+
+
+// MARK: - SAVING -
+
+
+//---------- mapWithDictionary: --------------------------------------[static]--
+///
+/// @abstract	One bad piece drops the whole map, since a part left out would
+/// 			look like one the library does not have.
+///
+//------------------------------------------------------------------------------
++ (instancetype) mapWithDictionary:(NSDictionary<NSString *, id> *)dictionary
+{
+	NSArray				*parts		= LDrawJSONArray(LDrawJSONDictionary(dictionary)[PartsKey]);
+	NSDictionary		*shortcuts	= LDrawJSONDictionary(LDrawJSONDictionary(dictionary)[ShortcutsKey]);
+	LDrawShortcutMap	*map		= nil;
+
+	if (parts == nil || shortcuts == nil)
+		return nil;
+
+	map = [[self alloc] initWithFileReader:^NSString *(NSString *partName) { return nil; }];
+
+	for (id partName in parts)
+	{
+		if (LDrawJSONString(partName) == nil)
+			return nil;
+		[map->present addObject:partName];
+		map->cache[partName] = [NSNull null];
+	}
+
+	for (NSString *partName in shortcuts)
+	{
+		NSArray			*rows	= LDrawJSONArray(shortcuts[partName]);
+		NSMutableArray	*pieces	= [NSMutableArray arrayWithCapacity:[rows count]];
+
+		for (id row in rows)
+		{
+			LDrawShortcutPiece *piece = [[LDrawShortcutPiece alloc] initWithFields:LDrawJSONArray(row)];
+
+			if (piece == nil)
+				return nil;
+			[pieces addObject:piece];
+		}
+		if ([pieces count] == 0)
+			return nil;
+		map->cache[partName] = pieces;
+	}
+	return map;
+
+}//end mapWithDictionary:
+
+
+//========== dictionaryRepresentation ==========================================
+//==============================================================================
+- (NSDictionary<NSString *, id> *) dictionaryRepresentation
+{
+	NSMutableDictionary *shortcuts = [NSMutableDictionary dictionary];
+
+	@synchronized (self)
+	{
+		for (NSString *partName in self->cache)
+		{
+			id pieces = self->cache[partName];
+
+			if (pieces != [NSNull null])
+				shortcuts[partName] = [pieces valueForKey:@"fields"];
+		}
+		return @{ PartsKey: [self->present allObjects], ShortcutsKey: shortcuts };
+	}
+}
+
+
+//---------- libraryStampWithPartCount:paths: ------------------------[static]--
+///
+/// @abstract	Made from the saved part catalog, which every scan of the
+/// 			library writes again, and from what decides which file of a part
+/// 			is read.
+///
+//------------------------------------------------------------------------------
++ (NSString *) libraryStampWithPartCount:(NSUInteger)partCount
+								   paths:(LDrawPaths *)paths
+{
+	NSString		*catalogPath	= [paths partCatalogPath];
+	NSDictionary	*attributes		= nil;
+
+	if (catalogPath != nil)
+		attributes = [[NSFileManager defaultManager] attributesOfItemAtPath:catalogPath error:NULL];
+	if (attributes == nil)
+		return nil;
+
+	return [NSString stringWithFormat:@"%ld %.6f %llu %lu %d %ld",
+			(long)ReadingVersion,
+			[[attributes fileModificationDate] timeIntervalSinceReferenceDate],
+			[attributes fileSize],
+			(unsigned long)partCount,
+			[paths overridesEnabled],
+			(long)[paths resolution]];
+
+}//end libraryStampWithPartCount:paths:
 
 
 // MARK: - LOOKUPS -

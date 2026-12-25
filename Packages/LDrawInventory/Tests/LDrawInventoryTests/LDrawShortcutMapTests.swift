@@ -191,4 +191,57 @@ struct LDrawShortcutMapTests {
         let (map, _) = map()
         #expect(pieces(map, "loop.dat") == ["loop.dat/16"])
     }
+
+    // MARK: - Saving
+
+    @Test("A saved map has the same pieces and parts, and reads no files")
+    func savedMap() throws {
+        let (map, _) = map()
+        map.readPartsNamed(Set(Self.files.keys))
+        let data = try JSONSerialization.data(withJSONObject: map.dictionaryRepresentation())
+        let saved = try #require(LDrawShortcutMap(
+            dictionary: JSONSerialization.jsonObject(with: data) as? [String: Any]))
+
+        for name in Self.files.keys {
+            #expect(pieces(saved, name) == pieces(map, name))
+            #expect(saved.hasPart(named: name))
+        }
+        #expect(saved.hasPart(named: "3001.dat") == false)
+        #expect(saved.pieces(ofPartNamed: "3001.dat") == nil)
+
+        let arm = try #require(map.pieces(ofPartNamed: "minifig.dat")?[1]).placement
+        let savedArm = try #require(saved.pieces(ofPartNamed: "minifig.dat")?[1]).placement
+        #expect(withUnsafeBytes(of: arm) { Data($0) } == withUnsafeBytes(of: savedArm) { Data($0) })
+    }
+
+    @Test("A dictionary that is not a whole map gives none")
+    func badDictionary() {
+        #expect(LDrawShortcutMap(dictionary: nil) == nil)
+        #expect(LDrawShortcutMap(dictionary: ["parts": ["3001.dat"]]) == nil)
+        #expect(LDrawShortcutMap(dictionary: ["parts": ["3001.dat"], "shortcuts": ["a.dat": [["b.dat", 16]]]]) == nil)
+        #expect(LDrawShortcutMap(dictionary: ["parts": ["3001.dat"], "shortcuts": [String: Any]()]) != nil)
+    }
+
+    @Test("A library's stamp changes when its catalog is written again, and there is none without a catalog")
+    func libraryStamp() throws {
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("LDrawShortcutMapTests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+
+        let paths = LDrawPaths()
+        #expect(LDrawShortcutMap.libraryStamp(partCount: 2, paths: paths) == nil)
+        paths.setPreferredLDrawPath(folder.path)
+        #expect(LDrawShortcutMap.libraryStamp(partCount: 2, paths: paths) == nil)
+
+        let catalog = URL(fileURLWithPath: paths.partCatalogPath())
+        try Data("one".utf8).write(to: catalog)
+        let first = try #require(LDrawShortcutMap.libraryStamp(partCount: 2, paths: paths))
+        #expect(LDrawShortcutMap.libraryStamp(partCount: 2, paths: paths) == first)
+        #expect(LDrawShortcutMap.libraryStamp(partCount: 3, paths: paths) != first)
+
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: 60)],
+                                              ofItemAtPath: catalog.path)
+        #expect(LDrawShortcutMap.libraryStamp(partCount: 2, paths: paths) != first)
+    }
 }
