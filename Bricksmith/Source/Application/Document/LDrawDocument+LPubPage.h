@@ -26,6 +26,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (void) fitLPubPageInViewport:(nullable LDrawView *)viewport keepingMagnification:(BOOL)keepsMagnification;
 - (Size2) visibleSizeOfViewport:(LDrawView *)viewport;
 
+// Keeps the page fitted to this viewport as its size changes.
+- (void) watchViewportForPageFit:(nullable LDrawView *)viewport;
+
 // Runs a change, then shows the page where it was on screen, at the same
 // size. `pageScale` is the points an inch of the page covered before a change
 // that has already moved to another step.

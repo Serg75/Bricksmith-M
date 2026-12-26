@@ -15,6 +15,8 @@
 #import <LDrawFeatures/LDrawStepPartListPolicy.h>
 
 #import "LDrawDocument+LPubPage.h"
+#import "LDrawDocument+StepPartList.h"
+#import "LDrawDocument+Viewports.h"
 #import "LDrawDocumentInternal.h"
 #import "PartsLimitController.h"
 #import "StepPartListController.h"

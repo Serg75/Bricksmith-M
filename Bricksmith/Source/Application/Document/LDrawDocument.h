@@ -291,11 +291,6 @@ NS_ASSUME_NONNULL_BEGIN
 - (void) clearModelMenus;
 - (void) buildRelatedPartsMenus;
 
-// Viewport Management
-- (void) connectLDrawView:(LDrawView *)view;
-- (nullable LDrawView *) main3DViewport;
-- (void) updateViewportAutosaveNamesAndRestore:(BOOL)shouldRestore;
-
 // Utilities
 - (void) addModel:(LDrawMPDModel *)newModel atIndex:(NSInteger)insertAtIndex preventNameCollisions:(BOOL)renameModels;
 - (void) addStep:(LDrawStep *)newStep parent:(nullable LDrawMPDModel*)selectedModel index:(NSInteger)insertAtIndex;

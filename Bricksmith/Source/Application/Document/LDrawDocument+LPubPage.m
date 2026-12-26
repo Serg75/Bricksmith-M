@@ -19,6 +19,8 @@
 #import <LDrawFeatures/LDrawStepPartListPolicy.h>
 
 #import "LDrawDocument+Arranging.h"
+#import "LDrawDocument+StepPartList.h"
+#import "LDrawDocument+Viewports.h"
 #import "LDrawDocumentInternal.h"
 
 
@@ -397,6 +399,82 @@
 	}];
 
 }//end followLPubStepAngle
+
+
+//========== watchViewportForPageFit: ==========================================
+//
+// Purpose:		Keeps the page fitted to whichever viewport the overlay is on.
+//
+//==============================================================================
+- (void) watchViewportForPageFit:(LDrawView *)viewport
+{
+	NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
+
+	if(viewport == self->pageFitViewport)
+		return;
+
+	if(self->pageFitViewport != nil)
+		[center removeObserver:self name:NSViewFrameDidChangeNotification object:self->pageFitViewport];
+
+	self->pageFitViewport			= viewport;
+	self->pageFitter.fittedViewSize	= ZeroSize2;
+
+	if(viewport != nil)
+	{
+		// The reference size for a later resize, so a saved zoom that was
+		// never fitted still scales with the window.
+		if([self drawsLPubPageInViewport:viewport])
+			self->pageFitter.fittedViewSize = [self visibleSizeOfViewport:viewport];
+
+		[viewport setPostsFrameChangedNotifications:YES];
+		[center addObserver:self
+				   selector:@selector(viewportFrameDidChange:)
+					   name:NSViewFrameDidChangeNotification
+					 object:viewport];
+	}
+
+}//end watchViewportForPageFit:
+
+
+//========== viewportFrameDidChange: ===========================================
+//
+// Purpose:		The viewport changed size, so the page is fitted to the new
+//				size.
+//
+// Notes:		Only while the document is drawn on its page. Coalesced, because
+//				dragging the window's edge sends a run of these.
+//
+//==============================================================================
+- (void) viewportFrameDidChange:(NSNotification *)notification
+{
+	if([self drawsLPubPageInViewport:self->pageFitViewport] == NO)
+		return;
+
+	// The first real size after the window is laid out becomes the reference,
+	// and the saved zoom is left alone.
+	Size2 fitted = self->pageFitter.fittedViewSize;
+
+	if(fitted.width <= 0.0 || fitted.height <= 0.0)
+	{
+		self->pageFitter.fittedViewSize = [self visibleSizeOfViewport:self->pageFitViewport];
+		return;
+	}
+
+	[NSObject cancelPreviousPerformRequestsWithTarget:self
+											 selector:@selector(refitLPubPage)
+											   object:nil];
+
+	[self performSelector:@selector(refitLPubPage) withObject:nil afterDelay:0.0];
+
+}//end viewportFrameDidChange:
+
+
+//========== refitLPubPage =====================================================
+- (void) refitLPubPage
+{
+	[self fitLPubPageInViewport:self->pageFitViewport keepingMagnification:YES];
+
+}//end refitLPubPage
 
 
 @end

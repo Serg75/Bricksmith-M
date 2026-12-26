@@ -13,7 +13,6 @@
 #import <LDrawStepEditing/LDrawStepCalloutEdit.h>
 
 #import "LDrawView.h"
-#import "StepPartListController.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -23,15 +22,15 @@ NS_ASSUME_NONNULL_BEGIN
 
 
 // The document already has the three changes a callout's edit is made of.
-@interface LDrawDocument () <StepPartListControllerDelegate, LDrawStepCalloutEditHost, NSMenuDelegate>
+@interface LDrawDocument () <LDrawStepCalloutEditHost, NSMenuDelegate>
 
 // The zoom of a viewport, in percent.
 - (CGFloat) zoomPercentageInViewport:(nullable LDrawView *)viewport;
 - (void) setZoomPercentage:(CGFloat)newPercentage inViewport:(nullable LDrawView *)viewport;
 - (void) noteZoomPercentageChanged;
 
-// Puts the step parts list overlay on the main viewport, or takes it away.
-- (void) updateStepPartList;
+// Selects the step at an index of the active model, and nothing else.
+- (void) selectStep:(NSInteger)step;
 
 @end
 
