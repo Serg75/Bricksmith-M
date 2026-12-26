@@ -32,6 +32,20 @@ NS_ASSUME_NONNULL_BEGIN
 // Selects the step at an index of the active model, and nothing else.
 - (void) selectStep:(NSInteger)step;
 
+// Sets the MLCad group of directives, with undo.
+- (void) setGroupForDirectives:(NSArray *)directivesAndGroups;
+
+// Where a new model goes: after the model the selection is in.
+- (NSInteger) nextModelIndex;
+
+// Pastes the directives on a pasteboard and returns what was added, or nil.
+// A nil parent and an index of NSNotFound paste in the default place.
+- (nullable NSArray *) pasteFromPasteboard:(NSPasteboard *)pasteboard
+					 preventNameCollisions:(BOOL)renameModels
+									parent:(nullable LDrawContainer *)parent
+									 index:(NSInteger)insertAtIndex
+							 nextToSimilar:(BOOL)nextToSimilar;
+
 @end
 
 NS_ASSUME_NONNULL_END

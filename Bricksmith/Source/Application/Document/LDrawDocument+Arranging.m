@@ -11,6 +11,7 @@
 
 #import <LDrawCore/LDrawFile.h>
 #import <LDrawCore/LDrawMPDModel.h>
+#import <LDrawCore/LPubPliCameraAngles.h>
 #import <LDrawEditing/LDrawEditorStrings.h>
 #import <LDrawFeatures/LDrawStepPartListPolicy.h>
 
@@ -541,6 +542,222 @@ static const NSInteger ARRANGE_LAST_LEVEL	= 4;
 	[self->scopeStepControlsContainer setHidden:(stepDisplay == NO)];
 
 }//end updateArrangeControls
+
+
+//========== arrangeAssembly: ==================================================
+//
+// Purpose:		Starts arranging the step's assembly on LPub3D's page. The
+//				Arrange button and the View menu's item send it. Cancel and
+//				Done end it.
+//
+//==============================================================================
+- (IBAction) arrangeAssembly:(id)sender
+{
+	if([self->stepPartListController isArranging])
+		return;
+
+	[self startArrangingAssembly];
+
+}//end arrangeAssembly:
+
+
+//========== arrangeDoneClicked: ===============================================
+//
+// Purpose:		The scope bar's Done: writes what was arranged and ends
+//				arranging, as Return does.
+//
+//==============================================================================
+- (IBAction) arrangeDoneClicked:(id)sender
+{
+	[self doneArrangingAssembly];
+
+}//end arrangeDoneClicked:
+
+
+//========== arrangeCancelClicked: =============================================
+//
+// Purpose:		The scope bar's Cancel: ends arranging and drops what was
+//				arranged, as Escape does.
+//
+//==============================================================================
+- (IBAction) arrangeCancelClicked:(id)sender
+{
+	[self cancelArrangingAssembly];
+
+}//end arrangeCancelClicked:
+
+
+//========== arrangeScopeChosen: ===============================================
+//
+// Purpose:		The scope bar's pop-up chose which steps arranging writes for:
+//				this step, this and later steps, or the whole model. Kept for
+//				the document.
+//
+//==============================================================================
+- (IBAction) arrangeScopeChosen:(id)sender
+{
+	NSInteger scope = [[sender selectedItem] tag] - LDrawArrangeScopeStepMenuTag;
+
+	self->arrangeScope = MAX(LDrawStepAssemblyScopeStep, MIN(LDrawStepAssemblyScopeModel, scope));
+
+	// The pop-up is as wide as the choice it shows.
+	[self layoutArrangeControls];
+
+}//end arrangeScopeChosen:
+
+
+//========== arrangePreviousStepClicked: =======================================
+//
+// Purpose:		Shows or hides the previous step faintly while arranging.
+//
+//==============================================================================
+- (IBAction) arrangePreviousStepClicked:(id)sender
+{
+	[self->stepPartListController setShowsPreviousStep:([sender state] == NSControlStateValueOn)];
+
+}//end arrangePreviousStepClicked:
+
+
+//========== arrangeFieldChanged: ==============================================
+//
+// Purpose:		A value was typed into one of the scope bar's fields while
+//				arranging: the angle, the size or the offset. The model moves
+//				to it at once. A value that cannot be used is put back.
+//
+//==============================================================================
+- (IBAction) arrangeFieldChanged:(id)sender
+{
+	StepPartListController	*controller	= self->stepPartListController;
+	double					 value		= [sender doubleValue];
+
+	// An emptied field shows its value again.
+	if([[sender stringValue] length] == 0)
+	{
+		[self updateArrangeFields];
+		return;
+	}
+
+	// Only the typed axis changes, so the others keep all their digits.
+	if(	sender == self->arrangeRotationXField
+	   || sender == self->arrangeRotationYField
+	   || sender == self->arrangeRotationZField )
+	{
+		Tuple3 rotation = [controller arrangedRotation];
+
+		if(sender == self->arrangeRotationXField)
+			rotation.x = value;
+		else if(sender == self->arrangeRotationYField)
+			rotation.y = value;
+		else
+			rotation.z = value;
+
+		[controller setArrangedRotation:rotation];
+	}
+	else if(sender == self->arrangeScaleField)
+	{
+		if(value > 0.0)
+			[controller setArrangedScale:value];
+	}
+	else if(sender == self->arrangeOffsetXField || sender == self->arrangeOffsetYField)
+	{
+		Vector2 offset = [controller arrangedOffsetInches];
+
+		if(sender == self->arrangeOffsetXField)
+			offset.x = value;
+		else
+			offset.y = value;
+
+		[controller setArrangedOffsetInches:offset];
+	}
+
+	[self updateArrangeFields];
+
+}//end arrangeFieldChanged:
+
+
+//========== arrangeNamedViewChosen: ===========================================
+//
+// Purpose:		The Angle pull-down turns the arranged step to a view used in
+//				instructions: a corner seen from LPub3D's default height, a
+//				quick turn from where it is, or one of LPub3D's named views
+//				straight on. Done writes it as a ROTSTEP.
+//
+//==============================================================================
+- (IBAction) arrangeNamedViewChosen:(id)sender
+{
+	NSString	*name		= nil;
+	double		 latitude	= 0.0;
+	double		 longitude	= 0.0;
+
+	// The corners are LPub3D's default view, mirrored or turned around.
+	[LPubPliCameraAngles getLatitude:&latitude
+						   longitude:&longitude
+						 ofNamedView:@"LAT_LON"
+							  branch:LPubCameraAnglesBranchAssembly];
+
+	switch([[sender selectedItem] tag])
+	{
+		case LDrawArrangeViewDefaultMenuTag:											break;
+		case LDrawArrangeViewFrontRightMenuTag:	longitude = -longitude;					break;
+		case LDrawArrangeViewBackLeftMenuTag:	longitude = 180.0 - longitude;			break;
+		case LDrawArrangeViewBackRightMenuTag:	longitude = longitude - 180.0;			break;
+		case LDrawArrangeViewFrontMenuTag:		name = @"FRONT";						break;
+		case LDrawArrangeViewBackMenuTag:		name = @"BACK";							break;
+		case LDrawArrangeViewLeftMenuTag:		name = @"LEFT";							break;
+		case LDrawArrangeViewRightMenuTag:		name = @"RIGHT";						break;
+		case LDrawArrangeViewTopMenuTag:		name = @"TOP";							break;
+		case LDrawArrangeViewBottomMenuTag:		name = @"BOTTOM";						break;
+		case LDrawArrangeTurnLeftMenuTag:		[self turnArrangedStep:LDrawStepQuickTurnLeft];			return;
+		case LDrawArrangeTurnRightMenuTag:		[self turnArrangedStep:LDrawStepQuickTurnRight];		return;
+		case LDrawArrangeTurnAroundMenuTag:		[self turnArrangedStep:LDrawStepQuickTurnAround];		return;
+		case LDrawArrangeTurnUpsideDownMenuTag:	[self turnArrangedStep:LDrawStepQuickTurnUpsideDown];	return;
+		default:																		return;
+	}
+
+	if(		name != nil
+	   &&	[LPubPliCameraAngles getLatitude:&latitude
+								   longitude:&longitude
+								 ofNamedView:name
+									  branch:LPubCameraAnglesBranchAssembly] == NO)
+		return;
+
+	[self->stepPartListController setArrangedViewingAngle:[LDrawStepAssemblyEdit viewingAngleForLatitude:latitude
+																							   longitude:longitude]];
+
+}//end arrangeNamedViewChosen:
+
+
+//========== arrangeResetChosen: ===============================================
+//
+// Purpose:		The scope bar's Reset pull-down puts back the step's angle,
+//				size, place, or all three: for one step or later steps what it
+//				has without its own lines, which Done then takes out, and for
+//				the whole model what it had when arranging started. Below
+//				those, it lines the step up with the previous step, or centers
+//				it on the page.
+//
+//==============================================================================
+- (IBAction) arrangeResetChosen:(id)sender
+{
+	StepPartListController	*controller	= self->stepPartListController;
+	NSInteger				 tag		= [[sender selectedItem] tag];
+
+	if(tag == LDrawArrangeResetAngleMenuTag || tag == LDrawArrangeResetAllMenuTag)
+		[controller resetArrangedViewingAngleForScope:self->arrangeScope];
+
+	if(tag == LDrawArrangeResetScaleMenuTag || tag == LDrawArrangeResetAllMenuTag)
+		[controller resetArrangedScaleForScope:self->arrangeScope];
+
+	if(tag == LDrawArrangeResetPositionMenuTag || tag == LDrawArrangeResetAllMenuTag)
+		[controller resetArrangedOffsetForScope:self->arrangeScope];
+
+	if(tag == LDrawArrangeAlignPreviousMenuTag)
+		[controller alignArrangedStepWithPreviousStep];
+
+	if(tag == LDrawArrangeCenterOnPageMenuTag)
+		[controller centerArrangedStepOnPage];
+
+}//end arrangeResetChosen:
 
 
 @end

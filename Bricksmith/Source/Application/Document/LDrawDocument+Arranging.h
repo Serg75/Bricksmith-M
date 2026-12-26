@@ -37,6 +37,16 @@ NS_ASSUME_NONNULL_BEGIN
 - (void) endArrangeFieldEditing;
 - (void) updateArrangeControls;
 
+// The scope bar's arranging controls send these.
+- (IBAction) arrangeAssembly:(nullable id)sender;
+- (IBAction) arrangeDoneClicked:(nullable id)sender;
+- (IBAction) arrangeCancelClicked:(nullable id)sender;
+- (IBAction) arrangeScopeChosen:(nullable id)sender;
+- (IBAction) arrangeResetChosen:(nullable id)sender;
+- (IBAction) arrangeFieldChanged:(nullable id)sender;
+- (IBAction) arrangePreviousStepClicked:(nullable id)sender;
+- (IBAction) arrangeNamedViewChosen:(nullable id)sender;
+
 @end
 
 NS_ASSUME_NONNULL_END

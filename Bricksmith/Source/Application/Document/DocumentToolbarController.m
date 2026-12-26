@@ -20,6 +20,7 @@
 #import <LDrawCore/MatrixMath.h>
 #import <LDrawEditing/LDrawSelection.h>
 
+#import "LDrawDocument+ViewMenu.h"
 #import "LDrawToolbarLabels.h"
 
 
