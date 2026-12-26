@@ -89,7 +89,7 @@ static NSArray<Class>	*subclasses;
 
 	LDrawMetaCommand	*directive		= nil;
 	NSString			*parsedField	= nil;
-	NSString			*firstLine		= [lines objectAtIndex:range.location];
+	NSString			*firstLine		= lines[range.location];
 	NSScanner			*scanner		= [NSScanner scannerWithString:firstLine];
 	int 				lineCode		= 0;
 	BOOL				gotLineCode 	= 0;
@@ -165,7 +165,7 @@ static NSArray<Class>	*subclasses;
 	}
 	@catch(NSException *exception)
 	{
-		NSLog(@"the meta-command %@ was fatally invalid", [lines objectAtIndex:range.location]);
+		NSLog(@"the meta-command %@ was fatally invalid", lines[range.location]);
 		NSLog(@" raised exception %@", [exception name]);
 	}
 

@@ -770,7 +770,7 @@ static inline BOOL IsWhitespace(unichar character, NSCharacterSet *whitespace)
 
 	for (counter = 0; counter < numberOfDirectives; counter++)
 	{
-		currentDirective = [directives objectAtIndex:counter];
+		currentDirective = directives[counter];
 //		if ([currentDirective respondsToSelector:@selector(boundingBox3)])
 		{
 			partBounds	= [currentDirective boundingBox3];
@@ -849,7 +849,7 @@ static inline BOOL IsWhitespace(unichar character, NSCharacterSet *whitespace)
 	NSUInteger counter;
 	for (counter = 0; counter < [movedParts count]; counter++)
 	{
-		[self updateNameForMovedPart:[movedParts objectAtIndex:counter]];
+		[self updateNameForMovedPart:movedParts[counter]];
 	}
 } // end updateNamesForMovedParts:
 

@@ -1584,7 +1584,7 @@ PreferencesDialogController *preferencesDialog = nil;
 
 	if([folderChooser runModal] == NSModalResponseOK)
 	{
-		NSURL *folderURL = [[folderChooser URLs] objectAtIndex:0];
+		NSURL *folderURL = [folderChooser URLs][0];
 
 		if([folderURL isFileURL])
 			[self changeLDrawFolderPath:[folderURL path]];
@@ -1654,7 +1654,7 @@ PreferencesDialogController *preferencesDialog = nil;
 		[folderChooser setDirectoryURL:[NSURL fileURLWithPath:current isDirectory:YES]];
 
 	if([folderChooser runModal] == NSModalResponseOK)
-		[self applyPartOverridesFolderPath:[[[folderChooser URLs] objectAtIndex:0] path]];
+		[self applyPartOverridesFolderPath:[[folderChooser URLs][0] path]];
 
 }//end choosePartOverridesFolder:
 
@@ -2092,7 +2092,7 @@ PreferencesDialogController *preferencesDialog = nil;
 		return;
 	}
 
-	[userDefaults setObject:[[[chooser URLs] objectAtIndex:0] path] forKey:STEP_PART_LIST_ORIENTATIONS_FILE_KEY];
+	[userDefaults setObject:[[chooser URLs][0] path] forKey:STEP_PART_LIST_ORIENTATIONS_FILE_KEY];
 	[userDefaults setInteger:StepPartListOrientationsFile forKey:STEP_PART_LIST_ORIENTATIONS_SOURCE_KEY];
 
 	[[self class] loadStepPartListOrientations];
@@ -2462,7 +2462,7 @@ PreferencesDialogController *preferencesDialog = nil;
 
 	if([chooser runModal] == NSModalResponseOK)
 	{
-		NSURL *executableURL = [[chooser URLs] objectAtIndex:0];
+		NSURL *executableURL = [chooser URLs][0];
 
 		// TODO: validation?
 		if([executableURL isFileURL])
@@ -2502,7 +2502,7 @@ PreferencesDialogController *preferencesDialog = nil;
 
 	if([chooser runModal] == NSModalResponseOK)
 	{
-		NSURL *configurationURL = [[chooser URLs] objectAtIndex:0];
+		NSURL *configurationURL = [chooser URLs][0];
 
 		// TODO: validation?
 		if([configurationURL isFileURL])

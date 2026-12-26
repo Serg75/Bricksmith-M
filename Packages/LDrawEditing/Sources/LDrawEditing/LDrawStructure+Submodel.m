@@ -44,7 +44,7 @@
 		return NO;
 	}
 
-	Class selTypes = [[selection objectAtIndex:0] class];
+	Class selTypes = [selection[0] class];
 	for (id object in selection)
 	{
 		if ([object class] != selTypes)

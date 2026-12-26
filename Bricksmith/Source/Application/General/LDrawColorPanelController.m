@@ -362,7 +362,7 @@ LDrawColorPanelController *sharedColorPanel = nil;
 
 	if(row < 0 || row >= (NSInteger)[colors count])
 		return nil;
-	return [colors objectAtIndex:row];
+	return colors[row];
 
 }//end colorAtRow:
 

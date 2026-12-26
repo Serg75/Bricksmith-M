@@ -81,7 +81,7 @@
 		}
 		if ([currentDirective isKindOfClass:[LDrawDrawableElement class]])
 		{
-			id      dragPart         = [droppedCopies objectAtIndex:dropDirectiveIndex];
+			id      dragPart         = droppedCopies[dropDirectiveIndex];
 			Point3  originalPosition = [(LDrawDrawableElement *)currentDirective position];
 			Point3  dragPosition     = [(LDrawDrawableElement *)dragPart position];
 			Vector3 displacement     = V3Sub(dragPosition, originalPosition);

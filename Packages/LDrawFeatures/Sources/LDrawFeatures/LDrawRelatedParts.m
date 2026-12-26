@@ -372,7 +372,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 
 	for (i = 0; i < count; ++i)
 	{
-		NSString * line = [lines objectAtIndex:i];
+		NSString * line = lines[i];
 		NSString * orig_line = line;
 
 		parsedField = [LDrawUtilities readNextField:line remainder:&line];
@@ -439,7 +439,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 				NSInteger pidx;
 				for (pidx = 0; pidx < num_parents; ++pidx)
 				{
-					NSString * pname = [parents objectAtIndex:pidx];
+					NSString * pname = parents[pidx];
 					LDrawRelatedPart * p = [[LDrawRelatedPart alloc] initWithParent:pname
 																			 offset:offset
 																		   relation:relName
@@ -474,7 +474,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 
 	for (i = 0; i < count; ++i)
 	{
-		LDrawRelatedPart * p = [self->relatedParts objectAtIndex:i];
+		LDrawRelatedPart * p = self->relatedParts[i];
 		if ([parent compare:[p parent]] == NSOrderedSame)
 		{
 			[kids addObject:[p child]];
@@ -504,7 +504,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 
 	for (i = 0; i < count; ++i)
 	{
-		LDrawRelatedPart * p = [self->relatedParts objectAtIndex:i];
+		LDrawRelatedPart * p = self->relatedParts[i];
 		if ([parent compare:[p parent]] == NSOrderedSame)
 		{
 			[kids addObject:[p role]];
@@ -535,7 +535,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 
 	for (i = 0; i < count; ++i)
 	{
-		LDrawRelatedPart * p = [self->relatedParts objectAtIndex:i];
+		LDrawRelatedPart * p = self->relatedParts[i];
 		if ([parent compare:[p parent]] == NSOrderedSame)
 		if ([role compare:[p role]] == NSOrderedSame)
 		{
@@ -566,7 +566,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 
 	for (i = 0; i < count; ++i)
 	{
-		LDrawRelatedPart * p = [self->relatedParts objectAtIndex:i];
+		LDrawRelatedPart * p = self->relatedParts[i];
 		if ([parent compare:[p parent]] == NSOrderedSame)
 		if ([child compare:[p child]] == NSOrderedSame)
 		{
@@ -591,7 +591,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 	count = [self->relatedParts count];
 	for (i = 0; i < count; ++i)
 	{
-		LDrawRelatedPart * p = [self->relatedParts objectAtIndex:i];
+		LDrawRelatedPart * p = self->relatedParts[i];
 		[p dump];
 	}
 } // end dump
@@ -640,10 +640,10 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 	count = [kids count];
 	for (i = 0; i < count; ++i)
 	{
-		NSString *child   = [kids objectAtIndex:i];
+		NSString *child   = kids[i];
 		NSArray  *choices = [self getRelatedPartList:parentName withChild:child];
 		LDrawRelatedPartsMenuGroup *group = [[LDrawRelatedPartsMenuGroup alloc] init];
-		group.title   = [[choices objectAtIndex:0] childName];
+		group.title   = [choices[0] childName];
 		group.choices = choices;
 		// If this particular relation has only one child fo the role, we will 'flatten' the menu, rather than having a
 		// menu item that has a submenu with only one meu item.
@@ -659,7 +659,7 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 		count = [roles count];
 		for (i = 0; i < count; ++i)
 		{
-			NSString *role    = [roles objectAtIndex:i];
+			NSString *role    = roles[i];
 			NSArray  *choices = [self getRelatedPartList:parentName withRole:role];
 			LDrawRelatedPartsMenuGroup *group = [[LDrawRelatedPartsMenuGroup alloc] init];
 			group.title   = role;

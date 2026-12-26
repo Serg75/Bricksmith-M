@@ -81,7 +81,7 @@
 {
 	if ([self inspectorSelectionKindForObjects:objects] != LDrawInspectorSelectionSingle)
 		return nil;
-	return [objects objectAtIndex:0];
+	return objects[0];
 }
 
 

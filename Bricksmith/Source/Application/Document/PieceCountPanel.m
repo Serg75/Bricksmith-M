@@ -404,7 +404,7 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 						  row:(NSInteger)rowIndex
 {
 	NSString		*identifier	= [tableColumn identifier];
-	NSDictionary	*partRecord	= [flattenedReport objectAtIndex:rowIndex];
+	NSDictionary	*partRecord	= flattenedReport[rowIndex];
 	id				 object		= nil;
 
 	object = [partRecord objectForKey:identifier];
@@ -476,7 +476,7 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 
 	if(rowIndex >= 0)
 	{
-		partRecord	= [flattenedReport objectAtIndex:rowIndex];
+		partRecord	= flattenedReport[rowIndex];
 		newPart		= [LDrawPartReport previewPartFromRecord:partRecord];
 		partColor	= [partRecord objectForKey:PART_REPORT_LDRAW_COLOR];
 

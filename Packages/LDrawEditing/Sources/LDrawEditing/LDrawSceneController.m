@@ -356,12 +356,12 @@
 			 originatedLocally:(BOOL)originatedLocally
 {
 	id<LDrawSceneControllerRendererBridge> bridge = self.rendererBridge;
-	LDrawDrawableElement *firstDirective = [directives objectAtIndex:0];
+	LDrawDrawableElement *firstDirective = directives[0];
 	Point3 modelReferencePoint = [firstDirective position];
 
 	if (setTransform)
 	{
-		LDrawPart *newPart = [directives objectAtIndex:0];
+		LDrawPart *newPart = directives[0];
 		[newPart setTransformComponents:[bridge preferredPartTransform]];
 	}
 
@@ -408,7 +408,7 @@
 	if ([file respondsToSelector:@selector(draggingDirectives)])
 	{
 		NSArray *directives = [file draggingDirectives];
-		LDrawDrawableElement *firstDirective = [directives objectAtIndex:0];
+		LDrawDrawableElement *firstDirective = directives[0];
 		Point3 modelReferencePoint = V3Add([firstDirective position], self.draggingOffset);
 
 		BOOL moved = [self updateDirectives:directives
@@ -454,7 +454,7 @@
 		   constrainAxis:(BOOL)constrainAxis
 {
 	id<LDrawSceneControllerRendererBridge> bridge = self.rendererBridge;
-	LDrawDrawableElement *firstDirective = [directives objectAtIndex:0];
+	LDrawDrawableElement *firstDirective = directives[0];
 	Point3 oldPosition = modelReferencePoint;
 	Point3 modelPoint = [bridge modelPointForPoint:point_view depthReferencePoint:modelReferencePoint];
 	Vector3 displacement = V3Sub(modelPoint, oldPosition);

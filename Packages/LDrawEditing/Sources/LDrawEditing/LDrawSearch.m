@@ -131,12 +131,12 @@
 	if ([parts count] != 4) return nil;
 
 	NSArray *components = @[
-		[parts objectAtIndex:0],
-		[parts objectAtIndex:1],
+		parts[0],
+		parts[1],
 		@"of", // preposition
-		[parts objectAtIndex:2],
+		parts[2],
 		@"in", // preposition
-		[parts objectAtIndex:3],
+		parts[3],
 	];
 	return [[components componentsJoinedByString:@" "] stringByAppendingString:@"."];
 }

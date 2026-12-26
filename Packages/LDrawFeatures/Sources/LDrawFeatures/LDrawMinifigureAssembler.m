@@ -84,7 +84,7 @@ static void RotateParts(Tuple3 degrees, LDrawPart *firstPart, ...)
 						iniFile:(LDrawMLCadIni *)iniFile
 {
 	LDrawMPDModel	*newMinifigure	= [LDrawMPDModel model];
-	LDrawStep		*firstStep		= [[newMinifigure steps] objectAtIndex:0];
+	LDrawStep		*firstStep		= [newMinifigure steps][0];
 
 	[newMinifigure setModelDisplayName:spec.modelName];
 

@@ -282,7 +282,7 @@
 	// information for every part therein.
 	for(counter = 0; counter < numberOfParts; counter++)
 	{
-		currentPath = [folderPath stringByAppendingPathComponent:[partNames objectAtIndex:counter]];
+		currentPath = [folderPath stringByAppendingPathComponent:partNames[counter]];
 
 		if([readableFileTypes containsObject:[currentPath pathExtension]])
 		{

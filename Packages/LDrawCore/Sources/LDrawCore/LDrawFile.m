@@ -225,7 +225,7 @@
 		}
 
 		if([[self submodels] count] > 0)
-			[self setActiveModel:[[self submodels] objectAtIndex:0]];
+			[self setActiveModel:[self submodels][0]];
 
 		free(submodels);
 
@@ -250,7 +250,7 @@
 
 	//We don't encode the active model; it is just assumed to be the first
 	// model each time the file is created.
-	LDrawMPDModel *firstModel = [[self submodels] objectAtIndex:0];
+	LDrawMPDModel *firstModel = [self submodels][0];
 	[self setActiveModel:firstModel];
 
 	[self updateModelLookupTable];
@@ -269,7 +269,7 @@
 {
 	LDrawFile   *copiedFile         = (LDrawFile *)[super copyWithZone:zone];
 	NSInteger   indexOfActiveModel  = [self indexOfDirective:self->activeModel];
-	id          copiedActiveModel   = [[copiedFile subdirectives] objectAtIndex:indexOfActiveModel];
+	id          copiedActiveModel   = [copiedFile subdirectives][indexOfActiveModel];
 
 	[copiedFile setActiveModel:copiedActiveModel];
 
@@ -422,7 +422,7 @@
 	// So write out the single model without the MPD FILE/NOFILE wrapper.
 	if(numberModels == 1)
 	{
-		currentModel = [modelsInFile objectAtIndex:0];
+		currentModel = modelsInFile[0];
 		//Write out the model, without MPD wrappers.
 		[written appendString:[currentModel writeModel]];
 	}
@@ -430,7 +430,7 @@
 	{
 		//Write out each MPD submodel, one after another.
 		for(counter = 0; counter < numberModels; counter++){
-			currentModel = [modelsInFile objectAtIndex:counter];
+			currentModel = modelsInFile[counter];
 			[written appendString:[currentModel write]];
 			[written appendString:CRLF];
 		}
@@ -469,7 +469,7 @@
 //==============================================================================
 - (LDrawMPDModel *) firstModel
 {
-	return [[self subdirectives] objectAtIndex:0];
+	return [self subdirectives][0];
 
 }//end firstModel
 
@@ -503,7 +503,7 @@
 
 	for(counter = 0; counter < numberModels; counter++)
 	{
-		currentModel = [submodels objectAtIndex:counter];
+		currentModel = submodels[counter];
 		[modelNames addObject:[currentModel modelName]];
 	}
 
@@ -676,7 +676,7 @@
 
 	if(removedActiveModel) {
 		if([[self submodels] count] > 0)
-			[self setActiveModel:[[self submodels] objectAtIndex:0]];
+			[self setActiveModel:[self submodels][0]];
 		else
 			[self setActiveModel:nil]; //this is probably not a good thing.
 	}
@@ -892,7 +892,7 @@
 
 		for(counter = 0; counter < [allParts count]; counter++)
 		{
-			currentPart = [allParts objectAtIndex:counter];
+			currentPart = allParts[counter];
 
 			// If the part points to the old name, change it to the new one.
 			// Since the user can enter these values and lookup is

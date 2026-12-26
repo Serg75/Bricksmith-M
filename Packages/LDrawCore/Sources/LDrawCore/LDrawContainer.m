@@ -173,7 +173,7 @@
 
 	for(counter = 0; counter < numberOfDirectives; counter++)
 	{
-		currentDirective = [self->containedObjects objectAtIndex:counter];
+		currentDirective = self->containedObjects[counter];
 		if([currentDirective respondsToSelector:@selector(projectedBoundingBoxWithModelView:projection:view:)])
 		{
 			partBounds  = [currentDirective projectedBoundingBoxWithModelView:modelView
@@ -270,7 +270,7 @@
 
 	for(counter = 0; counter < [containedObjects count]; counter++)
 	{
-		currentDirective = [containedObjects objectAtIndex:counter];
+		currentDirective = containedObjects[counter];
 
 		if([currentDirective respondsToSelector:@selector(collectPartReport:)])
 			[currentDirective collectPartReport:report];
@@ -292,7 +292,7 @@
 
 	for(counter = 0; counter < [containedObjects count]; counter++)
 	{
-		currentDirective = [containedObjects objectAtIndex:counter];
+		currentDirective = containedObjects[counter];
 
 		if([currentDirective respondsToSelector:@selector(applyToAllParts:)])
 			[currentDirective applyToAllParts:visitor];
@@ -360,7 +360,7 @@
 //==============================================================================
 - (void) removeDirectiveAtIndex:(NSInteger)index
 {
-	LDrawDirective *doomedDirective = [self->containedObjects objectAtIndex:index];
+	LDrawDirective *doomedDirective = self->containedObjects[index];
 
 	if([doomedDirective enclosingDirective] == self)
 		[doomedDirective setEnclosingDirective:nil]; //no parent anymore; it's an orphan now.

@@ -140,11 +140,11 @@
 	NSArray *components = [self->userDefaults arrayForKey:LSYNTH_SELECTION_COLOR_RGBA_KEY];
 	if ([components count] >= 3)
 	{
-		outRGBA[0] = [[components objectAtIndex:0] floatValue];
-		outRGBA[1] = [[components objectAtIndex:1] floatValue];
-		outRGBA[2] = [[components objectAtIndex:2] floatValue];
+		outRGBA[0] = [components[0] floatValue];
+		outRGBA[1] = [components[1] floatValue];
+		outRGBA[2] = [components[2] floatValue];
 		if ([components count] >= 4)
-			outRGBA[3] = [[components objectAtIndex:3] floatValue];
+			outRGBA[3] = [components[3] floatValue];
 	}
 }
 

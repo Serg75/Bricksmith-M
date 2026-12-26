@@ -261,7 +261,7 @@
 + (NSDictionary *)entryAtIndex:(NSInteger)index inEntries:(NSArray *)entries
 {
 	if (index < 0 || index >= (NSInteger)[entries count]) return nil;
-	return [entries objectAtIndex:(NSUInteger)index];
+	return entries[(NSUInteger)index];
 }
 
 

@@ -197,7 +197,7 @@
 			[constraintDefaultPopup addItemWithTitle:constraintDescription];
 			NSMenuItem *menuItem = [constraintDefaultPopup itemAtIndex:([constraintDefaultPopup numberOfItems]-1)];
 			// Store the constraint details. Used in makeConstraintsDefaultForClass
-			[menuItem setRepresentedObject:[constraints objectAtIndex:constraintIndex]];
+			[menuItem setRepresentedObject:constraints[constraintIndex]];
 			constraintIndex++;
 		}
 

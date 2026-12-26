@@ -131,8 +131,8 @@ int floatNearGrid(double v, double grid, double epsi)
 					   inRange:(NSRange)range
 				   parentGroup:(dispatch_group_t)parentGroup
 {
-	NSString    *workingLine    = [lines objectAtIndex:range.location];
-	NSString    *prevLine       = range.location > 0 ? [lines objectAtIndex:range.location - 1] : nil;
+	NSString    *workingLine    = lines[range.location];
+	NSString    *prevLine       = range.location > 0 ? lines[range.location - 1] : nil;
 	NSString    *parsedField    = nil;
 	Matrix4     transform       = IdentityMatrix4;
 	LDrawColor  *parsedColor    = nil;
@@ -225,7 +225,7 @@ int floatNearGrid(double v, double grid, double epsi)
 	}
 	@catch(NSException *exception)
 	{
-		NSLog(@"the part %@ was fatally invalid", [lines objectAtIndex:range.location]);
+		NSLog(@"the part %@ was fatally invalid", lines[range.location]);
 		NSLog(@" raised exception %@", [exception name]);
 		self = nil;
 	}
@@ -1937,7 +1937,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 		LDrawPart * redirect = nil;
 		for(i = 0; i < count; ++i)
 		{
-			LDrawDirective * directive = [directives objectAtIndex:i];
+			LDrawDirective * directive = directives[i];
 			if([directive isKindOfClass:[LDrawPart class]])
 			{
 				// If we find TWO LDrawParts, just bail out - it's not clear which one
@@ -1945,7 +1945,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 				// LDraw library, we need to look at whawt on earth is going on with the
 				// redirect part.
 				if (redirect == nil)
-					redirect = [directives objectAtIndex:i];
+					redirect = directives[i];
 				else
 					return;
 			}

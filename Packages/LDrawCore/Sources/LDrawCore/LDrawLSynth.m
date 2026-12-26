@@ -199,7 +199,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 				  parentGroup:(dispatch_group_t)parentGroup
 {
 	NSString          *currentLine         = nil;
-	NSString          *prevLine            = range.location > 0 ? [lines objectAtIndex:range.location - 1] : nil;
+	NSString          *prevLine            = range.location > 0 ? lines[range.location - 1] : nil;
 	Class              CommandClass        = Nil;
 	NSRange            commandRange        = range;
 	NSUInteger         lineIndex           = 0;
@@ -216,7 +216,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 
 		while (lineIndex < NSMaxRange(range))
 		{
-			currentLine = [lines objectAtIndex:lineIndex];
+			currentLine = lines[lineIndex];
 
 			//
 			// '0 SYNTH' directives
@@ -231,8 +231,8 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 				NSString *beginPattern = @"0\\s+SYNTH\\s+BEGIN\\s+(\\S+?)\\s+(\\S+)";
 				NSArray *paramMatches = [currentLine arrayOfCaptureComponentsMatchedByRegex:beginPattern];
 
-				NSString *type = [[paramMatches objectAtIndex:0] objectAtIndex:1];
-				NSString *synthColor = [[paramMatches objectAtIndex:0] objectAtIndex:2];
+				NSString *type = paramMatches[0][1];
+				NSString *synthColor = paramMatches[0][2];
 
 				[self setLsynthType:type];
 				LDrawColorT colorCode = (LDrawColorT) [synthColor integerValue];
@@ -276,7 +276,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 				[currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+(INSIDE|OUTSIDE|CROSS)"]) {
 
 				NSArray *matches = [currentLine arrayOfCaptureComponentsMatchedByRegex:@"(INSIDE|OUTSIDE|CROSS)"];
-				NSString *direction = [[matches objectAtIndex:0] objectAtIndex:0];
+				NSString *direction = matches[0][0];
 				LDrawLSynthDirective *directive = [[LDrawLSynthDirective alloc] init];
 				[directive setCommandString:direction];
 				[[self subdirectives] addObject:directive];
@@ -401,13 +401,13 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 	NSInteger	synthLength	 = 0;
 	NSRange 	synthRange;
 
-	currentLine = [lines objectAtIndex:index];
+	currentLine = lines[index];
 	if ([currentLine isMatchedByRegex:@"0\\s+SYNTH\\s+BEGIN\\s+\\S+?\\s+\\S+"]) {
 
 		// Find the last line in the synth definition: 0 SYNTH END
 		for (counter = testRange.location + 1; counter < NSMaxRange(testRange); counter++)
 		{
-			currentLine = [lines objectAtIndex:counter];
+			currentLine = lines[counter];
 			synthLength += 1;
 
 			if ([self lineIsLSynthTerminator:currentLine])
@@ -647,7 +647,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 		// Hit test the constraints first since this will be the quicker test
 		for (counter = 0; counter < [steps count]; counter++)
 		{
-			currentDirective = [steps objectAtIndex:counter];
+			currentDirective = steps[counter];
 			[currentDirective hitTest:pickRay
 							transform:transform
 							viewScale:scaleFactor
@@ -694,7 +694,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 	// Do constraints
 	for (counter = 0; counter < commandCount; counter++)
 	{
-		currentDirective = [commands objectAtIndex:counter];
+		currentDirective = commands[counter];
 		if ([currentDirective boxTest:bounds
 							transform:transform
 						   boundsOnly:boundsOnly
@@ -748,7 +748,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 
 	for (counter = 0; counter < commandCount; counter++)
 	{
-		currentDirective = [commands objectAtIndex:counter];
+		currentDirective = commands[counter];
 		[currentDirective depthTest:testPt
 							  inBox:bounds
 						  transform:transform
@@ -802,7 +802,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 	numberCommands  = [constraints count];
 	for (counter = 0; counter < numberCommands; counter++)
 	{
-		currentCommand = [constraints objectAtIndex:counter];
+		currentCommand = constraints[counter];
 		commandString = [currentCommand write];
 		[written appendString:commandString];
 		[written appendString:CRLF];
@@ -1349,7 +1349,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 	// clean out INSIDE/OUTSIDE directives
 	NSUInteger i;
 	for (i = [[self subdirectives] count] - 1; i >= 0; i--) {
-		if ([[[self subdirectives] objectAtIndex:i] isKindOfClass:[LDrawLSynthDirective class]]) {
+		if ([[self subdirectives][i] isKindOfClass:[LDrawLSynthDirective class]]) {
 			[[self subdirectives] removeObjectAtIndex:i];
 		}
 	}
@@ -1382,8 +1382,8 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 	NSMutableArray *newConstraints = [[NSMutableArray alloc] init];
 
 	for (i=0; i<[[self subdirectives] count]; i++) {
-		LDrawPart *part = [[self subdirectives] objectAtIndex:i];
-		LDrawPart *nextPart = [[self subdirectives] objectAtIndex:((i+1) % [[self subdirectives] count])];
+		LDrawPart *part = [self subdirectives][i];
+		LDrawPart *nextPart = [self subdirectives][((i+1) % [[self subdirectives] count])];
 
 		// The first point is potentially a special case.  Handle it.
 		// Not on the hull? Then prepend an OUTSIDE
@@ -1446,7 +1446,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 	// The inverse of the first constraint's transformation moves it back to (0,0,0).
 	// The same inverse transform will do similar for the other constraints
 	NSMutableArray *mappedPoints = [[NSMutableArray alloc] init];
-	Matrix4 transform = [[[self subdirectives] objectAtIndex:0] transformationMatrix];
+	Matrix4 transform = [[self subdirectives][0] transformationMatrix];
 	Matrix4 inverseTransform = Matrix4Invert(transform);
 	for (LDrawPart *part in [self subdirectives]) {
 		Matrix4 transformed;
@@ -1473,34 +1473,34 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 	for (i=0; i<[mappedPoints count]; i++) {
 		int j = (i+1) % [mappedPoints count]; // next constraint, cyclical (N+1 -> 0)
 
-		NSArray *tangents = [ComputationalGeometry tangentBetweenCircle:[mappedPoints objectAtIndex:i]
-															  andCircle:[mappedPoints objectAtIndex:j]];
+		NSArray *tangents = [ComputationalGeometry tangentBetweenCircle:mappedPoints[i]
+															  andCircle:mappedPoints[j]];
 		if (tangents != nil) {
 			// Tangents are between two circles (i.e. constraints)
 			// add both outside tangent points for the current constraint
-			[[[mappedPoints objectAtIndex:i] objectForKey:@"hullPoints"] addObject:
+			[[mappedPoints[i] objectForKey:@"hullPoints"] addObject:
 				@{
-					@"x": [[tangents objectAtIndex:0] objectAtIndex:0],
-					@"y": [[tangents objectAtIndex:0] objectAtIndex:1],
+					@"x": tangents[0][0],
+					@"y": tangents[0][1],
 				}];
 
-			[[[mappedPoints objectAtIndex:i] objectForKey:@"hullPoints"] addObject:
+			[[mappedPoints[i] objectForKey:@"hullPoints"] addObject:
 					@{
-						@"x": [[tangents objectAtIndex:1] objectAtIndex:0],
-						@"y": [[tangents objectAtIndex:1] objectAtIndex:1],
+						@"x": tangents[1][0],
+						@"y": tangents[1][1],
 					}];
 
 			// add both outside tangent points for the next constraint
-			[[[mappedPoints objectAtIndex:j] objectForKey:@"hullPoints"] addObject:
+			[[mappedPoints[j] objectForKey:@"hullPoints"] addObject:
 					@{
-						@"x": [[tangents objectAtIndex:0] objectAtIndex:2],
-						@"y": [[tangents objectAtIndex:0] objectAtIndex:3],
+						@"x": tangents[0][2],
+						@"y": tangents[0][3],
 					}];
 
-			[[[mappedPoints objectAtIndex:j] objectForKey:@"hullPoints"] addObject:
+			[[mappedPoints[j] objectForKey:@"hullPoints"] addObject:
 					@{
-						@"x": [[tangents objectAtIndex:1] objectAtIndex:2],
-						@"y": [[tangents objectAtIndex:1] objectAtIndex:3],
+						@"x": tangents[1][2],
+						@"y": tangents[1][3],
 					}];
 		}
 

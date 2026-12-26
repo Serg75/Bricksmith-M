@@ -159,7 +159,7 @@ void AppendChoicesToNewItem(
 	counter = [group.choices count];
 	for(i = 0; i < counter; ++i)
 	{
-		LDrawRelatedPart * ps = [group.choices objectAtIndex:i];
+		LDrawRelatedPart * ps = group.choices[i];
 
 		NSMenuItem * ps_item = [[NSMenuItem alloc] initWithTitle:[group titleForChoice:ps]
 														  action:@selector(addRelatedPartClicked:)
@@ -354,7 +354,7 @@ void AppendChoicesToNewItem(
 
 		for(counter = 0; counter < [allViewports count]; counter++)
 		{
-			currentViewport = [allViewports objectAtIndex:counter];
+			currentViewport = allViewports[counter];
 
 			// For brand new viewports which are not yet displaying a model, set
 			// the default zoom factor.
@@ -733,7 +733,7 @@ void AppendChoicesToNewItem(
 //==============================================================================
 - (NSWindow *) foremostWindow
 {
-	return [[[self windowControllers] objectAtIndex:0] window];
+	return [[self windowControllers][0] window];
 
 }//end foremostWindow
 
@@ -834,7 +834,7 @@ void AppendChoicesToNewItem(
 {
 	LDrawMPDModel	*activeModel		= [[self documentContents] activeModel];
 	NSInteger		currentStepIndex	= [activeModel maximumStepIndexForStepDisplay];
-	LDrawStep		*requestedStep		= [[activeModel steps] objectAtIndex:requestedStepIndex];
+	LDrawStep		*requestedStep		= [activeModel steps][requestedStepIndex];
 
 	if(currentStepIndex != requestedStepIndex)
 	{
@@ -927,7 +927,7 @@ void AppendChoicesToNewItem(
 
 	for(counter = 0; counter < [graphicViews count]; counter++)
 	{
-		[[graphicViews objectAtIndex:counter] setGridSpacingMode:newMode];
+		[graphicViews[counter] setGridSpacingMode:newMode];
 	}
 
 }//end setGridSpacingMode:
@@ -1194,7 +1194,7 @@ void AppendChoicesToNewItem(
 		//Expand the hierarchy all the way down to the directive we are about to
 		// select.
 		for(counter = 0; counter < [ancestors count]; counter++)
-			[fileContentsOutline expandItem:[ancestors objectAtIndex:counter]];
+			[fileContentsOutline expandItem:ancestors[counter]];
 
 		//Now we can safely select the directive. It is guaranteed to be visible,
 		// since we expanded all its ancestors.
@@ -1252,14 +1252,14 @@ void AppendChoicesToNewItem(
 
 		for (d = 0; d < total; ++d)
 		{
-			LDrawDirective 	*directive = [directivesToSelect objectAtIndex:d];
+			LDrawDirective 	*directive = directivesToSelect[d];
 			NSArray 		*ancestors = [directive ancestors];
 
 			//Expand the hierarchy all the way down to the directive we are about to
 			// select. Only expand each ancestor once.
 			for (counter = 0; counter < [ancestors count]; counter++)
 			{
-				LDrawDirective *ancestor = [ancestors objectAtIndex:counter];
+				LDrawDirective *ancestor = ancestors[counter];
 				if (![expandedAncestors containsObject:ancestor])
 				{
 					[fileContentsOutline expandItem:ancestor];
@@ -1272,7 +1272,7 @@ void AppendChoicesToNewItem(
 
 		for (d = 0; d < total; ++d)
 		{
-			LDrawDirective * directive = [directivesToSelect objectAtIndex:d];
+			LDrawDirective * directive = directivesToSelect[d];
 
 			indexToSelect = [fileContentsOutline rowForItem:directive];
 			[indices addIndex:indexToSelect];
@@ -2544,8 +2544,8 @@ void AppendChoicesToNewItem(
 	for(NSUInteger counter = 0; counter < count; ++counter)
 	{
 		// setObject:toColor builds undo steps; AppKit merges them into one.
-		[self setObject:[colorable objectAtIndex:counter]
-				toColor:[colors objectAtIndex:counter]];
+		[self setObject:colorable[counter]
+				toColor:colors[counter]];
 	}
 	if(count > 0)
 	{
@@ -2606,7 +2606,7 @@ void AppendChoicesToNewItem(
 //==============================================================================
 - (IBAction) toggleFileContents:(id)sender
 {
-	NSView	*firstSubview	= [[self->fileContentsSplitView subviews] objectAtIndex:0];
+	NSView	*firstSubview	= [self->fileContentsSplitView subviews][0];
 	CGFloat	maxPosition		= 0.0;
 
 	// We collapse or un-collapse the split view.
@@ -4356,7 +4356,7 @@ void AppendChoicesToNewItem(
 		//Now that we've inserted the new objects, we need to delete the
 		// old ones.
 		for(counter = 0; counter < [doomedObjects count]; counter++)
-			[self deleteDirective:[doomedObjects objectAtIndex:counter]];
+			[self deleteDirective:doomedObjects[counter]];
 
 		NSString *undoKey = [LDrawOutline outlineDropUndoActionKeyForSameOutline:sameOutline];
 		if(undoKey != nil)
@@ -4893,8 +4893,8 @@ void AppendChoicesToNewItem(
 	if(		sender == self->fileContentsSplitView
 		&&	inLiveResize )
 	{
-		NSView	*fileContentsPane	= [[sender subviews] objectAtIndex:0];
-		NSView	*graphicPane		= [[sender subviews] objectAtIndex:1];
+		NSView	*fileContentsPane	= [sender subviews][0];
+		NSView	*graphicPane		= [sender subviews][1];
 		NSSize	totalSize			= [sender frame].size;
 		NSSize	graphicPaneSize		= [graphicPane frame].size;
 
@@ -4914,8 +4914,8 @@ void AppendChoicesToNewItem(
 		&&	inLiveResize
 		&&	[[sender subviews] count] == 2 )
 	{
-		NSView	*mainViewPane		= [[sender subviews] objectAtIndex:0];
-		NSView	*detailViewsPane	= [[sender subviews] objectAtIndex:1];
+		NSView	*mainViewPane		= [sender subviews][0];
+		NSView	*detailViewsPane	= [sender subviews][1];
 		NSSize	totalSize			= [sender frame].size;
 		NSSize	mainViewPaneSize	= [mainViewPane frame].size;
 
@@ -5709,7 +5709,7 @@ void AppendChoicesToNewItem(
 	//Create menu items for each model.
 	for(counter = 0; counter < [models count]; counter++)
 	{
-		currentModel		= [models objectAtIndex:counter];
+		currentModel		= models[counter];
 		modelDescription	= [currentModel browsingDescription];
 
 		//
@@ -6358,7 +6358,7 @@ void AppendChoicesToNewItem(
 	NSUInteger largestIndex = [LDrawViewportPolicy indexOfLargestViewportAmongAreas:areas];
 	if(largestIndex == NSNotFound)
 		return nil;
-	return [allViewports objectAtIndex:largestIndex];
+	return allViewports[largestIndex];
 
 }//end main3DViewport
 
@@ -6381,7 +6381,7 @@ void AppendChoicesToNewItem(
 	// Recreate whatever was in use last
 	for(counter = 0; counter < viewportCount; counter++)
 	{
-		glView          = [viewports objectAtIndex:counter];
+		glView          = viewports[counter];
 
 		[glView setAutosaveName:[LDrawPreferences documentViewportAutosaveNameAtIndex:counter]];
 
@@ -6879,7 +6879,7 @@ void AppendChoicesToNewItem(
 
 	for(counter = 0; counter < [graphicViews count]; counter++)
 	{
-		[[graphicViews objectAtIndex:counter] setLDrawDirective:[self documentContents]];
+		[graphicViews[counter] setLDrawDirective:[self documentContents]];
 	}
 	[self->fileContentsOutline	reloadData];
 

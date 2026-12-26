@@ -89,7 +89,7 @@
 					   inRange:(NSRange)range
 				   parentGroup:(dispatch_group_t)parentGroup
 {
-	NSString	*mpdFileCommand 	= [lines objectAtIndex:range.location];
+	NSString	*mpdFileCommand 	= lines[range.location];
 	NSString	*lastLine			= nil;
 	NSString	*mpdSubmodelName	= @"";
 	BOOL		isMPDModel			= NO;
@@ -103,7 +103,7 @@
 	if(isMPDModel)
 	{
 		// Strip out the first line and the NOFILE command, if there is one.
-		lastLine = [lines objectAtIndex:NSMaxRange(range)-1];
+		lastLine = lines[NSMaxRange(range)-1];
 
 		hasSubmodelEnd = [[self class] lineIsMPDModelEnd:lastLine];
 		if(hasSubmodelEnd)
@@ -213,7 +213,7 @@
 	if(testRange.length > 1)
 	{
 		// See if we have to look for MPD syntax.
-		firstLine = [lines objectAtIndex:testRange.location];
+		firstLine = lines[testRange.location];
 		isMPDModel = [[self class] lineIsMPDModelStart:firstLine modelName:NULL];
 
 		// Find the end of the MPD model. MPD models can end with 0 NOFILE, or
@@ -226,7 +226,7 @@
 
 			for(counter = testRange.location + 1; counter < NSMaxRange(testRange); counter++)
 			{
-				currentLine = [lines objectAtIndex:counter];
+				currentLine = lines[counter];
 
 				if([[self class] lineIsMPDModelEnd:currentLine])
 				{

@@ -117,7 +117,7 @@
 		// tiny.
 		do
 		{
-			pick = [choices objectAtIndex:(NSUInteger)(rand() % (int)choiceCount)];
+			pick = choices[(NSUInteger)(rand() % (int)choiceCount)];
 		}
 		while (choiceCount > 1 && pick == last);
 

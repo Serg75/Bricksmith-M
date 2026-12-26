@@ -541,14 +541,14 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 
 	NSString    *applicationFolder      = [applicationPath stringByDeletingLastPathComponent];
 	NSString    *siblingFolder          = [applicationFolder stringByDeletingLastPathComponent];
-	NSString    *library                = [NSSearchPathForDirectoriesInDomains(NSLibraryDirectory,
-																			   NSLocalDomainMask, YES) objectAtIndex:0];
-	NSString    *userLibrary            = [NSSearchPathForDirectoriesInDomains(NSLibraryDirectory,
-																			   NSUserDomainMask,  YES) objectAtIndex:0];
-	NSString    *applicationSupport     = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,
-																			   NSLocalDomainMask, YES) objectAtIndex:0];
-	NSString    *userApplicationSupport = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,
-																			   NSUserDomainMask,  YES) objectAtIndex:0];
+	NSString    *library                = NSSearchPathForDirectoriesInDomains(NSLibraryDirectory,
+																			  NSLocalDomainMask, YES)[0];
+	NSString    *userLibrary            = NSSearchPathForDirectoriesInDomains(NSLibraryDirectory,
+																			  NSUserDomainMask,  YES)[0];
+	NSString    *applicationSupport     = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,
+																			  NSLocalDomainMask, YES)[0];
+	NSString    *userApplicationSupport = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,
+																			  NSUserDomainMask,  YES)[0];
 
 	// Try User Defaults first; maybe we've already saved one.
 	NSString    *preferencePath         = [self preferredLDrawPath];
@@ -578,7 +578,7 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 	]];
 	for (counter = 0; counter < [potentialPaths count] && foundAPath == NO; counter++)
 	{
-		ldrawPath   = [potentialPaths objectAtIndex:counter];
+		ldrawPath   = potentialPaths[counter];
 		foundAPath  = [self validateLDrawFolder:ldrawPath];
 	}
 

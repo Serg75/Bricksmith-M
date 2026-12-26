@@ -241,7 +241,7 @@
 	NSArray *keys = [[self class] colorKeys];
 	if (index >= [keys count]) return 0;
 
-	return [[self valueForKey:[keys objectAtIndex:index]] integerValue];
+	return [[self valueForKey:keys[index]] integerValue];
 }
 
 
@@ -253,7 +253,7 @@
 	NSArray *keys = [[self class] colorKeys];
 	if (index < [keys count])
 	{
-		[self setValue:@(code) forKey:[keys objectAtIndex:index]];
+		[self setValue:@(code) forKey:keys[index]];
 	}
 }
 
@@ -269,7 +269,7 @@
 	NSArray *keys = [[self class] partNameKeys];
 	if (index >= [keys count]) return nil;
 
-	return [self valueForKey:[keys objectAtIndex:index]];
+	return [self valueForKey:keys[index]];
 }
 
 
@@ -281,7 +281,7 @@
 	NSArray *keys = [[self class] partNameKeys];
 	if (index < [keys count])
 	{
-		[self setValue:name forKey:[keys objectAtIndex:index]];
+		[self setValue:name forKey:keys[index]];
 	}
 }
 
@@ -298,7 +298,7 @@
 	NSUInteger count = MIN([colors count], [[[self class] colorKeys] count]);
 	for (i = 0; i < count; i++)
 	{
-		[self setColorCode:[[colors objectAtIndex:i] colorCode] atIndex:i];
+		[self setColorCode:[colors[i] colorCode] atIndex:i];
 	}
 }
 
@@ -315,8 +315,8 @@
 	NSUInteger count = MIN([selections count], [[[self class] partNameKeys] count]);
 	for (i = 0; i < count; i++)
 	{
-		NSArray *selection = [selections objectAtIndex:i];
-		[self setPartName:[[selection objectAtIndex:0] referenceName] atIndex:i];
+		NSArray *selection = selections[i];
+		[self setPartName:[selection[0] referenceName] atIndex:i];
 	}
 }
 

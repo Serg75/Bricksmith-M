@@ -30,7 +30,7 @@
 		return nil;
 	}
 
-	id currentObject = [selection objectAtIndex:0];
+	id currentObject = selection[0];
 	if ([currentObject respondsToSelector:@selector(referencedMPDSubmodel)] == NO)
 	{
 		return nil;
@@ -64,7 +64,7 @@
 		return NO;
 	}
 
-	id currentObject = [selection objectAtIndex:0];
+	id currentObject = selection[0];
 	if ([currentObject respondsToSelector:@selector(referencedPeerFile)] == NO)
 	{
 		return NO;

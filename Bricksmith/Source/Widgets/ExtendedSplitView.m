@@ -70,7 +70,7 @@
 			[notificationCenter addObserver:self
 								   selector:@selector(subviewFrameDidChange:)
 									   name:NSViewFrameDidChangeNotification
-									 object:[subviews objectAtIndex:counter]];
+									 object:subviews[counter]];
 		}
 
 	}
@@ -109,8 +109,8 @@
 			{
 				for(counter = 0; counter < [subviews count]; counter++)
 				{
-					currentSubview	= [subviews objectAtIndex:counter];
-					rectString		= [frameSizes objectAtIndex:counter];
+					currentSubview	= subviews[counter];
+					rectString		= frameSizes[counter];
 					currentRect		= NSRectFromString(rectString);
 
 					//we have a BIG collapsing problem. The SplitView does not
@@ -172,7 +172,7 @@
 
 			for(counter = 0; counter < [subviews count]; counter++)
 			{
-				currentSubview	= [subviews objectAtIndex:counter];
+				currentSubview	= subviews[counter];
 				currentRect		= [currentSubview frame];
 				rectString		= NSStringFromRect(currentRect);
 				[frameSizes addObject:rectString];

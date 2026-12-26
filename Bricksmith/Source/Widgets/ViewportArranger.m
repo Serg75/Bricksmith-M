@@ -91,12 +91,12 @@
 	// Count up all the GL views in each column
 	for(columnCounter = 0; columnCounter < [columns count]; columnCounter++)
 	{
-		NSSplitView*	column	= [columns objectAtIndex:columnCounter];
+		NSSplitView*	column	= columns[columnCounter];
 		NSArray*		rows	= [column subviews];
 
 		for(rowCounter = 0; rowCounter < [rows count]; rowCounter++)
 		{
-			LDrawViewerContainer* row = [rows objectAtIndex:rowCounter];
+			LDrawViewerContainer* row = rows[rowCounter];
 			[viewports addObject:row];
 		}
 	}
@@ -269,7 +269,7 @@
 		// If removing the first column, the column to the right grows leftward
 		// to fill the empty space. Otherwise, the column to the left grows
 		// rightward.
-		preceedingColumn	= [columns objectAtIndex:[LDrawHostChrome inheritIndexWhenRemovingAt:sourceViewIndex]];
+		preceedingColumn	= columns[[LDrawHostChrome inheritIndexWhenRemovingAt:sourceViewIndex]];
 
 		newViewFrame            = [preceedingColumn frame];
 		newViewFrame.size.width += [arrangementView dividerThickness] + NSWidth([sourceColumn frame]);
@@ -279,7 +279,7 @@
 			// Bequeath responder status to the first view in the column which
 			// inherits the real estate.
 			NSArray<LDrawViewerContainer*>* preceedingColumnViewports = [preceedingColumn subviews];
-			newFirstResponder = [[preceedingColumnViewports objectAtIndex:0] glView];
+			newFirstResponder = [preceedingColumnViewports[0] glView];
 			[[sourceViewport window] makeFirstResponder:newFirstResponder];
 		}
 
@@ -299,7 +299,7 @@
 		// If removing the first row, the row underneath it grows upward to fill
 		// the empty space. Otherwise, the row above it grows downward.
 		NSUInteger inheritIndex = [LDrawHostChrome inheritIndexWhenRemovingAt:sourceViewIndex];
-		preceedingRow	= (LDrawViewerContainer*)[rows objectAtIndex:inheritIndex];
+		preceedingRow	= (LDrawViewerContainer*)rows[inheritIndex];
 
 		newViewFrame                = [preceedingRow frame];
 		newViewFrame.size.height	+= NSHeight([sourceViewport frame]) + [sourceColumn dividerThickness];
@@ -516,7 +516,7 @@
 	// Fix row sanity
 	for(columnCounter = 0; columnCounter < [columns count]; columnCounter++)
 	{
-		currentColumn   = [columns objectAtIndex:columnCounter];
+		currentColumn   = columns[columnCounter];
 		[self doFrameSanityCheckForSplitView:currentColumn];
 	}
 
@@ -539,7 +539,7 @@
 	// Try to find a sane row
 	for(counter = 0; counter < [subviews count] && isSane == NO; counter++)
 	{
-		currentView = [subviews objectAtIndex:counter];
+		currentView = subviews[counter];
 		if([splitView isSubviewCollapsed:currentView] == NO)
 		{
 			isSane = YES;
@@ -588,13 +588,13 @@
 	// Remove all existing views
 	while([[self subviews] count] > 0)
 	{
-		[[[self subviews] objectAtIndex:0] removeFromSuperview];
+		[[self subviews][0] removeFromSuperview];
 	}
 
 	// Recreate whatever was in use last
 	for(columnCounter = 0; columnCounter < [viewCountPerColumn count]; columnCounter++)
 	{
-		rows = [[viewCountPerColumn objectAtIndex:columnCounter] integerValue];
+		rows = [viewCountPerColumn[columnCounter] integerValue];
 
 		// The Column.
 		columnView = [[ExtendedSplitView alloc] initWithFrame:NSMakeRect(0, 0, 256, 256)];
@@ -618,8 +618,8 @@
 	// autosaved, which is good.)
 	if([[self subviews] count] >= 2)
 	{
-		NSRect  firstColumnFrame    = [[[self subviews] objectAtIndex:0] frame];
-		NSRect  secondColumnFrame   = [[[self subviews] objectAtIndex:1] frame];
+		NSRect  firstColumnFrame    = [[self subviews][0] frame];
+		NSRect  secondColumnFrame   = [[self subviews][1] frame];
 		CGFloat totalWidth          = NSWidth([self frame]);
 
 		firstColumnFrame.size.width     = totalWidth * [LDrawHostChrome defaultMainViewportColumnWidthFraction];
@@ -628,8 +628,8 @@
 		firstColumnFrame    = NSIntegralRect(firstColumnFrame);
 		secondColumnFrame   = NSIntegralRect(secondColumnFrame);
 
-		[[[self subviews] objectAtIndex:0] setFrame:firstColumnFrame];
-		[[[self subviews] objectAtIndex:1] setFrame:secondColumnFrame];
+		[[self subviews][0] setFrame:firstColumnFrame];
+		[[self subviews][1] setFrame:secondColumnFrame];
 	}
 
 	[self adjustSubviews];
@@ -657,7 +657,7 @@
 	// Save rows per column
 	for(counter = 0; counter < [columns count]; counter++)
 	{
-		currentColumn   = [columns objectAtIndex:counter];
+		currentColumn   = columns[counter];
 		rowCount        = [[currentColumn subviews] count];
 		[viewCountPerColumn addObject:[NSNumber numberWithInteger:rowCount]];
 	}
@@ -685,7 +685,7 @@
 
 	for(counter = 0; counter < [columns count]; counter++)
 	{
-		currentColumn       = [columns objectAtIndex:counter];
+		currentColumn       = columns[counter];
 		columnAutosaveName  = [LDrawHostChrome columnAutosaveNameForBase:baseAutosaveName columnIndex:counter];
 
 		[currentColumn setAutosaveName:columnAutosaveName];
@@ -708,7 +708,7 @@
 
 	for(columnCounter = 0; columnCounter < columnCount; columnCounter++)
 	{
-		NSSplitView*	currentColumn	=  [columns objectAtIndex:columnCounter];
+		NSSplitView*	currentColumn	=  columns[columnCounter];
 		NSArray*		rows			= [currentColumn subviews];
 		NSUInteger		rowCount		= [rows count];
 		NSUInteger		rowCounter		= 0;
@@ -716,7 +716,7 @@
 		// Set the correct placard for each viewport
 		for(rowCounter = 0; rowCounter < rowCount; rowCounter++)
 		{
-			LDrawViewerContainer* 		currentRow	= [rows objectAtIndex:rowCounter];
+			LDrawViewerContainer* 		currentRow	= rows[rowCounter];
 			ViewportArrangerPlacard*	placard 	= nil;
 
 			// If there only one viewport in the column, disable the close box.

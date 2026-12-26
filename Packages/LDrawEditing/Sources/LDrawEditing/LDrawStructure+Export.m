@@ -89,7 +89,7 @@
 	for (modelCounter = 0; modelCounter < [submodels count]; modelCounter++)
 	{
 		LDrawFile *fileCopy = [file copy];
-		LDrawMPDModel *currentModel = [[fileCopy submodels] objectAtIndex:modelCounter];
+		LDrawMPDModel *currentModel = [fileCopy submodels][modelCounter];
 		[fileCopy removeDirective:currentModel];
 		[fileCopy insertDirective:currentModel atIndex:0];
 		[fileCopy setActiveModel:currentModel];

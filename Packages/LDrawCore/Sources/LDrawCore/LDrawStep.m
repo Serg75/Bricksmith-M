@@ -126,7 +126,7 @@
 	// Parse out the STEP command
 	if (range.length > 0)
 	{
-		currentLine = [lines objectAtIndex:(NSMaxRange(range) - 1)];
+		currentLine = lines[(NSMaxRange(range) - 1)];
 
 		// See if the line is a step delimiter. If the delimiter doesn't exist,
 		// it's implied (such as in a 1-step model). Otherwise, it marks the end
@@ -151,7 +151,7 @@
 	lineIndex = range.location;
 	while (lineIndex < NSMaxRange(range))
 	{
-		currentLine = [lines objectAtIndex:lineIndex];
+		currentLine = lines[lineIndex];
 		if ([currentLine length] > 0)
 		{
 			if ([currentLine isMatchedByRegex:GROUP_REGEX_PATTERN]) {
@@ -313,7 +313,7 @@
 	// step.
 	for (counter = testRange.location; counter < NSMaxRange(testRange); counter++)
 	{
-		currentLine = [lines objectAtIndex:counter];
+		currentLine = lines[counter];
 		stepLength++;
 
 		// See if the line is a step delimiter. If the delimiter doesn't exist,
@@ -426,7 +426,7 @@
 	// Draw all the steps in the model
 	for (counter = 0; counter < commandCount; counter++)
 	{
-		currentDirective = [commandsInStep objectAtIndex:counter];
+		currentDirective = commandsInStep[counter];
 		[currentDirective hitTest:pickRay
 						transform:transform
 						viewScale:scaleFactor
@@ -464,7 +464,7 @@
 	// Draw all the steps in the model
 	for (counter = 0; counter < commandCount; counter++)
 	{
-		currentDirective = [commandsInStep objectAtIndex:counter];
+		currentDirective = commandsInStep[counter];
 		if ([currentDirective boxTest:bounds
 							transform:transform
 						   boundsOnly:boundsOnly
@@ -502,7 +502,7 @@
 	// Draw all the steps in the model
 	for (counter = 0; counter < commandCount; counter++)
 	{
-		currentDirective = [commandsInStep objectAtIndex:counter];
+		currentDirective = commandsInStep[counter];
 		[currentDirective depthTest:pt
 							  inBox:bounds
 						  transform:transform
@@ -552,7 +552,7 @@
 	// Write all the step's subdirectives
 	for (counter = 0; counter < numberCommands; counter++)
 	{
-		currentCommand = [commandsInStep objectAtIndex:counter];
+		currentCommand = commandsInStep[counter];
 		[written appendFormat:@"%@%@", [currentCommand write], CRLF];
 	}
 

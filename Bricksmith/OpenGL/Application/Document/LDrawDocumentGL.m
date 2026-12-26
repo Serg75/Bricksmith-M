@@ -85,12 +85,12 @@
 	//Deselect all the previously-selected directives
 	// (clears the internal directive flag used for drawing)
 	for(counter = 0; counter < [self->selectedDirectives count]; counter++)
-		[[selectedDirectives objectAtIndex:counter] setSelected:NO];
+		[selectedDirectives[counter] setSelected:NO];
 
 	//Tell the newly-selected directives that they just got selected.
 	selectedDirectives = selectedObjects;
 	for(counter = 0; counter < [self->selectedDirectives count]; counter++)
-		[[selectedDirectives objectAtIndex:counter] setSelected:YES];
+		[selectedDirectives[counter] setSelected:YES];
 
 	// Update things which need to take into account the entire selection.
 	// The order matters: the search panel unregisters itself as the active colorwell

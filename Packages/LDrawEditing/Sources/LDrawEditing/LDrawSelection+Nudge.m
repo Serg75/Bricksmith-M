@@ -265,7 +265,7 @@
 		return xform;
 	}
 
-	id first = [selection objectAtIndex:0];
+	id first = selection[0];
 	if ([first isKindOfClass:[LDrawPart class]])
 	{
 		xform = [(LDrawPart *)first transformationMatrix];

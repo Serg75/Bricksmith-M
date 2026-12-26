@@ -59,7 +59,7 @@
 	NSMutableArray *parts = [NSMutableArray array];
 	for (NSArray *selection in selections)
 	{
-		[parts addObject:[[selection objectAtIndex:0] copy]];
+		[parts addObject:[selection[0] copy]];
 	}
 	return parts;
 }
@@ -78,7 +78,7 @@
 
 	for (i = 0; i < count; i++)
 	{
-		[self setValue:[parts objectAtIndex:i] forKey:[keys objectAtIndex:i]];
+		[self setValue:parts[i] forKey:keys[i]];
 	}
 }
 
@@ -97,8 +97,8 @@
 
 	for (i = 0; i < count; i++)
 	{
-		LDrawPart *part = [self valueForKey:[keys objectAtIndex:i]];
-		[part setLDrawColor:[colors objectAtIndex:i]];
+		LDrawPart *part = [self valueForKey:keys[i]];
+		[part setLDrawColor:colors[i]];
 	}
 }
 

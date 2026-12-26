@@ -72,13 +72,13 @@ static Class LDrawTexture_registeredClass = Nil;
 	{
 		self->cachedBounds = InvalidBox;
 
-		currentLine = [lines objectAtIndex:range.location];
+		currentLine = lines[range.location];
 		[self parsePlanarTextureFromLine:currentLine parentGroup:parentGroup];
 
 		// Parse out the END command
 		if (range.length > 0)
 		{
-			currentLine = [lines objectAtIndex:(NSMaxRange(range) - 1)];
+			currentLine = lines[(NSMaxRange(range) - 1)];
 
 			if ([[self class] lineIsTextureTerminator:currentLine])
 			{
@@ -92,7 +92,7 @@ static Class LDrawTexture_registeredClass = Nil;
 		lineIndex = range.location + 1;
 		while (lineIndex < NSMaxRange(range))
 		{
-			currentLine = [lines objectAtIndex:lineIndex];
+			currentLine = lines[lineIndex];
 			lineIndex += 1;
 
 			NSString    *strippedLine   = nil;
@@ -132,7 +132,7 @@ static Class LDrawTexture_registeredClass = Nil;
 		lineIndex = 0;
 		while (lineIndex < [strippedLines count])
 		{
-			currentLine = [strippedLines objectAtIndex:lineIndex];
+			currentLine = strippedLines[lineIndex];
 
 			CommandClass = [LDrawUtilities classForDirectiveBeginningWithLine:currentLine];
 			commandRange = [CommandClass rangeOfDirectiveBeginningAtIndex:lineIndex
@@ -261,7 +261,7 @@ static Class LDrawTexture_registeredClass = Nil;
 	// Regretfully, we have a NEXT directive which saves a whole whopping ONE
 	// LINE of LDraw code. SWEETNESS! And for this INCREDIBLE, STUPENDOUS
 	// SAVINGS, we have to do much more complicated parsing.
-	currentLine = [lines objectAtIndex:index];
+	currentLine = lines[index];
 	parsedField = [LDrawUtilities readNextField:currentLine remainder:&currentLine];
 	if ([parsedField isEqualToString:@"0"])
 	{
@@ -286,7 +286,7 @@ static Class LDrawTexture_registeredClass = Nil;
 				// Find the last line in the texture.
 				for (counter = testRange.location + 1; counter < NSMaxRange(testRange); counter++)
 				{
-					currentLine = [lines objectAtIndex:counter];
+					currentLine = lines[counter];
 
 					if ([[self class] lineIsTextureBeginning:currentLine])
 					{
@@ -348,7 +348,7 @@ static Class LDrawTexture_registeredClass = Nil;
 
 	for (counter = 0; counter < commandCount; counter++)
 	{
-		currentDirective = [commands objectAtIndex:counter];
+		currentDirective = commands[counter];
 		[currentDirective hitTest:pickRay
 						transform:transform
 						viewScale:scaleFactor
@@ -390,7 +390,7 @@ static Class LDrawTexture_registeredClass = Nil;
 
 	for (counter = 0; counter < commandCount; counter++)
 	{
-		currentDirective = [commands objectAtIndex:counter];
+		currentDirective = commands[counter];
 		if ([currentDirective boxTest:bounds
 							transform:transform
 						   boundsOnly:boundsOnly
@@ -424,7 +424,7 @@ static Class LDrawTexture_registeredClass = Nil;
 
 	for (counter = 0; counter < commandCount; counter++)
 	{
-		currentDirective = [commands objectAtIndex:counter];
+		currentDirective = commands[counter];
 		[currentDirective depthTest:testPt
 							  inBox:bounds
 						  transform:transform
@@ -492,7 +492,7 @@ static Class LDrawTexture_registeredClass = Nil;
 	numberCommands  = [commands count];
 	for (counter = 0; counter < numberCommands; counter++)
 	{
-		currentCommand = [commands objectAtIndex:counter];
+		currentCommand = commands[counter];
 		commandString = [currentCommand write];
 
 		// Pre-pend the !: meta if it hasn't already been put there. Nesting !:
@@ -675,7 +675,7 @@ static Class LDrawTexture_registeredClass = Nil;
 
 	if (dragHandles)
 	{
-		[[self->dragHandles objectAtIndex:0] setPosition:newPlanePoint updateTarget:NO];
+		[self->dragHandles[0] setPosition:newPlanePoint updateTarget:NO];
 	}
 
 } // end setPlanePoint1:
@@ -692,7 +692,7 @@ static Class LDrawTexture_registeredClass = Nil;
 
 	if (dragHandles)
 	{
-		[[self->dragHandles objectAtIndex:1] setPosition:newPlanePoint updateTarget:NO];
+		[self->dragHandles[1] setPosition:newPlanePoint updateTarget:NO];
 	}
 
 } // end setPlanePoint2:
@@ -709,7 +709,7 @@ static Class LDrawTexture_registeredClass = Nil;
 
 	if (dragHandles)
 	{
-		[[self->dragHandles objectAtIndex:2] setPosition:newPlanePoint updateTarget:NO];
+		[self->dragHandles[2] setPosition:newPlanePoint updateTarget:NO];
 	}
 
 } // end setPlanePoint3:

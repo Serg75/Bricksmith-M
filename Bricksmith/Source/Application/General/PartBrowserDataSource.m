@@ -289,7 +289,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 {
 	if(rowIndex < 0 || rowIndex >= (NSInteger)[tableDataSource count])
 		return nil;
-	return [tableDataSource objectAtIndex:rowIndex];
+	return tableDataSource[rowIndex];
 
 }//end recordAtRow:
 
@@ -629,7 +629,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 //==============================================================================
 - (id) outlineView:(NSOutlineView *)outlineView child:(NSInteger)index ofItem:(id)item
 {
-	return [[LDrawPartBrowserModel categoryChildrenOfItem:item inHierarchy:categoryList] objectAtIndex:index];
+	return [LDrawPartBrowserModel categoryChildrenOfItem:item inHierarchy:categoryList][index];
 }
 
 
@@ -669,7 +669,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	objectValueForTableColumn:(NSTableColumn *)tableColumn
 						  row:(NSInteger)rowIndex
 {
-	NSDictionary	*partRecord			= [self->tableDataSource objectAtIndex:rowIndex];
+	NSDictionary	*partRecord			= self->tableDataSource[rowIndex];
 	NSString		*columnIdentifier	= [tableColumn identifier];
 	NSNumber		*colorCode			= [partRecord objectForKey:LDrawPartBrowserColorCodeKey];
 

@@ -134,7 +134,7 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 
 	for (counter = 0; counter < elementCount; counter++)
 	{
-		currentElement = [elements objectAtIndex:counter];
+		currentElement = elements[counter];
 
 		if ([currentElement isKindOfClass:[LDrawPart class]])
 		{
@@ -215,7 +215,7 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 	// Find all LDrawPart instances in the contained elements
 	for (counter = 0; counter < elementCount; counter++)
 	{
-		currentElement = [elements objectAtIndex:counter];
+		currentElement = elements[counter];
 
 		if ([currentElement isKindOfClass:[LDrawPart class]])
 		{
@@ -259,14 +259,14 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 	// Loop through every type of part in the report
 	for (counter = 0; counter < [allPartNames count]; counter++)
 	{
-		currentPartNumber	= [allPartNames objectAtIndex:counter];
+		currentPartNumber	= allPartNames[counter];
 		quantitiesForPart	= [partsReport objectForKey:currentPartNumber];
 		allColors			= [quantitiesForPart allKeys];
 
 		// For each type of part, find each color/quantity pair recorded for it.
 		for (colorCounter = 0; colorCounter < [allColors count]; colorCounter++)
 		{
-			currentPartColor	= [allColors objectAtIndex:colorCounter];
+			currentPartColor	= allColors[colorCounter];
 			currentPartQuantity	= [quantitiesForPart objectForKey:currentPartColor];
 
 			currentPartName		= [partLibrary descriptionForPartName:currentPartNumber];
@@ -375,7 +375,7 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 	// Part Rows
 	for (counter = 0; counter < [flattenedReport count]; counter++)
 	{
-		partRecord	= [flattenedReport objectAtIndex:counter];
+		partRecord	= flattenedReport[counter];
 		partNumber 	= [[partRecord objectForKey:PART_REPORT_NUMBER_KEY] stringByDeletingPathExtension];
 		colorCode	= [@([[partRecord objectForKey:PART_REPORT_LDRAW_COLOR] colorCode]) stringValue];
 

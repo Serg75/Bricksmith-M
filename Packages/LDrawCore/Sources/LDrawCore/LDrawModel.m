@@ -547,7 +547,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 			if(ghostEarlierSteps && counter == maxIndex)
 				[renderer popAlphaModulation];
 
-			currentDirective = [steps objectAtIndex:counter];
+			currentDirective = steps[counter];
 			[currentDirective drawSelf:renderer];
 		}
 
@@ -610,7 +610,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	// Draw all the steps in the model
 	for(counter = 0; counter <= maxIndex; counter++)
 	{
-		currentDirective = [steps objectAtIndex:counter];
+		currentDirective = steps[counter];
 		[currentDirective collectSelf:renderer];
 	}
 }//end collectSelf:
@@ -634,7 +634,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	// Draw all the steps in the model
 	for(counter = 0; counter <= maxIndex; counter++)
 	{
-		currentDirective = [steps objectAtIndex:counter];
+		currentDirective = steps[counter];
 		[currentDirective debugDrawBoundingBox];
 	}
 
@@ -664,7 +664,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	// Draw all the steps in the model
 	for(counter = 0; counter <= maxIndex; counter++)
 	{
-		currentDirective = [steps objectAtIndex:counter];
+		currentDirective = steps[counter];
 		[currentDirective hitTest:pickRay
 						transform:transform
 						viewScale:scaleFactor
@@ -704,7 +704,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	// Draw all the steps in the model
 	for(counter = 0; counter <= maxIndex; counter++)
 	{
-		currentDirective = [steps objectAtIndex:counter];
+		currentDirective = steps[counter];
 		if([currentDirective boxTest:bounds
 						   transform:transform
 						  boundsOnly:boundsOnly
@@ -745,7 +745,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	// Draw all the steps in the model
 	for(counter = 0; counter <= maxIndex; counter++)
 	{
-		currentDirective = [steps objectAtIndex:counter];
+		currentDirective = steps[counter];
 		[currentDirective depthTest:pt
 							  inBox:bounds
 						  transform:transform
@@ -780,7 +780,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	//Write out all the steps in the file.
 	for(counter = 0; counter < numberSteps; counter++)
 	{
-		currentStep = [steps objectAtIndex:counter];
+		currentStep = steps[counter];
 
 		// Omit the 0 STEP command for 1-step models, which probably aren't
 		// being built with steps in mind anyway.
@@ -863,7 +863,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		// Draw all the steps in the model
 		for(counter = 0; counter <= maxIndex; counter++)
 		{
-			currentDirective = [steps objectAtIndex:counter];
+			currentDirective = steps[counter];
 			cachedBounds = V3UnionBox(cachedBounds, [currentDirective boundingBox3]);
 		}
 	}
@@ -903,9 +903,9 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 	for(counter = 0; counter <= maxIndex && counter < [steps count]; counter++)
 	{
-		stepBounds	= [[steps objectAtIndex:counter] projectedBoundingBoxWithModelView:modelView
-																			projection:projection
-																				  view:viewport];
+		stepBounds	= [steps[counter] projectedBoundingBoxWithModelView:modelView
+															 projection:projection
+																   view:viewport];
 		bounds		= V3UnionBox(bounds, stepBounds);
 	}
 
@@ -1130,7 +1130,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	// Build the rotation stack
 	for(counter = 0; counter <= stepNumber && counter < [steps count]; counter++)
 	{
-		currentStep			= [steps objectAtIndex:counter];
+		currentStep			= steps[counter];
 		rotationType		= [currentStep stepRotationType];
 		stepRotationAngle	= [currentStep rotationAngle];
 
@@ -1245,7 +1245,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	LDrawStep	*lastStep	= nil;
 
 	if([self stepDisplay])
-		lastStep = [steps objectAtIndex:[self maxStepIndexToOutput]];
+		lastStep = steps[[self maxStepIndexToOutput]];
 	else
 		lastStep = [steps lastObject];
 
@@ -1298,7 +1298,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		// step. Resistance is futile.
 		for(counter = 0; counter < [directives count]; counter++)
 		{
-			currentDirective = [directives objectAtIndex:counter];
+			currentDirective = directives[counter];
 			[dragStep addDirective:currentDirective];
 		}
 
@@ -1759,7 +1759,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	{
 		for(counter = 0; counter <= maxIndex; counter++)
 		{
-			[[steps objectAtIndex:counter] addRemovedGroupNamesToSet:removedGroups];
+			[steps[counter] addRemovedGroupNamesToSet:removedGroups];
 		}
 	}
 
@@ -1822,7 +1822,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 	for(counter = 0; counter < [steps count]; counter++)
 	{
-		currentStep     = [steps objectAtIndex:counter];
+		currentStep     = steps[counter];
 		numberElements  += [[currentStep subdirectives] count];
 	}
 
@@ -1965,7 +1965,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	@try
 	{
 		//First line. Should be a description of the model.
-		currentLine = [lines objectAtIndex:index];
+		currentLine = lines[index];
 		if([self line:currentLine isValidForHeader:@"" info:&payload])
 		{
 			[self setModelDescription:payload];
@@ -1978,7 +1978,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		lineValidForHeader	= YES;
 		for(counter = firstNonHeaderIndex; counter < firstNonHeaderIndex + 3 && lineValidForHeader; counter++)
 		{
-			currentLine         = [lines objectAtIndex:counter];
+			currentLine         = lines[counter];
 			lineValidForHeader  = NO; // assume not, then disprove
 			payload				= nil;
 

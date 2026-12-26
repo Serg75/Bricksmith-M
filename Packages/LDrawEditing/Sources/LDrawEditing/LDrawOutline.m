@@ -89,7 +89,7 @@
 		return NO;
 	}
 
-	id firstItem = [items objectAtIndex:0];
+	id firstItem = items[0];
 	if ([firstItem isKindOfClass:[LDrawStep class]] == NO)
 	{
 		return NO;
@@ -175,7 +175,7 @@
 
 	if (dropOnItem == NO && hasDirective && [archivedDirectiveObjects count] > 0)
 	{
-		currentObject = [LDrawClipboard unarchivedDirectiveFromData:[archivedDirectiveObjects objectAtIndex:0]];
+		currentObject = [LDrawClipboard unarchivedDirectiveFromData:archivedDirectiveObjects[0]];
 	}
 
 	return [self outlineDropKindForDropOnItem:dropOnItem
@@ -326,7 +326,7 @@
 	else if ([item isKindOfClass:[LDrawContainer class]])
 		children = [item subdirectives];
 
-	return [children objectAtIndex:index];
+	return children[index];
 }
 
 

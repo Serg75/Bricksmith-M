@@ -596,7 +596,7 @@
 	{
 		//---------- Extract the textual part info -----------------------------
 
-		currentLine	= [lines objectAtIndex:counter];
+		currentLine	= lines[counter];
 		scanner		= [NSScanner scannerWithString:currentLine];
 
 		//skip the display name. We just don't care.

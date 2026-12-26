@@ -1574,7 +1574,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 		if(okayToDrag)
 		{
 			archivedDirectives	= [pasteboard propertyListForType:LDrawDraggingPboardType];
-			firstDirective		= [LDrawClipboard unarchivedDirectiveFromData:[archivedDirectives objectAtIndex:0]];
+			firstDirective		= [LDrawClipboard unarchivedDirectiveFromData:archivedDirectives[0]];
 			firstPosition		= [firstDirective position];
 			modelPoint			= [self->renderer modelPointForPoint:V2Make(viewPoint.x, viewPoint.y)
 												 depthReferencePoint:firstPosition];

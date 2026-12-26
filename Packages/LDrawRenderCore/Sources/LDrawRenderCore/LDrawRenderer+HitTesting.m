@@ -118,11 +118,11 @@
 		// Do hit test
 		for (counter = 0; counter < [directives count]; counter++)
 		{
-			[[directives objectAtIndex:counter] boxTest:test_box
-											  transform:mvp
-											 boundsOnly:fastDraw
-										   creditObject:nil
-												   hits:hits];
+			[directives[counter] boxTest:test_box
+							   transform:mvp
+							  boundsOnly:fastDraw
+							creditObject:nil
+									hits:hits];
 		}
 
 		NSMutableArray * collected = [NSMutableArray arrayWithCapacity:[hits count]];

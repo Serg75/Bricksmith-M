@@ -275,7 +275,7 @@
 		// NSLog(@"PreparedData in doJarvisMarch: %@", preparedData);
 		leftmost = [ComputationalGeometry leftmost:preparedData];
 		// NSLog(@"LEFTMOST: %i %@", leftmost, [preparedData objectAtIndex:leftmost]);
-		[[preparedData objectAtIndex:leftmost] setValue:@YES forKey:@"inHull"];
+		[preparedData[leftmost] setValue:@YES forKey:@"inHull"];
 
 
 		// main loop - keep finding the next point until it's the starting one
@@ -284,7 +284,7 @@
 		while (!stopIterating) {
 			int qIndex = [ComputationalGeometry nextHullPointWithPoints:preparedData andPointIndex:pIndex];
 			if (qIndex != leftmost) {
-				[[preparedData objectAtIndex:qIndex] setValue:@YES forKey:@"inHull"];
+				[preparedData[qIndex] setValue:@YES forKey:@"inHull"];
 				pIndex = qIndex;
 			} else {
 				stopIterating = YES;
@@ -342,12 +342,12 @@
 {
 	// NSLog(@"PQR: %i, %i, %i", pIndex, qIndex, rIndex);
 
-	NSInteger px = [[[points objectAtIndex:pIndex] objectForKey:@"x"] integerValue];
-	NSInteger qx = [[[points objectAtIndex:qIndex] objectForKey:@"x"] integerValue];
-	NSInteger rx = [[[points objectAtIndex:rIndex] objectForKey:@"x"] integerValue];
-	NSInteger py = [[[points objectAtIndex:pIndex] objectForKey:@"y"] integerValue];
-	NSInteger qy = [[[points objectAtIndex:qIndex] objectForKey:@"y"] integerValue];
-	NSInteger ry = [[[points objectAtIndex:rIndex] objectForKey:@"y"] integerValue];
+	NSInteger px = [[points[pIndex] objectForKey:@"x"] integerValue];
+	NSInteger qx = [[points[qIndex] objectForKey:@"x"] integerValue];
+	NSInteger rx = [[points[rIndex] objectForKey:@"x"] integerValue];
+	NSInteger py = [[points[pIndex] objectForKey:@"y"] integerValue];
+	NSInteger qy = [[points[qIndex] objectForKey:@"y"] integerValue];
+	NSInteger ry = [[points[rIndex] objectForKey:@"y"] integerValue];
 
 	// ((q[0] - p[0]) * (r[1] - p[1])   -   (r[0] - p[0]) * (q[1] - p[1])
 	NSInteger turn = ((qx - px) * (ry - py)) - ((rx - px) * (qy - py));
@@ -370,10 +370,10 @@
 //==============================================================================
 + (int)distanceBetweenPoints:(NSArray *)points P:(int)pIndex Q:(int)qIndex
 {
-	NSInteger dx = [[[points objectAtIndex:qIndex] objectForKey:@"x"] integerValue]
-				   - [[[points objectAtIndex:pIndex] objectForKey:@"x"] integerValue];
-	NSInteger dy = [[[points objectAtIndex:qIndex] objectForKey:@"y"] integerValue]
-				   - [[[points objectAtIndex:pIndex] objectForKey:@"y"] integerValue];
+	NSInteger dx = [[points[qIndex] objectForKey:@"x"] integerValue]
+				   - [[points[pIndex] objectForKey:@"x"] integerValue];
+	NSInteger dy = [[points[qIndex] objectForKey:@"y"] integerValue]
+				   - [[points[pIndex] objectForKey:@"y"] integerValue];
 
 	// NSLog(@"distance: %i", dx * dx + dy * dy);
 
@@ -392,8 +392,8 @@
 	for (i=0; i < [points count]; i++) {
 		// NSLog(@"Leftmost: %i, %i, %@, %@", i, leftmost, [[points objectAtIndex:i] objectForKey:@"x"],
 		//       [[points objectAtIndex:leftmost] objectForKey:@"x"]);
-		if ([[[points objectAtIndex:i] objectForKey:@"x"] integerValue]
-			< [[[points objectAtIndex:leftmost] objectForKey:@"x"] integerValue])
+		if ([[points[i] objectForKey:@"x"] integerValue]
+			< [[points[leftmost] objectForKey:@"x"] integerValue])
 		{
 			leftmost = i;
 		}

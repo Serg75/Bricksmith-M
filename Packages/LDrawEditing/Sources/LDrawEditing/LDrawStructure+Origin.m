@@ -157,7 +157,7 @@ static float roundedToStep(float value, float step)
 															   kind:(LDrawOriginChangeKind)kind
 {
 	if ([selection count] == 0) return @[];
-	id thing = [selection objectAtIndex:0];
+	id thing = selection[0];
 	if ([thing isKindOfClass:[LDrawPart class]] == NO) return @[];
 
 	LDrawPart *anchor = (LDrawPart *)thing;
@@ -224,7 +224,7 @@ static float roundedToStep(float value, float step)
 //------------------------------------------------------------------------------
 + (BOOL)selectionCanChangeOrigin:(NSArray *)selection
 {
-	return [selection count] == 1 && [[selection objectAtIndex:0] class] == [LDrawPart class];
+	return [selection count] == 1 && [selection[0] class] == [LDrawPart class];
 }
 
 
@@ -240,7 +240,7 @@ static float roundedToStep(float value, float step)
 	{
 		return NO;
 	}
-	LDrawPart *part = [selection objectAtIndex:0];
+	LDrawPart *part = selection[0];
 	return [LDrawPartSpecific hasRotationCenter:[part displayName]];
 }
 

@@ -109,7 +109,7 @@ ToolPalette *sharedToolPalette = nil;
 
 	//---------- Create the tool window ----------------------------------------
 
-	NSScreen    *primaryScreen  = [[NSScreen screens] objectAtIndex:0];
+	NSScreen    *primaryScreen  = [NSScreen screens][0];
 	NSRect      toolRect        = [primaryScreen visibleFrame];
 	BOOL        showTools       = [[NSUserDefaults standardUserDefaults] boolForKey:TOOL_PALETTE_HIDDEN] == NO;
 

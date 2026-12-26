@@ -24,7 +24,7 @@
 									selectedBeforeCopyDrag:(NSArray *)beforeCopy
 {
 	if ([beforeCopy count] > 0)
-		return [beforeCopy objectAtIndex:0];
+		return beforeCopy[0];
 	return currentItem;
 }
 

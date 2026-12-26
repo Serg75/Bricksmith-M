@@ -100,7 +100,7 @@
 {
 	if (partRelative == NO || [selection count] != 1) return rotation;
 
-	id obj = [selection objectAtIndex:0];
+	id obj = selection[0];
 	if ([obj isKindOfClass:[LDrawPart class]] == NO) return rotation;
 
 	return [self partRelativeRotation:rotation forPart:(LDrawPart *)obj];
@@ -170,7 +170,7 @@
 + (Point3)rotationCenterFromFirstDrawable:(NSArray *)drawables
 {
 	if ([drawables count] == 0) return ZeroPoint3;
-	return [(LDrawDrawableElement *)[drawables objectAtIndex:0] position];
+	return [(LDrawDrawableElement *)drawables[0] position];
 }
 
 //---------- quickRotationAxis:forMenuTag: ---------------------------[static]--

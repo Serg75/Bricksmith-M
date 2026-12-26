@@ -37,7 +37,7 @@
 	// one we are after is in there. A brute force search.
 	for (counter = 0; counter < numberColors; counter++)
 	{
-		LDrawColor *currentColor = [colors objectAtIndex:(NSUInteger)counter];
+		LDrawColor *currentColor = colors[(NSUInteger)counter];
 		if ([currentColor colorCode] == colorCodeSought)
 		{
 			return counter;
@@ -97,7 +97,7 @@
 						 fallbackColor:(LDrawColor *)fallbackColor
 {
 	if ([selection count] > 0)
-		return [selection objectAtIndex:0];
+		return selection[0];
 	return fallbackColor;
 }
 

@@ -53,7 +53,7 @@
 					   inRange:(NSRange)range
 				   parentGroup:(dispatch_group_t)parentGroup
 {
-	NSString    *workingLine    = [lines objectAtIndex:range.location];
+	NSString    *workingLine    = lines[range.location];
 	NSString    *parsedField    = nil;
 	Point3      workingVertex   = ZeroPoint3;
 	LDrawColor  *parsedColor    = nil;
@@ -108,7 +108,7 @@
 	}
 	@catch(NSException *exception)
 	{
-		NSLog(@"the line primitive %@ was fatally invalid", [lines objectAtIndex:range.location]);
+		NSLog(@"the line primitive %@ was fatally invalid", lines[range.location]);
 		NSLog(@" raised exception %@", [exception name]);
 		self = nil;
 	}
@@ -532,7 +532,7 @@
 
 	if(dragHandles)
 	{
-		[[self->dragHandles objectAtIndex:0] setPosition:newVertex updateTarget:NO];
+		[self->dragHandles[0] setPosition:newVertex updateTarget:NO];
 	}
 
 }//end setVertex1:
@@ -550,7 +550,7 @@
 
 	if(dragHandles)
 	{
-		[[self->dragHandles objectAtIndex:1] setPosition:newVertex updateTarget:NO];
+		[self->dragHandles[1] setPosition:newVertex updateTarget:NO];
 	}
 
 }//end setVertex2:

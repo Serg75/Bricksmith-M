@@ -432,8 +432,8 @@
 	NSUInteger wellCount = MIN([wells count], [codes count]);
 	for(i = 0; i < wellCount; i++)
 	{
-		[[wells objectAtIndex:i] setLDrawColor:
-			[colorLibrary colorForCode:(LDrawColorT)[[codes objectAtIndex:i] integerValue]]];
+		[wells[i] setLDrawColor:
+			[colorLibrary colorForCode:(LDrawColorT)[codes[i] integerValue]]];
 	}
 
 	NSArray *controllers = @[
@@ -457,8 +457,8 @@
 	NSUInteger nameCount = MIN([controllers count], [names count]);
 	for(i = 0; i < nameCount; i++)
 	{
-		[self selectPartWithName:[names objectAtIndex:i]
-					inController:[controllers objectAtIndex:i]];
+		[self selectPartWithName:names[i]
+					inController:controllers[i]];
 	}
 
 }//end restoreFromPreferences

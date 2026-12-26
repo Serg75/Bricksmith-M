@@ -52,7 +52,7 @@
 					   inRange:(NSRange)range
 				   parentGroup:(dispatch_group_t)parentGroup
 {
-	NSString                *workingLine            = [lines objectAtIndex:range.location];
+	NSString                *workingLine            = lines[range.location];
 	NSString                *parsedField            = nil;
 	Point3                  workingVertex           = ZeroPoint3;
 	LDrawColor				*parsedColor			= nil;
@@ -137,7 +137,7 @@
 	}
 	@catch(NSException *exception)
 	{
-		NSLog(@"the conditional line primitive %@ was fatally invalid", [lines objectAtIndex:range.location]);
+		NSLog(@"the conditional line primitive %@ was fatally invalid", lines[range.location]);
 		NSLog(@" raised exception %@", [exception name]);
 		self = nil;
 	}

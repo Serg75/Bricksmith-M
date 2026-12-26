@@ -202,7 +202,7 @@
 
 	for (counter = 0; counter < [areas count]; counter++)
 	{
-		CGFloat currentArea = [[areas objectAtIndex:counter] doubleValue];
+		CGFloat currentArea = [areas[counter] doubleValue];
 		if (currentArea > largestArea)
 		{
 			largestArea  = currentArea;
