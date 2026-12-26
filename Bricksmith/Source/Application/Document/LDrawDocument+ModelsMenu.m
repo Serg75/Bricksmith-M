@@ -40,6 +40,7 @@
 #import "LDrawDocument+PieceMenu.h"
 #import "LDrawDocument+StepPartList.h"
 #import "LDrawDocument+ToolsMenu.h"
+#import "LDrawDocument+UndoableEdits.h"
 #import "LDrawDocument+ViewMenu.h"
 #import "LDrawDocument+Viewports.h"
 #import "LDrawDocumentInternal.h"

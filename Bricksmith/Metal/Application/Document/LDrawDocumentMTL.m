@@ -25,6 +25,7 @@
 #import "Inspector.h"
 #import "LDrawApplicationMTL.h"
 #import "LDrawColorPanelController.h"
+#import "LDrawDocument+Menus.h"
 #import <LDrawCore/LDrawFile.h>
 #import <LDrawCore/LDrawLSynth.h>
 #import <LDrawCore/LDrawMPDModel.h>

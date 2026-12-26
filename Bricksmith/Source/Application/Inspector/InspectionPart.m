@@ -21,6 +21,7 @@
 #import "LDrawApplication.h"
 #import "LDrawColorWell.h"
 #import "LDrawDocument.h"
+#import "LDrawDocument+UndoableEdits.h"
 #import "PartReplacementMenu.h"
 #import "PartsLimitController.h"
 #import "PartsLimitManager.h"

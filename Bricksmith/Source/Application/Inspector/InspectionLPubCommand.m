@@ -9,6 +9,7 @@
 
 #import <LDrawCore/LPubCommand.h>
 #import "LDrawDocument.h"
+#import "LDrawDocument+UndoableEdits.h"
 
 @interface InspectionLPubCommand ()
 

@@ -22,6 +22,7 @@
 
 #import "LDrawDocument+Arranging.h"
 #import "LDrawDocument+LPubPage.h"
+#import "LDrawDocument+UndoableEdits.h"
 #import "LDrawDocument+Viewports.h"
 #import "LDrawDocumentInternal.h"
 #import "LDrawFileOutlineView.h"

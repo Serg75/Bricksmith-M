@@ -56,7 +56,7 @@ NS_ASSUME_NONNULL_BEGIN
 // class LDrawDocument
 //
 ////////////////////////////////////////////////////////////////////////////////
-@interface LDrawDocument : NSDocument <ViewportArrangerDelegate, NSToolbarItemValidation>
+@interface LDrawDocument : NSDocument <ViewportArrangerDelegate>
 {
 	__weak IBOutlet DocumentToolbarController	*toolbarController;
 	__weak IBOutlet NSObjectController			*bindingsController;
@@ -186,23 +186,6 @@ NS_ASSUME_NONNULL_BEGIN
 - (IBAction) exportSteps:(nullable id)sender;
 - (IBAction) revealInFinder:(nullable id)sender;
 
-// Undoable Activities
-- (void) addDirective:(LDrawDirective *)newDirective toParent:(LDrawContainer * )parent;
-- (void) addDirective:(LDrawDirective *)newDirective toParent:(LDrawContainer * )parent atIndex:(NSInteger)index;
-- (void) deleteDirective:(LDrawDirective *)doomedDirective;
-- (BOOL) replaceDirective:(LDrawDirective *)oldDirective withDirective:(LDrawDirective *)newDirective;
-- (void) moveDirective:(LDrawDrawableElement *)object inDirection:(Vector3)moveVector;
-- (void) applyMoves:(NSArray<LDrawDirectiveMove *> *)moves actionName:(NSString *)actionName;
-- (void) applyPartUpdates:(NSArray<LDrawOriginPartUpdate *> *)updates actionName:(NSString *)actionName;
-- (void) preserveDirectiveState:(LDrawDirective *)directive;
-- (void) replaceParts:(NSArray<LDrawPart *> *)parts
-		withPartNamed:(NSString *)partName
-				color:(nullable LDrawColor *)color;
-- (void) rotatePart:(LDrawPart *)part byDegrees:(Tuple3)rotationDegrees aroundPoint:(Point3)rotationCenter;
-- (void) setElement:(LDrawDrawableElement *)element toHidden:(BOOL)hideFlag;
-- (void) setObject:(LDrawDirective <LDrawColorable>* )object toColor:(LDrawColor *)newColor;
-- (void) setTransformation:(TransformComponents)newComponents forPart:(LDrawPart *)part;
-
 //Notifications
 - (void)partChanged:(NSNotification *)notification;
 - (void)docChanged:(NSNotification *)notification;
@@ -211,11 +194,6 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)groupSuppressionChanged:(NSNotification *)notification;
 - (void)stepGhostingChanged:(NSNotification *)notification;
 - (void)ghostAlphaChanged:(NSNotification *)notification;
-
-//Menus
-- (void) addModelsToMenus;
-- (void) clearModelMenus;
-- (void) buildRelatedPartsMenus;
 
 // Utilities
 - (void) addModel:(LDrawMPDModel *)newModel atIndex:(NSInteger)insertAtIndex preventNameCollisions:(BOOL)renameModels;

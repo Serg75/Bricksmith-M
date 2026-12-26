@@ -25,6 +25,7 @@
 #import "IconTextCell.h"
 #import "LDrawDocument.h"
 #import "LDrawDocument+ToolsMenu.h"
+#import "LDrawDocument+UndoableEdits.h"
 #import "PartsLimitManager.h"
 #import "PartsLimitOptionsController.h"
 #import "PreferencesForm.h"

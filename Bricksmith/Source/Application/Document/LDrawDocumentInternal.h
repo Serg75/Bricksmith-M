@@ -10,7 +10,6 @@
 #import "LDrawDocument.h"
 
 #import <LDrawFeatures/LDrawStepPartListPageFitter.h>
-#import <LDrawStepEditing/LDrawStepCalloutEdit.h>
 
 #import "LDrawView.h"
 
@@ -21,8 +20,7 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 
-// The document already has the three changes a callout's edit is made of.
-@interface LDrawDocument () <LDrawStepCalloutEditHost, NSMenuDelegate>
+@interface LDrawDocument () <NSMenuDelegate>
 
 // The zoom of a viewport, in percent.
 - (CGFloat) zoomPercentageInViewport:(nullable LDrawView *)viewport;
@@ -31,9 +29,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 // Selects the step at an index of the active model, and nothing else.
 - (void) selectStep:(NSInteger)step;
-
-// Sets the MLCad group of directives, with undo.
-- (void) setGroupForDirectives:(NSArray *)directivesAndGroups;
 
 // Where a new model goes: after the model the selection is in.
 - (NSInteger) nextModelIndex;

@@ -14,6 +14,7 @@
 
 #import <LDrawCore/LDrawDirective.h>
 #import "LDrawDocument.h"
+#import "LDrawDocument+UndoableEdits.h"
 
 
 @implementation ObjectInspectionController
