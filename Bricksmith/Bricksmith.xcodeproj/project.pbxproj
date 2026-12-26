@@ -427,6 +427,11 @@
 		BB11000000000000000019 /* PartsLimitController.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000019 /* PartsLimitController.m */; };
 		BB11000000000000000022 /* PartReplacementMenu.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000022 /* PartReplacementMenu.h */; };
 		BB11000000000000000023 /* PartReplacementMenu.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000023 /* PartReplacementMenu.m */; };
+		BB11000000000000000030 /* LDrawDocument+LPubPage.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000030 /* LDrawDocument+LPubPage.h */; };
+		BB11000000000000000031 /* LDrawDocument+LPubPage.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000031 /* LDrawDocument+LPubPage.m */; };
+		BB11000000000000000032 /* LDrawDocument+Arranging.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000032 /* LDrawDocument+Arranging.h */; };
+		BB11000000000000000033 /* LDrawDocument+Arranging.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000033 /* LDrawDocument+Arranging.m */; };
+		BB11000000000000000034 /* LDrawDocumentInternal.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000034 /* LDrawDocumentInternal.h */; };
 		BB12000000000000000000 /* StepPartListView.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000000 /* StepPartListView.h */; };
 		BB12000000000000000001 /* StepPartListView.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000001 /* StepPartListView.m */; };
 		BB12000000000000000002 /* StepPartListChromeView.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000002 /* StepPartListChromeView.h */; };
@@ -453,6 +458,11 @@
 		BB12000000000000000019 /* PartsLimitController.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000019 /* PartsLimitController.m */; };
 		BB12000000000000000022 /* PartReplacementMenu.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000022 /* PartReplacementMenu.h */; };
 		BB12000000000000000023 /* PartReplacementMenu.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000023 /* PartReplacementMenu.m */; };
+		BB12000000000000000030 /* LDrawDocument+LPubPage.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000030 /* LDrawDocument+LPubPage.h */; };
+		BB12000000000000000031 /* LDrawDocument+LPubPage.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000031 /* LDrawDocument+LPubPage.m */; };
+		BB12000000000000000032 /* LDrawDocument+Arranging.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000032 /* LDrawDocument+Arranging.h */; };
+		BB12000000000000000033 /* LDrawDocument+Arranging.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000033 /* LDrawDocument+Arranging.m */; };
+		BB12000000000000000034 /* LDrawDocumentInternal.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000034 /* LDrawDocumentInternal.h */; };
 		D687D424170A6DF3007300E2 /* related.ldr in Resources */ = {isa = PBXBuildFile; fileRef = D687D423170A6DF3007300E2 /* related.ldr */; };
 /* End PBXBuildFile section */
 
@@ -792,6 +802,11 @@
 		BB10000000000000000019 /* PartsLimitController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = PartsLimitController.m; sourceTree = "<group>"; };
 		BB10000000000000000022 /* PartReplacementMenu.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PartReplacementMenu.h; sourceTree = "<group>"; };
 		BB10000000000000000023 /* PartReplacementMenu.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = PartReplacementMenu.m; sourceTree = "<group>"; };
+		BB10000000000000000030 /* LDrawDocument+LPubPage.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "LDrawDocument+LPubPage.h"; sourceTree = "<group>"; };
+		BB10000000000000000031 /* LDrawDocument+LPubPage.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "LDrawDocument+LPubPage.m"; sourceTree = "<group>"; };
+		BB10000000000000000032 /* LDrawDocument+Arranging.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "LDrawDocument+Arranging.h"; sourceTree = "<group>"; };
+		BB10000000000000000033 /* LDrawDocument+Arranging.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "LDrawDocument+Arranging.m"; sourceTree = "<group>"; };
+		BB10000000000000000034 /* LDrawDocumentInternal.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LDrawDocumentInternal.h; sourceTree = "<group>"; };
 		D687D423170A6DF3007300E2 /* related.ldr */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = related.ldr; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -1033,6 +1048,11 @@
 				B5C01A021A2B3C4D5E6F7082 /* LDrawToolbarLabels.m */,
 				0BF729A908AD849300E3DA53 /* LDrawDocument.h */,
 				0BF729AA08AD849300E3DA53 /* LDrawDocument.m */,
+				BB10000000000000000030 /* LDrawDocument+LPubPage.h */,
+				BB10000000000000000031 /* LDrawDocument+LPubPage.m */,
+				BB10000000000000000032 /* LDrawDocument+Arranging.h */,
+				BB10000000000000000033 /* LDrawDocument+Arranging.m */,
+				BB10000000000000000034 /* LDrawDocumentInternal.h */,
 				2BF2E2FF0AB0FC5E0026D5DB /* MovePanel.h */,
 				2BF2E3000AB0FC5E0026D5DB /* MovePanel.m */,
 				BB10000000000000000018 /* PartsLimitController.h */,
@@ -1509,6 +1529,9 @@
 				BB11000000000000000016 /* PartsLimitOptionsController.h in Headers */,
 				BB11000000000000000018 /* PartsLimitController.h in Headers */,
 				BB11000000000000000022 /* PartReplacementMenu.h in Headers */,
+				BB11000000000000000030 /* LDrawDocument+LPubPage.h in Headers */,
+				BB11000000000000000032 /* LDrawDocument+Arranging.h in Headers */,
+				BB11000000000000000034 /* LDrawDocumentInternal.h in Headers */,
 				BB11000000000000000024 /* PartComparisonController.h in Headers */,
 				9506E0F018A3F4130006CE9C /* SearchPanelController.h in Headers */,
 				9526F9892A0BA1A50083A86A /* LDrawApplicationGL.h in Headers */,
@@ -1590,6 +1613,9 @@
 				BB12000000000000000016 /* PartsLimitOptionsController.h in Headers */,
 				BB12000000000000000018 /* PartsLimitController.h in Headers */,
 				BB12000000000000000022 /* PartReplacementMenu.h in Headers */,
+				BB12000000000000000030 /* LDrawDocument+LPubPage.h in Headers */,
+				BB12000000000000000032 /* LDrawDocument+Arranging.h in Headers */,
+				BB12000000000000000034 /* LDrawDocumentInternal.h in Headers */,
 				BB12000000000000000024 /* PartComparisonController.h in Headers */,
 				956D9B872A30768000FA956B /* SearchPanelController.h in Headers */,
 				18B32A6D2B9A0F0B00A97084 /* InspectionLPubRemoveGroup.h in Headers */,
@@ -1941,6 +1967,8 @@
 				BB11000000000000000017 /* PartsLimitOptionsController.m in Sources */,
 				BB11000000000000000019 /* PartsLimitController.m in Sources */,
 				BB11000000000000000023 /* PartReplacementMenu.m in Sources */,
+				BB11000000000000000031 /* LDrawDocument+LPubPage.m in Sources */,
+				BB11000000000000000033 /* LDrawDocument+Arranging.m in Sources */,
 				BB11000000000000000025 /* PartComparisonController.m in Sources */,
 				8D15AC320486D014006FF6A4 /* main.m in Sources */,
 				0BF729B908AD849300E3DA53 /* DocumentToolbarController.m in Sources */,
@@ -2024,6 +2052,8 @@
 				BB12000000000000000017 /* PartsLimitOptionsController.m in Sources */,
 				BB12000000000000000019 /* PartsLimitController.m in Sources */,
 				BB12000000000000000023 /* PartReplacementMenu.m in Sources */,
+				BB12000000000000000031 /* LDrawDocument+LPubPage.m in Sources */,
+				BB12000000000000000033 /* LDrawDocument+Arranging.m in Sources */,
 				BB12000000000000000025 /* PartComparisonController.m in Sources */,
 				956D9C1D2A30768000FA956B /* main.m in Sources */,
 				956D9CA12A30A72300FA956B /* LDrawApplicationMTL.m in Sources */,

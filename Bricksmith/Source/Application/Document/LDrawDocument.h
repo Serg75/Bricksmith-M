@@ -315,7 +315,6 @@ NS_ASSUME_NONNULL_BEGIN
 - (nullable LDrawDirective *) selectedStepComponent;
 - (nullable LDrawPart *) selectedPart;
 - (void) updateInspector;
-- (void) updateViewingAngleToMatchStep;
 - (void) writeDirectives:(NSArray *)directives toPasteboard:(NSPasteboard *)pasteboard;
 
 - (void) flushDocChangesAndSelect:(NSArray*)directives;
