@@ -1,16 +1,16 @@
 //==============================================================================
 //
-// File:		BezierPathCategory.m
+// File:		NSBezierPath+RoundedRect.m
 //
 // Purpose:		Handy Bezier path methods Apple forgot.
 //
 //  Created by Allen Smith on 6/11/07.
 //  Copyright 2007. All rights reserved.
 //==============================================================================
-#import "BezierPathCategory.h"
+#import "NSBezierPath+RoundedRect.h"
 
 
-@implementation NSBezierPath (BezierPathCategory)
+@implementation NSBezierPath (RoundedRect)
 
 //---------- bezierPathWithRect:radiusPercentage: --------------------[static]--
 //

@@ -1,6 +1,6 @@
 //==============================================================================
 //
-// File:		BezierPathCategory.h
+// File:		NSBezierPath+RoundedRect.h
 //
 // Purpose:		Handy Bezier path methods Apple forgot.
 //
@@ -10,7 +10,7 @@
 #import <Cocoa/Cocoa.h>
 
 
-@interface NSBezierPath (BezierPathCategory)
+@interface NSBezierPath (RoundedRect)
 
 + (NSBezierPath *) bezierPathWithRect:(NSRect)rect radiusPercentage:(CGFloat)radiusPercentage;
 

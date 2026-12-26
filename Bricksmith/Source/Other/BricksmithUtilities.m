@@ -12,7 +12,7 @@
 //==============================================================================
 #import "BricksmithUtilities.h"
 
-#import "BezierPathCategory.h"
+#import "NSBezierPath+RoundedRect.h"
 
 
 @implementation BricksmithUtilities

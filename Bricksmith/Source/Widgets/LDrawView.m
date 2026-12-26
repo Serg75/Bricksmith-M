@@ -44,8 +44,8 @@
 #import "LDrawDocument.h"
 #import "LDrawHostChrome.h"
 #import "LDrawViewerContainer.h"
-#import "OverlayViewCategory.h"
-#import "UserDefaultsCategory.h"
+#import "NSView+Overlay.h"
+#import "NSUserDefaults+Color.h"
 
 // Macros for pref-based UI tricks.
 #define USE_TURNTABLE \

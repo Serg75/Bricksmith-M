@@ -39,7 +39,7 @@
 #import "LDrawView.h"
 #import "LDrawViewerContainer.h"
 #import "StepPartListChromeView.h"
-#import "OverlayViewCategory.h"
+#import "NSView+Overlay.h"
 #import "StepPartListView.h"
 
 

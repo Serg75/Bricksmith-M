@@ -45,7 +45,7 @@
 #import "PartBrowserLimitViews.h"
 #import "PartsLimitController.h"
 #import "PartsLimitManager.h"
-#import "TableViewCategory.h"
+#import "NSTableView+Scrolling.h"
 
 NSString * const PartBrowserSelectionDidChangeNotification = @"PartBrowserSelectionDidChangeNotification";
 

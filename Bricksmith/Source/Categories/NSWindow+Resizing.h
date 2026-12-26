@@ -1,18 +1,18 @@
 //==============================================================================
 //
-// Category: UserDefaultsCategory.h
+// Category: NSWindow+Resizing.h
 //
 //		Convenient window utility methods.
 //
 //  Created by Allen Smith on 3/12/05.
 //  Copyright 2005. All rights reserved.
 //==============================================================================
-#import <Foundation/Foundation.h>
+#import <Cocoa/Cocoa.h>
 
 
-@interface NSUserDefaults (UserDefaultsCategory)
+@interface NSWindow (Resizing)
 
-- (void)setColor:(NSColor *)aColor forKey:(NSString *)aKey;
-- (NSColor *)colorForKey:(NSString *)aKey;
+- (NSRect) frameRectForContentSize:(NSSize)newSize;
+- (void) resizeToSize:(NSSize)newSize animate:(BOOL)animate;
 
 @end

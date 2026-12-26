@@ -5,8 +5,8 @@
 // Purpose:		Manages a "subview" which is painted over a hardware-accelerated
 //				surface such as OpenGL.
 //
-//				This is a companion to OverlayViewCategory. It provides hooks for
-//				tracking the size of the receiver, which the OverlayViewCategory
+//				This is a companion to NSView+Overlay. It provides hooks for
+//				tracking the size of the receiver, which the NSView+Overlay
 //				category can't do directly. But by implementing as a category,
 //				we produce fully generic and portable code not dependent on any
 //				particular view class.

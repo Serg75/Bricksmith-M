@@ -1,6 +1,6 @@
 //==============================================================================
 //
-// File:		TableViewCategory.h
+// File:		NSTableView+Scrolling.h
 //
 // Purpose:		NSTableView added functionality.
 //
@@ -10,7 +10,7 @@
 #import <Cocoa/Cocoa.h>
 
 
-@interface NSTableView (TableViewCategory)
+@interface NSTableView (Scrolling)
 
 - (void) scrollRowToCenter:(NSInteger)rowIndex;
 

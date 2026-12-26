@@ -1,18 +1,18 @@
 //==============================================================================
 //
-// File:		TableViewCategory.m
+// File:		NSTableView+Scrolling.m
 //
 // Purpose:		NSTableView added functionality.
 //
 // Modified:	04/01/2012 Allen Smith. Creation Date.
 //
 //==============================================================================
-#import "TableViewCategory.h"
+#import "NSTableView+Scrolling.h"
 
 #import <math.h>
 
 
-@implementation NSTableView (TableViewCategory)
+@implementation NSTableView (Scrolling)
 
 //========== scrollRowToCenter: ================================================
 //

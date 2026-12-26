@@ -1,16 +1,16 @@
 //==============================================================================
 //
-// Category: WindowCategory.m
+// Category: NSWindow+Resizing.m
 //
 //		Convenient window utility methods.
 //
 //  Created by Allen Smith on 3/12/05.
 //  Copyright 2005. All rights reserved.
 //==============================================================================
-#import "WindowCategory.h"
+#import "NSWindow+Resizing.h"
 
 
-@implementation NSWindow (WindowCategory)
+@implementation NSWindow (Resizing)
 
 //========== frameRectForContentSize: ==========================================
 //

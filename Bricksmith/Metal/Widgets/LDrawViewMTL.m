@@ -30,7 +30,7 @@
 
 #import "FocusRingView.h"
 #import "LDrawApplicationMTL.h"
-#import "OverlayViewCategory.h"
+#import "NSView+Overlay.h"
 
 
 @implementation LDrawView (Metal)

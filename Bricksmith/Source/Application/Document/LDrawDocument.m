@@ -102,9 +102,9 @@
 #import "SearchPanelController.h"
 #import "StepPartListController.h"
 #import "StringUtilities.h"
-#import "UserDefaultsCategory.h"
+#import "NSUserDefaults+Color.h"
 #import "ViewportArranger.h"
-#import "WindowCategory.h"
+#import "NSWindow+Resizing.h"
 
 
 /// How many points an inch of the screen covers: the size an inch of LPub3D's

@@ -1,18 +1,18 @@
 //==============================================================================
 //
-// Category: WindowCategory.h
+// Category: NSUserDefaults+Color.h
 //
 //		Convenient window utility methods.
 //
 //  Created by Allen Smith on 3/12/05.
 //  Copyright 2005. All rights reserved.
 //==============================================================================
-#import <Cocoa/Cocoa.h>
+#import <Foundation/Foundation.h>
 
 
-@interface NSWindow (WindowCategory)
+@interface NSUserDefaults (Color)
 
-- (NSRect) frameRectForContentSize:(NSSize)newSize;
-- (void) resizeToSize:(NSSize)newSize animate:(BOOL)animate;
+- (void)setColor:(NSColor *)aColor forKey:(NSString *)aKey;
+- (NSColor *)colorForKey:(NSString *)aKey;
 
 @end

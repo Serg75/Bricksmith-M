@@ -170,7 +170,7 @@ Cleanups required to compile against `<Foundation/Foundation.h>` alone:
 
 - Replace `#import <Cocoa/Cocoa.h>` with `<Foundation/Foundation.h>` in `LDrawTexture.h` (line 10).
 - Refactor [`LDrawUtilities.m`](Bricksmith/Source/LDraw/Support/LDrawUtilities.m) lines 617–619 (currently `[[NSImage alloc] initWithContentsOfFile:]` + `CGImageForProposedRect:`) to load a `CGImageRef` via `CGImageSourceCreateWithURL`. The GPU-side `PartLibraryMTL` / `PartLibraryGL` already consume `CGImageRef`.
-- In [`LDrawLSynth.m`](Bricksmith/Source/LDraw/Commands/LDrawLSynth.m) lines 17, 22–24, 1300, 1309: drop `#import "LDrawApplication.h"`, `#import "PreferencesDialogController.h"`, `#import "UserDefaultsCategory.h"`. Inject an `LDrawLSynthConfigSource` protocol (provides `lsynthConfiguration` and selection-tint RGBA) instead of pulling `[LDrawApplication shared].lsynthConfiguration` and `[NSUserDefaults colorForKey:]`. Bricksmith and other hosts each supply an implementation.
+- In [`LDrawLSynth.m`](Bricksmith/Source/LDraw/Commands/LDrawLSynth.m) lines 17, 22–24, 1300, 1309: drop `#import "LDrawApplication.h"`, `#import "PreferencesDialogController.h"`, `#import "NSUserDefaults+Color.h"`. Inject an `LDrawLSynthConfigSource` protocol (provides `lsynthConfiguration` and selection-tint RGBA) instead of pulling `[LDrawApplication shared].lsynthConfiguration` and `[NSUserDefaults colorForKey:]`. Bricksmith and other hosts each supply an implementation.
 - In [`ComputationalGeometry.m`](Bricksmith/Source/LDraw/Support/ComputationalGeometry.m) line 22: remove `#import "LSynthConfiguration.h"` by routing the only call site through the new protocol or moving the LSynth-specific helper to LDrawFeatures.
 - Move the existing `Source/Other/GPU.h` macro indirection out of LDrawCore — see Phase 2a (the model code stops importing renderer headers).
 
@@ -248,7 +248,7 @@ Stays as today's two app targets `Bricksmith-Metal` and `Bricksmith-OpenGL` and 
 - `Bricksmith/Source/Application/Document/*` (`LDrawDocument`, panels, toolbar)
 - `Bricksmith/Source/Application/General/*` (the controllers and panels; LSynth/MLCad/RelatedParts moved out)
 - `Bricksmith/Source/Application/Inspector/*` (all of it)
-- `Bricksmith/Source/Categories/` — `BezierPathCategory`, `OverlayViewCategory`, `TableViewCategory`, `UserDefaultsCategory`, `WindowCategory`
+- `Bricksmith/Source/Categories/` — `NSBezierPath+RoundedRect`, `NSView+Overlay`, `NSTableView+Scrolling`, `NSUserDefaults+Color`, `NSWindow+Resizing`
 - `Bricksmith/Source/Other/` — `BricksmithUtilities`, `StringUtilities`, `TransformerIntMinus1`, `main.m`, `Mac LDraw_Prefix.pch`
 - Metal/OpenGL AppKit categories: `Metal/Application/Document/LDrawDocumentMTL`, `Metal/Application/General/LDrawApplicationMTL`, `Metal/Widgets/LDrawViewMTL` (Metal target); same set under `OpenGL/Application/...` and `OpenGL/Widgets/LDrawViewGL` (OpenGL target).
 - Resources (xibs, images, Localizable, Sparkle, AMSProgressBar embed).
@@ -324,7 +324,7 @@ Rewrite the texture loader in `LDrawUtilities.m` (lines 617–619) to use `CGIma
 
 - Declare `@protocol LDrawLSynthConfigSource` in LDrawCore exposing `lsynthConfiguration` and `selectionTintRGBA`.
 - Adapter implementation lives in LDrawFeatures (`LSynthConfiguration` + a small `LDrawLSynthConfigBridge`); Bricksmith macOS app installs it at startup via a setter on a small `+LDrawLSynth.configSource` singleton.
-- Replace `[NSUserDefaults … colorForKey:]` reads at `LDrawLSynth.m:1300, 1309` with four `NSNumber` keys or one `NSData` blob storing float RGBA, so `UserDefaultsCategory` (AppKit `NSColor`) is no longer needed.
+- Replace `[NSUserDefaults … colorForKey:]` reads at `LDrawLSynth.m:1300, 1309` with four `NSNumber` keys or one `NSData` blob storing float RGBA, so `NSUserDefaults+Color` (AppKit `NSColor`) is no longer needed.
 
 #### 2f. Split `LDrawRenderer` editor half
 

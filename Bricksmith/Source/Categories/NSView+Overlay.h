@@ -1,6 +1,6 @@
 //==============================================================================
 //
-// File:		OverlayViewCategory.m
+// File:		NSView+Overlay.h
 //
 // Purpose:		Provides methods to add or remove "overlay" views to
 //				hardware-accelerated views such as NSOpenGLView. The overlay is
@@ -15,16 +15,21 @@
 
 ////////////////////////////////////////////////////////////////////////////////
 //
-// category OverlayViewCategory
+// category NSView+Overlay
 //
 ////////////////////////////////////////////////////////////////////////////////
-@interface NSView (OverlayViewCategory)
+@interface NSView (Overlay)
 
 // Add/remove
 - (void)addOverlayView:(NSView *)theView;
 - (void)removeOverlayView:(NSView *)theView;
 
-// Optional "delegate"-style methods
+@end
+
+
+// Optional methods an overlay view can implement. Nothing here implements them.
+@interface NSView (OverlayEvents)
+
 - (void)viewWillBecomeOverlay;
 - (void)viewDidBecomeOverlay;
 - (void)viewWillResignOverlay;

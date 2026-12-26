@@ -5,7 +5,7 @@
 // Purpose:		This child window helps create the illusion that a
 //				hardware-accelerated surface has a subview.
 //
-//				This is a companion to OverlayViewCategory. It hosts the actual
+//				This is a companion to NSView+Overlay. It hosts the actual
 //				content of the overlay view. It fits in like this:
 //
 //					* Hardware-accelerated view (parentView)
@@ -31,7 +31,7 @@
 //==============================================================================
 #import "OverlayHelperWindow.h"
 
-#import "OverlayViewCategory.h"
+#import "NSView+Overlay.h"
 #import <math.h>
 
 

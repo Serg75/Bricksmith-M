@@ -1,16 +1,16 @@
 //==============================================================================
 //
-// Category: UserDefaultsCategory.m
+// Category: NSUserDefaults+Color.m
 //
 //		Allows storing certain objects that otherwise cannot be stored directly.
 //
 //  Created by Allen Smith on 3/12/05.
 //  Copyright 2005. All rights reserved.
 //==============================================================================
-#import "UserDefaultsCategory.h"
+#import "NSUserDefaults+Color.h"
 
 
-@implementation NSUserDefaults (UserDefaultsCategory)
+@implementation NSUserDefaults (Color)
 
 //========== setColor:forKey: ==================================================
 //

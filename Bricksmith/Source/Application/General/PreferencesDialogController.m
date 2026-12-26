@@ -45,7 +45,7 @@
 #import "PartsLimitManager.h"
 #import "PartsUpdateController.h"
 #import "PreferencesForm.h"
-#import "UserDefaultsCategory.h"
+#import "NSUserDefaults+Color.h"
 
 // Pane identifiers. They are also the Localizable.strings keys of the pane
 // names, and the value saved under PREFERENCES_LAST_TAB_DISPLAYED.

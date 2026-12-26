@@ -31,7 +31,7 @@
 
 #import "FocusRingView.h"
 #import "LDrawApplicationGL.h"
-#import "OverlayViewCategory.h"
+#import "NSView+Overlay.h"
 
 
 @implementation LDrawView (OpenGL)

@@ -1,6 +1,6 @@
 //==============================================================================
 //
-// File:        OverlayViewCategory.m
+// File:        NSView+Overlay.m
 //
 // Purpose:		Provides methods to add or remove "overlay" views to
 //				hardware-accelerated views such as NSOpenGLView. The overlay is
@@ -38,13 +38,13 @@
 // Modified:	11/22/2009 Allen Smith. Creation Date.
 //
 //==============================================================================
-#import "OverlayViewCategory.h"
+#import "NSView+Overlay.h"
 
 #import "OverlayHelperView.h"
 #import "OverlayHelperWindow.h"
 
 
-@implementation NSView (OverlayView)
+@implementation NSView (Overlay)
 
 //========== addOverlayView: ===================================================
 //
