@@ -24,8 +24,8 @@
 //				connected to.
 //
 //==============================================================================
-- (id) initWithTag:(NSInteger)tagIn
-		  position:(Point3)positionIn
+- (instancetype) initWithTag:(NSInteger)tagIn
+					position:(Point3)positionIn
 {
 	self = [super init];
 	if(self)

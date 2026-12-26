@@ -63,7 +63,7 @@
 ///				cannot complete its setup.
 ///
 //==============================================================================
-- (id)init
+- (instancetype)init
 {
 	self = [super init];
 

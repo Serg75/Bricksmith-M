@@ -36,7 +36,7 @@
 // Purpose:		Ready the inspector palette.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 

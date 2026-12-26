@@ -35,7 +35,7 @@
 /// @abstract	With no line behind it, LPub3D's four colors.
 ///
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 	if (self) {

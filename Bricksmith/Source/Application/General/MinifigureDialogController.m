@@ -133,7 +133,7 @@
 // Purpose:		Creates the Minifigure Generator dialog.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 

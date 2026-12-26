@@ -64,7 +64,7 @@
 //				helpers. X/Y are the center; R is the radius.
 //
 //==============================================================================
-- (id)initWithX:(NSInteger)X Y:(NSInteger)Y R:(NSInteger)R
+- (instancetype)initWithX:(NSInteger)X Y:(NSInteger)Y R:(NSInteger)R
 {
 	self = [super init];
 	if (self)

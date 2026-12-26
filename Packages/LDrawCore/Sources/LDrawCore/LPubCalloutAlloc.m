@@ -30,7 +30,7 @@
 /// @abstract	With no line behind it, the steps run downward, as in LPub3D.
 ///
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 	if (self) {

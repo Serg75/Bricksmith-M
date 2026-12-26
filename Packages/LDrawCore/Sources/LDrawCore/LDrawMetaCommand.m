@@ -55,7 +55,7 @@ static NSArray<Class>	*subclasses;
 // Purpose:		Initialize an empty command.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 	if (self) {
@@ -81,9 +81,9 @@ static NSArray<Class>	*subclasses;
 //				than the receiver.
 //
 //==============================================================================
-- (id) initWithLines:(NSArray *)lines
-			 inRange:(NSRange)range
-		 parentGroup:(dispatch_group_t)parentGroup
+- (instancetype) initWithLines:(NSArray *)lines
+					   inRange:(NSRange)range
+				   parentGroup:(dispatch_group_t)parentGroup
 {
 	self = [super init];
 
@@ -184,7 +184,7 @@ static NSArray<Class>	*subclasses;
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
-- (id)initWithCoder:(NSCoder *)decoder
+- (instancetype)initWithCoder:(NSCoder *)decoder
 {
 	self = [super initWithCoder:decoder];
 

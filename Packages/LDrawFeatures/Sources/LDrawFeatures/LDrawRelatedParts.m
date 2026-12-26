@@ -20,10 +20,10 @@
 
 
 @interface LDrawRelatedPart ()
-- (id)initWithParent:(NSString *)parentName
-			  offset:(double *)offset
-			relation:(NSString *)relation
-		   childLine:(NSString *)line;
+- (instancetype)initWithParent:(NSString *)parentName
+						offset:(double *)offset
+					  relation:(NSString *)relation
+					 childLine:(NSString *)line;
 - (void)dump;
 - (NSString*)parent;
 - (NSString*)child;
@@ -96,10 +96,10 @@ static NSInteger sort_by_role(id a, id b, void * ref)
 //				identifier, which has been pulled off already.
 //
 //==============================================================================
-- (id)initWithParent:(NSString *)parentName
-			  offset:(double *)offset
-			relation:(NSString *)relation
-		   childLine:(NSString *)line
+- (instancetype)initWithParent:(NSString *)parentName
+						offset:(double *)offset
+					  relation:(NSString *)relation
+					 childLine:(NSString *)line
 {
 	NSCharacterSet	*whitespaceCharacterSet = [NSCharacterSet whitespaceCharacterSet];
 

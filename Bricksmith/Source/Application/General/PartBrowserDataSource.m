@@ -216,7 +216,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 // Purpose:		This is very basic; it's not where the action is.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 

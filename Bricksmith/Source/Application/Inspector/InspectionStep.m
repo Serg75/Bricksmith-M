@@ -41,7 +41,7 @@
 // Purpose:		Load the interface for this inspector.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 

@@ -95,7 +95,7 @@ static NSString * const LimitStatusTextKey	= @"LimitStatusText";
 //				in the Nib. Tricky, huh?
 //
 //==============================================================================
-- (id) initWithFile:(LDrawFile *)fileIn
+- (instancetype) initWithFile:(LDrawFile *)fileIn
 {
 	self = [super init];
 

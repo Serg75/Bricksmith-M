@@ -96,7 +96,7 @@ int floatNearGrid(double v, double grid, double epsi)
 // Purpose:		Creates an empty part.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 
@@ -127,9 +127,9 @@ int floatNearGrid(double v, double grid, double epsi)
 //				+-       -+
 //
 //==============================================================================
-- (id) initWithLines:(NSArray *)lines
-			 inRange:(NSRange)range
-		 parentGroup:(dispatch_group_t)parentGroup
+- (instancetype) initWithLines:(NSArray *)lines
+					   inRange:(NSRange)range
+				   parentGroup:(dispatch_group_t)parentGroup
 {
 	NSString    *workingLine    = [lines objectAtIndex:range.location];
 	NSString    *prevLine       = range.location > 0 ? [lines objectAtIndex:range.location - 1] : nil;
@@ -242,7 +242,7 @@ int floatNearGrid(double v, double grid, double epsi)
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
-- (id)initWithCoder:(NSCoder *)decoder
+- (instancetype)initWithCoder:(NSCoder *)decoder
 {
 	const uint8_t *temporary = NULL; //pointer to a temporary buffer returned by the decoder.
 

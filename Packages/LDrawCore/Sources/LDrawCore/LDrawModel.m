@@ -266,7 +266,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 // Purpose:		Creates a new, completely blank model file.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 
@@ -302,9 +302,9 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 //				markers still has one step.
 //
 //==============================================================================
-- (id) initWithLines:(NSArray *)lines
-			 inRange:(NSRange)range
-		 parentGroup:(dispatch_group_t)parentGroup
+- (instancetype) initWithLines:(NSArray *)lines
+					   inRange:(NSRange)range
+				   parentGroup:(dispatch_group_t)parentGroup
 {
 	NSUInteger			contentStartIndex	= 0;
 	NSRange				stepRange			= range;
@@ -372,7 +372,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
-- (id) initWithCoder:(NSCoder *)decoder
+- (instancetype) initWithCoder:(NSCoder *)decoder
 {
 	self = [super initWithCoder:decoder];
 	self->cachedBounds = InvalidBox;

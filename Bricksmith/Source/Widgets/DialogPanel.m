@@ -37,7 +37,7 @@
 //				in the Nib. Tricky, huh?
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	NSArray *nibObjects = nil;
 	if ([[NSBundle mainBundle] loadNibNamed:[self panelNibName] owner:self topLevelObjects:&nibObjects]) {

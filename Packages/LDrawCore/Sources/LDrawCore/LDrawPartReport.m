@@ -69,7 +69,7 @@ NSString    *PART_REPORT_PART_QUANTITY  = @"QuantityKey";
 //				to be filled up with information.
 //
 //==============================================================================
-- (id)init
+- (instancetype)init
 {
 	self = [super init];
 

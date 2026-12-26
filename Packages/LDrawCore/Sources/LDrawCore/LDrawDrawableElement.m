@@ -32,7 +32,7 @@
 // Purpose:		Create a fresh object. This is the default initializer.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 
@@ -50,7 +50,7 @@
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
-- (id) initWithCoder:(NSCoder *)decoder
+- (instancetype) initWithCoder:(NSCoder *)decoder
 {
 	self = [super initWithCoder:decoder];
 

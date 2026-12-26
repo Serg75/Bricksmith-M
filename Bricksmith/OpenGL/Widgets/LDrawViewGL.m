@@ -70,7 +70,7 @@
 // Purpose:		For programmatically-created GL views.
 //
 //==============================================================================
-- (id) initWithFrame:(NSRect)frameRect pixelFormat:(NSOpenGLPixelFormat *)format
+- (instancetype) initWithFrame:(NSRect)frameRect pixelFormat:(NSOpenGLPixelFormat *)format
 {
 	self = [super initWithFrame:frameRect pixelFormat:format];
 

@@ -64,7 +64,7 @@
 // Purpose:		Initialize the object
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super initWithWindowNibName:@"Donation"];
 

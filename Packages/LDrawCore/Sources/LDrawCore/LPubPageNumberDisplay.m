@@ -33,7 +33,7 @@
 /// @abstract	With no line behind it, the number is printed, as in LPub3D.
 ///
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 	if (self) {

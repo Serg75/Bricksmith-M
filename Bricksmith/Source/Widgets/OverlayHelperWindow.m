@@ -48,11 +48,11 @@
 //				window's overlay content.
 //
 //==============================================================================
-- (id) initWithContentRect:(NSRect)contentRect
-				 styleMask:(unsigned int)aStyle
-				   backing:(NSBackingStoreType)bufferingType
-					 defer:(BOOL)flag
-				   ordered:(NSWindowOrderingMode)place
+- (instancetype) initWithContentRect:(NSRect)contentRect
+						   styleMask:(unsigned int)aStyle
+							 backing:(NSBackingStoreType)bufferingType
+							   defer:(BOOL)flag
+							 ordered:(NSWindowOrderingMode)place
 {
 	self = [super initWithContentRect:contentRect
 							styleMask:aStyle

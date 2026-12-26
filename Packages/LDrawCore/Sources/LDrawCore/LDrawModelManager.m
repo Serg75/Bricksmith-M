@@ -62,7 +62,7 @@
 	NSMutableDictionary *	trackedFiles;		// NSString * filepath -> LDrawFile* modelfile
 }
 
-- (id)			initWithFileName:(NSString *) fileName parentDir:(NSString *) parentDir file:(LDrawFile *) file;
+- (instancetype)initWithFileName:(NSString *) fileName parentDir:(NSString *) parentDir file:(LDrawFile *) file;
 - (void)		dealloc;
 - (LDrawFile *) beginService:(NSString *) relativePath;	// Weird: begin service is by partial path, drop is by full
 														// path.
@@ -82,7 +82,7 @@
 //				updating the table to note when new files pop up.
 //
 //==============================================================================
-- (id) initWithFileName:(NSString *) inFileName parentDir:(NSString *) inParentDir file:(LDrawFile *) inFile;
+- (instancetype) initWithFileName:(NSString *) inFileName parentDir:(NSString *) inParentDir file:(LDrawFile *) inFile;
 {
 	//NSLog(@"Starting service on file %p as %@/%@\n",inFile,inParentDir,inFileName);
 	self = [super init];
@@ -238,7 +238,7 @@ static LDrawModelManager *SharedModelManager = nil;
 // Purpose:		initialize the model manager.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 	serviceTables = [[NSMutableDictionary alloc] init];

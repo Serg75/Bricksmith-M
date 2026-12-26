@@ -39,7 +39,7 @@ static const double DEFAULT_MARGIN		= 0.05;
 
 
 //========== init ==============================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 	if (self) {

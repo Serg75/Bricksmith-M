@@ -25,10 +25,10 @@ NS_ASSUME_NONNULL_BEGIN
 //------------------------------------------------------------------------------
 @interface LDrawShaderRenderer (Metal)
 
-- (id)initWithEncoder:(id<MTLRenderCommandEncoder>)encoder
-				scale:(float)scale
-			modelView:(float *)mv_matrix
-		   projection:(float *)proj_matrix;
+- (instancetype)initWithEncoder:(id<MTLRenderCommandEncoder>)encoder
+						  scale:(float)scale
+					  modelView:(float *)mv_matrix
+					 projection:(float *)proj_matrix;
 
 - (nullable struct LDrawDL *)builderFinish:(struct LDrawDLBuilder *)ctx;
 

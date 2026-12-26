@@ -43,7 +43,7 @@ static NSString * const		COLUMNS_KEY	= @"columns";
 /// @abstract	A constraint with no line behind it is the default, AREA.
 ///
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 	if (self) {
@@ -59,7 +59,7 @@ static NSString * const		COLUMNS_KEY	= @"columns";
 /// @abstract	Reads this object back from a keyed coder.
 ///
 //==============================================================================
-- (id) initWithCoder:(NSCoder *)decoder
+- (instancetype) initWithCoder:(NSCoder *)decoder
 {
 	self = [super initWithCoder:decoder];
 

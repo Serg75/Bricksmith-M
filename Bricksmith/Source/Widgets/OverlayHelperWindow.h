@@ -23,9 +23,9 @@
 }
 
 // Initialization
-- (id) initWithContentRect:(NSRect)contentRect styleMask:(unsigned int)aStyle
-				   backing:(NSBackingStoreType)bufferingType defer:(BOOL)flag
-				   ordered:(NSWindowOrderingMode)place;
+- (instancetype) initWithContentRect:(NSRect)contentRect styleMask:(unsigned int)aStyle
+							 backing:(NSBackingStoreType)bufferingType defer:(BOOL)flag
+							 ordered:(NSWindowOrderingMode)place;
 
 // Accessors
 - (NSView *) parentView;

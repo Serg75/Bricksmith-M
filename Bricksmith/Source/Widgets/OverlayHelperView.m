@@ -35,7 +35,7 @@
 // Parameters:	overlayView	- the "subview" of the hardware-accelerated surface.
 //
 //==============================================================================
-- (id) initWithOverlayView:(NSView *)overlayView
+- (instancetype) initWithOverlayView:(NSView *)overlayView
 {
 	self = [super initWithFrame:NSZeroRect];
 

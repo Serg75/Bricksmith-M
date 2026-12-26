@@ -23,7 +23,7 @@
 }
 
 // Initialization
-- (id) initWithOverlayView:(NSView *)overlayView;
+- (instancetype) initWithOverlayView:(NSView *)overlayView;
 
 // Accessors
 - (NSView *) overlayView;

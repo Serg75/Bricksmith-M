@@ -23,7 +23,7 @@
 // Purpose:		Nothing to do here, actually.
 //
 //==============================================================================
-- (id) initWithFrame:(NSRect)frame
+- (instancetype) initWithFrame:(NSRect)frame
 {
 	self = [super initWithFrame:frame];
 	if (self)

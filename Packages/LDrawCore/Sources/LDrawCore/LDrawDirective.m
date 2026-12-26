@@ -47,7 +47,7 @@
 //				initialization code.
 //
 //==============================================================================
-- (id)init
+- (instancetype)init
 {
 	self = [super init];
 
@@ -63,8 +63,8 @@
 // Purpose:		Convenience method to perform a blocking parse operation
 //
 //==============================================================================
-- (id)initWithLines:(NSArray *)lines
-			inRange:(NSRange)range
+- (instancetype)initWithLines:(NSArray *)lines
+					  inRange:(NSRange)range
 {
 	LDrawDirective      *directive  = nil;
 
@@ -92,9 +92,9 @@
 //				// Then initialize whatever subclass we came up with for this line.
 //
 //==============================================================================
-- (id)initWithLines:(NSArray *)lines
-			inRange:(NSRange)range
-		parentGroup:(dispatch_group_t)parentGroup
+- (instancetype)initWithLines:(NSArray *)lines
+					  inRange:(NSRange)range
+				  parentGroup:(dispatch_group_t)parentGroup
 {
 	self = [self init]; // call basic initializer
 
@@ -115,7 +115,7 @@
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
-- (id)initWithCoder:(NSCoder *)decoder
+- (instancetype)initWithCoder:(NSCoder *)decoder
 {
 	// The superclass doesn't support NSCoding. So we just call the default init.
 	self = [super init];

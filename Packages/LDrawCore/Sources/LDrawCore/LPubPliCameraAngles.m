@@ -95,7 +95,7 @@ static BOOL AnglesForView(NSString *name, LPubCameraAnglesBranch branch, double 
 /// @abstract	Starts out with LPub3D's default angles.
 ///
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 	if (self) {

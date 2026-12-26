@@ -73,7 +73,7 @@ static const NSUInteger OutdatedAlertVisibleLines = 10;
 //				library itself).
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 

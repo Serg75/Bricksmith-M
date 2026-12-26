@@ -380,7 +380,7 @@ PreferencesDialogController *preferencesDialog = nil;
 // Purpose:		Builds the panes and the window, and shows the pane last seen.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 	if(self == nil)

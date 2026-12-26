@@ -44,10 +44,10 @@ static NSUInteger					_dragHandleVertexCount		= 0;
 // Purpose: initialize our renderer, and grab all basic Metal state we need.
 //
 //================================================================================
-- (id)initWithEncoder:(id<MTLRenderCommandEncoder>)renderEncoder
-				scale:(float)initial_scale
-			modelView:(float *)mv_matrix
-		   projection:(float *)proj_matrix
+- (instancetype)initWithEncoder:(id<MTLRenderCommandEncoder>)renderEncoder
+						  scale:(float)initial_scale
+					  modelView:(float *)mv_matrix
+					 projection:(float *)proj_matrix
 {
 	pool = LDrawPoolCreate();
 

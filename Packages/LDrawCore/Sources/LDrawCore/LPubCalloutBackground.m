@@ -44,7 +44,7 @@ static const NSUInteger GRADIENT_VALUE_COUNT = 8;
 
 
 //========== init ==============================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 	if (self) {

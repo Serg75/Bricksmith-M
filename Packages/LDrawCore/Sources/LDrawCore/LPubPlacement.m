@@ -133,7 +133,7 @@ static NSString *OffsetText(double offset)
 /// @abstract	A command with no line behind it is placed against nothing.
 ///
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 	if (self) {

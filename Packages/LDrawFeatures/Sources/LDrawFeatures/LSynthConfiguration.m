@@ -91,7 +91,7 @@ static LSynthConfiguration* instance = nil;
 // Purpose:		initialize the LSynthConfiguration instance.
 //
 //==============================================================================
-- (id)init
+- (instancetype)init
 {
 	self = [super init];
 	if (self)

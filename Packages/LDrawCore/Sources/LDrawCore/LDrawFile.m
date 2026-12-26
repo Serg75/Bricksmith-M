@@ -131,7 +131,7 @@
 // Purpose:		Creates a new file with absolutely nothing in it.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init]; //initializes an empty list of subdirectives--in this
 	// case, the models in the file.
@@ -172,9 +172,9 @@
 //				single non-MPD model, it will be wrapped in an MPD model.
 //
 //==============================================================================
-- (id) initWithLines:(NSArray *)lines
-			 inRange:(NSRange)range
-		 parentGroup:(dispatch_group_t)parentGroup
+- (instancetype) initWithLines:(NSArray *)lines
+					   inRange:(NSRange)range
+				   parentGroup:(dispatch_group_t)parentGroup
 {
 	NSRange					modelRange      = range;
 	NSUInteger				modelStartIndex = range.location;
@@ -244,7 +244,7 @@
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
-- (id)initWithCoder:(NSCoder *)decoder
+- (instancetype)initWithCoder:(NSCoder *)decoder
 {
 	self = [super initWithCoder:decoder];
 

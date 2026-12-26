@@ -74,7 +74,7 @@ static LPubMetaScope ScopeForKeyword(NSString *keyword)
 /// @abstract	Initialize an empty command.
 ///
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 	if (self) {
@@ -92,7 +92,7 @@ static LPubMetaScope ScopeForKeyword(NSString *keyword)
 ///				read and write LDraw objects as NSData.
 ///
 //==============================================================================
-- (id)initWithCoder:(NSCoder *)decoder
+- (instancetype)initWithCoder:(NSCoder *)decoder
 {
 	self = [super initWithCoder:decoder];
 

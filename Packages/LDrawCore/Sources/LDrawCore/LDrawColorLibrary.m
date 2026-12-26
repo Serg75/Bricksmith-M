@@ -116,7 +116,7 @@ static LDrawColorLibrary	*sharedColorLibrary	= nil;
 // Purpose:		Initialize the object.
 //
 //==============================================================================
-- (id)init
+- (instancetype)init
 {
 	self = [super init];
 

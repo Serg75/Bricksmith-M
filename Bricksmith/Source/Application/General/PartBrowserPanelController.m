@@ -64,7 +64,7 @@ static PartBrowserPanelController *sharedPartBrowserPanel = nil;
 // Purpose:		Brings the LDraw part chooser panel to life.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super initWithWindowNibName:@"PartBrowser"];
 

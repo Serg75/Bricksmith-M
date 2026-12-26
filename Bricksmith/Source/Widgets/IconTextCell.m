@@ -23,7 +23,7 @@
 // Purpose:		Initialize the object.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 
@@ -40,7 +40,7 @@
 // Purpose:		Called by objects in a Nib file. They still need some defaults.
 //
 //==============================================================================
-- (id)initWithCoder:(NSCoder *)decoder
+- (instancetype)initWithCoder:(NSCoder *)decoder
 {
 	self = [super initWithCoder:decoder];
 

@@ -51,9 +51,9 @@ static const char * attribs[] = {
 // Purpose: initialize our renderer, and grab all basic OpenGL state we need.
 //
 //================================================================================
-- (id)initWithScale:(float)initial_scale
-		  modelView:(GLfloat *)mv_matrix
-		 projection:(GLfloat *)proj_matrix
+- (instancetype)initWithScale:(float)initial_scale
+					modelView:(GLfloat *)mv_matrix
+				   projection:(GLfloat *)proj_matrix
 {
 	pool = LDrawPoolCreate();
 	// Build our shader if it doesn't exist yet.  For now, just stash the GL

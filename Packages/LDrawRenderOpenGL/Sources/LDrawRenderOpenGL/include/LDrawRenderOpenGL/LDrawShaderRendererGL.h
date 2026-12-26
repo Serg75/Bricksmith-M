@@ -33,7 +33,7 @@ NS_ASSUME_NONNULL_BEGIN
 //------------------------------------------------------------------------------
 @interface LDrawShaderRenderer (OpenGL)
 
-- (id)initWithScale:(float)scale modelView:(GLfloat *)mv_matrix projection:(GLfloat *)proj_matrix;
+- (instancetype)initWithScale:(float)scale modelView:(GLfloat *)mv_matrix projection:(GLfloat *)proj_matrix;
 
 - (nullable struct LDrawDL *)builderFinish:(struct LDrawDLBuilder *)ctx;
 

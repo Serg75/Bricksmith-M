@@ -28,7 +28,7 @@
 
 //Initialization
 + (PieceCountPanel *) pieceCountPanelForFile:(LDrawFile *)fileIn;
-- (id) initWithFile:(LDrawFile *)file;
+- (instancetype) initWithFile:(LDrawFile *)file;
 
 //Accessors
 - (LDrawMPDModel *) activeModel;

@@ -37,7 +37,7 @@ static NSString * const		LPUB_PLI_SUBSTITUTE	= @"SUB";
 /// @abstract	Makes an empty substitute that names no part yet.
 ///
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 	if (self) {

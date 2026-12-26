@@ -49,7 +49,7 @@ static const double		QT6_BOLD_WEIGHT			= 600.0;
 
 
 //========== init ==============================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 	if (self) {

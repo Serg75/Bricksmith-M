@@ -64,7 +64,7 @@ SearchPanelController *sharedSearchPanel = nil;
 // Purpose:		Brings the LDraw search panel to life.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super initWithWindowNibName:@"SearchPanel"];
 	if(self)

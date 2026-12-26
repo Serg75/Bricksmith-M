@@ -195,7 +195,7 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 // Purpose:		Creates a part library with no parts loaded.
 //
 //==============================================================================
-- (id)init
+- (instancetype)init
 {
 	self = [super init];
 

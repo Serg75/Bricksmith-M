@@ -40,7 +40,7 @@ static const float HandleDiameter	= 7.0;
 	SEL			action;
 }
 
-- (id) initWithTag:(NSInteger)tag position:(Point3)positionIn;
+- (instancetype) initWithTag:(NSInteger)tag position:(Point3)positionIn;
 
 // Accessors
 - (Point3) initialPosition;

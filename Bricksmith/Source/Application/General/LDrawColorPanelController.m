@@ -94,7 +94,7 @@ LDrawColorPanelController *sharedColorPanel = nil;
 // Purpose:		Brings the LDraw color panel to life.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super initWithWindowNibName:@"ColorPanel"];
 	if(self)

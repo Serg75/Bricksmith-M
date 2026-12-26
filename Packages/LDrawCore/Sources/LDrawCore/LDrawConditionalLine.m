@@ -48,9 +48,9 @@
 //				5 colour x1 y1 z1 x2 y2 z2 x3 y3 z3 x4 y4 z4
 //
 //==============================================================================
-- (id) initWithLines:(NSArray *)lines
-			 inRange:(NSRange)range
-		 parentGroup:(dispatch_group_t)parentGroup
+- (instancetype) initWithLines:(NSArray *)lines
+					   inRange:(NSRange)range
+				   parentGroup:(dispatch_group_t)parentGroup
 {
 	NSString                *workingLine            = [lines objectAtIndex:range.location];
 	NSString                *parsedField            = nil;
@@ -154,7 +154,7 @@
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
-- (id) initWithCoder:(NSCoder *)decoder
+- (instancetype) initWithCoder:(NSCoder *)decoder
 {
 	const uint8_t *temporary = NULL; //pointer to a temporary buffer returned by the decoder.
 

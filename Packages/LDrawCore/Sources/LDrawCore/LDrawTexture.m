@@ -56,9 +56,9 @@ static Class LDrawTexture_registeredClass = Nil;
 // Purpose:		Initializes the texture with the lines.
 //
 //==============================================================================
-- (id)initWithLines:(NSArray *)lines
-			inRange:(NSRange)range
-		parentGroup:(dispatch_group_t)parentGroup
+- (instancetype)initWithLines:(NSArray *)lines
+					  inRange:(NSRange)range
+				  parentGroup:(dispatch_group_t)parentGroup
 {
 	NSString        *currentLine        = nil;
 	Class           CommandClass        = Nil;
@@ -167,7 +167,7 @@ static Class LDrawTexture_registeredClass = Nil;
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
-- (id)initWithCoder:(NSCoder *)decoder
+- (instancetype)initWithCoder:(NSCoder *)decoder
 {
 	const uint8_t *temporary = NULL; //pointer to a temporary buffer returned by the decoder.
 

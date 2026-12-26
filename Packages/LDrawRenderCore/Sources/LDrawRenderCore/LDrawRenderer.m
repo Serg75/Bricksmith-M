@@ -42,7 +42,7 @@
 // Purpose:		Initialize the object.
 //
 //==============================================================================
-- (id)initWithBounds:(CGSize)boundsIn
+- (instancetype)initWithBounds:(CGSize)boundsIn
 {
 	self = [super init];
 

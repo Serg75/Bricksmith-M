@@ -215,7 +215,7 @@ void AppendChoicesToNewItem(
 // Purpose:		Sets up a new untitled document.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 //	NSString *databasePath = [LDrawRelatedParts databasePathInBundle:[NSBundle mainBundle]];
 //	[[LDrawRelatedParts sharedRelatedPartsWithFilePath:databasePath] dump];

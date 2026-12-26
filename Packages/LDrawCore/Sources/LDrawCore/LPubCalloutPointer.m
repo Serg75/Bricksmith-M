@@ -61,7 +61,7 @@ static BOOL IsCorner(LPubPlacementPosition position)
 ///				width.
 ///
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 	if (self) {

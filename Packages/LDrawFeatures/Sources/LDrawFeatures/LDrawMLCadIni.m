@@ -92,7 +92,7 @@
 // Purpose:		Creates an empty, unparsed MLCad.ini database.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 

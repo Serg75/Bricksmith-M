@@ -40,7 +40,7 @@ static NSString * const		GROUP_NAME_KEY = @"groupName";
 ///				read and write LDraw objects as NSData.
 ///
 //==============================================================================
-- (id)initWithCoder:(NSCoder *)decoder
+- (instancetype)initWithCoder:(NSCoder *)decoder
 {
 	self = [super initWithCoder:decoder];
 

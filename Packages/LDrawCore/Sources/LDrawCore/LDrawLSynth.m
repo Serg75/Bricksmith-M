@@ -144,7 +144,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 //				ready to receive objects.
 //
 //==============================================================================
-- (id)init
+- (instancetype)init
 {
 	self = [super init];
 
@@ -194,9 +194,9 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 // 0 SYNTH END
 //
 //==============================================================================
-- (id)initWithLines:(NSArray *)lines
-			inRange:(NSRange)range
-		parentGroup:(dispatch_group_t)parentGroup
+- (instancetype)initWithLines:(NSArray *)lines
+					  inRange:(NSRange)range
+				  parentGroup:(dispatch_group_t)parentGroup
 {
 	NSString          *currentLine         = nil;
 	NSString          *prevLine            = range.location > 0 ? [lines objectAtIndex:range.location - 1] : nil;
@@ -432,7 +432,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
-- (id)initWithCoder:(NSCoder *)decoder
+- (instancetype)initWithCoder:(NSCoder *)decoder
 {
 	// Initialize the object.  We'll have somewhere to synthesize into.
 	if (!(self = [self init])) return nil;

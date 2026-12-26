@@ -116,7 +116,7 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 //				folder, bundled unofficial tree, and bundled ldconfig path.
 //
 //==============================================================================
-- (id)init
+- (instancetype)init
 {
 	self = [super init];
 	if (self != nil)

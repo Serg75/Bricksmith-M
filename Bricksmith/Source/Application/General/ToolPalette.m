@@ -94,7 +94,7 @@ ToolPalette *sharedToolPalette = nil;
 // Purpose:		Bring us into the world.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 

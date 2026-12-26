@@ -34,7 +34,7 @@ void RGBtoHSV( float r, float g, float b, float *h, float *s, float *v );
 // Purpose:		Initialize a new object.
 //
 //==============================================================================
-- (id) init
+- (instancetype) init
 {
 	self = [super init];
 
@@ -57,7 +57,7 @@ void RGBtoHSV( float r, float g, float b, float *h, float *s, float *v );
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
-- (id)initWithCoder:(NSCoder *)decoder
+- (instancetype)initWithCoder:(NSCoder *)decoder
 {
 	self = [super initWithCoder:decoder];
 

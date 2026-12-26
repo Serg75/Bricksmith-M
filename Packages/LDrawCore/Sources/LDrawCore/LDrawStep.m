@@ -85,7 +85,7 @@
 // Purpose:		Creates a new step ready to be edited, with nothing inside it.
 //
 //==============================================================================
-- (id)init
+- (instancetype)init
 {
 	if (!(self = [super init])) return nil;
 
@@ -104,9 +104,9 @@
 // Purpose:		Parses a step beginning at the specified line of LDraw code.
 //
 //==============================================================================
-- (id)initWithLines:(NSArray *)lines
-			inRange:(NSRange)range
-		parentGroup:(dispatch_group_t)parentGroup
+- (instancetype)initWithLines:(NSArray *)lines
+					  inRange:(NSRange)range
+				  parentGroup:(dispatch_group_t)parentGroup
 {
 	NSString				*currentLine        = nil;
 	Class					CommandClass        = Nil;
@@ -236,7 +236,7 @@
 //				read and write LDraw objects as NSData.
 //
 //==============================================================================
-- (id)initWithCoder:(NSCoder *)decoder
+- (instancetype)initWithCoder:(NSCoder *)decoder
 {
 	const uint8_t *temporary = NULL; //pointer to a temporary buffer returned by the decoder.
 

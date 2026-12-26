@@ -74,7 +74,7 @@ typedef NS_ENUM(NSInteger, LDrawDetailMode)
 }
 
 // Initialization
-- (id)initWithBounds:(CGSize)boundsIn;
+- (instancetype)initWithBounds:(CGSize)boundsIn;
 
 // Accessors
 - (BOOL)isTrackingDrag;
