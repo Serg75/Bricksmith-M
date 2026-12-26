@@ -15,6 +15,8 @@
 #import <LDrawRenderOpenGL/LDrawPartLibraryGL.h>
 #endif
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 ////////////////////////////////////////////////////////////////////////////////
 //
@@ -24,17 +26,19 @@
 @interface PartLibraryController : NSObject <LDrawPartLibraryDelegate>
 
 // Actions
-- (void) loadPartCatalog:(void (^)(BOOL success))completionHandler;
-- (void) reloadPartCatalog:(void (^)(BOOL success))completionHandler;
-- (BOOL) validateLDrawFolderWithMessage:(NSString *) folderPath;
+- (void) loadPartCatalog:(nullable void (^)(BOOL success))completionHandler;
+- (void) reloadPartCatalog:(nullable void (^)(BOOL success))completionHandler;
+- (BOOL) validateLDrawFolderWithMessage:(nullable NSString *) folderPath;
 
 // Overrides
 - (void) reportOutdatedPartOverrides;
-- (IBAction) showPartOverridesFolder:(id)sender;
-- (void) changePartOverridesFolderPath:(NSString *)folderPath;
-- (IBAction) toggleUsesPartOverrides:(id)sender;
+- (IBAction) showPartOverridesFolder:(nullable id)sender;
+- (void) changePartOverridesFolderPath:(nullable NSString *)folderPath;
+- (IBAction) toggleUsesPartOverrides:(nullable id)sender;
 
 // Resolution
-- (IBAction) chooseResolution:(id)sender;
+- (IBAction) chooseResolution:(nullable id)sender;
 
 @end
+
+NS_ASSUME_NONNULL_END

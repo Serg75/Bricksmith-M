@@ -12,6 +12,8 @@
 @class ExtendedSplitView;
 @class PartBrowserDataSource;
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface PartBrowserPanelController : NSWindowController
 {
 	__weak IBOutlet	PartBrowserDataSource	   *partsBrowser;
@@ -25,3 +27,5 @@
 - (PartBrowserDataSource *) partBrowser;
 
 @end
+
+NS_ASSUME_NONNULL_END

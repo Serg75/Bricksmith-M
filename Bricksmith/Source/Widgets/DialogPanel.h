@@ -11,6 +11,8 @@
 //==============================================================================
 #import <Cocoa/Cocoa.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 @interface DialogPanel : NSPanel {
 
@@ -26,9 +28,11 @@
 }
 
 //Accessors
-- (NSString *) panelNibName;
+- (nullable NSString *) panelNibName;
 
 //Actions
-- (IBAction) okButtonClicked:(id)sender;
+- (IBAction) okButtonClicked:(nullable id)sender;
 
 @end
+
+NS_ASSUME_NONNULL_END

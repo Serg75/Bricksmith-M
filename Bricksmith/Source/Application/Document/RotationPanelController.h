@@ -15,6 +15,8 @@
 
 #import "DialogPanel.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface RotationPanelController : NSWindowController
 {
 	LDrawRotationMode	rotationMode;
@@ -38,6 +40,8 @@
 - (LDrawRotationMode) rotationMode;
 
 //Actions
-- (IBAction) rotateButtonClicked:(id)sender;
+- (IBAction) rotateButtonClicked:(nullable id)sender;
 
 @end
+
+NS_ASSUME_NONNULL_END

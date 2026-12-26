@@ -9,9 +9,13 @@
 //==============================================================================
 #import <Cocoa/Cocoa.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 @interface NSTableView (Scrolling)
 
 - (void) scrollRowToCenter:(NSInteger)rowIndex;
 
 @end
+
+NS_ASSUME_NONNULL_END

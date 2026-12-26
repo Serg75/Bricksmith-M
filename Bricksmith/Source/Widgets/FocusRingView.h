@@ -10,6 +10,8 @@
 //==============================================================================
 #import <Cocoa/Cocoa.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 ////////////////////////////////////////////////////////////////////////////////
 //
@@ -21,6 +23,8 @@
 	__weak NSView 	*focusSource;	// the view which, if in focus, prompts us to draw a focus ring.
 }
 
-- (void) setFocusSource:(NSView *)newObject;
+- (void) setFocusSource:(nullable NSView *)newObject;
 
 @end
+
+NS_ASSUME_NONNULL_END

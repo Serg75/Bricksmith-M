@@ -9,6 +9,8 @@
 #import "LDrawColorWell.h"
 #import <LDrawEditing/LDrawSearch.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface SearchPanelController : NSWindowController <NSWindowDelegate, NSDraggingDestination>
 {
 	__weak IBOutlet NSMatrix		*scopeMatrix;
@@ -28,12 +30,14 @@
 + (BOOL) isVisible;
 
 // Actions
-- (IBAction)doSearchAndSelect:(id)sender;
-- (IBAction)scopeChanged:(id)sender;
-- (IBAction)colorOptionChanged:(id)sender;
-- (IBAction)findTypeOptionChanged:(id)sender;
+- (IBAction)doSearchAndSelect:(nullable id)sender;
+- (IBAction)scopeChanged:(nullable id)sender;
+- (IBAction)colorOptionChanged:(nullable id)sender;
+- (IBAction)findTypeOptionChanged:(nullable id)sender;
 
 // Utility
-- (void) updateInterfaceForSelection:(NSArray *)selectedObjects;
+- (void) updateInterfaceForSelection:(nullable NSArray *)selectedObjects;
 
 @end
+
+NS_ASSUME_NONNULL_END

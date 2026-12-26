@@ -17,6 +17,8 @@
 
 #import "LDrawView.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 @interface LDrawView (Metal)
 
@@ -24,3 +26,5 @@
 - (void)saveImageToPath:(NSString *)path;
 
 @end
+
+NS_ASSUME_NONNULL_END

@@ -9,6 +9,8 @@
 //==============================================================================
 #import <Cocoa/Cocoa.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 ////////////////////////////////////////////////////////////////////////////////
 //
@@ -21,6 +23,8 @@
 }
 
 // Accessors
-- (void) setBackgroundColor:(NSColor *)colorIn;
+- (void) setBackgroundColor:(nullable NSColor *)colorIn;
 
 @end
+
+NS_ASSUME_NONNULL_END

@@ -14,6 +14,8 @@
 
 #import <LDrawCore/LDrawColorLibrary.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 ////////////////////////////////////////////////////////////////////////////////
 //
 // Closs:		LDrawColorBar
@@ -26,3 +28,5 @@
 }
 
 @end
+
+NS_ASSUME_NONNULL_END

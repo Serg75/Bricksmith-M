@@ -13,6 +13,8 @@
 #import <LDrawFeatures/LSynthConfiguration.h>
 #import "LDrawColorWell.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface InspectionLSynth : ObjectInspectionController <NSTableViewDelegate, NSTableViewDataSource>
 {
 	__weak IBOutlet NSTextField    *lsynthPartLabel;
@@ -31,9 +33,9 @@
 
 
 //Actions
-- (IBAction)                partTypeChanged:(id)sender;
-- (IBAction)               partClassChanged:(id)sender;
-- (IBAction) makeConstraintsDefaultForClass:(id)sender;
+- (IBAction)                partTypeChanged:(nullable id)sender;
+- (IBAction)               partClassChanged:(nullable id)sender;
+- (IBAction) makeConstraintsDefaultForClass:(nullable id)sender;
 
 - (void) populateTypes:(LDrawLSynthClass)lsynthClass;
 - (void) populateDefaultConstraint:(LDrawLSynthClass)class;
@@ -41,3 +43,5 @@
 - (void) updateSynthTypeLabel:(LDrawLSynthClass)tag;
 
 @end
+
+NS_ASSUME_NONNULL_END

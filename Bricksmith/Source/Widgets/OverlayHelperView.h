@@ -12,6 +12,8 @@
 
 @class OverlayHelperWindow;
 
+NS_ASSUME_NONNULL_BEGIN
+
 ////////////////////////////////////////////////////////////////////////////////
 //
 // class OverlayHelperView
@@ -26,8 +28,8 @@
 - (instancetype) initWithOverlayView:(NSView *)overlayView;
 
 // Accessors
-- (NSView *) overlayView;
+- (nullable NSView *) overlayView;
 
 @end
 
-
+NS_ASSUME_NONNULL_END

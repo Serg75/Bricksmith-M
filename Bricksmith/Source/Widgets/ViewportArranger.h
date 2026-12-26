@@ -17,6 +17,8 @@
 @class LDrawViewerContainer;
 @protocol ViewportArrangerDelegate;
 
+NS_ASSUME_NONNULL_BEGIN
+
 ////////////////////////////////////////////////////////////////////////////////
 //
 // class ViewportArranger
@@ -29,9 +31,9 @@
 
 // Accessors
 - (NSArray<LDrawViewerContainer*> *) allViewports;
-- (id<ViewportArrangerDelegate>) delegate;
+- (nullable id<ViewportArrangerDelegate>) delegate;
 
-- (void) setDelegate:(id<ViewportArrangerDelegate>)delegate;
+- (void) setDelegate:(nullable id<ViewportArrangerDelegate>)delegate;
 
 @end
 
@@ -46,7 +48,7 @@
 @optional
 - (void) viewportArranger:(ViewportArranger *)viewportArranger
 		   didAddViewport:(LDrawViewerContainer *)newViewport
-		   sourceViewport:(LDrawViewerContainer *)sourceViewport;
+		   sourceViewport:(nullable LDrawViewerContainer *)sourceViewport;
 - (void) viewportArranger:(ViewportArranger *)viewportArranger
 	  willRemoveViewports:(NSSet<LDrawViewerContainer*> *)removingViewports;
 - (void) viewportArrangerDidRemoveViewports:(ViewportArranger *)viewportArranger;
@@ -55,3 +57,5 @@
 - (void) viewportArrangerDidResizeViewports:(ViewportArranger *)viewportArranger;
 
 @end
+
+NS_ASSUME_NONNULL_END

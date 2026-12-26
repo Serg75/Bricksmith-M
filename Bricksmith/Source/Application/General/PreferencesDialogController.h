@@ -10,6 +10,8 @@
 //==============================================================================
 #import <Cocoa/Cocoa.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 ////////////////////////////////////////////////////////////////////////////////
 //
@@ -29,3 +31,5 @@
 + (void) storeStepPartListFlag:(BOOL)on forKey:(NSString *)key;
 
 @end
+
+NS_ASSUME_NONNULL_END

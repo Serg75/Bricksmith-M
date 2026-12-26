@@ -9,6 +9,8 @@
 //==============================================================================
 #import <Cocoa/Cocoa.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 @interface NSWindow (Resizing)
 
@@ -16,3 +18,5 @@
 - (void) resizeToSize:(NSSize)newSize animate:(BOOL)animate;
 
 @end
+
+NS_ASSUME_NONNULL_END

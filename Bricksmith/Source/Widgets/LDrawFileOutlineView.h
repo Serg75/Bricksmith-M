@@ -9,6 +9,8 @@
 //==============================================================================
 #import <Cocoa/Cocoa.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 @interface LDrawFileOutlineView : NSOutlineView {
 
@@ -25,3 +27,5 @@
 - (NSArray *)itemsAtRowIndexes:(NSIndexSet *)indexes;
 
 @end
+
+NS_ASSUME_NONNULL_END

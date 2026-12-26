@@ -18,6 +18,8 @@
 @class PartLibraryController;
 @class LSynthConfiguration;
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 ////////////////////////////////////////////////////////////////////////////////
 //
@@ -34,16 +36,16 @@
 }
 
 //Actions
-- (IBAction) doPreferences:(id)sender;
-- (IBAction) doDonate:(id)sender;
-- (IBAction) doHelp:(id)sender;
-- (IBAction) doKeyboardShortcutHelp:(id)sender;
-- (IBAction) doGettingNewPartsHelp:(id)sender;
-- (IBAction) showColors:(id)sender;
-- (IBAction) showInspector:(id)sender;
-- (IBAction) doPartBrowser:(id)sender;
-- (IBAction) showMouseTools:(id)sender;
-- (IBAction) hideMouseTools:(id)sender;
+- (IBAction) doPreferences:(nullable id)sender;
+- (IBAction) doDonate:(nullable id)sender;
+- (IBAction) doHelp:(nullable id)sender;
+- (IBAction) doKeyboardShortcutHelp:(nullable id)sender;
+- (IBAction) doGettingNewPartsHelp:(nullable id)sender;
+- (IBAction) showColors:(nullable id)sender;
+- (IBAction) showInspector:(nullable id)sender;
+- (IBAction) doPartBrowser:(nullable id)sender;
+- (IBAction) showMouseTools:(nullable id)sender;
+- (IBAction) hideMouseTools:(nullable id)sender;
 
 //Accessors
 + (LDrawApplication *) shared;
@@ -59,7 +61,7 @@
 - (NSString *) userName;
 - (void) populateLSynthModelMenus;
 
-void connexionMessageHandler(io_connect_t connection, natural_t messageType, void *messageArgument);
+void connexionMessageHandler(io_connect_t connection, natural_t messageType, void * _Nullable messageArgument);
 
 @end
 
@@ -70,3 +72,5 @@ void connexionMessageHandler(io_connect_t connection, natural_t messageType, voi
 /// Create the shared OpenGL context at launch, or no-op on Metal.
 - (void)makeSharedContext;
 @end
+
+NS_ASSUME_NONNULL_END

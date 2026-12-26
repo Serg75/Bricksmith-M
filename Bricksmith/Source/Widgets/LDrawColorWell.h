@@ -11,6 +11,8 @@
 
 #import <LDrawCore/LDrawColorLibrary.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 ////////////////////////////////////////////////////////////////////////////////
 //
 // Class:		LDrawColorWell
@@ -23,10 +25,12 @@
 }
 
 //Active color well
-+ (LDrawColorWell *) activeColorWell;
-+ (void) setActiveColorWell:(LDrawColorWell *)newWell;
++ (nullable LDrawColorWell *) activeColorWell;
++ (void) setActiveColorWell:(nullable LDrawColorWell *)newWell;
 
 //Actions
-- (void) changeLDrawColorWell:(id)sender;
+- (void) changeLDrawColorWell:(nullable id)sender;
 
 @end
+
+NS_ASSUME_NONNULL_END

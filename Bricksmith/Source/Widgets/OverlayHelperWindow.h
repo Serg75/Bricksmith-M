@@ -10,6 +10,8 @@
 //==============================================================================
 #import <Cocoa/Cocoa.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 ////////////////////////////////////////////////////////////////////////////////
 //
@@ -28,11 +30,11 @@
 							 ordered:(NSWindowOrderingMode)place;
 
 // Accessors
-- (NSView *) parentView;
-- (void) setParentView:(NSView *)parentViewIn;
+- (nullable NSView *) parentView;
+- (void) setParentView:(nullable NSView *)parentViewIn;
 
 // Notifications
-- (void) parentViewWillMoveToWindow:(NSWindow *)window;
+- (void) parentViewWillMoveToWindow:(nullable NSWindow *)window;
 - (void) parentViewDidMoveToWindow;
 
 // Utilities
@@ -41,4 +43,4 @@
 
 @end
 
-
+NS_ASSUME_NONNULL_END

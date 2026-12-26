@@ -12,6 +12,8 @@
 #import "DialogPanel.h"
 #import <LDrawCore/MatrixMath.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface MovePanel : DialogPanel
 {
 	float			movementX;
@@ -28,6 +30,8 @@
 - (Vector3) movementVector;
 
 //actions
-- (IBAction) moveButtonClicked:(id)sender;
+- (IBAction) moveButtonClicked:(nullable id)sender;
 
 @end
+
+NS_ASSUME_NONNULL_END

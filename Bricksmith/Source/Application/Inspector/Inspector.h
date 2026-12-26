@@ -11,6 +11,8 @@
 
 @class ObjectInspectionController;
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface Inspector : NSObject {
 
 	__weak IBOutlet	NSPanel		*inspectorPanel;		//the main window.
@@ -25,10 +27,12 @@
 
 }
 
-- (void) inspectObject:(id) object;
-- (void) inspectObjects:(NSArray *) objects;
+- (void) inspectObject:(nullable id) object;
+- (void) inspectObjects:(nullable NSArray *) objects;
 - (BOOL) loadInspectorForObject:(id) objectToInspect;
 - (void) unloadInspector;
-- (void) show:(id) sender;
+- (void) show:(nullable id) sender;
 
 @end
+
+NS_ASSUME_NONNULL_END

@@ -13,6 +13,8 @@
 
 @class LDrawColorBar;
 
+NS_ASSUME_NONNULL_BEGIN
+
 ////////////////////////////////////////////////////////////////////////////////
 //
 // Class:		LDrawColorPanelController
@@ -45,14 +47,16 @@
 + (LDrawColorPanelController *) sharedColorPanel;
 
 //Actions
-- (void) focusSearchField:(id)sender;
-- (IBAction) materialPopUpButtonChanged:(id)sender;
+- (void) focusSearchField:(nullable id)sender;
+- (IBAction) materialPopUpButtonChanged:(nullable id)sender;
 - (void) sendAction;
-- (IBAction) searchFieldChanged:(id)sender;
-- (void) updateSelectionWithObjects:(NSArray *)selectedObjects;
+- (IBAction) searchFieldChanged:(nullable id)sender;
+- (void) updateSelectionWithObjects:(nullable NSArray *)selectedObjects;
 
 //Utilities
 - (NSInteger) indexOfColor:(LDrawColor *)colorSought;
 - (void) loadInitialSortDescriptors;
 
 @end
+
+NS_ASSUME_NONNULL_END

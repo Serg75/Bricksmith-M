@@ -12,6 +12,8 @@
 //==============================================================================
 #import <Cocoa/Cocoa.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 ////////////////////////////////////////////////////////////////////////////////
 //
 // BricksmithUtilities
@@ -22,6 +24,8 @@
 
 }
 
-+ (NSImage *) dragImageWithOffset:(NSPointPointer)dragImageOffset;
++ (NSImage *) dragImageWithOffset:(nullable NSPointPointer)dragImageOffset;
 
 @end
+
+NS_ASSUME_NONNULL_END

@@ -12,9 +12,13 @@
 
 #import "ExtendedTableView.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface PartBrowserTableView : ExtendedTableView
 {
 
 }
 
 @end
+
+NS_ASSUME_NONNULL_END

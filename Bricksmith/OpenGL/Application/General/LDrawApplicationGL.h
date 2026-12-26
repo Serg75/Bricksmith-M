@@ -17,13 +17,17 @@
 
 #import "LDrawApplication.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 @interface LDrawApplication (OpenGL)
 
-+ (NSOpenGLPixelFormat *) openGLPixelFormat;
++ (nullable NSOpenGLPixelFormat *) openGLPixelFormat;
 + (NSOpenGLContext *) sharedOpenGLContext;
 
 /// Activate the shared context; the caller restores originalContext afterward.
 + (void) makeCurrentSharedContextKeepOriginal:(NSOpenGLContext *)originalContext;
 
 @end
+
+NS_ASSUME_NONNULL_END

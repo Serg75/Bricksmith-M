@@ -11,6 +11,8 @@
 
 @class BackgroundColorView;
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 ////////////////////////////////////////////////////////////////////////////////
 //
@@ -29,8 +31,10 @@
 - (BOOL) shouldShowDialog;
 
 // Actions
-- (IBAction) laterButtonClicked:(id)sender;
-- (IBAction) donateButtonClicked:(id)sender;
-- (IBAction) suppressionCheckboxClicked:(id)sender;
+- (IBAction) laterButtonClicked:(nullable id)sender;
+- (IBAction) donateButtonClicked:(nullable id)sender;
+- (IBAction) suppressionCheckboxClicked:(nullable id)sender;
 
 @end
+
+NS_ASSUME_NONNULL_END

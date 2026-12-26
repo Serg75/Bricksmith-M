@@ -9,6 +9,8 @@
 //==============================================================================
 #import <Cocoa/Cocoa.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 @interface LDrawColorCell : NSCell {
 
@@ -19,3 +21,5 @@
 @property (nonatomic, assign) BOOL struck;
 
 @end
+
+NS_ASSUME_NONNULL_END

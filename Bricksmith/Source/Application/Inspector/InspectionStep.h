@@ -12,6 +12,8 @@
 #import "ObjectInspectionController.h"
 #import <LDrawEditing/LDrawInspection.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 ////////////////////////////////////////////////////////////////////////////////
 //
@@ -37,13 +39,15 @@
 - (void) updateConstraints;
 
 // Actions
-- (IBAction) rotationTypeRadioButtonsClicked:(id)sender;
-- (IBAction) relativeRotationPopUpMenuChanged:(id)sender;
-- (IBAction) absoluteRotationPopUpMenuChanged:(id)sender;
-- (IBAction) useCurrentViewingAngleClicked:(id)sender;
-- (IBAction) doHelp:(id)sender;
+- (IBAction) rotationTypeRadioButtonsClicked:(nullable id)sender;
+- (IBAction) relativeRotationPopUpMenuChanged:(nullable id)sender;
+- (IBAction) absoluteRotationPopUpMenuChanged:(nullable id)sender;
+- (IBAction) useCurrentViewingAngleClicked:(nullable id)sender;
+- (IBAction) doHelp:(nullable id)sender;
 
 // Utilities
 - (void) setAngleUIAccordingToPopUp;
 
 @end
+
+NS_ASSUME_NONNULL_END

@@ -9,10 +9,14 @@
 //==============================================================================
 #import <Foundation/Foundation.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 @interface NSUserDefaults (Color)
 
 - (void)setColor:(NSColor *)aColor forKey:(NSString *)aKey;
-- (NSColor *)colorForKey:(NSString *)aKey;
+- (nullable NSColor *)colorForKey:(NSString *)aKey;
 
 @end
+
+NS_ASSUME_NONNULL_END

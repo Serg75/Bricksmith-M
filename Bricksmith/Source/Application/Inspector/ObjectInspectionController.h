@@ -11,6 +11,8 @@
 
 #import <LDrawCore/MatrixMath.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 //------------------------------------------------------------------------------
 ///
 /// @class		ObjectInspectionController
@@ -32,12 +34,12 @@
 //Accessors
 - (id) object; //returns the object being edited
 - (void) setObject:(id)newObject;
-- (NSWindow *) window;
+- (nullable NSWindow *) window;
 
 //Actions
-- (void) commitChanges:(id)sender;
-- (IBAction) finishedEditing:(id)sender;
-- (IBAction) revert:(id)sender;
+- (void) commitChanges:(nullable id)sender;
+- (IBAction) finishedEditing:(nullable id)sender;
+- (IBAction) revert:(nullable id)sender;
 
 // Utilities
 - (Point3) coordinateValueFromFields:(NSArray<NSTextField*>*)fields;
@@ -45,3 +47,4 @@
 
 @end
 
+NS_ASSUME_NONNULL_END

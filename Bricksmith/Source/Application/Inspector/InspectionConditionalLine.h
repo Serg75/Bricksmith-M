@@ -11,6 +11,8 @@
 
 #import "ObjectInspectionController.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 //------------------------------------------------------------------------------
 ///
 /// @class		InspectionConditionalLine
@@ -21,3 +23,5 @@
 @interface InspectionConditionalLine : ObjectInspectionController
 
 @end
+
+NS_ASSUME_NONNULL_END

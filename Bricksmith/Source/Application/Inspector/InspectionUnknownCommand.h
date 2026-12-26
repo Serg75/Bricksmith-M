@@ -11,6 +11,8 @@
 
 #import "ObjectInspectionController.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface InspectionUnknownCommand : ObjectInspectionController {
 
 	__weak IBOutlet	NSTextField		*commandField;
@@ -19,6 +21,8 @@
 }
 
 //Actions
-- (IBAction) commandFieldChanged:(id)sender;
+- (IBAction) commandFieldChanged:(nullable id)sender;
 
 @end
+
+NS_ASSUME_NONNULL_END

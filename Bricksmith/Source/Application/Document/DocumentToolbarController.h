@@ -12,6 +12,8 @@
 
 #import "LDrawDocument.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 #define TOOLBAR_GRID_SPACING_IDENTIFIER	@"GridSpacing"
 #define TOOLBAR_GRID_ORIENTATION_IDENTIFIER	@"GridOrientation"
 #define TOOLBAR_NUDGE_X_IDENTIFIER		@"NudgeX"
@@ -66,12 +68,14 @@
 - (void) setGridOrientationMode:(LDrawGridOrientationMode)newMode;
 
 //Actions
-- (IBAction) gridSpacingSegmentedControlClicked:(id)sender;
-- (IBAction) gridOrientationSegmentedControlClicked:(id)sender;
-- (IBAction) nudgeXClicked:(id)sender;
-- (IBAction) nudgeYClicked:(id)sender;
-- (IBAction) nudgeZClicked:(id)sender;
-- (IBAction) zoomSegmentedControlClicked:(id)sender;
-- (IBAction) zoomScaleChanged:(id)sender;
+- (IBAction) gridSpacingSegmentedControlClicked:(nullable id)sender;
+- (IBAction) gridOrientationSegmentedControlClicked:(nullable id)sender;
+- (IBAction) nudgeXClicked:(nullable id)sender;
+- (IBAction) nudgeYClicked:(nullable id)sender;
+- (IBAction) nudgeZClicked:(nullable id)sender;
+- (IBAction) zoomSegmentedControlClicked:(nullable id)sender;
+- (IBAction) zoomScaleChanged:(nullable id)sender;
 
 @end
+
+NS_ASSUME_NONNULL_END

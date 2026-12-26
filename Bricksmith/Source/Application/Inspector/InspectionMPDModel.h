@@ -11,6 +11,8 @@
 
 #import "ObjectInspectionController.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface InspectionMPDModel : ObjectInspectionController
 {
 	__weak IBOutlet	NSTextField		*modelNameField;
@@ -24,8 +26,10 @@
 }
 
 //Actions
-- (IBAction) modelNameFieldChanged:(id)sender;
-- (IBAction) descriptionFieldChanged:(id)sender;
-- (IBAction) authorFieldChanged:(id)sender;
+- (IBAction) modelNameFieldChanged:(nullable id)sender;
+- (IBAction) descriptionFieldChanged:(nullable id)sender;
+- (IBAction) authorFieldChanged:(nullable id)sender;
 
 @end
+
+NS_ASSUME_NONNULL_END

@@ -11,6 +11,8 @@
 
 #import "ObjectInspectionController.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 //------------------------------------------------------------------------------
 ///
 /// @class		InspectionQuadrilateral
@@ -27,3 +29,5 @@
 /// Used as a graphic in the inspector.
 @interface QuadrilateralView : NSView
 @end
+
+NS_ASSUME_NONNULL_END

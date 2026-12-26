@@ -16,6 +16,8 @@
 @class LDrawPartLimitReport;
 @class LDrawPartReport;
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface PieceCountPanel : DialogPanel
 {
 	__weak LDrawFile		*file;
@@ -31,23 +33,25 @@
 - (instancetype) initWithFile:(LDrawFile *)file;
 
 //Accessors
-- (LDrawMPDModel *) activeModel;
+- (nullable LDrawMPDModel *) activeModel;
 - (LDrawFile *) file;
 - (LDrawPartReport *) partReport;
 
-- (void) setActiveModel:(LDrawMPDModel *)newModel;
+- (void) setActiveModel:(nullable LDrawMPDModel *)newModel;
 - (void) setFile:(LDrawFile *)newFile;
 - (void) setPartReport:(LDrawPartReport *)newPartReport;
 - (void) setTableDataSource:(NSMutableArray *) newReport;
 
 // With a limit on, adds Owned and Status columns and Problems Only, and lists
 // the problems first.
-- (void) setLimitReport:(LDrawPartLimitReport *)report;
+- (void) setLimitReport:(nullable LDrawPartLimitReport *)report;
 
 //Actions
-- (IBAction) exportButtonClicked:(id)sender;
+- (IBAction) exportButtonClicked:(nullable id)sender;
 
 //Utilities
 - (void) syncSelectionAndPartDisplayed;
 
 @end
+
+NS_ASSUME_NONNULL_END

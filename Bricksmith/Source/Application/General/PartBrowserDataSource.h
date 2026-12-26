@@ -20,6 +20,8 @@
 @class PartBrowserLimitBar;
 @class PartColorStripView;
 
+NS_ASSUME_NONNULL_BEGIN
+
 // Posted when a browser's selected part changes. Object is the browser.
 extern NSString * const PartBrowserSelectionDidChangeNotification;
 
@@ -64,11 +66,11 @@ extern NSString * const PartBrowserSelectionDidChangeNotification;
 }
 
 // The model whose window holds this browser, or nil for the shared panel.
-@property (nonatomic, weak) LDrawDocument *document;
+@property (nonatomic, weak, nullable) LDrawDocument *document;
 
 //Accessors
 - (NSString *) category;
-- (NSString *) selectedPartName;
+- (nullable NSString *) selectedPartName;
 - (LDrawColor *) insertionColor;
 
 - (void) setPartLibrary:(LDrawPartLibrary *)partLibraryIn;
@@ -77,19 +79,19 @@ extern NSString * const PartBrowserSelectionDidChangeNotification;
 - (void) setTableDataSource:(NSMutableArray *) partsInCategory;
 
 //Actions
-- (IBAction) searchAllCategoriesButtonClicked:(id)sender;
-- (IBAction) searchSelectedCategoryButtonClicked:(id)sender;
-- (IBAction) addPartClicked:(id)sender;
-- (IBAction) addFavoriteClicked:(id)sender;
-- (void) doubleClickedInPartTable:(id)sender;
-- (IBAction) removeFavoriteClicked:(id)sender;
-- (IBAction) searchFieldChanged:(id)sender;
+- (IBAction) searchAllCategoriesButtonClicked:(nullable id)sender;
+- (IBAction) searchSelectedCategoryButtonClicked:(nullable id)sender;
+- (IBAction) addPartClicked:(nullable id)sender;
+- (IBAction) addFavoriteClicked:(nullable id)sender;
+- (void) doubleClickedInPartTable:(nullable id)sender;
+- (IBAction) removeFavoriteClicked:(nullable id)sender;
+- (IBAction) searchFieldChanged:(nullable id)sender;
 
 //Notifications
 - (void) sharedPartCatalogDidChange:(NSNotification *)notification;
 
 //Utilities
-- (NSUInteger) indexOfPartNamed:(NSString *)searchName;
+- (NSUInteger) indexOfPartNamed:(nullable NSString *)searchName;
 - (void) performSearch;
 - (void) setConstraints;
 - (void) scrollSelectedCategoryToCenter;
@@ -98,3 +100,5 @@ extern NSString * const PartBrowserSelectionDidChangeNotification;
 - (BOOL) writeSelectedPartToPasteboard:(NSPasteboard *)pasteboard;
 
 @end
+
+NS_ASSUME_NONNULL_END

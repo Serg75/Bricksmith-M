@@ -11,6 +11,8 @@
 
 @class LDrawMPDModel;
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface MinifigureDialogController : NSObject
 
 //Accessors
@@ -20,3 +22,5 @@
 - (NSInteger) runModal;
 
 @end
+
+NS_ASSUME_NONNULL_END

@@ -14,6 +14,8 @@
 @class LDrawFile;
 @class LDrawMPDModel;
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface DimensionsPanel : DialogPanel
 {
 	LDrawFile		*file;
@@ -27,12 +29,14 @@
 - (instancetype) initWithFile:(LDrawFile *)file;
 
 //Accessors
-- (LDrawMPDModel *) activeModel;
+- (nullable LDrawMPDModel *) activeModel;
 - (LDrawFile *) file;
-- (void) setActiveModel:(LDrawMPDModel *)newModel;
+- (void) setActiveModel:(nullable LDrawMPDModel *)newModel;
 - (void) setFile:(LDrawFile *)newFile;
 
 // Actions
-- (IBAction) legonianRulerButtonClicked:(id)sender;
+- (IBAction) legonianRulerButtonClicked:(nullable id)sender;
 
 @end
+
+NS_ASSUME_NONNULL_END

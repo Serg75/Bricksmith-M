@@ -13,6 +13,8 @@
 
 @class LDrawColorWell;
 
+NS_ASSUME_NONNULL_BEGIN
+
 ////////////////////////////////////////////////////////////////////////////////
 //
 //		ToolPalette
@@ -52,16 +54,18 @@
 - (void) setToolMode:(LDrawToolMode)newToolMode;
 
 //Actions
-- (void) hideToolPalette:(id)sender;
-- (void) showToolPalette:(id)sender;
-- (IBAction) toolButtonClicked:(id)sender;
+- (void) hideToolPalette:(nullable id)sender;
+- (void) showToolPalette:(nullable id)sender;
+- (IBAction) toolButtonClicked:(nullable id)sender;
 
 // Event notifiers
 - (void) mouseButton3DidChange:(NSEvent *)theEvent;
 
 //Utilities
 - (void) resolveCurrentToolMode;
-+ (NSString *) keysForToolMode:(LDrawToolMode)toolMode modifiers:(NSUInteger*)modifiersOut;
++ (NSString *) keysForToolMode:(LDrawToolMode)toolMode modifiers:(nullable NSUInteger*)modifiersOut;
 + (BOOL) toolMode:(LDrawToolMode)toolMode matchesCharacters:(NSString *)characters modifiers:(NSUInteger)modifiers;
 
 @end
+
+NS_ASSUME_NONNULL_END

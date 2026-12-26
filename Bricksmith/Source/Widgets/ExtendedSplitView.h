@@ -9,17 +9,21 @@
 //==============================================================================
 #import <Cocoa/Cocoa.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 @interface ExtendedSplitView : NSSplitView {
 	NSString *autosaveName;
 }
 
 //Accessors
-- (NSString *) autosaveName;
-- (void) setAutosaveName:(NSString *)newName;
+- (nullable NSString *) autosaveName;
+- (void) setAutosaveName:(nullable NSString *)newName;
 
 //Persistence
 - (void) restoreConfiguration;
 - (void) saveConfiguration;
 
 @end
+
+NS_ASSUME_NONNULL_END

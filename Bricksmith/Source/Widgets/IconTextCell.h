@@ -9,6 +9,8 @@
 //==============================================================================
 #import <Cocoa/Cocoa.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 ////////////////////////////////////////////////////////////////////////////////
 //
@@ -25,17 +27,19 @@
 
 // A badge at the end of the row: an image, and text after it in the given
 // color, such as a count. The title gives up the room.
-@property (nonatomic, strong) NSImage *badgeImage;
-@property (nonatomic, copy) NSString *badgeText;
-@property (nonatomic, strong) NSColor *badgeColor;
+@property (nonatomic, strong, nullable) NSImage *badgeImage;
+@property (nonatomic, copy, nullable) NSString *badgeText;
+@property (nonatomic, strong, nullable) NSColor *badgeColor;
 
 //Accessors
-- (NSImage *)image;
+- (nullable NSImage *)image;
 - (CGFloat) imagePadding;
 - (BOOL) verticallyCentersTitle;
 
-- (void) setImage:(NSImage *)newImage;
+- (void) setImage:(nullable NSImage *)newImage;
 - (void) setImagePadding:(CGFloat)newAmount;
 - (void) setVerticallyCentersTitle:(BOOL)flag;
 
 @end
+
+NS_ASSUME_NONNULL_END

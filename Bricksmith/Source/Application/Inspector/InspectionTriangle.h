@@ -11,6 +11,8 @@
 
 #import "ObjectInspectionController.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 //------------------------------------------------------------------------------
 ///
 /// @class		InspectionTriangle
@@ -27,3 +29,5 @@
 /// Used as a graphic in the inspector.
 @interface TriangleView : NSView
 @end
+
+NS_ASSUME_NONNULL_END

@@ -48,6 +48,8 @@
 @class PartsLimitController;
 @class StepPartListController;
 
+NS_ASSUME_NONNULL_BEGIN
+
 
 ////////////////////////////////////////////////////////////////////////////////
 //
@@ -136,7 +138,7 @@
 - (LDrawFile *) documentContents;
 - (PartsLimitController *) partsLimitController;
 - (PartReplacementMenu *) partReplacementMenu;
-- (NSWindow *)foremostWindow;
+- (nullable NSWindow *)foremostWindow;
 - (LDrawGridSpacingMode) gridSpacingMode;
 - (LDrawGridOrientationMode) gridOrientationMode;
 - (Tuple3) viewingAngle;
@@ -146,7 +148,7 @@
 - (void) setDocumentContents:(LDrawFile *)newContents;
 - (void) setGridSpacingMode:(LDrawGridSpacingMode)newMode;
 - (void) setGridOrientationMode:(LDrawGridOrientationMode)newMode;
-- (void) setLastSelectedPart:(LDrawPart *)newPart;
+- (void) setLastSelectedPart:(nullable LDrawPart *)newPart;
 - (void) setMostRecentLDrawView:(LDrawView *)viewIn;
 - (void) setStepDisplay:(BOOL)showStepsFlag;
 
@@ -154,8 +156,8 @@
 - (void) moveSelectionBy:(Vector3) movementVector;
 - (void) nudgeSelectionBy:(Vector3) nudgeVector;
 - (void) rotateSelectionAround:(Vector3)rotationAxis extraFine:(BOOL)extraFine aroundOrigin:(BOOL)aroundOrigin;
-- (void) rotateSelection:(Tuple3)rotation mode:(LDrawRotationMode)mode fixedCenter:(Point3 *)fixedCenter;
-- (void) selectDirective:(LDrawDirective *)directiveToSelect byExtendingSelection:(BOOL)shouldExtend;
+- (void) rotateSelection:(Tuple3)rotation mode:(LDrawRotationMode)mode fixedCenter:(nullable Point3 *)fixedCenter;
+- (void) selectDirective:(nullable LDrawDirective *)directiveToSelect byExtendingSelection:(BOOL)shouldExtend;
 - (void) selectDirectives:(NSArray *)directivesToSelect;
 - (void) setSelectionToHidden:(BOOL)hideFlag;
 - (CGFloat) zoomPercentage;
@@ -163,100 +165,100 @@
 - (void) showStepOfSelection;
 
 // Actions
-- (void) changeLDrawColor:(id)sender;
-- (void) insertLDrawPart:(id)sender;
-- (void) panelMoveParts:(id)sender;
-- (void) panelRotateParts:(id)sender;
+- (void) changeLDrawColor:(nullable id)sender;
+- (void) insertLDrawPart:(nullable id)sender;
+- (void) panelMoveParts:(nullable id)sender;
+- (void) panelRotateParts:(nullable id)sender;
 
 // - miscellaneous
-- (void) doMissingModelnameExtensionCheck:(id)sender;
-- (void) doMissingPiecesCheck:(id)sender;
-- (void) doMovedPiecesCheck:(id)sender;
+- (void) doMissingModelnameExtensionCheck:(nullable id)sender;
+- (void) doMissingPiecesCheck:(nullable id)sender;
+- (void) doMovedPiecesCheck:(nullable id)sender;
 
 // - Scope bar
-- (IBAction) viewAll:(id)sender;
-- (IBAction) viewSteps:(id)sender;
-- (IBAction) lpubPageSwitchClicked:(id)sender;
-- (IBAction) arrangeAssembly:(id)sender;
-- (IBAction) arrangeDoneClicked:(id)sender;
-- (IBAction) arrangeCancelClicked:(id)sender;
-- (IBAction) arrangeScopeChosen:(id)sender;
-- (IBAction) arrangeResetChosen:(id)sender;
-- (IBAction) arrangeFieldChanged:(id)sender;
-- (IBAction) arrangePreviousStepClicked:(id)sender;
-- (IBAction) arrangeNamedViewChosen:(id)sender;
-- (IBAction) stepFieldChanged:(id)sender;
-- (IBAction) stepNavigatorClicked:(id)sender;
+- (IBAction) viewAll:(nullable id)sender;
+- (IBAction) viewSteps:(nullable id)sender;
+- (IBAction) lpubPageSwitchClicked:(nullable id)sender;
+- (IBAction) arrangeAssembly:(nullable id)sender;
+- (IBAction) arrangeDoneClicked:(nullable id)sender;
+- (IBAction) arrangeCancelClicked:(nullable id)sender;
+- (IBAction) arrangeScopeChosen:(nullable id)sender;
+- (IBAction) arrangeResetChosen:(nullable id)sender;
+- (IBAction) arrangeFieldChanged:(nullable id)sender;
+- (IBAction) arrangePreviousStepClicked:(nullable id)sender;
+- (IBAction) arrangeNamedViewChosen:(nullable id)sender;
+- (IBAction) stepFieldChanged:(nullable id)sender;
+- (IBAction) stepNavigatorClicked:(nullable id)sender;
 
 // - File menu
-- (IBAction) exportSteps:(id)sender;
-- (IBAction) revealInFinder:(id)sender;
+- (IBAction) exportSteps:(nullable id)sender;
+- (IBAction) revealInFinder:(nullable id)sender;
 
 // - Edit menu
-- (IBAction) copy:(id)sender;
-- (IBAction) paste:(id)sender;
-- (IBAction) delete:(id)sender;
-- (IBAction) selectPartsWithLimitProblems:(id)sender;
-- (IBAction) duplicate:(id)sender;
-- (IBAction) splitStep:(id)sender;
-- (IBAction) splitModel:(id)sender;
-- (IBAction) convertSelectionToCallout:(id)sender;
-- (IBAction) convertCalloutToParts:(id)sender;
-- (IBAction) orderFrontRotationPanel:(id)sender;
-- (IBAction) quickRotateClicked:(id)sender;
-- (IBAction) quickRotateFineClicked:(id)sender;
-- (IBAction) quickRotateAroundOriginClicked:(id)sender;
-- (IBAction) quickRotateFineAroundOriginClicked:(id)sender;
-- (IBAction) randomizeLDrawColors:(id)sender;
-- (IBAction) find:(id)sender;
-- (IBAction) changeOrigin:(id)sender;
+- (IBAction) copy:(nullable id)sender;
+- (IBAction) paste:(nullable id)sender;
+- (IBAction) delete:(nullable id)sender;
+- (IBAction) selectPartsWithLimitProblems:(nullable id)sender;
+- (IBAction) duplicate:(nullable id)sender;
+- (IBAction) splitStep:(nullable id)sender;
+- (IBAction) splitModel:(nullable id)sender;
+- (IBAction) convertSelectionToCallout:(nullable id)sender;
+- (IBAction) convertCalloutToParts:(nullable id)sender;
+- (IBAction) orderFrontRotationPanel:(nullable id)sender;
+- (IBAction) quickRotateClicked:(nullable id)sender;
+- (IBAction) quickRotateFineClicked:(nullable id)sender;
+- (IBAction) quickRotateAroundOriginClicked:(nullable id)sender;
+- (IBAction) quickRotateFineAroundOriginClicked:(nullable id)sender;
+- (IBAction) randomizeLDrawColors:(nullable id)sender;
+- (IBAction) find:(nullable id)sender;
+- (IBAction) changeOrigin:(nullable id)sender;
 
 // - Tools menu
-- (IBAction) showInspector:(id)sender;
-- (IBAction) toggleFileContents:(id)sender;
-- (IBAction) gridGranularityMenuChanged:(id)sender;
-- (IBAction) gridOrientationModeChanged:(id)sender;
-- (IBAction) showDimensions:(id)sender;
-- (IBAction) showPieceCount:(id)sender;
+- (IBAction) showInspector:(nullable id)sender;
+- (IBAction) toggleFileContents:(nullable id)sender;
+- (IBAction) gridGranularityMenuChanged:(nullable id)sender;
+- (IBAction) gridOrientationModeChanged:(nullable id)sender;
+- (IBAction) showDimensions:(nullable id)sender;
+- (IBAction) showPieceCount:(nullable id)sender;
 
 // - View menu
-- (IBAction) zoomActual:(id)sender;
-- (IBAction) zoomIn:(id)sender;
-- (IBAction) zoomOut:(id)sender;
-- (IBAction) zoomToFit:(id)sender;
-- (IBAction) toggleStepDisplay:(id)sender;
-- (IBAction) advanceOneStep:(id)sender;
-- (IBAction) backOneStep:(id)sender;
-- (IBAction) useSelectionForRotationCenter:(id)sender;
-- (IBAction) clearRotationCenter:(id)sender;
+- (IBAction) zoomActual:(nullable id)sender;
+- (IBAction) zoomIn:(nullable id)sender;
+- (IBAction) zoomOut:(nullable id)sender;
+- (IBAction) zoomToFit:(nullable id)sender;
+- (IBAction) toggleStepDisplay:(nullable id)sender;
+- (IBAction) advanceOneStep:(nullable id)sender;
+- (IBAction) backOneStep:(nullable id)sender;
+- (IBAction) useSelectionForRotationCenter:(nullable id)sender;
+- (IBAction) clearRotationCenter:(nullable id)sender;
 
 // - Piece menu
-- (IBAction) showParts:(id)sender;
-- (IBAction) hideParts:(id)sender;
-- (IBAction) showAllParts:(id)sender;
-- (IBAction) gotoModel:(id)sender;
-- (IBAction) compareWithLibrary:(id)sender;
-- (IBAction) snapSelectionToGrid:(id)sender;
-- (IBAction) snapSelectionToGridX:(id)sender;
-- (IBAction) snapSelectionToGridY:(id)sender;
-- (IBAction) snapSelectionToGridZ:(id)sender;
-- (IBAction) mirroredSelectionByX:(id)sender;
-- (IBAction) setGroup:(id)sender;
+- (IBAction) showParts:(nullable id)sender;
+- (IBAction) hideParts:(nullable id)sender;
+- (IBAction) showAllParts:(nullable id)sender;
+- (IBAction) gotoModel:(nullable id)sender;
+- (IBAction) compareWithLibrary:(nullable id)sender;
+- (IBAction) snapSelectionToGrid:(nullable id)sender;
+- (IBAction) snapSelectionToGridX:(nullable id)sender;
+- (IBAction) snapSelectionToGridY:(nullable id)sender;
+- (IBAction) snapSelectionToGridZ:(nullable id)sender;
+- (IBAction) mirroredSelectionByX:(nullable id)sender;
+- (IBAction) setGroup:(nullable id)sender;
 
 // - Models menu
-- (IBAction) addModelClicked:(id)sender;
-- (IBAction) addStepClicked:(id)sender;
-- (IBAction) addPartClicked:(id)sender;
-- (void) addSubmodelReferenceClicked:(id)sender;
-- (IBAction) addLineClicked:(id)sender;
-- (IBAction) addTriangleClicked:(id)sender;
-- (IBAction) addQuadrilateralClicked:(id)sender;
-- (IBAction) addConditionalClicked:(id)sender;
-- (IBAction) addCommentClicked:(id)sender;
-- (IBAction) addRawCommandClicked:(id)sender;
-- (IBAction) addRelatedPartClicked:(id)sender;
-- (IBAction) centerModel:(id)sender;
-- (void) modelSelected:(id)sender;
+- (IBAction) addModelClicked:(nullable id)sender;
+- (IBAction) addStepClicked:(nullable id)sender;
+- (IBAction) addPartClicked:(nullable id)sender;
+- (void) addSubmodelReferenceClicked:(nullable id)sender;
+- (IBAction) addLineClicked:(nullable id)sender;
+- (IBAction) addTriangleClicked:(nullable id)sender;
+- (IBAction) addQuadrilateralClicked:(nullable id)sender;
+- (IBAction) addConditionalClicked:(nullable id)sender;
+- (IBAction) addCommentClicked:(nullable id)sender;
+- (IBAction) addRawCommandClicked:(nullable id)sender;
+- (IBAction) addRelatedPartClicked:(nullable id)sender;
+- (IBAction) centerModel:(nullable id)sender;
+- (void) modelSelected:(nullable id)sender;
 
 // Undoable Activities
 - (void) addDirective:(LDrawDirective *)newDirective toParent:(LDrawContainer * )parent;
@@ -267,7 +269,9 @@
 - (void) applyMoves:(NSArray<LDrawDirectiveMove *> *)moves actionName:(NSString *)actionName;
 - (void) applyPartUpdates:(NSArray<LDrawOriginPartUpdate *> *)updates actionName:(NSString *)actionName;
 - (void) preserveDirectiveState:(LDrawDirective *)directive;
-- (void) replaceParts:(NSArray<LDrawPart *> *)parts withPartNamed:(NSString *)partName color:(LDrawColor *)color;
+- (void) replaceParts:(NSArray<LDrawPart *> *)parts
+		withPartNamed:(NSString *)partName
+				color:(nullable LDrawColor *)color;
 - (void) rotatePart:(LDrawPart *)part byDegrees:(Tuple3)rotationDegrees aroundPoint:(Point3)rotationCenter;
 - (void) setElement:(LDrawDrawableElement *)element toHidden:(BOOL)hideFlag;
 - (void) setObject:(LDrawDirective <LDrawColorable>* )object toColor:(LDrawColor *)newColor;
@@ -289,25 +293,27 @@
 
 // Viewport Management
 - (void) connectLDrawView:(LDrawView *)view;
-- (LDrawView *) main3DViewport;
+- (nullable LDrawView *) main3DViewport;
 - (void) updateViewportAutosaveNamesAndRestore:(BOOL)shouldRestore;
 
 // Utilities
 - (void) addModel:(LDrawMPDModel *)newModel atIndex:(NSInteger)insertAtIndex preventNameCollisions:(BOOL)renameModels;
-- (void) addStep:(LDrawStep *)newStep parent:(LDrawMPDModel*)selectedModel index:(NSInteger)insertAtIndex;
-- (void) addPartNamed:(NSString *)partName;
-- (void) addPartNamed:(NSString *)partName color:(LDrawColor *)color;
-- (void) addStepComponent:(LDrawDirective *)newDirective parent:(LDrawContainer*)parent index:(NSInteger)insertAtIndex;
+- (void) addStep:(LDrawStep *)newStep parent:(nullable LDrawMPDModel*)selectedModel index:(NSInteger)insertAtIndex;
+- (void) addPartNamed:(nullable NSString *)partName;
+- (void) addPartNamed:(nullable NSString *)partName color:(nullable LDrawColor *)color;
+- (void) addStepComponent:(LDrawDirective *)newDirective
+				   parent:(nullable LDrawContainer*)parent
+					index:(NSInteger)insertAtIndex;
 
 - (BOOL) canDeleteDirective:(LDrawDirective *)directive displayErrors:(BOOL)errorFlag;
 - (NSAttributedString *) formatDirective:(LDrawDirective *)item withStringRepresentation:(NSString *)representation;
 - (void) loadDataIntoDocumentUI;
-- (LDrawContainer *) selectedContainer;
+- (nullable LDrawContainer *) selectedContainer;
 - (NSArray *) selectedObjects;
-- (LDrawMPDModel *) selectedModel;
-- (LDrawStep *) selectedStep;
-- (LDrawDirective *) selectedStepComponent;
-- (LDrawPart *) selectedPart;
+- (nullable LDrawMPDModel *) selectedModel;
+- (nullable LDrawStep *) selectedStep;
+- (nullable LDrawDirective *) selectedStepComponent;
+- (nullable LDrawPart *) selectedPart;
 - (void) updateInspector;
 - (void) updateViewingAngleToMatchStep;
 - (void) writeDirectives:(NSArray *)directives toPasteboard:(NSPasteboard *)pasteboard;
@@ -321,3 +327,5 @@
 /// Bracket an undoable edit with the shared OpenGL context lock, or run immediately on Metal.
 - (void)lockContextAndExecute:(void (NS_NOESCAPE ^)(void))block;
 @end
+
+NS_ASSUME_NONNULL_END
