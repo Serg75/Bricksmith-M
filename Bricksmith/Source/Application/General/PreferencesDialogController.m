@@ -3041,7 +3041,7 @@ PreferencesDialogController *preferencesDialog = nil;
 	[userDefaults setObject:folderPath forKey:LDRAW_PATH_KEY];
 	[[LDrawPaths sharedPaths] setPreferredLDrawPath:folderPath];
 
-	if([libraryController validateLDrawFolderWithMessage:folderPath] == YES)
+	if([libraryController validateLDrawFolderWithMessage:folderPath])
 		[self reloadParts:self];
 	//else we displayed an error message already.
 

@@ -475,7 +475,7 @@
 		currentAncestor = [currentAncestor enclosingDirective];
 	}
 
-	if (foundIt == YES)
+	if (foundIt)
 		return (LDrawFile *)currentAncestor;
 	else
 		return nil;
@@ -504,7 +504,7 @@
 		currentAncestor = [currentAncestor enclosingDirective];
 	}
 
-	if (foundIt == YES)
+	if (foundIt)
 		return (LDrawModel *)currentAncestor;
 	else
 		return nil;
@@ -533,7 +533,7 @@
 		currentAncestor = [currentAncestor enclosingDirective];
 	}
 
-	if (foundIt == YES)
+	if (foundIt)
 		return (LDrawStep *)currentAncestor;
 	else
 		return nil;

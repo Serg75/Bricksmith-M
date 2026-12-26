@@ -100,7 +100,7 @@
 	isMPDModel = [[self class] lineIsMPDModelStart:mpdFileCommand modelName:&mpdSubmodelName];
 
 	// Strip out the MPD commands for model parsing, and read in the model name.
-	if(isMPDModel == YES)
+	if(isMPDModel)
 	{
 		// Strip out the first line and the NOFILE command, if there is one.
 		lastLine = [lines objectAtIndex:NSMaxRange(range)-1];
@@ -218,7 +218,7 @@
 
 		// Find the end of the MPD model. MPD models can end with 0 NOFILE, or
 		// they can just stop where the next model starts.
-		if(isMPDModel == YES)
+		if(isMPDModel)
 		{
 			// Assume the model extends for the rest of the file unless proven
 			// otherwise.
@@ -452,7 +452,7 @@
 	}
 
 	//Strip out the MPD commands for model parsing, and read in the model name.
-	if(isMPDModel == YES && modelNamePtr != NULL)
+	if(isMPDModel && modelNamePtr != NULL)
 	{
 		// Extract MPD-specific data: the submodel name.
 		// Leading and trailing whitespace is ignored, in keeping with the rules

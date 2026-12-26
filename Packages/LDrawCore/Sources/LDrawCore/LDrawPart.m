@@ -425,7 +425,7 @@ int floatNearGrid(double v, double grid, double epsi)
 			// that it reaches the parts inside a submodel -- each of those
 			// pushes its own opaque color and would otherwise override a
 			// translucent one pushed here. The part keeps its real hue.
-			if(drawAsGhost == YES) {
+			if(drawAsGhost) {
 				[renderer pushAlphaModulation:[LDrawModel ghostAlpha]];
 			}
 
@@ -448,7 +448,7 @@ int floatNearGrid(double v, double grid, double epsi)
 				}
 			}
 
-			if([self isSelected] == YES)
+			if([self isSelected])
 				[renderer pushWireFrame];
 
 			// The renderer works in float; narrow only here, at the boundary.
@@ -500,10 +500,10 @@ int floatNearGrid(double v, double grid, double epsi)
 			if([self->color colorCode] != LDrawCurrentColor)
 				[renderer popColor];
 
-			if(drawAsGhost == YES)
+			if(drawAsGhost)
 				[renderer popAlphaModulation];
 
-			if([self isSelected] == YES)
+			if([self isSelected])
 				[renderer popWireFrame];
 
 			if(isDimmed)
@@ -1034,7 +1034,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 //==============================================================================
 - (BOOL) isOmitted
 {
-	return (self->hidden == YES || self->_groupVisibility == LDrawGroupVisibilityHidden);
+	return (self->hidden || self->_groupVisibility == LDrawGroupVisibilityHidden);
 
 }//end isOmitted
 
@@ -1091,7 +1091,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 	// always return unresolved.  But I don't think I want to force-resolve
 	// here - resolving later prevents thrash.
 	// With no library registered, as in tests, there is nothing to load into.
-	if(shouldParse == YES && newPartName != nil && [newPartName length] > 0)
+	if(shouldParse && newPartName != nil && [newPartName length] > 0)
 	{
 		[[LDrawPartLibrary sharedPartLibraryIfRegistered] loadModelForName:referenceName inGroup:parentGroup];
 
@@ -1647,7 +1647,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 
 	// Nonrecursive flattenings are just trying to collect the primitives. Parts
 	// should be completely ignored.
-	if(recursive == YES)
+	if(recursive)
 	{
 		[super flattenIntoLines:lines
 			   conditionalLines:conditionalLines

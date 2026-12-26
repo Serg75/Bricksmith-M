@@ -232,7 +232,7 @@
 	// Apply new setting to children
 	for(id childDirective in self->containedObjects)
 	{
-		if([childDirective respondsToSelector:@selector(setPostsNotifications:)] == YES)
+		if([childDirective respondsToSelector:@selector(setPostsNotifications:)])
 		{
 			[childDirective setPostsNotifications:flag];
 		}
@@ -332,7 +332,7 @@
 	[directive setEnclosingDirective:self];
 
 	// Apply notification policy to new children
-	if([directive respondsToSelector:@selector(setPostsNotifications:)] == YES)
+	if([directive respondsToSelector:@selector(setPostsNotifications:)])
 	{
 		if([(LDrawContainer*)directive postsNotifications] != self->postsNotifications)
 		{
@@ -344,7 +344,7 @@
 	// hierarchy is fully wired up and things go pretty sideways from there.
 	[directive addObserver:self];
 
-	if(self->postsNotifications == YES)
+	if(self->postsNotifications)
 	{
 		[self noteNeedsDisplay];
 	}
@@ -371,7 +371,7 @@
 
 	[containedObjects removeObjectAtIndex:index]; //or disowned at least.
 
-	if(self->postsNotifications == YES)
+	if(self->postsNotifications)
 	{
 		[self noteNeedsDisplay];
 	}

@@ -108,7 +108,7 @@ static NSArray<Class>	*subclasses;
 		//Read in the line code and advance past it.
 		gotLineCode = [scanner scanInt:&lineCode];
 
-		if(gotLineCode == YES && lineCode == 0)
+		if(gotLineCode && lineCode == 0)
 		{
 			// The first word of a meta-command should indicate the command
 			// itself, and thus the syntax of the rest of the line. However, the

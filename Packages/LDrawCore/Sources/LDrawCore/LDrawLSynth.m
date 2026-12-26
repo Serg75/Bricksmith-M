@@ -588,11 +588,11 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 
 		// A renderer-level alpha scale reaches the constraints and synthesized
 		// parts even though each pushes its own color; see -[LDrawPart drawSelf:].
-		if (drawAsGhost == YES)
+		if (drawAsGhost)
 			[renderer pushAlphaModulation:[LDrawModel ghostAlpha]];
 
 		// Draw each constraint, if:
-		if ([self isSelected] == YES ||                         // We're selected
+		if ([self isSelected] ||                                // We're selected
 				self->subdirectiveSelected != NO ||             // A subdirective (constraint) is selected
 				self->lsynthClass == LDrawLSynthClassBand ||    // We're a Band, so show constraints regardless
 				(self->lsynthClass == LDrawLSynthClassPart &&   // We're a Band PART
@@ -609,7 +609,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 		// it's lazy (in a good way), and means resynthesis only occurs when we actually need it.
 		if ([self revalCache:ContainerInvalid] == ContainerInvalid) {
 			[self synthesize];
-			[self colorSelectedSynthesizedParts:([self isSelected] || self->subdirectiveSelected == YES)];
+			[self colorSelectedSynthesizedParts:([self isSelected] || self->subdirectiveSelected)];
 		}
 
 		// Draw any synthesized parts as well
@@ -618,7 +618,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 			[currentDirective drawSelf:renderer];
 		}
 
-		if (drawAsGhost == YES)
+		if (drawAsGhost)
 			[renderer popAlphaModulation];
 	}
 
@@ -682,7 +682,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 {
 	// Nothing drawn is nothing to hit, or the band would still be selectable
 	// where it no longer appears; see LDrawGroupable.
-	if ([self isOmitted] == YES) {
+	if ([self isOmitted]) {
 		return FALSE;
 	}
 
@@ -737,7 +737,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 		bestDepth:(float *)bestDepth
 {
 	// Nothing drawn is nothing to click; see LDrawGroupable.
-	if ([self isOmitted] == YES) {
+	if ([self isOmitted]) {
 		return;
 	}
 
@@ -810,7 +810,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 
 	// Write out synthesized parts, if there are any to write out
 	if ([self->synthesizedParts count] > 0
-		&& saveSynthesized == YES) {
+		&& saveSynthesized) {
 		[written appendString:@"0 SYNTH SYNTHESIZED BEGIN"];
 		[written appendString:CRLF];
 		for (LDrawPart *part in self->synthesizedParts) {
@@ -906,7 +906,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 - (Box3)boundingBox3 {
 	if ([self revalCache:CacheFlagBounds] == CacheFlagBounds)
 	{
-		cachedBounds = ([self isOmitted] == YES)
+		cachedBounds = [self isOmitted]
 						? InvalidBox
 						: [LDrawUtilities boundingBox3ForDirectives:[self subdirectives]];
 	}
@@ -1041,7 +1041,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 //==============================================================================
 - (BOOL)isOmitted
 {
-	return (self->hidden == YES || self->_groupVisibility == LDrawGroupVisibilityHidden);
+	return (self->hidden || self->_groupVisibility == LDrawGroupVisibilityHidden);
 
 } // end isOmitted
 
@@ -1187,7 +1187,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 	// Modifies the constraints to provide automatic OUTSIDE/INSIDE determination for
 	// constraints inside the convex hull.  Dig down for more details.
 	BOOL doAutoHull = YES; // Placeholder until we make it a configurable setting
-	if (doAutoHull == YES && self->lsynthClass == LDrawLSynthClassBand) {
+	if (doAutoHull && self->lsynthClass == LDrawLSynthClassBand) {
 		// TODO: Turned off while the Inspector code is fleshed out
 		//[self doAutoHullOnBand];
 	}
@@ -1322,7 +1322,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 		NSRange startRange = [line rangeOfString:@"0 SYNTH SYNTHESIZED BEGIN"];
 		NSRange partRange = [line rangeOfString:@"1"];
 
-		if (extract == YES && partRange.length > 0 && partRange.location == 0) {
+		if (extract && partRange.length > 0 && partRange.location == 0) {
 			CommandClass = [LDrawUtilities classForDirectiveBeginningWithLine:line];
 			LDrawDirective *newDirective = [[CommandClass alloc] initWithLines:@[line]
 																	   inRange:NSMakeRange(0, 1)
@@ -1369,7 +1369,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 	// This boils them down to a set of constraints on the hull.
 	NSMutableSet *hullConstraints = [[NSMutableSet alloc] init];
 	for (NSMutableDictionary *point in preparedData) {
-		if ([[point objectForKey:@"inHull"] integerValue] == YES) {
+		if ([[point objectForKey:@"inHull"] boolValue]) {
 			[hullConstraints addObject:[point objectForKey:@"directive"]];
 		}
 	}
@@ -1586,7 +1586,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 	}
 
 	// Is the part selected?
-	if (yesNo == YES) {
+	if (yesNo) {
 
 		// Modify the transparency, but use the object's existing color
 		if (selectionMode == LDrawLSynthSelectionTransparent) {

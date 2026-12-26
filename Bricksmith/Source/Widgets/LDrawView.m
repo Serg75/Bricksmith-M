@@ -672,7 +672,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 {
 	BOOL success = [super becomeFirstResponder];
 
-	if(success == YES)
+	if(success)
 	{
 		if(self->ldrawDelegate != nil
 		   && [self->ldrawDelegate respondsToSelector:@selector(LDrawViewBecameFirstResponder:)])
@@ -697,7 +697,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 {
 	BOOL success = [super resignFirstResponder];
 
-	if(success == YES)
+	if(success)
 	{
 		//need to lose the focus ring
 		[self->focusRingView setNeedsDisplay:YES];
@@ -776,14 +776,14 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 			break;
 
 		case LDrawToolModePanScroll:
-			if([self->renderer isTrackingDrag] == YES || isClicked == YES)
+			if([self->renderer isTrackingDrag] || isClicked)
 				cursor = [NSCursor closedHandCursor];
 			else
 				cursor = [NSCursor openHandCursor];
 			break;
 
 		case LDrawToolModeSmoothZoom:
-			if([self->renderer isTrackingDrag] == YES)
+			if([self->renderer isTrackingDrag])
 			{
 				cursorImage = [NSImage imageNamed:@"ZoomCursor"];
 				cursor = [[NSCursor alloc] initWithImage:cursorImage
@@ -1571,7 +1571,7 @@ NSString * const LDrawViewCameraDidChangeNotification = @"LDrawViewCameraDidChan
 
 		[self makeCurrentContext];
 
-		if(okayToDrag == YES)
+		if(okayToDrag)
 		{
 			archivedDirectives	= [pasteboard propertyListForType:LDrawDraggingPboardType];
 			firstDirective		= [LDrawClipboard unarchivedDirectiveFromData:[archivedDirectives objectAtIndex:0]];

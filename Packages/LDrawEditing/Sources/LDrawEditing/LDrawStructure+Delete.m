@@ -31,11 +31,11 @@
 	LDrawContainer *parentDirective = [directive enclosingDirective];
 	BOOL isLastDirective = ([[parentDirective subdirectives] count] <= 1);
 
-	if ([directive isKindOfClass:[LDrawModel class]] && isLastDirective == YES)
+	if ([directive isKindOfClass:[LDrawModel class]] && isLastDirective)
 	{
 		return LDrawDeleteLastModel;
 	}
-	if ([directive isKindOfClass:[LDrawStep class]] && isLastDirective == YES)
+	if ([directive isKindOfClass:[LDrawStep class]] && isLastDirective)
 	{
 		return LDrawDeleteLastStep;
 	}

@@ -35,7 +35,7 @@
 	NSInteger       lastNagVersion           = [userDefaults integerForKey:DONATION_SCREEN_LAST_VERSION_DISPLAYED];
 	BOOL            showDonationRequest      = YES;
 
-	if (userRequestedSuppression == YES)
+	if (userRequestedSuppression)
 	{
 		showDonationRequest = NO;
 	}

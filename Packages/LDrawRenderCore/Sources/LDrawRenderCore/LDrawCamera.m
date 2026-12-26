@@ -567,7 +567,7 @@
 		Point3	origin			= {0,0,0};
 		Box3	newBounds		= modelSize;
 
-		if (V3EqualBoxes(newBounds, InvalidBox) == YES ||
+		if (V3EqualBoxes(newBounds, InvalidBox) ||
 			newBounds.min.x >= newBounds.max.x ||
 			newBounds.min.y >= newBounds.max.y ||
 			newBounds.min.z >= newBounds.max.z)

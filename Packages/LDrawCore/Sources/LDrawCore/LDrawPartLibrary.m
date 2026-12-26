@@ -758,7 +758,7 @@ static LDrawPartLibrary *PartLibrary_sharedInstance = nil;
 	}
 
 	// Do we have a part list already?
-	if (partsListExists == YES)
+	if (partsListExists)
 	{
 		newCatalog	= [NSDictionary dictionaryWithContentsOfFile:catalogPath];
 		version 	= [newCatalog objectForKey:VERSION_KEY];

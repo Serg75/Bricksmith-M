@@ -492,11 +492,11 @@ void AppendChoicesToNewItem(
 
 	[progressPanel close];
 
-	if(success == YES)
+	if(success)
 	{
 		// Track the path. I'm not sure what a non-file URL means, and I'm basically
 		// hoping we never encounter one.
-		if([absoluteURL isFileURL] == YES)
+		if([absoluteURL isFileURL])
 		{
 			[[self documentContents] setPath:[absoluteURL path]];
 			[[LDrawModelManager sharedModelManager] documentSignIn:[absoluteURL path] withFile:documentContents];
@@ -548,7 +548,7 @@ void AppendChoicesToNewItem(
 
 	//Causes loadDataRepresentation:ofType: to be invoked.
 	success = [super revertToContentsOfURL:absoluteURL ofType:typeName error:outError];
-	if(success == YES)
+	if(success)
 	{
 		//Display the new document contents.
 		//		(Alas. This doesn't happen automatically.)
@@ -643,7 +643,7 @@ void AppendChoicesToNewItem(
 		 contextInfo:contextInfo];
 
 	//track the path.
-	if([absoluteURL isFileURL] == YES)
+	if([absoluteURL isFileURL])
 	{
 		[[self documentContents] setPath:[absoluteURL path]];
 		[[LDrawModelManager sharedModelManager] documentSignIn:[absoluteURL path] withFile:documentContents];
@@ -858,7 +858,7 @@ void AppendChoicesToNewItem(
 
 			[self->stepField setIntegerValue:(requestedStepIndex + 1)]; // make 1-relative
 
-			if([activeModel stepDisplay] == YES)
+			if([activeModel stepDisplay])
 			{
 				// On the page every step is laid out at its own angle. A
 				// camera left turned would be taken for that angle.
@@ -996,7 +996,7 @@ void AppendChoicesToNewItem(
 		// Each Steps session measures the model again.
 		[self->pageAnchor invalidate];
 
-		if(showStepsFlag == YES)
+		if(showStepsFlag)
 		{
 			[activeModel setStepDisplay:YES];
 			[self setCurrentStep:0];
@@ -1034,7 +1034,7 @@ void AppendChoicesToNewItem(
 	// display is already on, you want the button to *stay* selected. This makes
 	// sure that happens.
 	[self->viewAllButton   setState:(showStepsFlag == NO)];
-	[self->viewStepsButton setState:(showStepsFlag == YES)];
+	[self->viewStepsButton setState:(showStepsFlag ? NSControlStateValueOn : NSControlStateValueOff)];
 
 	// The step controls and the Page View switch are shown by
 	// -updateStepPartList.
@@ -1203,7 +1203,7 @@ void AppendChoicesToNewItem(
 		//If we are doing multiple selection (shift-click), we want to deselect
 		// already-selected parts.
 		if(		[[fileContentsOutline selectedRowIndexes] containsIndex:indexToSelect]
-			&&	shouldExtend == YES )
+			&&	shouldExtend )
 		{
 			[fileContentsOutline deselectRow:indexToSelect];
 		}
@@ -2144,7 +2144,7 @@ void AppendChoicesToNewItem(
 
 	for(LDrawDirective *currentObject in [LDrawStructure directivesInReverseDeletionOrder:selectedObjects])
 	{
-		if([self canDeleteDirective:currentObject displayErrors:YES] == YES)
+		if([self canDeleteDirective:currentObject displayErrors:YES])
 		{	//above method will display an error if the directive can't be deleted.
 			[self deleteDirective:currentObject];
 		}
@@ -3227,7 +3227,7 @@ void AppendChoicesToNewItem(
 	partBrowserController = [PartBrowserPanelController sharedPartBrowserPanel];
 
 	//is it open and foremost?
-	if([[partBrowserController window] isKeyWindow] == YES)
+	if([[partBrowserController window] isKeyWindow])
 		[[partBrowserController partBrowser] addPartClicked:sender];
 	else
 		[[partBrowserController window] makeKeyAndOrderFront:sender];
@@ -5087,7 +5087,7 @@ void AppendChoicesToNewItem(
 	LDrawFile *docContents = [self documentContents];
 
 	if([[changedDirective ancestors] containsObject:docContents])
-	if([[docContents activeModel] stepDisplay] == YES)
+	if([[docContents activeModel] stepDisplay])
 	{
 		// TODO: new notification for this to get out of hot path?!?
 		[self holdLPubPageDuringChange:^{
@@ -5269,7 +5269,7 @@ void AppendChoicesToNewItem(
 
 	// Bug: if this document isn't the foremost window, this will botch up the
 	//		menu! Remember, we can close windows in the background.
-	if([window isMainWindow] == YES){
+	if([window isMainWindow]){
 		[self clearModelMenus];
 	}
 
@@ -6385,7 +6385,7 @@ void AppendChoicesToNewItem(
 
 		[glView setAutosaveName:[LDrawPreferences documentViewportAutosaveNameAtIndex:counter]];
 
-		if(shouldRestore == YES)
+		if(shouldRestore)
 			[glView restoreConfiguration];
 	}
 
@@ -6576,7 +6576,7 @@ void AppendChoicesToNewItem(
 	NSInteger       rowForItem          = 0;
 
 	// Derive a non-duplicating name for this new model
-	if(renameModels == YES)
+	if(renameModels)
 	{
 		while([[self documentContents] modelWithName:proposedModelName] != nil)
 		{
@@ -6767,7 +6767,7 @@ void AppendChoicesToNewItem(
 	NSString			*message		= nil;
 	NSString			*informative	= nil;
 
-	if(informativeKey != nil && errorFlag == YES)
+	if(informativeKey != nil && errorFlag)
 	{
 		informative = NSLocalizedString(informativeKey, nil);
 

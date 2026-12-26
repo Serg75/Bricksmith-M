@@ -542,7 +542,7 @@
 {
 	[self revalCache:CacheFlagBounds];
 
-	if (self->hidden == YES)
+	if (self->hidden)
 		return InvalidBox;
 
 	Box3 bounds	= InvalidBox;
@@ -617,7 +617,7 @@
 	[super setSelected:flag];
 
 	// Create the drag handle objects
-	if(flag == YES)
+	if(flag)
 	{
 		LDrawDragHandle *handle1 = [[LDrawDragHandle alloc] initWithTag:1 position:self->vertex1];
 		LDrawDragHandle *handle2 = [[LDrawDragHandle alloc] initWithTag:2 position:self->vertex2];

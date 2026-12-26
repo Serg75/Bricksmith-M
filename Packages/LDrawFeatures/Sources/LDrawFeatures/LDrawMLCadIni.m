@@ -344,8 +344,8 @@
 - (float) armAngleForTorsoName:(NSString *)torsoName
 {
 	// Mechanical torso. No arm rotation
-	if(		[torsoName isEqualToString:@"30375.dat"] == YES
-	   ||	[torsoName isEqualToString:@"54275.dat"] == YES)
+	if(		[torsoName isEqualToString:@"30375.dat"]
+	   ||	[torsoName isEqualToString:@"54275.dat"])
 	{
 		return 0.0;
 	}
@@ -637,7 +637,7 @@
 		// only indicates this by returning NO when scanning through ""; the
 		// string pointer still points to whatever it did before the scan call.
 		// In any event, we want to discard these non-entries.
-		if(gotName == YES)
+		if(gotName)
 		{
 			currentPart = [[LDrawPart alloc] init];
 

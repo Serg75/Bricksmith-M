@@ -154,7 +154,7 @@
 
 		// If it is an LDraw code search, try to find a color code equal to the
 		// search number entered.
-		if (searchByCode == YES)
+		if (searchByCode)
 		{
 			keywordFormat     = @"%K == %@";
 			keywordArguments  = @[NSStringFromSelector(@selector(colorCode)), @(colorCode)];

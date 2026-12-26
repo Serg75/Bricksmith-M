@@ -174,7 +174,7 @@
 	NSEventModifierFlags	modifierFlags		= [[NSApp currentEvent] modifierFlags];
 	BOOL					makeNewColumn		= ((modifierFlags & NSEventModifierFlagOption) != 0);
 
-	if(makeNewColumn == YES)
+	if(makeNewColumn)
 	{
 		sourceViewFrame = [sourceColumn frame];
 		newColumn       = [[ExtendedSplitView alloc] initWithFrame:NSMakeRect(0,0,12,12)];
@@ -261,7 +261,7 @@
 	// doubly important to relinquish responder status before deallocation.)
 	isFirstResponder    = ([[sourceViewport window] firstResponder] == [sourceViewport glView]);
 
-	if(removingColumn == YES)
+	if(removingColumn)
 	{
 		sourceViewIndex     = [columns indexOfObjectIdenticalTo:sourceColumn];
 		viewportsToRemove   = [NSSet setWithArray:[sourceColumn subviews]];
@@ -274,7 +274,7 @@
 		newViewFrame            = [preceedingColumn frame];
 		newViewFrame.size.width += [arrangementView dividerThickness] + NSWidth([sourceColumn frame]);
 
-		if(isFirstResponder == YES)
+		if(isFirstResponder)
 		{
 			// Bequeath responder status to the first view in the column which
 			// inherits the real estate.
@@ -304,7 +304,7 @@
 		newViewFrame                = [preceedingRow frame];
 		newViewFrame.size.height	+= NSHeight([sourceViewport frame]) + [sourceColumn dividerThickness];
 
-		if(isFirstResponder == YES)
+		if(isFirstResponder)
 		{
 			// Bequeath responder status to the view which inherits the real
 			// estate.

@@ -674,7 +674,7 @@
 
 	[super removeDirective:doomedDirective];
 
-	if(removedActiveModel == YES) {
+	if(removedActiveModel) {
 		if([[self submodels] count] > 0)
 			[self setActiveModel:[[self submodels] objectAtIndex:0]];
 		else
@@ -880,7 +880,7 @@
 	LDrawPart   *currentPart        = nil;
 	NSInteger   counter             = 0;
 
-	if(		containsSubmodel == YES
+	if(		containsSubmodel
 	   &&	[oldName isEqualToString:newName] == NO )
 	{
 		// Update the model name itself

@@ -82,7 +82,7 @@
 - (void)mouseUp
 {
 	// Redraw from our dragging operations, if necessary.
-	if (	(self->isTrackingDrag == YES && detailMode == LDrawDetailFast)
+	if (	(self->isTrackingDrag && detailMode == LDrawDetailFast)
 	   ||	V2BoxWidth(self->selectionMarquee) || V2BoxHeight(self->selectionMarquee) )
 	{
 		[self->delegate LDrawRendererNeedsRedisplay:self];

@@ -1149,13 +1149,13 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	startTime	= [NSDate date];
 
 	// We may need to simplify large models during interactive manipulation.
-	considerFastDraw =		self->isTrackingDrag == YES
-						||	self->isGesturing == YES
+	considerFastDraw =		self->isTrackingDrag
+						||	self->isGesturing
 						||	(	[self->fileBeingDrawn respondsToSelector:@selector(draggingDirectives)]
 							 &&	[(id)self->fileBeingDrawn draggingDirectives] != nil
 							);
 #if DEBUG_DRAWING == 0
-	if (considerFastDraw == YES && self->detailMode == LDrawDetailFast)
+	if (considerFastDraw && self->detailMode == LDrawDetailFast)
 	{
 		boundsOnly = YES;
 	}

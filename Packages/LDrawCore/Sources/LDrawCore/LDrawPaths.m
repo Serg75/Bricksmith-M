@@ -450,7 +450,7 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 
 	if (installedPath != nil) // could be nil if no LDraw folder is set in prefs
 	{
-		if ([fileManager fileExistsAtPath:installedPath] == YES)
+		if ([fileManager fileExistsAtPath:installedPath])
 		{
 			ldconfigPath = installedPath;
 		}
@@ -482,7 +482,7 @@ static NSString * const LowPrefix	= PRIMITIVES_8_DIRECTORY_NAME @"\\";
 										   stringByAppendingPathComponent:MLCAD_INI_FILE_NAME];
 
 	// we want MLCad.ini to be in the LDraw folder.
-	if ([fileManager isReadableFileAtPath:preferredPath] == YES)
+	if ([fileManager isReadableFileAtPath:preferredPath])
 		return preferredPath;
 
 	return bundledPath;

@@ -38,7 +38,7 @@
 	   &&	[selectedContainer isKindOfClass:[LDrawFile class]] == NO
 	   &&	[selectedContainer isKindOfClass:[LDrawModel class]] == NO
 	   &&	[selectedContainer isKindOfClass:[LDrawStep class]] == NO
-	   &&	[selectedContainer acceptsDroppedDirective:directive] == YES)
+	   &&	[selectedContainer acceptsDroppedDirective:directive])
 	{
 		return selectedContainer;
 	}

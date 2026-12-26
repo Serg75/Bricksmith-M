@@ -72,7 +72,7 @@
 	{
 		if (	[currentObject respondsToSelector:@selector(setHidden:)]
 		   &&	[currentObject respondsToSelector:@selector(isHidden)]
-		   &&	[currentObject isHidden] == YES)
+		   &&	[currentObject isHidden])
 		{
 			[hidden addObject:currentObject];
 		}

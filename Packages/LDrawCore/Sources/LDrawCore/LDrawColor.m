@@ -238,7 +238,7 @@ void RGBtoHSV( float r, float g, float b, float *h, float *s, float *v );
 	// Edge
 	if([scanner scanString:LDRAW_COLOR_DEF_EDGE intoString:nil] == NO)
 		@throw [NSException exceptionWithName:@"LDrawParseException" reason:@"Bad !COLOUR syntax" userInfo:nil];
-	if([self scanHexString:scanner intoRGB:parsedColor] == YES)
+	if([self scanHexString:scanner intoRGB:parsedColor])
 		[self setEdgeColorRGBA:parsedColor];
 	else
 	{
@@ -250,7 +250,7 @@ void RGBtoHSV( float r, float g, float b, float *h, float *s, float *v );
 	// Optional Fields
 
 	// - Alpha
-	if([scanner scanString:LDRAW_COLOR_DEF_ALPHA intoString:nil] == YES)
+	if([scanner scanString:LDRAW_COLOR_DEF_ALPHA intoString:nil])
 	{
 		[scanner scanInt:&scannedAlpha];
 		self->colorRGBA[3]		= (float) scannedAlpha / 255;
@@ -258,29 +258,29 @@ void RGBtoHSV( float r, float g, float b, float *h, float *s, float *v );
 	}
 
 	// - Luminance
-	if([scanner scanString:LDRAW_COLOR_DEF_LUMINANCE intoString:nil] == YES)
+	if([scanner scanString:LDRAW_COLOR_DEF_LUMINANCE intoString:nil])
 	{
 		[scanner scanInt:&scannedLuminance];
 		[self setLuminance:scannedLuminance];
 	}
 
 	// - Material
-	if([scanner scanString:LDRAW_COLOR_DEF_MATERIAL_CHROME intoString:nil] == YES)
+	if([scanner scanString:LDRAW_COLOR_DEF_MATERIAL_CHROME intoString:nil])
 		[self setMaterial:LDrawColorMaterialChrome];
 
-	else if([scanner scanString:LDRAW_COLOR_DEF_MATERIAL_PEARLESCENT intoString:nil] == YES)
+	else if([scanner scanString:LDRAW_COLOR_DEF_MATERIAL_PEARLESCENT intoString:nil])
 		[self setMaterial:LDrawColorMaterialPearlescent];
 
-	else if([scanner scanString:LDRAW_COLOR_DEF_MATERIAL_RUBBER intoString:nil] == YES)
+	else if([scanner scanString:LDRAW_COLOR_DEF_MATERIAL_RUBBER intoString:nil])
 		[self setMaterial:LDrawColorMaterialRubber];
 
-	else if([scanner scanString:LDRAW_COLOR_DEF_MATERIAL_MATTE_METALLIC intoString:nil] == YES)
+	else if([scanner scanString:LDRAW_COLOR_DEF_MATERIAL_MATTE_METALLIC intoString:nil])
 		[self setMaterial:LDrawColorMaterialMatteMetallic];
 
-	else if([scanner scanString:LDRAW_COLOR_DEF_MATERIAL_METAL intoString:nil] == YES)
+	else if([scanner scanString:LDRAW_COLOR_DEF_MATERIAL_METAL intoString:nil])
 		[self setMaterial:LDrawColorMaterialMetal];
 
-	else if([scanner scanString:LDRAW_COLOR_DEF_MATERIAL_CUSTOM intoString:nil] == YES)
+	else if([scanner scanString:LDRAW_COLOR_DEF_MATERIAL_CUSTOM intoString:nil])
 	{
 		[self setMaterial:LDrawColorMaterialCustom];
 
@@ -428,10 +428,10 @@ void RGBtoHSV( float r, float g, float b, float *h, float *s, float *v );
 	else
 		[line appendFormat:@" %@ %d", LDRAW_COLOR_DEF_EDGE, (int)self->edgeColorCode];
 
-	if(self->hasExplicitAlpha == YES)
+	if(self->hasExplicitAlpha)
 		[line appendFormat:@" %@ %d", LDRAW_COLOR_DEF_ALPHA, (int)(self->colorRGBA[3] * 255)];
 
-	if(self->hasLuminance == YES)
+	if(self->hasLuminance)
 		[line appendFormat:@" %@ %d", LDRAW_COLOR_DEF_LUMINANCE, self->luminance];
 
 	switch(self->material)
@@ -996,13 +996,13 @@ void RGBtoHSV( float r, float g, float b, float *h, float *s, float *v );
 	BOOL		success		= NO;
 
 	// Make sure it has the required prefix, whichever it might be
-	if(		[hexScanner scanString:@"#"  intoString:nil] == YES
-	   ||	[hexScanner scanString:@"0x" intoString:nil] == YES )
+	if(		[hexScanner scanString:@"#"  intoString:nil]
+	   ||	[hexScanner scanString:@"0x" intoString:nil] )
 	{
 		success = YES;
 	}
 
-	if(success == YES)
+	if(success)
 	{
 		// Scan the hex bytes into a packed integer, because that's the easiest
 		// thing to do with this NSScanner API.

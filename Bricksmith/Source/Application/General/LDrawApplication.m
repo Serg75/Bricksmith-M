@@ -517,7 +517,7 @@ extern int16_t InstallConnexionHandlers(ConnexionMessageHandlerProc messageHandl
 {
 	DonationDialogController	*donation = [[DonationDialogController alloc] init];
 
-	if([donation shouldShowDialog] == YES)
+	if([donation shouldShowDialog])
 	{
 		[donation runModal];
 	}

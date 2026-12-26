@@ -21,7 +21,7 @@
 //------------------------------------------------------------------------------
 + (NSString *)hideShowUndoActionKeyForHidden:(BOOL)hideFlag
 {
-	if (hideFlag == YES)
+	if (hideFlag)
 		return @"UndoHidePart";
 	return @"UndoShowPart";
 }

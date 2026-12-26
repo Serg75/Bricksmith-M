@@ -65,7 +65,7 @@
 	// Deliver all events except for Command-space. That has special meaning to
 	// the Bricksmith tool palette, but it is never actually processed by
 	// Bricksmith's responder chain. That mean it generates a beep when pressed.
-	if( [self shouldPropogateEvent:theEvent] == YES )
+	if( [self shouldPropogateEvent:theEvent] )
 	{
 		// Send all events, even command-keyups, to the application to do
 		// whatever it expects to do with them.

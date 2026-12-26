@@ -655,7 +655,7 @@ static Class LDrawTexture_registeredClass = Nil;
 	// Force the part library to parse the model this part will display. This
 	// pushes all parsing into the same operation, which improves loading time
 	// predictability and allows better potential threading optimization.
-	if (shouldParse == YES && newName != nil && [newName length] > 0)
+	if (shouldParse && newName != nil && [newName length] > 0)
 	{
 		[[LDrawPartLibrary sharedPartLibrary] loadImageForName:self->imageDisplayName inGroup:parentGroup];
 
@@ -724,7 +724,7 @@ static Class LDrawTexture_registeredClass = Nil;
 {
 	[super setSelected:flag];
 
-	if (flag == YES)
+	if (flag)
 	{
 		LDrawDragHandle *handle1 = [[LDrawDragHandle alloc] initWithTag:1 position:self->planePoint1];
 		LDrawDragHandle *handle2 = [[LDrawDragHandle alloc] initWithTag:2 position:self->planePoint2];
@@ -1081,7 +1081,7 @@ static Class LDrawTexture_registeredClass = Nil;
 	self->planePoint2   = V3MulPointByProjMatrix(self->planePoint2, transform);
 	self->planePoint3   = V3MulPointByProjMatrix(self->planePoint3, transform);
 
-	if (recursive == YES)
+	if (recursive)
 	{
 		NSMutableArray  *texLines              = [NSMutableArray array];
 		NSMutableArray  *texConditionalLines   = [NSMutableArray array];

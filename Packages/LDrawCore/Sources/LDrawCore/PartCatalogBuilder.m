@@ -284,7 +284,7 @@
 	{
 		currentPath = [folderPath stringByAppendingPathComponent:[partNames objectAtIndex:counter]];
 
-		if([readableFileTypes containsObject:[currentPath pathExtension]] == YES)
+		if([readableFileTypes containsObject:[currentPath pathExtension]])
 		{
 			categoryRecord		= [self catalogInfoForFileAtPath:currentPath];
 
@@ -449,7 +449,7 @@
 					implicitCategory = [self categoryForDescription:partDescription];
 					[catalogInfo setObject:partDescription forKey:PART_NAME_KEY];
 				}
-				else if([lineCode isEqualToString:@"0"] == YES)
+				else if([lineCode isEqualToString:@"0"])
 				{
 					// Try to find keywords or category
 					NSString *meta = [LDrawUtilities readNextField:lineRemainder remainder:&lineRemainder];

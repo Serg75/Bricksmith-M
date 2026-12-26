@@ -89,7 +89,7 @@
 	}
 
 	// Draw the focus ring.
-	if(inFocus == YES)
+	if(inFocus)
 	{
 		NSSetFocusRingStyle(NSFocusRingOnly);
 		NSRectFill(NSInsetRect([self visibleRect], 2, 2));

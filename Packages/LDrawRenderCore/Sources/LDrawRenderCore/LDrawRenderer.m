@@ -463,7 +463,7 @@
 
 	[self->delegate LDrawRendererNeedsRedisplay:self];
 
-	if (virginView == YES)
+	if (virginView)
 	{
 		[self scrollModelPoint:ZeroPoint3 toViewportProportionalPoint:V2Make(0.5,0.5)];
 	}

@@ -185,7 +185,7 @@
 	[self setSelectionMarquee:V2MakeBox(point_view.x, point_view.y, 0, 0)];
 
 	if (	[bridge LDrawDirective] != nil
-	   &&	[bridge allowsEditing] == YES)
+	   &&	[bridge allowsEditing])
 	{
 		Point2	point_viewport	= [bridge convertPointToViewport:point_view];
 		Point2	bl				= V2Make(point_viewport.x - HANDLE_SIZE, point_viewport.y - HANDLE_SIZE);
@@ -275,7 +275,7 @@
 	[self setSelectionMarquee:V2MakeBoxFromPoints(self.selectionMarquee.origin, point_view)];
 
 	if (	[bridge LDrawDirective] != nil
-	   &&	[bridge allowsEditing] == YES)
+	   &&	[bridge allowsEditing])
 	{
 		NSArray *fineDrawParts = [bridge getDirectivesUnderRect:self.selectionMarquee
 												amongDirectives:@[[bridge LDrawDirective]]
@@ -359,13 +359,13 @@
 	LDrawDrawableElement *firstDirective = [directives objectAtIndex:0];
 	Point3 modelReferencePoint = [firstDirective position];
 
-	if (setTransform == YES)
+	if (setTransform)
 	{
 		LDrawPart *newPart = [directives objectAtIndex:0];
 		[newPart setTransformComponents:[bridge preferredPartTransform]];
 	}
 
-	if (originatedLocally == YES)
+	if (originatedLocally)
 	{
 		modelReferencePoint = V3Add(modelReferencePoint, self.draggingOffset);
 	}
@@ -460,7 +460,7 @@
 	Vector3 displacement = V3Sub(modelPoint, oldPosition);
 	Vector3 cumulativeDisplacement = V3Sub(modelPoint, self.initialDragLocation);
 
-	if (constrainAxis == YES)
+	if (constrainAxis)
 	{
 		cumulativeDisplacement = V3IsolateGreatestComponent(cumulativeDisplacement);
 		Point3 constrainedPosition = V3Add(self.initialDragLocation, cumulativeDisplacement);

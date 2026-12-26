@@ -357,7 +357,7 @@ ToolPalette *sharedToolPalette = nil;
 {
 	NSEvent		*theEvent	= [notification object];
 
-	if([theEvent isEnteringProximity] == YES)
+	if([theEvent isEnteringProximity])
 	{
 		self->tabletPointingDevice = [theEvent pointingDeviceType];
 	}

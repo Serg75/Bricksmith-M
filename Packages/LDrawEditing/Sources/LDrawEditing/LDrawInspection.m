@@ -252,15 +252,15 @@
 {
 	if (currentTag == LDrawStepInspectorRotationShortcutCustom)
 		return currentTag;
-	if (V3PointsWithinTolerance(angle, V3Make(0, 0, 180)) == YES)
+	if (V3PointsWithinTolerance(angle, V3Make(0, 0, 180)))
 		return LDrawStepInspectorRotationShortcutUpsideDown;
-	if (V3PointsWithinTolerance(angle, V3Make(0, 90, 0)) == YES)
+	if (V3PointsWithinTolerance(angle, V3Make(0, 90, 0)))
 		return LDrawStepInspectorRotationShortcutClockwise90;
-	if (V3PointsWithinTolerance(angle, V3Make(0, -90, 0)) == YES)
+	if (V3PointsWithinTolerance(angle, V3Make(0, -90, 0)))
 		return LDrawStepInspectorRotationShortcutCounterClockwise90;
-	if (		V3PointsWithinTolerance(angle, V3Make(0, 180, 0)) == YES
+	if (		V3PointsWithinTolerance(angle, V3Make(0, 180, 0))
 		// an alternate decomposition that comes out of our math
-		||	V3PointsWithinTolerance(angle, V3Make(180, 0, 180)) == YES )
+		||	V3PointsWithinTolerance(angle, V3Make(180, 0, 180)) )
 		return LDrawStepInspectorRotationShortcutBackside;
 	return LDrawStepInspectorRotationShortcutCustom;
 }

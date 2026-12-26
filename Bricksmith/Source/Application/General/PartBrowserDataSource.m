@@ -329,7 +329,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	self->selectedCategory = newCategory;
 	[self->searchField setStringValue:@""];
 
-	if(success == YES)
+	if(success)
 	{
 		[self reloadRows];
 		[self syncSelectionAndCategoryDisplayed];
@@ -831,7 +831,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 	success = [self loadCategory:newCategory];
 	[self syncSelectionAndPartDisplayed];
 
-	if(success == YES)
+	if(success)
 		[userDefaults setObject:newCategory forKey:PART_BROWSER_PREVIOUS_CATEGORY];
 }
 
@@ -1253,7 +1253,7 @@ static const NSInteger CurrentColorFilterTag	= 1;
 																			  category:self->selectedCategory];
 	BOOL		partActionsEnabled	= (selectedPart != nil);
 	BOOL		showAddFavorite		= (partIsInFavorites == NO);
-	BOOL		showRemoveFavorite	= (partIsInFavorites == YES);
+	BOOL		showRemoveFavorite	= partIsInFavorites;
 	NSString	*colorProblem		= [self colorProblemForSelectedPart];
 
 	//---------- Set constraints -----------------------------------------------

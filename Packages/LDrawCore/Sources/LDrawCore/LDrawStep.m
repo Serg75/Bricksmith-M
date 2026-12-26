@@ -557,7 +557,7 @@
 	}
 
 	// End with 0 STEP or 0 ROTSTEP
-	if (	flag == YES
+	if (	flag
 		||	self->stepRotationType != LDrawStepRotationNone )
 	{
 		switch (self->stepRotationType)
@@ -1094,7 +1094,7 @@
 			@throw [NSException exceptionWithName:@"LDrawParseException" reason:@"Bad ROTSTEP syntax" userInfo:nil];
 
 		// Is it an end rotation?
-		if ([scanner scanString:LDRAW_ROTATION_END intoString:NULL] == YES)
+		if ([scanner scanString:LDRAW_ROTATION_END intoString:NULL])
 		{
 			[self setStepRotationType:LDrawStepRotationEnd];
 		}
@@ -1114,17 +1114,17 @@
 
 			//---------- Rotation Type -----------------------------------------
 
-			if ( [scanner scanString:LDRAW_ROTATION_ABSOLUTE intoString:NULL] == YES )
+			if ( [scanner scanString:LDRAW_ROTATION_ABSOLUTE intoString:NULL] )
 				[self setStepRotationType:LDrawStepRotationAbsolute];
 
-			else if ( [scanner scanString:LDRAW_ROTATION_ADDITIVE intoString:NULL] == YES )
+			else if ( [scanner scanString:LDRAW_ROTATION_ADDITIVE intoString:NULL] )
 				[self setStepRotationType:LDrawStepRotationAdditive];
 
-			else if ( [scanner scanString:LDRAW_ROTATION_RELATIVE intoString:NULL] == YES )
+			else if ( [scanner scanString:LDRAW_ROTATION_RELATIVE intoString:NULL] )
 				[self setStepRotationType:LDrawStepRotationRelative];
 
 			// if no type is explicitly specified, it is a relative rotation.
-			else if ( [scanner isAtEnd] == YES )
+			else if ( [scanner isAtEnd] )
 				[self setStepRotationType:LDrawStepRotationRelative];
 
 			// there is some syntax we don't recognize. Abort parsing attempt.

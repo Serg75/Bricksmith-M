@@ -537,14 +537,14 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		// by.
 		BOOL		ghostEarlierSteps	= [self drawsPreviousStepsAsGhosts];
 
-		if(ghostEarlierSteps == YES)
+		if(ghostEarlierSteps)
 			[renderer pushAlphaModulation:[self alphaOfPreviousSteps]];
 
 		for(counter = 0; counter <= maxIndex; counter++)
 		{
 			// The step on display is the last one output, and it draws at full
 			// strength.
-			if(ghostEarlierSteps == YES && counter == maxIndex)
+			if(ghostEarlierSteps && counter == maxIndex)
 				[renderer popAlphaModulation];
 
 			currentDirective = [steps objectAtIndex:counter];
@@ -1244,7 +1244,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	NSArray		*steps		= [self steps];
 	LDrawStep	*lastStep	= nil;
 
-	if([self stepDisplay] == YES)
+	if([self stepDisplay])
 		lastStep = [steps objectAtIndex:[self maxStepIndexToOutput]];
 	else
 		lastStep = [steps lastObject];
@@ -1638,7 +1638,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	// If step display is active, we want to display only as far as the
 	// specified step, or the maximum step if the one specified exceeds the
 	// number of steps.
-	if(self->stepDisplayActive == YES)
+	if(self->stepDisplayActive)
 	{
 		maxStep = MIN( [steps count] -1 , //subtract one to get last step index in model.
 					   self->currentStepDisplayed);
@@ -1745,7 +1745,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 	// Library parts are flattened primitives with no MLCAD groups in them, and
 	// there are thousands of them. Don't walk them.
-	if(self->isOptimized == YES)
+	if(self->isOptimized)
 		return;
 
 	NSArray         *steps          = [self subdirectives];
@@ -1755,7 +1755,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 	// Which removals are in scope: those declared by the steps on display.
 	// Step display can be opted out of honoring them at all.
-	if(self->stepDisplayActive == NO || hidesInSteps == YES)
+	if(self->stepDisplayActive == NO || hidesInSteps)
 	{
 		for(counter = 0; counter <= maxIndex; counter++)
 		{
@@ -1768,7 +1768,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 	// the build shows what the builder actually has in front of them.
 	LDrawGroupVisibilityT	removedVisibility	= LDrawGroupVisibilityHidden;
 
-	if(ghostsInAll == YES && self->stepDisplayActive == NO) {
+	if(ghostsInAll && self->stepDisplayActive == NO) {
 		removedVisibility = LDrawGroupVisibilityGhosted;
 	}
 
@@ -1976,7 +1976,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 		// Read the first four lines, and try to get the model info out of
 		// them.
 		lineValidForHeader	= YES;
-		for(counter = firstNonHeaderIndex; counter < firstNonHeaderIndex + 3 && lineValidForHeader == YES; counter++)
+		for(counter = firstNonHeaderIndex; counter < firstNonHeaderIndex + 3 && lineValidForHeader; counter++)
 		{
 			currentLine         = [lines objectAtIndex:counter];
 			lineValidForHeader  = NO; // assume not, then disprove
@@ -2008,7 +2008,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 				}
 			}
 
-			if(lineValidForHeader == YES)
+			if(lineValidForHeader)
 			{
 				firstNonHeaderIndex++;
 			}

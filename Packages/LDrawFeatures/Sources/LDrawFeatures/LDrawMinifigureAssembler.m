@@ -133,7 +133,7 @@ static void RotateParts(Tuple3 degrees, LDrawPart *firstPart, ...)
 	RotateParts(V3Make(0, spec.angleOfNeck, 0),	neck, nil);
 
 	// move up for neck accessory
-	if (spec.hasNeckAccessory == YES)
+	if (spec.hasNeckAccessory)
 	{
 		MoveParts(V3Make(  0, -spec.headElevation, 0),	hat, head, nil);
 	}
@@ -144,7 +144,7 @@ static void RotateParts(Tuple3 degrees, LDrawPart *firstPart, ...)
 
 	RotateParts(V3Make(0, spec.angleOfRightHandAccessory, 0),
 				rightHandAccessory, nil);
-	if (spec.hasRightHand == YES)
+	if (spec.hasRightHand)
 	{
 		// 15 degrees to fit the hand at 0 degrees
 		RotateParts(V3Make(15, 0, 0),
@@ -159,7 +159,7 @@ static void RotateParts(Tuple3 degrees, LDrawPart *firstPart, ...)
 
 
 	// * position the right hand in the right arm
-	if (spec.hasRightHand == YES)	//don't do this if using the skeleton arm.
+	if (spec.hasRightHand)	//don't do this if using the skeleton arm.
 	{
 		//		- apply hand rotation
 		RotateParts(V3Make(0, 0, spec.angleOfRightHand),
@@ -196,7 +196,7 @@ static void RotateParts(Tuple3 degrees, LDrawPart *firstPart, ...)
 
 	RotateParts(V3Make(0, spec.angleOfLeftHandAccessory, 0),
 				leftHandAccessory, nil);
-	if (spec.hasLeftHand == YES)
+	if (spec.hasLeftHand)
 	{
 		// 15 degrees to fit the hand at 0 degrees
 		RotateParts(V3Make(15, 0, 0),
@@ -211,7 +211,7 @@ static void RotateParts(Tuple3 degrees, LDrawPart *firstPart, ...)
 
 
 	// * position the left hand in the left arm
-	if (spec.hasLeftHand == YES)	//don't do this if using the skeleton arm.
+	if (spec.hasLeftHand)	//don't do this if using the skeleton arm.
 	{
 		//		- apply hand rotation
 		RotateParts(V3Make(0, 0, spec.angleOfLeftHand),
@@ -284,48 +284,48 @@ static void RotateParts(Tuple3 degrees, LDrawPart *firstPart, ...)
 	///////////////////////////////////////
 
 
-	if (spec.hasHat == YES)
+	if (spec.hasHat)
 		[firstStep addDirective:hat];
 
 //	if (hasYES == YES)
 		[firstStep addDirective:head];
 
-	if (spec.hasNeckAccessory == YES)
+	if (spec.hasNeckAccessory)
 		[firstStep addDirective:neck];
 
 //	if (hasTorso == YES)
 		[firstStep addDirective:torso];
 
-	if (spec.hasLeftArm == YES)
+	if (spec.hasLeftArm)
 		[firstStep addDirective:leftArm];
 
-	if (spec.hasLeftHand == YES)
+	if (spec.hasLeftHand)
 		[firstStep addDirective:leftHand];
 
-	if (spec.hasLeftHandAccessory == YES)
+	if (spec.hasLeftHandAccessory)
 		[firstStep addDirective:leftHandAccessory];
-	if (spec.hasRightArm == YES)
+	if (spec.hasRightArm)
 		[firstStep addDirective:rightArm];
 
-	if (spec.hasRightHand == YES)
+	if (spec.hasRightHand)
 		[firstStep addDirective:rightHand];
 
-	if (spec.hasRightHandAccessory == YES)
+	if (spec.hasRightHandAccessory)
 		[firstStep addDirective:rightHandAccessory];
 
-	if (spec.hasHips == YES)
+	if (spec.hasHips)
 		[firstStep addDirective:hips];
 
-	if (spec.hasLeftLeg == YES)
+	if (spec.hasLeftLeg)
 		[firstStep addDirective:leftLeg];
 
-	if (spec.hasLeftLegAccessory == YES)
+	if (spec.hasLeftLegAccessory)
 		[firstStep addDirective:leftLegAccessory];
 
-	if (spec.hasRightLeg == YES)
+	if (spec.hasRightLeg)
 		[firstStep addDirective:rightLeg];
 
-	if (spec.hasRightLegAccessory == YES)
+	if (spec.hasRightLegAccessory)
 		[firstStep addDirective:rightLegAccessory];
 
 	// this is it! We've got a minifigure!

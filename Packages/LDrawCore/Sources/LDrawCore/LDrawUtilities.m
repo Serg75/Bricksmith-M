@@ -192,7 +192,7 @@ static Tuple3				Default3DAngle		= {16.707, 42.63, 16.039};
 	LDrawColor	*color			= nil;
 
 	// Custom RGB?
-	if ([scanner scanString:@"0x" intoString:nil] == YES)
+	if ([scanner scanString:@"0x" intoString:nil])
 	{
 		// The integer should be of the format:
 		// 0x2RRGGBB for opaque colors
@@ -353,7 +353,7 @@ static inline BOOL IsWhitespace(unichar character, NSCharacterSet *whitespace)
 	NSMutableString *token			= [NSMutableString string];
 	NSString		*temp			= nil;
 
-	if ([scanner scanCharactersFromSet:doubleQuote intoString:NULL] == YES)
+	if ([scanner scanCharactersFromSet:doubleQuote intoString:NULL])
 	{
 		// String is wrapped in double quotes.
 		// Watch out for embedded " characters, escaped as \"
@@ -362,7 +362,7 @@ static inline BOOL IsWhitespace(unichar character, NSCharacterSet *whitespace)
 		[scanner scanUpToCharactersFromSet:doubleQuote intoString:&temp];
 		[scanner scanCharactersFromSet:doubleQuote intoString:NULL];
 		[token appendString:temp];
-		while ([token hasSuffix:@"\\"] == YES)
+		while ([token hasSuffix:@"\\"])
 		{
 			// Un-escape the \"
 			[token deleteCharactersInRange:NSMakeRange([token length] - 1, 1)];
@@ -497,7 +497,7 @@ static inline BOOL IsWhitespace(unichar character, NSCharacterSet *whitespace)
 	}
 	else
 	{
-		if (ColumnizesOutput == YES)
+		if (ColumnizesOutput)
 		{
 			outputString = [NSString stringWithFormat:@"%3d", (int)colorCode];
 		}
@@ -529,7 +529,7 @@ static inline BOOL IsWhitespace(unichar character, NSCharacterSet *whitespace)
 {
 	NSString        *outputString   = nil;
 
-	if (ColumnizesOutput == YES)
+	if (ColumnizesOutput)
 	{
 		// Make a nice wide fixed-width string which will force the numbers into
 		// columns.
@@ -883,7 +883,7 @@ static inline BOOL IsWhitespace(unichar character, NSCharacterSet *whitespace)
 		testOrientation	= orientations[counter];
 		testAngle		= [LDrawUtilities angleForViewOrientation:testOrientation];
 
-		if ( V3PointsWithinTolerance(rotationAngle, testAngle) == YES )
+		if ( V3PointsWithinTolerance(rotationAngle, testAngle) )
 			viewOrientation = testOrientation;
 	}
 
@@ -1091,7 +1091,7 @@ static inline BOOL IsWhitespace(unichar character, NSCharacterSet *whitespace)
 			// done with it.
 			currentCopyNumber = 0;
 		}
-		else if (	[copyNumberScanner isAtEnd] == YES
+		else if (	[copyNumberScanner isAtEnd]
 				&&	foundCopyNumber == NO )
 		{
 			// The word copy is there, but not followed by a number. So this is

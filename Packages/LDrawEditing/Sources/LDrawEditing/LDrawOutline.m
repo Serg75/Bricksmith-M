@@ -53,12 +53,12 @@
 //------------------------------------------------------------------------------
 + (BOOL)canNestDirective:(LDrawDirective *)directive inParent:(id)parent
 {
-	if ([directive isKindOfClass:[LDrawModel class]] == YES
+	if ([directive isKindOfClass:[LDrawModel class]]
 	   && [parent isKindOfClass:[LDrawFile class]] == NO)
 	{
 		return NO;
 	}
-	if ([directive isKindOfClass:[LDrawStep class]] == YES
+	if ([directive isKindOfClass:[LDrawStep class]]
 	   && [parent isKindOfClass:[LDrawModel class]] == NO)
 	{
 		return NO;
