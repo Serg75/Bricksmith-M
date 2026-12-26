@@ -28,6 +28,7 @@
 
 #import "DocumentToolbarController.h"
 #import "LDrawDocument+Arranging.h"
+#import "LDrawDocument+Selection.h"
 #import "LDrawDocumentInternal.h"
 #import "LDrawFileOutlineView.h"
 #import "StepPartListController.h"

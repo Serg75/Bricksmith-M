@@ -37,6 +37,7 @@
 #import "LDrawColorPanelController.h"
 #import "LDrawDocument.h"
 #import "LDrawDocument+PieceMenu.h"
+#import "LDrawDocument+Selection.h"
 #import "LDrawHostChrome.h"
 #import "PartBrowserPanelController.h"
 #import "PartLibraryController.h"

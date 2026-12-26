@@ -17,9 +17,16 @@
 #import "LDrawDocument+LPubPage.h"
 #import "LDrawDocument+StepPartList.h"
 #import "LDrawDocumentInternal.h"
+#import "LDrawView.h"
 #import "LDrawViewerContainer.h"
 #import "PartReplacementMenu.h"
+#import "StepPartListController.h"
 #import "ViewportArranger.h"
+
+
+/// How many points an inch of the screen covers: the size an inch of LPub3D's
+/// page is drawn at 100%, the size it prints.
+static const CGFloat SCREEN_POINTS_PER_INCH = 72.0;
 
 
 @implementation LDrawDocument (Viewports)
@@ -272,6 +279,91 @@
 	[self performSelector:@selector(moveStepPartListToMainViewportIfNeeded) withObject:nil afterDelay:0.0];
 
 }//end viewportArrangerDidResizeViewports:
+
+
+// MARK: - ZOOM -
+
+//========== zoomPercentage ====================================================
+//
+// Purpose:		The zoom the toolbar shows for the selected view. On LPub3D's
+//				page it is the page's: at 100% an inch of the page is an inch of
+//				the screen, the size it prints.
+//
+//==============================================================================
+- (CGFloat) zoomPercentage
+{
+	return [self zoomPercentageInViewport:self->mostRecentLDrawView];
+
+}//end zoomPercentage
+
+
+//========== zoomPercentageInViewport: =========================================
+- (CGFloat) zoomPercentageInViewport:(LDrawView *)viewport
+{
+	double pageInch = [self pointsPerPageInchInViewport:viewport];
+
+	if(pageInch > 0.0)
+		return pageInch / SCREEN_POINTS_PER_INCH * 100.0;
+
+	return [viewport zoomPercentage];
+
+}//end zoomPercentageInViewport:
+
+
+//========== keyPathsForValuesAffectingZoomPercentage ==========================
++ (NSSet<NSString *> *) keyPathsForValuesAffectingZoomPercentage
+{
+	return [NSSet setWithObject:@"mostRecentLDrawView.zoomPercentage"];
+
+}//end keyPathsForValuesAffectingZoomPercentage
+
+
+//========== setZoomPercentage: ================================================
+//
+// Purpose:		Zooms the selected view to the zoom the toolbar shows. On the
+//				page the view zooms by as much as the page's zoom changes.
+//
+//==============================================================================
+- (void) setZoomPercentage:(CGFloat)newPercentage
+{
+	[self setZoomPercentage:newPercentage inViewport:self->mostRecentLDrawView];
+
+}//end setZoomPercentage:
+
+
+//========== setZoomPercentage:inViewport: =====================================
+- (void) setZoomPercentage:(CGFloat)newPercentage inViewport:(LDrawView *)viewport
+{
+	double pageInch = [self pointsPerPageInchInViewport:viewport];
+
+	if(pageInch > 0.0)
+		newPercentage = [viewport zoomPercentage] * newPercentage / 100.0 * SCREEN_POINTS_PER_INCH / pageInch;
+
+	[viewport setZoomPercentage:newPercentage];
+
+	// While arranging the page and the model grow together.
+	if([self isArrangingInViewport:viewport])
+	{
+		[self->stepPartListController holdArrangedPage];
+		[self noteZoomPercentageChanged];
+	}
+
+}//end setZoomPercentage:inViewport:
+
+
+//========== noteZoomPercentageChanged =========================================
+//
+// Purpose:		Tells the toolbar to show the zoom again. While arranging the
+//				page's inch is held after the view zooms, so the view's own
+//				change comes too early.
+//
+//==============================================================================
+- (void) noteZoomPercentageChanged
+{
+	[self willChangeValueForKey:@"zoomPercentage"];
+	[self didChangeValueForKey:@"zoomPercentage"];
+
+}//end noteZoomPercentageChanged
 
 
 @end

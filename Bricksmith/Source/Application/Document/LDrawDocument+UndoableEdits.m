@@ -23,6 +23,7 @@
 #import <LDrawEditing/LDrawSelection.h>
 
 #import "LDrawApplication.h"
+#import "LDrawDocument+Selection.h"
 #import "LDrawDocumentInternal.h"
 #import "LDrawFileOutlineView.h"
 

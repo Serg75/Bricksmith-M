@@ -15,9 +15,11 @@
 #import <LDrawEditing/LDrawOutline.h>
 
 #import "IconTextCell.h"
+#import "LDrawDocument+Pasteboard.h"
 #import "LDrawDocument+UndoableEdits.h"
 #import "LDrawDocumentInternal.h"
 #import "LDrawFileOutlineView.h"
+#import "NSUserDefaults+Color.h"
 #import "PartsLimitController.h"
 
 
@@ -297,6 +299,78 @@
 	return [self->partsLimitController toolTipForItem:item];
 
 }//end outlineView:toolTipForCell:rect:tableColumn:item:mouseLocation:
+
+
+// MARK: - SYNTAX COLORING -
+
+//========== formatDirective:withStringRepresentation: =========================
+//
+// Purpose:		Applies syntax coloring to the specified directive, which will
+//				be displayed with the text representation.
+//
+//==============================================================================
+- (NSAttributedString *) formatDirective:(LDrawDirective *)item
+				withStringRepresentation:(NSString *)representation
+{
+	NSUserDefaults			*userDefaults	= [NSUserDefaults standardUserDefaults];
+	NSString				*colorKey		= [LDrawOutline outlineSyntaxColorKeyForDirective:item];
+	NSColor					*syntaxColor	= nil;
+	NSNumber				*obliqueness	= @([LDrawOutline outlineObliquenessForDirective:item]);
+	NSAttributedString		*styledString	= nil;
+	NSMutableDictionary		*attributes		= [NSMutableDictionary dictionary];
+	NSMutableParagraphStyle	*paragraphStyle = [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
+
+	//We want the text to appear nicely truncated in its column.
+	// By setting the column to wrap and then setting the paragraph wrapping to
+	// truncate, we achieve the desired effect.
+	[paragraphStyle setLineBreakMode:NSLineBreakByTruncatingTail];
+
+	//We have the syntax coloring we want.
+	syntaxColor = [userDefaults colorForKey:colorKey];
+
+	if (syntaxColor == nil) {
+		switch([LDrawOutline outlineSyntaxFallbackColorForKey:colorKey])
+		{
+			case LDrawOutlineSyntaxFallbackSystemGreen:
+				syntaxColor = [NSColor systemGreenColor];
+				break;
+			case LDrawOutlineSyntaxFallbackSystemBlue:
+				syntaxColor = [NSColor systemBlueColor];
+				break;
+			case LDrawOutlineSyntaxFallbackSystemOrange:
+				syntaxColor = [NSColor systemOrangeColor];
+				break;
+			case LDrawOutlineSyntaxFallbackSystemPurple:
+				syntaxColor = [NSColor systemPurpleColor];
+				break;
+			case LDrawOutlineSyntaxFallbackSystemYellow:
+				syntaxColor = [NSColor systemYellowColor];
+				break;
+			case LDrawOutlineSyntaxFallbackSystemPink:
+				syntaxColor = [NSColor systemPinkColor];
+				break;
+			case LDrawOutlineSyntaxFallbackSystemRed:
+				syntaxColor = [NSColor systemRedColor];
+				break;
+			case LDrawOutlineSyntaxFallbackLabel:
+				syntaxColor = [NSColor labelColor];
+				break;
+		}
+	}
+
+	//Assemble the attributes dictionary.
+	[attributes setObject:paragraphStyle	forKey:NSParagraphStyleAttributeName];
+	[attributes setObject:syntaxColor		forKey:NSForegroundColorAttributeName];
+	[attributes setObject:obliqueness		forKey:NSObliquenessAttributeName];
+
+	//Create the attributed string.
+	styledString = [[NSAttributedString alloc]
+							initWithString:representation
+								attributes:attributes ];
+
+	return styledString;
+
+}//end formatDirective:withStringRepresentation:
 
 
 @end

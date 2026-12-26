@@ -13,6 +13,7 @@
 
 #import "LDrawColorPanelController.h"
 #import "LDrawDocument.h"
+#import "LDrawDocument+Selection.h"
 #import "LDrawFileOutlineView.h"
 #import "PartBrowserTableView.h"
 

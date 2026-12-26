@@ -19,6 +19,7 @@
 #import <LDrawFeatures/LDrawPartReplacements.h>
 
 #import "LDrawDocument.h"
+#import "LDrawDocument+Selection.h"
 #import "LDrawDocument+UndoableEdits.h"
 #import "PartBrowserLimitViews.h"
 #import "PartsLimitController.h"

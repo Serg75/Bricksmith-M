@@ -11,7 +11,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface LDrawDocument (Menus) <NSToolbarItemValidation>
+@interface LDrawDocument (Menus) <NSToolbarItemValidation, NSMenuDelegate>
 
 - (void) addModelsToMenus;
 - (void) clearModelMenus;

@@ -20,7 +20,10 @@
 #import <LDrawEditing/LDrawViewportDrop.h>
 
 #import "LDrawDocument+LPubPage.h"
+#import "LDrawDocument+Pasteboard.h"
+#import "LDrawDocument+Selection.h"
 #import "LDrawDocument+UndoableEdits.h"
+#import "LDrawDocument+Viewports.h"
 #import "LDrawDocumentInternal.h"
 
 

@@ -24,9 +24,12 @@
 #import <LDrawStepEditing/LDrawStepCalloutEdit.h>
 
 #import "LDrawDocument+Arranging.h"
+#import "LDrawDocument+Inserting.h"
 #import "LDrawDocument+LPubPage.h"
 #import "LDrawDocument+ModelsMenu.h"
+#import "LDrawDocument+Pasteboard.h"
 #import "LDrawDocument+PieceMenu.h"
+#import "LDrawDocument+Selection.h"
 #import "LDrawDocument+StepPartList.h"
 #import "LDrawDocument+ToolsMenu.h"
 #import "LDrawDocument+UndoableEdits.h"

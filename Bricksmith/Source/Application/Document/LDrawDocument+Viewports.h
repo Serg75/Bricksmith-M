@@ -23,6 +23,15 @@ NS_ASSUME_NONNULL_BEGIN
 // Names the viewports for autosaving, and can restore what was saved.
 - (void) updateViewportAutosaveNamesAndRestore:(BOOL)shouldRestore;
 
+// The zoom the toolbar shows, in percent: that of the viewport last used.
+- (CGFloat) zoomPercentage;
+- (void) setZoomPercentage:(CGFloat)newPercentage;
+
+// The zoom of a viewport, in percent.
+- (CGFloat) zoomPercentageInViewport:(nullable LDrawView *)viewport;
+- (void) setZoomPercentage:(CGFloat)newPercentage inViewport:(nullable LDrawView *)viewport;
+- (void) noteZoomPercentageChanged;
+
 @end
 
 NS_ASSUME_NONNULL_END

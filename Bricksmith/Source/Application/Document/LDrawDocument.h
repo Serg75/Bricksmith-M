@@ -152,18 +152,6 @@ NS_ASSUME_NONNULL_BEGIN
 - (void) setMostRecentLDrawView:(LDrawView *)viewIn;
 - (void) setStepDisplay:(BOOL)showStepsFlag;
 
-// Activities
-- (void) moveSelectionBy:(Vector3) movementVector;
-- (void) nudgeSelectionBy:(Vector3) nudgeVector;
-- (void) rotateSelectionAround:(Vector3)rotationAxis extraFine:(BOOL)extraFine aroundOrigin:(BOOL)aroundOrigin;
-- (void) rotateSelection:(Tuple3)rotation mode:(LDrawRotationMode)mode fixedCenter:(nullable Point3 *)fixedCenter;
-- (void) selectDirective:(nullable LDrawDirective *)directiveToSelect byExtendingSelection:(BOOL)shouldExtend;
-- (void) selectDirectives:(NSArray *)directivesToSelect;
-- (void) setSelectionToHidden:(BOOL)hideFlag;
-- (CGFloat) zoomPercentage;
-- (void) setZoomPercentage:(CGFloat)newPercentage;
-- (void) showStepOfSelection;
-
 // Actions
 - (void) changeLDrawColor:(nullable id)sender;
 - (void) insertLDrawPart:(nullable id)sender;
@@ -186,37 +174,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (IBAction) exportSteps:(nullable id)sender;
 - (IBAction) revealInFinder:(nullable id)sender;
 
-//Notifications
-- (void)partChanged:(NSNotification *)notification;
-- (void)docChanged:(NSNotification *)notification;
-- (void)stepChanged:(NSNotification *)notification;
-- (void)syntaxColorChanged:(NSNotification *)notification;
-- (void)groupSuppressionChanged:(NSNotification *)notification;
-- (void)stepGhostingChanged:(NSNotification *)notification;
-- (void)ghostAlphaChanged:(NSNotification *)notification;
-
 // Utilities
-- (void) addModel:(LDrawMPDModel *)newModel atIndex:(NSInteger)insertAtIndex preventNameCollisions:(BOOL)renameModels;
-- (void) addStep:(LDrawStep *)newStep parent:(nullable LDrawMPDModel*)selectedModel index:(NSInteger)insertAtIndex;
-- (void) addPartNamed:(nullable NSString *)partName;
-- (void) addPartNamed:(nullable NSString *)partName color:(nullable LDrawColor *)color;
-- (void) addStepComponent:(LDrawDirective *)newDirective
-				   parent:(nullable LDrawContainer*)parent
-					index:(NSInteger)insertAtIndex;
-
 - (BOOL) canDeleteDirective:(LDrawDirective *)directive displayErrors:(BOOL)errorFlag;
-- (NSAttributedString *) formatDirective:(LDrawDirective *)item withStringRepresentation:(NSString *)representation;
 - (void) loadDataIntoDocumentUI;
-- (nullable LDrawContainer *) selectedContainer;
-- (NSArray *) selectedObjects;
-- (nullable LDrawMPDModel *) selectedModel;
-- (nullable LDrawStep *) selectedStep;
-- (nullable LDrawDirective *) selectedStepComponent;
-- (nullable LDrawPart *) selectedPart;
-- (void) updateInspector;
-- (void) writeDirectives:(NSArray *)directives toPasteboard:(NSPasteboard *)pasteboard;
-
-- (void) flushDocChangesAndSelect:(NSArray*)directives;
 
 @end
 

@@ -22,6 +22,7 @@
 #import "LDrawDocument+EditMenu.h"
 #import "LDrawDocument+LPubPage.h"
 #import "LDrawDocument+ModelsMenu.h"
+#import "LDrawDocument+Selection.h"
 #import "LDrawDocument+StepPartList.h"
 #import "LDrawDocument+ToolsMenu.h"
 #import "LDrawDocument+UndoableEdits.h"

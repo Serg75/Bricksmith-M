@@ -13,7 +13,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface LDrawDocument (Outline)
 
-// The outline view finds these methods by name, so none is declared here.
+// A row's text in the color of its kind of line.
+- (NSAttributedString *) formatDirective:(LDrawDirective *)item withStringRepresentation:(NSString *)representation;
+
+// The outline view finds the other methods by name, so they are not declared.
 
 @end
 

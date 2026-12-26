@@ -454,6 +454,16 @@
 		BB11000000000000000054 /* LDrawDocument+ViewportEvents.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000054 /* LDrawDocument+ViewportEvents.m */; };
 		BB11000000000000000055 /* LDrawDocument+Menus.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000055 /* LDrawDocument+Menus.h */; };
 		BB11000000000000000056 /* LDrawDocument+Menus.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000056 /* LDrawDocument+Menus.m */; };
+		BB11000000000000000057 /* LDrawDocument+Selection.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000057 /* LDrawDocument+Selection.h */; };
+		BB11000000000000000058 /* LDrawDocument+Selection.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000058 /* LDrawDocument+Selection.m */; };
+		BB11000000000000000059 /* LDrawDocument+Inserting.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000059 /* LDrawDocument+Inserting.h */; };
+		BB11000000000000000060 /* LDrawDocument+Inserting.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000060 /* LDrawDocument+Inserting.m */; };
+		BB11000000000000000061 /* LDrawDocument+Pasteboard.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000061 /* LDrawDocument+Pasteboard.h */; };
+		BB11000000000000000062 /* LDrawDocument+Pasteboard.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000062 /* LDrawDocument+Pasteboard.m */; };
+		BB11000000000000000063 /* LDrawDocument+Notifications.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000063 /* LDrawDocument+Notifications.h */; };
+		BB11000000000000000064 /* LDrawDocument+Notifications.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000064 /* LDrawDocument+Notifications.m */; };
+		BB11000000000000000065 /* LDrawDocument+Window.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000065 /* LDrawDocument+Window.h */; };
+		BB11000000000000000066 /* LDrawDocument+Window.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000066 /* LDrawDocument+Window.m */; };
 		BB12000000000000000000 /* StepPartListView.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000000 /* StepPartListView.h */; };
 		BB12000000000000000001 /* StepPartListView.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000001 /* StepPartListView.m */; };
 		BB12000000000000000002 /* StepPartListChromeView.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000002 /* StepPartListChromeView.h */; };
@@ -507,6 +517,16 @@
 		BB12000000000000000054 /* LDrawDocument+ViewportEvents.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000054 /* LDrawDocument+ViewportEvents.m */; };
 		BB12000000000000000055 /* LDrawDocument+Menus.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000055 /* LDrawDocument+Menus.h */; };
 		BB12000000000000000056 /* LDrawDocument+Menus.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000056 /* LDrawDocument+Menus.m */; };
+		BB12000000000000000057 /* LDrawDocument+Selection.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000057 /* LDrawDocument+Selection.h */; };
+		BB12000000000000000058 /* LDrawDocument+Selection.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000058 /* LDrawDocument+Selection.m */; };
+		BB12000000000000000059 /* LDrawDocument+Inserting.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000059 /* LDrawDocument+Inserting.h */; };
+		BB12000000000000000060 /* LDrawDocument+Inserting.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000060 /* LDrawDocument+Inserting.m */; };
+		BB12000000000000000061 /* LDrawDocument+Pasteboard.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000061 /* LDrawDocument+Pasteboard.h */; };
+		BB12000000000000000062 /* LDrawDocument+Pasteboard.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000062 /* LDrawDocument+Pasteboard.m */; };
+		BB12000000000000000063 /* LDrawDocument+Notifications.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000063 /* LDrawDocument+Notifications.h */; };
+		BB12000000000000000064 /* LDrawDocument+Notifications.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000064 /* LDrawDocument+Notifications.m */; };
+		BB12000000000000000065 /* LDrawDocument+Window.h in Headers */ = {isa = PBXBuildFile; fileRef = BB10000000000000000065 /* LDrawDocument+Window.h */; };
+		BB12000000000000000066 /* LDrawDocument+Window.m in Sources */ = {isa = PBXBuildFile; fileRef = BB10000000000000000066 /* LDrawDocument+Window.m */; };
 		D687D424170A6DF3007300E2 /* related.ldr in Resources */ = {isa = PBXBuildFile; fileRef = D687D423170A6DF3007300E2 /* related.ldr */; };
 /* End PBXBuildFile section */
 
@@ -873,6 +893,16 @@
 		BB10000000000000000054 /* LDrawDocument+ViewportEvents.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "LDrawDocument+ViewportEvents.m"; sourceTree = "<group>"; };
 		BB10000000000000000055 /* LDrawDocument+Menus.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "LDrawDocument+Menus.h"; sourceTree = "<group>"; };
 		BB10000000000000000056 /* LDrawDocument+Menus.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "LDrawDocument+Menus.m"; sourceTree = "<group>"; };
+		BB10000000000000000057 /* LDrawDocument+Selection.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "LDrawDocument+Selection.h"; sourceTree = "<group>"; };
+		BB10000000000000000058 /* LDrawDocument+Selection.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "LDrawDocument+Selection.m"; sourceTree = "<group>"; };
+		BB10000000000000000059 /* LDrawDocument+Inserting.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "LDrawDocument+Inserting.h"; sourceTree = "<group>"; };
+		BB10000000000000000060 /* LDrawDocument+Inserting.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "LDrawDocument+Inserting.m"; sourceTree = "<group>"; };
+		BB10000000000000000061 /* LDrawDocument+Pasteboard.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "LDrawDocument+Pasteboard.h"; sourceTree = "<group>"; };
+		BB10000000000000000062 /* LDrawDocument+Pasteboard.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "LDrawDocument+Pasteboard.m"; sourceTree = "<group>"; };
+		BB10000000000000000063 /* LDrawDocument+Notifications.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "LDrawDocument+Notifications.h"; sourceTree = "<group>"; };
+		BB10000000000000000064 /* LDrawDocument+Notifications.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "LDrawDocument+Notifications.m"; sourceTree = "<group>"; };
+		BB10000000000000000065 /* LDrawDocument+Window.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "LDrawDocument+Window.h"; sourceTree = "<group>"; };
+		BB10000000000000000066 /* LDrawDocument+Window.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "LDrawDocument+Window.m"; sourceTree = "<group>"; };
 		D687D423170A6DF3007300E2 /* related.ldr */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = related.ldr; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -1140,6 +1170,16 @@
 				BB10000000000000000054 /* LDrawDocument+ViewportEvents.m */,
 				BB10000000000000000055 /* LDrawDocument+Menus.h */,
 				BB10000000000000000056 /* LDrawDocument+Menus.m */,
+				BB10000000000000000057 /* LDrawDocument+Selection.h */,
+				BB10000000000000000058 /* LDrawDocument+Selection.m */,
+				BB10000000000000000059 /* LDrawDocument+Inserting.h */,
+				BB10000000000000000060 /* LDrawDocument+Inserting.m */,
+				BB10000000000000000061 /* LDrawDocument+Pasteboard.h */,
+				BB10000000000000000062 /* LDrawDocument+Pasteboard.m */,
+				BB10000000000000000063 /* LDrawDocument+Notifications.h */,
+				BB10000000000000000064 /* LDrawDocument+Notifications.m */,
+				BB10000000000000000065 /* LDrawDocument+Window.h */,
+				BB10000000000000000066 /* LDrawDocument+Window.m */,
 				BB10000000000000000034 /* LDrawDocumentInternal.h */,
 				2BF2E2FF0AB0FC5E0026D5DB /* MovePanel.h */,
 				2BF2E3000AB0FC5E0026D5DB /* MovePanel.m */,
@@ -1631,6 +1671,11 @@
 				BB11000000000000000051 /* LDrawDocument+Outline.h in Headers */,
 				BB11000000000000000053 /* LDrawDocument+ViewportEvents.h in Headers */,
 				BB11000000000000000055 /* LDrawDocument+Menus.h in Headers */,
+				BB11000000000000000057 /* LDrawDocument+Selection.h in Headers */,
+				BB11000000000000000059 /* LDrawDocument+Inserting.h in Headers */,
+				BB11000000000000000061 /* LDrawDocument+Pasteboard.h in Headers */,
+				BB11000000000000000063 /* LDrawDocument+Notifications.h in Headers */,
+				BB11000000000000000065 /* LDrawDocument+Window.h in Headers */,
 				BB11000000000000000024 /* PartComparisonController.h in Headers */,
 				9506E0F018A3F4130006CE9C /* SearchPanelController.h in Headers */,
 				9526F9892A0BA1A50083A86A /* LDrawApplicationGL.h in Headers */,
@@ -1726,6 +1771,11 @@
 				BB12000000000000000051 /* LDrawDocument+Outline.h in Headers */,
 				BB12000000000000000053 /* LDrawDocument+ViewportEvents.h in Headers */,
 				BB12000000000000000055 /* LDrawDocument+Menus.h in Headers */,
+				BB12000000000000000057 /* LDrawDocument+Selection.h in Headers */,
+				BB12000000000000000059 /* LDrawDocument+Inserting.h in Headers */,
+				BB12000000000000000061 /* LDrawDocument+Pasteboard.h in Headers */,
+				BB12000000000000000063 /* LDrawDocument+Notifications.h in Headers */,
+				BB12000000000000000065 /* LDrawDocument+Window.h in Headers */,
 				BB12000000000000000024 /* PartComparisonController.h in Headers */,
 				956D9B872A30768000FA956B /* SearchPanelController.h in Headers */,
 				18B32A6D2B9A0F0B00A97084 /* InspectionLPubRemoveGroup.h in Headers */,
@@ -2090,6 +2140,11 @@
 				BB11000000000000000052 /* LDrawDocument+Outline.m in Sources */,
 				BB11000000000000000054 /* LDrawDocument+ViewportEvents.m in Sources */,
 				BB11000000000000000056 /* LDrawDocument+Menus.m in Sources */,
+				BB11000000000000000058 /* LDrawDocument+Selection.m in Sources */,
+				BB11000000000000000060 /* LDrawDocument+Inserting.m in Sources */,
+				BB11000000000000000062 /* LDrawDocument+Pasteboard.m in Sources */,
+				BB11000000000000000064 /* LDrawDocument+Notifications.m in Sources */,
+				BB11000000000000000066 /* LDrawDocument+Window.m in Sources */,
 				BB11000000000000000025 /* PartComparisonController.m in Sources */,
 				8D15AC320486D014006FF6A4 /* main.m in Sources */,
 				0BF729B908AD849300E3DA53 /* DocumentToolbarController.m in Sources */,
@@ -2186,6 +2241,11 @@
 				BB12000000000000000052 /* LDrawDocument+Outline.m in Sources */,
 				BB12000000000000000054 /* LDrawDocument+ViewportEvents.m in Sources */,
 				BB12000000000000000056 /* LDrawDocument+Menus.m in Sources */,
+				BB12000000000000000058 /* LDrawDocument+Selection.m in Sources */,
+				BB12000000000000000060 /* LDrawDocument+Inserting.m in Sources */,
+				BB12000000000000000062 /* LDrawDocument+Pasteboard.m in Sources */,
+				BB12000000000000000064 /* LDrawDocument+Notifications.m in Sources */,
+				BB12000000000000000066 /* LDrawDocument+Window.m in Sources */,
 				BB12000000000000000025 /* PartComparisonController.m in Sources */,
 				956D9C1D2A30768000FA956B /* main.m in Sources */,
 				956D9CA12A30A72300FA956B /* LDrawApplicationMTL.m in Sources */,

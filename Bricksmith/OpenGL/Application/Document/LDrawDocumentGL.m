@@ -21,6 +21,7 @@
 //==============================================================================
 
 #import "LDrawDocumentGL.h"
+#import "LDrawDocument+Selection.h"
 
 #import "Inspector.h"
 #import "LDrawApplicationGL.h"

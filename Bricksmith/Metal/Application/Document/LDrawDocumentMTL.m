@@ -21,6 +21,7 @@
 //==============================================================================
 
 #import "LDrawDocumentMTL.h"
+#import "LDrawDocument+Selection.h"
 
 #import "Inspector.h"
 #import "LDrawApplicationMTL.h"
