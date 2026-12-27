@@ -111,6 +111,11 @@ typedef NS_ENUM(NSInteger, LDrawPartBrowserSearchMode)
 @property (nonatomic, assign)         LDrawPartBrowserSearchMode    searchMode;
 @property (nonatomic, readonly)       NSArray                       *filteredParts;
 
+/// A further test of a record against the search string, for one whose number,
+/// name and keywords do not match, such as by its numbers in other catalogs.
+/// Nil for none.
+@property (nonatomic, copy, nullable) BOOL (^alsoFinds)(NSDictionary *record, NSString *searchString);
+
 /// The session that builds the limit's tables, and whose store lists the
 /// sets. Nil for no limit and no Sets group.
 @property (nonatomic, strong, nullable) LDrawPartLimitSession *limitSession;

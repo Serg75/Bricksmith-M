@@ -77,6 +77,10 @@ NS_ASSUME_NONNULL_BEGIN
 - (void) updateCatalogNamesWithCompletion:(void (^)(BOOL changed, NSError * _Nullable error))completion
 	NS_SWIFT_NAME(updateCatalogNames(completion:));
 
+/// The same for the store's search numbers.
+- (void) updateSearchNumbersWithCompletion:(void (^)(BOOL changed, NSError * _Nullable error))completion
+	NS_SWIFT_NAME(updateSearchNumbers(completion:));
+
 /// Brings the store's Rebrickable data up to date: the shipped color links,
 /// and the rubber parts from the downloads when the data has none. A store
 /// with no Rebrickable data is left alone.

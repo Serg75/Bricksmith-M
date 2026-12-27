@@ -15,12 +15,14 @@
 #import <LDrawInventory/LDrawCatalogNames.h>
 #import <LDrawInventory/LDrawInventoryStore.h>
 #import <LDrawInventory/LDrawPartIdentity.h>
+#import <LDrawInventory/LDrawSearchNumbers.h>
 #import <LDrawInventory/LDrawSetInventory.h>
 #import <LDrawRebrickable/LDrawRebrickableCatalog.h>
 #import <LDrawRebrickable/LDrawRebrickableColors.h>
 #import <LDrawRebrickable/LDrawRebrickableDownloads.h>
 #import <LDrawRebrickable/LDrawRebrickableMappings.h>
 #import <LDrawRebrickable/LDrawRebrickableNames.h>
+#import <LDrawRebrickable/LDrawRebrickableSearchNumbers.h>
 #import <LDrawRebrickable/LDrawRebrickableSetImporter.h>
 #import <LDrawRebrickable/LDrawRebrickableSetList.h>
 
@@ -237,6 +239,42 @@
 	}];
 
 }//end updateCatalogNamesWithCompletion:
+
+
+//========== updateSearchNumbersWithCompletion: ================================
+///
+/// @abstract	Reads the numbers again when the files are not the ones the
+/// 			saved numbers were read from.
+///
+//==============================================================================
+- (void) updateSearchNumbersWithCompletion:(void (^)(BOOL changed, NSError *error))completion
+{
+	[self.store loadSearchNumbersWithCompletion:^{
+		NSString *stamp = [LDrawRebrickableSearchNumbers stampOfDownloads:self.downloads];
+
+		if (	[self.downloads hasFilesNamed:[LDrawRebrickableSearchNumbers fileNames]] == NO
+			||	[[[self.store searchNumbers] stamp] isEqualToString:stamp] )
+		{
+			completion(NO, nil);
+			return;
+		}
+
+		dispatch_async(self->workQueue, ^{
+			NSError				*readError	= nil;
+			LDrawSearchNumbers	*numbers	= [LDrawRebrickableSearchNumbers searchNumbersFromDownloads:self.downloads
+																								  error:&readError];
+			dispatch_async(dispatch_get_main_queue(), ^{
+				NSError	*saveError	= nil;
+				BOOL	 saved		= NO;
+
+				if (numbers != nil)
+					saved = [self.store saveSearchNumbers:numbers error:&saveError];
+				completion(saved, readError ?: saveError);
+			});
+		});
+	}];
+
+}//end updateSearchNumbersWithCompletion:
 
 
 // MARK: - IDENTITY -

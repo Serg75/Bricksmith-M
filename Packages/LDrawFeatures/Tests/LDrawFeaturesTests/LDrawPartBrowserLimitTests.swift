@@ -345,6 +345,23 @@ final class LDrawPartBrowserLimitTests {
         #expect(LDrawPartBrowserModel.index(ofRecord: nil, inRecords: records) == NSNotFound)
     }
 
+    @Test("A further test finds parts the search string does not, and is asked only about those")
+    func alsoFinds() {
+        let model = LDrawPartBrowserModel(partLibrary: library())
+        var asked: [String] = []
+        model.currentCategory = "Brick"
+        model.searchString = "2 x 4"
+        model.alsoFinds = { record, search in
+            #expect(search == "2 x 4")
+            asked.append(record[PART_NUMBER_KEY] as! String)
+            return record[PART_NUMBER_KEY] as! String == "3003.dat"
+        }
+        model.reloadFilter()
+        #expect(names(model) == ["3001.dat", "3003.dat"])
+        #expect(Set(asked).isSuperset(of: ["3002.dat", "3003.dat"]))
+        #expect(asked.contains("3001.dat") == false)
+    }
+
     @Test("Inventory rows follow the category, the color filter and the search")
     func inventoryFilters() throws {
         let model = browser(try session(LDrawPartLimit.inventory("42115-1")), category: "Brick")

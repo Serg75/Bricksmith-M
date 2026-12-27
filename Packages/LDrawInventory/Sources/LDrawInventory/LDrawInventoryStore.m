@@ -21,6 +21,7 @@
 #import <LDrawInventory/LDrawPartIdentity.h>
 #import <LDrawInventory/LDrawPartLimit.h>
 #import <LDrawInventory/LDrawPartLimitTable.h>
+#import <LDrawInventory/LDrawSearchNumbers.h>
 #import <LDrawInventory/LDrawSetInventory.h>
 #import <LDrawInventory/LDrawShortcutMap.h>
 
@@ -35,6 +36,7 @@ static NSString * const IdentityFileName		= @"identity.json";
 static NSString * const OverridesFileName		= @"identity-overrides.json";
 static NSString * const ExportNumbersFileName	= @"export-numbers.json";
 static NSString * const CatalogNamesFileName	= @"catalog-names.json";
+static NSString * const SearchNumbersFileName	= @"search-numbers.json";
 static NSString * const BrickLinkFileName		= @"bricklink-overrides.json";
 static NSString * const ShortcutsFileName		= @"shortcuts.json";
 
@@ -57,6 +59,8 @@ static NSString * const LibraryStampKey			= @"library";
 	BOOL													 exportNumbersWereRead;
 	LDrawCatalogNames										*catalogNames;	// nil until read or when there are none
 	BOOL													 catalogNamesWereRead;
+	LDrawSearchNumbers										*searchNumbers;	// nil until read or when there are none
+	BOOL													 searchNumbersWereRead;
 	NSDictionary<NSString *, NSString *>					*bricklinkMatches;	// nil until read
 	NSMutableSet<NSString *>								*lockedFiles;	// unreadable and still in place
 	NSUInteger												 batchDepth;	// -performChanges: calls now running
@@ -601,6 +605,73 @@ static NSString * const LibraryStampKey			= @"library";
 	});
 
 }//end loadNamesWithCompletion:
+
+
+// MARK: - NUMBERS TO SEARCH BY -
+
+
+//========== searchNumbers =====================================================
+///
+/// @abstract	Read once, when something first asks.
+///
+//==============================================================================
+- (LDrawSearchNumbers *) searchNumbers
+{
+	if (self->searchNumbersWereRead == NO)
+	{
+		NSDictionary *file = LDrawJSONReadFile([self urlForFile:SearchNumbersFileName]);
+
+		self->searchNumbers			= [LDrawSearchNumbers searchNumbersWithDictionary:file];
+		self->searchNumbersWereRead	= YES;
+	}
+	return self->searchNumbers;
+}
+
+
+//========== saveSearchNumbers:error: ==========================================
+//==============================================================================
+- (BOOL) saveSearchNumbers:(LDrawSearchNumbers *)numbers error:(NSError **)error
+{
+	NSURL *url = [self urlForFile:SearchNumbersFileName];
+
+	if (LDrawJSONWriteFile([numbers dictionaryRepresentation], url, NO, error) == NO)
+		return NO;
+
+	self->searchNumbers			= numbers;
+	self->searchNumbersWereRead	= YES;
+	return YES;
+}
+
+
+//========== loadSearchNumbersWithCompletion: ==================================
+///
+/// @abstract	What is saved while the file is read is kept.
+///
+//==============================================================================
+- (void) loadSearchNumbersWithCompletion:(void (^)(void))completion
+{
+	NSURL *url = [self urlForFile:SearchNumbersFileName];
+
+	if (self->searchNumbersWereRead)
+	{
+		completion();
+		return;
+	}
+
+	dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+		LDrawSearchNumbers *numbers = [LDrawSearchNumbers searchNumbersWithDictionary:LDrawJSONReadFile(url)];
+
+		dispatch_async(dispatch_get_main_queue(), ^{
+			if (self->searchNumbersWereRead == NO)
+			{
+				self->searchNumbers			= numbers;
+				self->searchNumbersWereRead	= YES;
+			}
+			completion();
+		});
+	});
+
+}//end loadSearchNumbersWithCompletion:
 
 
 //========== bricklinkOverrides ================================================

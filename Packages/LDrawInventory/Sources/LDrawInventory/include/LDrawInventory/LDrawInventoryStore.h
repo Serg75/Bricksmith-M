@@ -12,6 +12,7 @@
 @class LDrawCatalogNames;
 @class LDrawCombinedInventory;
 @class LDrawExportNumbers;
+@class LDrawSearchNumbers;
 @class LDrawInventoryItem;
 @class LDrawPartAvailability;
 @class LDrawPartIdentity;
@@ -45,6 +46,8 @@ extern NSString * const LDrawInventoryStoreDidChangeNotification;
 ///             - `export-numbers.json`: BrickLink's numbers and LEGO's
 ///               elements for Rebrickable's parts and colors.
 ///             - `bricklink-overrides.json`: BrickLink numbers the user typed.
+///             - `search-numbers.json`: every BrickLink and LEGO number of
+///               Rebrickable's parts and colors, to search by.
 ///             - `shortcuts.json`: the part library's shortcuts, saved since
 ///               reading them opens every part file.
 ///
@@ -213,6 +216,21 @@ extern NSString * const LDrawInventoryStoreDidChangeNotification;
 /// they are not read yet, so asking for them later does not wait. Call it on
 /// the main queue, where the completion runs too.
 - (void) loadNamesWithCompletion:(void (^)(void))completion NS_SWIFT_NAME(loadNames(completion:));
+
+
+// MARK: - Numbers to search by
+
+/// Nil until search numbers are saved, or when they cannot be read.
+- (nullable LDrawSearchNumbers *) searchNumbers;
+
+/// Replaces the search numbers. No change is posted, as only a search uses
+/// them.
+- (BOOL) saveSearchNumbers:(LDrawSearchNumbers *)numbers error:(NSError **)error
+	NS_SWIFT_NAME(saveSearchNumbers(_:));
+
+/// Reads the search numbers on a background queue, when they are not read yet.
+/// Call it on the main queue, where the completion runs too.
+- (void) loadSearchNumbersWithCompletion:(void (^)(void))completion NS_SWIFT_NAME(loadSearchNumbers(completion:));
 
 
 // MARK: - Changes

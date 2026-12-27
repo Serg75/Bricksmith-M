@@ -539,10 +539,13 @@ static NSString * const SetsGroupName			= @"Sets";
 			if ([[keyword ldraw_stringByRemovingWhitespace] ldraw_containsString:searchSansWhitespace
 																		 options:NSCaseInsensitiveSearch])
 			{
-				[matchingParts addObject:record];
+				matches = YES;
 				break;
 			}
 		}
+
+		if (matches || (self.alsoFinds != nil && self.alsoFinds(record, searchString)))
+			[matchingParts addObject:record];
 	}
 
 	return matchingParts;

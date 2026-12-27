@@ -180,6 +180,33 @@ extension LDrawRebrickableNetworkTests {
         #expect(changed)
     }
 
+    @Test("Numbers to search by come from the files already here, once")
+    func updateSearchNumbers() async throws {
+        serveFixtures()
+        let updater = updater()
+        let update = { () async -> (Bool, Error?) in
+            await withCheckedContinuation { continuation in
+                updater.updateSearchNumbers { continuation.resume(returning: ($0, $1)) }
+            }
+        }
+
+        var (changed, error) = await update()
+        #expect(changed == false)
+        #expect(error == nil)
+
+        _ = await withCheckedContinuation { continuation in
+            _ = updater.updateExportNumbers(forcing: false) { _, _ in continuation.resume() }
+        }
+        stub.answer { _ in .init(status: 500) }
+        (changed, error) = await update()
+        #expect(error == nil)
+        #expect(changed)
+        #expect(LDrawInventoryStore(folderURL: updater.store.folderURL).searchNumbers()?
+            .partNumber(forElementID: "300121", colorID: nil) == "3001")
+        (changed, _) = await update()
+        #expect(changed == false)
+    }
+
     @Test("A set is imported from the downloads and saved in the store")
     func importFromDownloads() async throws {
         serveFixtures()

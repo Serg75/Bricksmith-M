@@ -25,5 +25,6 @@
 #import <LDrawInventory/LDrawPartIdentity.h>
 #import <LDrawInventory/LDrawPartLimit.h>
 #import <LDrawInventory/LDrawPartLimitTable.h>
+#import <LDrawInventory/LDrawSearchNumbers.h>
 #import <LDrawInventory/LDrawSetInventory.h>
 #import <LDrawInventory/LDrawShortcutMap.h>
