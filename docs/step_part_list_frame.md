@@ -705,6 +705,19 @@ A host can have the page show the number of its step: `+[LDrawStepPartList setSh
 
 On a page of several steps each step has its own number: see [step_groups.md](step_groups.md).
 
+### The sign of a turned step
+
+A host can have the page show a sign when the model is seen turned from the step before: `+[LDrawStepPartList setShowsTurnSigns:]`, off by default. `LDrawStepTurn` finds the turn and the sign's place. The presentation then gives `hasTurnSign` and `turnSignRect`, drawn by `-[LDrawStepOverlayRenderer drawTurnSignInContext:]`.
+
+- A step is compared with the step of its model printed before it, so a step with no parts is passed over and a model's first printed step has no sign. The whole view counts: the `ROTSTEP` and the `ASSEM CAMERA_ANGLES` in force. A turn that lasts is marked once, and again where it ends.
+- A turn counts from about 60 degrees, and less than that is easily seen on the page. One that brings the model's underside into view, or takes it out, counts from about 30, since the usual view from above and the same view from below are only 46 apart.
+- The sign is the two crossed rings with arrows that building instructions use, on a white ground of its own, so it reads on a page of any color. It is half an inch wide.
+- It goes in the free space beside the assembly: near the lower right corner of the assembly's box, or another corner where that one is taken. It keeps 0.08 inch off the outline of the assembly, the parts list, the numbers, the callouts' boxes and their arrows. The outline is taken as convex, so the sign never goes into a hollow of the model.
+- It is placed last and nothing moves for it. Where it has no free place it is made smaller, down to 0.3 inch, and only then covers something, the assembly before the rest.
+- The presenter places it for each layout, from the assembly as the camera draws it. In a turned view it keeps its place on the page.
+- LPub3D's icon shows only in a step that holds `0 !LPUB INSERT ROTATE_ICON`. Such a step gets a sign at any turn here, but not on a model's first step. The other lines of `ROTATE_ICON`, its size, place and colors, are not read, and neither is its `DISPLAY`: the switch is the host's own.
+- The steps in a callout's box have no sign, as in LPub3D's callouts drawn assembled.
+
 ### Which meta line is in force
 
 Every meta the parts list reads goes through one lookup, `+[LDrawStepPartListPolicy directiveInForceForStep:excluding:matching:]`: `PLI CONSTRAIN`, `PLI SHOW`, `PLI CAMERA_ANGLES`, `ASSEM CAMERA_ANGLES`, `PLI PART_ROTATION`, `MODEL_SCALE`, `PAGE SIZE`, `PAGE ORIENTATION`, `PAGE MARGINS`, `PAGE BACKGROUND`, the page number's lines, `RESOLUTION`, `PLI PLACEMENT`, and the style lines `PLI BORDER`, `BACKGROUND`, `MARGINS` and `INSTANCE_COUNT FONT`/`FONT_COLOR`. It reads a file the way LPub3D's parser does (`BranchMeta::parse`, `LeafMeta::pop` and `findPage` in `traverse.cpp`), for one kind of line at a time.

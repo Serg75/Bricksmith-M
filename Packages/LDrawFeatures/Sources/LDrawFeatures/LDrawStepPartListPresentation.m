@@ -27,6 +27,7 @@
 #import <LDrawFeatures/LDrawStepPartListLayout.h>
 #import <LDrawFeatures/LDrawStepPartListModelBuilder.h>
 #import <LDrawFeatures/LDrawStepPartListStyle.h>
+#import <LDrawFeatures/LDrawStepTurn.h>
 
 #import "LDrawStepCalloutContent.h"
 #import "LDrawStepCalloutFollower.h"
@@ -43,6 +44,12 @@ static const double MINIMUM_CONTENT_SIDE = 8.0;
 static const double ARRANGE_FRAME_OUTSET	= 6.0;
 static const double ARRANGE_HANDLE_SIDE		= 7.0;
 static const double ARRANGE_HANDLE_REACH	= 3.0;
+
+/// How big the sign of a turned step is, how small it gets on a crowded page,
+/// and the least room round it, in page inches.
+static const double TURN_SIGN_SIDE			= 0.5;
+static const double TURN_SIGN_LEAST_SIDE	= 0.3;
+static const double TURN_SIGN_GAP			= 0.08;
 
 
 //========== GrowBounds() ======================================================
@@ -172,6 +179,7 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 	self->_calloutChrome		= self->_chrome;
 	self->_pageNumberRect		= ZeroBox2;
 	self->_stepNumberRect		= ZeroBox2;
+	self->_turnSignRect			= ZeroBox2;
 	self->hostPageNumberRect	= host.pageNumberRect;
 	self->hostListScale			= host.listScale;
 
@@ -208,6 +216,7 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 
 		[self placePageNumberForModel:model pageNumbers:pageNumbers];
 		[self placeStepNumberForModel:model host:host];
+		[self findTurnOfModel:model];
 	}
 
 	self->stepViewTransform = [LDrawStepPartListPolicy viewTransformForVisibleStepOfModel:model];
@@ -385,6 +394,98 @@ static Point2 PlacedShare(LPubPlacementPosition position)
 	}
 
 }//end placeStepNumberForModel:host:
+
+
+//========== findTurnOfModel: ==================================================
+///
+/// @abstract	Finds whether the visible step is seen turned from the one before,
+/// 			when the host shows turn signs.
+///
+//==============================================================================
+- (void) findTurnOfModel:(LDrawModel *)model
+{
+	if ([LDrawStepPartList showsTurnSigns]) {
+		LDrawStep *step = [LDrawStepPartList shownStepOfModel:model];
+
+		self->_hasTurnSign = [LDrawStepTurn isStepTurnedAtIndex:[[model steps] indexOfObjectIdenticalTo:step]
+														inModel:model];
+	}
+
+}//end findTurnOfModel:
+
+
+//========== placeTurnSignBesideAssembly:outline:arrows:inRoom: ================
+- (void) placeTurnSignBesideAssembly:(Box2)assemblyRect
+							 outline:(nullable NSData *)assemblyOutline
+							  arrows:(NSArray<NSData *> *)arrows
+							  inRoom:(Box2)room
+{
+	if (self->_hasTurnSign == NO) {
+		return;
+	}
+
+	NSMutableArray<NSData *>	*obstacles	= [NSMutableArray array];
+	NSMutableData				*boxes		= [NSMutableData data];
+	Box2						 list		= [self drawnListFrame];
+	Box2						 number		= [self pageNumberFrame];
+	double						 scale		= self->_pointsPerPageInch;
+
+	[boxes appendBytes:&list length:sizeof(Box2)];
+	[boxes appendBytes:&number length:sizeof(Box2)];
+	[boxes appendBytes:&self->_stepNumberRect length:sizeof(Box2)];
+
+	for (LDrawStepCalloutBox *callout in self->_calloutBoxes) {
+		Box2 frame = callout.frameRect;
+
+		[boxes appendBytes:&frame length:sizeof(Box2)];
+	}
+
+	const Box2 *box = boxes.bytes;
+
+	for (NSUInteger index = 0; index < boxes.length / sizeof(Box2); index++) {
+		Point2 ends[2] = { box[index].origin, V2Make(V2BoxMaxX(box[index]), V2BoxMaxY(box[index])) };
+		Point2 corners[4] = { ends[0], V2Make(ends[1].x, ends[0].y), ends[1], V2Make(ends[0].x, ends[1].y) };
+
+		if (V2BoxWidth(box[index]) > 0.0 && V2BoxHeight(box[index]) > 0.0) {
+			[obstacles addObject:[NSData dataWithBytes:corners length:sizeof(corners)]];
+		}
+	}
+
+	for (NSData *ofBox in arrows) {
+		const LDrawStepCalloutArrow *arrow = ofBox.bytes;
+
+		for (NSUInteger index = 0; index < ofBox.length / sizeof(LDrawStepCalloutArrow); index++) {
+			Point2 ends[2] = { arrow[index].start, arrow[index].tip };
+
+			[obstacles addObject:[NSData dataWithBytes:ends length:sizeof(ends)]];
+		}
+	}
+
+	if (V2BoxWidth(room) <= 0.0 || V2BoxHeight(room) <= 0.0) {
+		Size2 margins = self->listStyle.pageMargins;
+
+		room = V2BoxInset(self->_pageRect, margins.width * scale, margins.height * scale);
+	}
+
+	self->_turnSignRect = [LDrawStepTurn signRectWithSide:TURN_SIGN_SIDE * scale
+												leastSide:TURN_SIGN_LEAST_SIDE * scale
+										   besideAssembly:assemblyRect
+												  outline:assemblyOutline
+												obstacles:obstacles
+												   inRoom:room
+													  gap:TURN_SIGN_GAP * scale];
+
+}//end placeTurnSignBesideAssembly:outline:arrows:inRoom:
+
+
+//========== placeTurnSignAt:side: =============================================
+- (void) placeTurnSignAt:(Point2)middle side:(double)side
+{
+	if (self->_hasTurnSign) {
+		self->_turnSignRect = V2MakeBox(middle.x - side / 2.0, middle.y - side / 2.0, side, side);
+	}
+
+}//end placeTurnSignAt:side:
 
 
 //========== gapOnPageForMargins: ==============================================

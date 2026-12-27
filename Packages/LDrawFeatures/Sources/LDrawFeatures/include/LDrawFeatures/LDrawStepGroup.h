@@ -40,6 +40,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// The places of the steps a model prints, among all its steps, from 0.
 + (NSArray<NSNumber *> *) printedStepIndexesOfModel:(nullable LDrawModel *)model NS_SWIFT_NAME(printedStepIndexes(of:));
 
+/// The place of the step printed before the one at an index, or NSNotFound.
++ (NSUInteger) printedStepIndexBeforeIndex:(NSUInteger)index inModel:(nullable LDrawModel *)model
+	NS_SWIFT_NAME(printedStepIndex(before:in:));
+
 /// Every printed step of a model as one group in one column. The file holds
 /// no such group: it is for measuring the steps together.
 + (instancetype) groupOfPrintedStepsOfModel:(nullable LDrawModel *)model NS_SWIFT_NAME(groupOfPrintedSteps(of:));

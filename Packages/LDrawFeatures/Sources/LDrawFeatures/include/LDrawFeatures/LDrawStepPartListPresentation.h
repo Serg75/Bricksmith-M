@@ -237,6 +237,32 @@ typedef struct LDrawStepPartListHostState {
 		 pointsPerPageInch:(double)pointsPerPageInch
 	NS_SWIFT_NAME(sizeOfStepNumber(_:text:pointsPerPageInch:));
 
+/// Whether the page shows the sign of a turned step. NO off the page, and
+/// unless the host shows turn signs.
+@property (nonatomic, readonly) BOOL hasTurnSign;
+
+/// Where the sign of a turned step is drawn in the view. `ZeroBox2` until it is
+/// placed.
+@property (nonatomic, readonly) Box2 turnSignRect;
+
+/// Puts the sign in the free space beside the step's assembly, clear of the
+/// parts list, the numbers, the callouts' boxes and their arrows. Nothing else
+/// moves for it, so it is placed last.
+///
+/// `assemblyRect` and `assemblyOutline` are the box around the assembly as it
+/// is drawn and the points it reaches furthest out to, as Point2 values, or
+/// nil. `arrows` holds LDrawStepCalloutArrow values for each box. `room` is
+/// where the sign may go. An empty room is the page inside its margins.
+- (void) placeTurnSignBesideAssembly:(Box2)assemblyRect
+							 outline:(nullable NSData *)assemblyOutline
+							  arrows:(NSArray<NSData *> *)arrows
+							  inRoom:(Box2)room
+	NS_SWIFT_NAME(placeTurnSign(besideAssembly:outline:arrows:inRoom:));
+
+/// Puts the sign's middle at a point of the view, for a host that keeps the
+/// sign where it was while the model turns. `side` is in points.
+- (void) placeTurnSignAt:(Point2)middle side:(double)side NS_SWIFT_NAME(placeTurnSign(at:side:));
+
 /// The packed list, or nil when there is nothing to draw.
 @property (nonatomic, readonly, nullable) LDrawStepPartListLayout *layout;
 

@@ -39,6 +39,7 @@ Each step of the page is laid out as a page of one step is: its parts list, its 
 - Across the page the spare room is shared equally by the columns, and each assembly is centered in what its column has beside the lists.
 - Steps that need more than the room keep their least gaps and are centered over it. `fitsPage` says so, for a host that warns of it.
 - When the host shows step numbers (`+[LDrawStepPartList setShowsStepNumbers:]`), each step has its number at the top left of its room, with its list at the number's right. The numbers of a page take the width of the widest, so the lists stay in line.
+- When the host shows turn signs (`+[LDrawStepPartList setShowsTurnSigns:]`), a step that is seen turned from the step before has a sign beside its assembly. It goes in last, in the free space of the step's own room, so no list or assembly moves for it. The room goes halfway to the steps above and below.
 
 The room the steps fill is the page less the larger of its `PAGE MARGINS` and half the group's `MULTI_STEP MARGINS`. A list and its assembly are the group's parts list and assembly margins apart, and two steps at least the larger of those two. The line between two columns is the file's `MULTI_STEP SEPARATOR`.
 
@@ -112,7 +113,7 @@ While a host tries a size, before the page is laid out for it, the renderer can 
 
 ## How it was checked
 
-The package tests cover the lines, the groups of a model, the layout, the plan and each of its changes, the edit and the text it writes, the page order, an edit made for a named step, where a step's own lines start, and the step numbers of a page. They run with no part catalog.
+The package tests cover the lines, the groups of a model, the layout, the plan and each of its changes, the edit and the text it writes, the page order, an edit made for a named step, where a step's own lines start, and the step numbers and turn signs of a page. They run with no part catalog.
 
 Against a printed book of 155 pages, of which most hold several steps: the pages come out with the same steps in the same columns as the book's. Filling the pages of the same model with its groups taken out gives 166 pages, and many of them are the book's own.
 

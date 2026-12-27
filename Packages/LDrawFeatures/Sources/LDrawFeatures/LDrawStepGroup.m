@@ -120,11 +120,8 @@
 	NSUInteger					 stepIndex	= 0;
 
 	for (LDrawStep *step in [model steps]) {
-		for (LDrawDirective *directive in [LDrawStepPartList flattenedDirectives:[step subdirectives]]) {
-			if ([directive isKindOfClass:[LDrawPart class]] || [directive isKindOfClass:[LDrawLSynth class]]) {
-				[indexes addObject:@(stepIndex)];
-				break;
-			}
+		if ([self isPrintedStep:step]) {
+			[indexes addObject:@(stepIndex)];
 		}
 
 		stepIndex += 1;
@@ -133,6 +130,40 @@
 	return indexes;
 
 }//end printedStepIndexesOfModel:
+
+
+//---------- printedStepIndexBeforeIndex:inModel: --------------------[static]--
++ (NSUInteger) printedStepIndexBeforeIndex:(NSUInteger)index inModel:(nullable LDrawModel *)model
+{
+	NSArray<LDrawStep *> *steps = [model steps];
+
+	for (NSUInteger before = MIN(index, steps.count); before > 0; before--) {
+		if ([self isPrintedStep:steps[before - 1]]) {
+			return before - 1;
+		}
+	}
+
+	return NSNotFound;
+
+}//end printedStepIndexBeforeIndex:inModel:
+
+
+//---------- isPrintedStep: ------------------------------------------[static]--
+///
+/// @abstract	Whether a step holds a part, a hose or a band.
+///
+//------------------------------------------------------------------------------
++ (BOOL) isPrintedStep:(LDrawStep *)step
+{
+	for (LDrawDirective *directive in [LDrawStepPartList flattenedDirectives:[step subdirectives]]) {
+		if ([directive isKindOfClass:[LDrawPart class]] || [directive isKindOfClass:[LDrawLSynth class]]) {
+			return YES;
+		}
+	}
+
+	return NO;
+
+}//end isPrintedStep:
 
 
 //---------- groupOfPrintedStepsOfModel: -----------------------------[static]--

@@ -151,6 +151,13 @@ NS_ASSUME_NONNULL_BEGIN
 + (BOOL) showsStepNumbers;
 + (void) setShowsStepNumbers:(BOOL)flag;
 
+/// Whether LPub3D's page shows a sign when the model is seen turned from the
+/// step before, in the free space beside the assembly. Default NO. It is the
+/// host's own switch: the file's ROTATE_ICON DISPLAY line is not asked.
+/// A callout's box has no such sign.
++ (BOOL) showsTurnSigns;
++ (void) setShowsTurnSigns:(BOOL)flag;
+
 /// The numbers a host gives the steps of a model, one for each step in the
 /// steps' order. Nil, the default, counts the model's steps from 1. A host
 /// whose book prints a submodel's steps on pages between the steps of the

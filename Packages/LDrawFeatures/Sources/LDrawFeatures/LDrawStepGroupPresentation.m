@@ -60,6 +60,10 @@ static const double CALLOUT_ROOM_INCHES = 1.0;
 	Size2		 pictureSize;
 	Point3		 pictureCenter;
 
+	/// The points the assembly reaches furthest out to, as Point3 values of the
+	/// model. Kept until the page is laid out.
+	NSData		*assemblyPoints;
+
 	/// Where the assembly sits in the box around it and its callouts.
 	Point2		 assemblyOffset;
 	Box2		 assemblyRect;
@@ -287,6 +291,8 @@ static const double CALLOUT_ROOM_INCHES = 1.0;
 		[self makePicturesOfCell:cell inModel:model];
 	}
 
+	[self placeTurnSigns];
+
 	return self;
 
 }//end initWithGroup:model:host:pageNumbers:measuringOnly:
@@ -333,6 +339,7 @@ static const double CALLOUT_ROOM_INCHES = 1.0;
 		box.max = V3Make(half, half, half);
 	}
 
+	cell->assemblyPoints	= outline;
 	cell->pictureCenter	= V3Midpoint(box.min, box.max);
 	cell->pictureSize	= V2MakeSize(MAX(box.max.x - box.min.x, 1.0) * cell->pointsPerLDU,
 									 MAX(box.max.y - box.min.y, 1.0) * cell->pointsPerLDU);
@@ -768,6 +775,72 @@ static const double CALLOUT_ROOM_INCHES = 1.0;
 	cell.calloutArrows = arrowsByBox;
 
 }//end makePicturesOfCell:inModel:
+
+
+// MARK: - THE SIGNS OF TURNED STEPS -
+
+
+//========== placeTurnSigns ====================================================
+///
+/// @abstract	Puts the sign of each turned step beside its assembly. It stays in
+/// 			the step's own room, which goes halfway to the steps above and
+/// 			below, or to the end of the page's room.
+///
+//==============================================================================
+- (void) placeTurnSigns
+{
+	Box2 page = self->measures.box;
+
+	for (NSArray<LDrawStep *> *column in self->_group.columns) {
+		NSMutableArray<LDrawStepGroupCell *> *cells = [NSMutableArray array];
+
+		for (LDrawStep *step in column) {
+			LDrawStepGroupCell *cell = [self cellOfStep:step];
+
+			if (cell != nil) {
+				[cells addObject:cell];
+			}
+		}
+
+		for (NSUInteger index = 0; index < cells.count; index++) {
+			LDrawStepGroupCell	*cell	= cells[index];
+			double				 top	= V2BoxMinY(page);
+			double				 bottom	= V2BoxMaxY(page);
+
+			if (cell.presentation.hasTurnSign == NO) {
+				continue;
+			}
+			if (index > 0) {
+				top = MAX(top, (V2BoxMaxY(cells[index - 1].rect) + V2BoxMinY(cell.rect)) / 2.0);
+			}
+			if (index + 1 < cells.count) {
+				bottom = MIN(bottom, (V2BoxMaxY(cell.rect) + V2BoxMinY(cells[index + 1].rect)) / 2.0);
+			}
+
+			double			 left	= MAX(V2BoxMinX(cell.rect), V2BoxMinX(page));
+			double			 right	= MIN(V2BoxMaxX(cell.rect), V2BoxMaxX(page));
+			const Point3	*points	= cell->assemblyPoints.bytes;
+			NSUInteger		 count	= cell->assemblyPoints.length / sizeof(Point3);
+			NSMutableData	*drawn	= [NSMutableData dataWithCapacity:count * sizeof(Point2)];
+
+			for (NSUInteger pointIndex = 0; pointIndex < count; pointIndex++) {
+				Point2 point = [cell viewPointForModelPoint:points[pointIndex]];
+
+				[drawn appendBytes:&point length:sizeof(Point2)];
+			}
+
+			[cell.presentation placeTurnSignBesideAssembly:cell->assemblyRect
+												   outline:drawn
+													arrows:cell.calloutArrows
+													inRoom:V2MakeBox(left, top, right - left, bottom - top)];
+		}
+	}
+
+	for (LDrawStepGroupCell *cell in self->_cells) {
+		cell->assemblyPoints = nil;
+	}
+
+}//end placeTurnSigns
 
 
 // MARK: - THE PAGE'S NUMBER -

@@ -120,6 +120,7 @@ extension StepOverlayTests {
             LDrawStepPartList.setEnabled(false)
             LDrawStepPartList.setUsesLPubScale(false)
             LDrawStepPartList.setPlacesCalloutsAutomatically(false)
+            LDrawStepPartList.setShowsTurnSigns(false)
         }
 
         // MARK: - Fixtures
@@ -365,6 +366,50 @@ extension StepOverlayTests {
 
             let after = middle(try #require(shown.presenter.presentation).pageRect)
             #expect(isClose(after, before))
+        }
+
+        @Test("The sign of a turned step goes beside the assembly, and keeps its place on the page through a turn")
+        func turnKeepsTheSign() throws {
+            LDrawStepPartList.setShowsTurnSigns(true)
+
+            let shown = shown(callsOut: true, assembly: CGSize(width: 200, height: 100))
+            let model = shown.fixture.main
+            let turned = model.addStep()
+
+            turned.add(CalloutFixture.part("inner.ldr") as LDrawDirective)
+            #expect(turned.parseRotationStep(fromLine: "0 ROTSTEP 0 180 0 ABS"))
+            model.setMaximumStepIndexForStepDisplay(UInt(model.steps().count - 1))
+            shown.camera.setViewingAngle(LDrawStepPartListPolicy.viewingAngle(forVisibleStepOf: model))
+            shown.presenter.change(forChangedObject: turned)
+            shown.presenter.reload()
+            shown.presenter.reload()
+
+            func place() throws -> (sign: Point2, side: Double, page: Point2, assembly: CGRect) {
+                let page = try #require(shown.presenter.presentation)
+
+                #expect(page.hasTurnSign)
+                #expect(page.turnSignRect.size.width > 0)
+                return (middle(page.turnSignRect), page.turnSignRect.size.width, middle(page.pageRect),
+                        shown.camera.viewRect(forModelPoints: Data()))
+            }
+
+            let first = try place()
+            #expect(shown.presenter.isTurnedFromStepAngle == false)
+            #expect(first.assembly.contains(CGPoint(x: first.sign.x, y: first.sign.y)) == false)
+            #expect(first.assembly.insetBy(dx: -60, dy: -60).contains(CGPoint(x: first.sign.x, y: first.sign.y)))
+
+            // The assembly is drawn wider in the turned view, and the page is moved.
+            shown.camera.turn(toDegrees: 40)
+            shown.camera.assemblySize = CGSize(width: 320, height: 100)
+            shown.presenter.reload()
+            shown.camera.origin.x += 50
+            shown.presenter.reload()
+
+            let second = try place()
+            #expect(shown.presenter.isTurnedFromStepAngle)
+            #expect(abs(second.side - first.side) < 0.01)
+            #expect(isClose(Point2(x: second.sign.x - second.page.x, y: second.sign.y - second.page.y),
+                            Point2(x: first.sign.x - first.page.x, y: first.sign.y - first.page.y)))
         }
 
         @Test("A turn moves a callout's box as far as its submodel moves on the page")

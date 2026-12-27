@@ -24,6 +24,7 @@ extension StepOverlayTests {
             LDrawStepPartList.setUsesLPubScale(false)
             LDrawStepPartList.setShowsPageNumber(false)
             LDrawStepPartList.setShowsStepNumbers(false)
+            LDrawStepPartList.setShowsTurnSigns(false)
         }
 
         /// Parses the text, so the line gets the class the file would give it.
@@ -37,7 +38,8 @@ extension StepOverlayTests {
         /// The second of three steps on a letter page, with no parts list. The
         /// caller keeps the file.
         private func presentation(showsNumber: Bool,
-                                  showsStepNumber: Bool = false) -> (LDrawFile, LDrawStepPartListPresentation) {
+                                  showsStepNumber: Bool = false,
+                                  rotation: String? = nil) -> (LDrawFile, LDrawStepPartListPresentation) {
             LDrawStepPartList.setEnabled(true)
             LDrawStepPartList.setUsesLPubScale(true)
             LDrawStepPartList.setShowsPageNumber(showsNumber)
@@ -56,6 +58,9 @@ extension StepOverlayTests {
                     }
                 }
                 step.add(CalloutFixture.part("3001.dat") as LDrawDirective)
+                if index == 1, let rotation {
+                    #expect(step.parseRotationStep(fromLine: "0 ROTSTEP " + rotation))
+                }
             }
             // A new model starts with an empty step of its own.
             model.setStepDisplay(true)
@@ -112,6 +117,34 @@ extension StepOverlayTests {
             #expect(presentation.stepNumber == "3")
             #expect(box(presentation.stepNumberRect, holds: ink))
             #expect(ink.size.height > presentation.stepNumberRect.size.height / 3)
+        }
+
+        @Test("A turned step's sign fills its own room, black on white, and is not drawn before it has one")
+        func turnSignIsDrawn() throws {
+            LDrawStepPartList.setShowsTurnSigns(true)
+
+            let (file, presentation) = presentation(showsNumber: false, rotation: "0 180 0 REL")
+
+            withExtendedLifetime(file) {}
+            #expect(presentation.hasTurnSign)
+            #expect(drawPage(of: presentation).inkBounds == nil)
+
+            presentation.placeTurnSign(at: Point2(x: 500, y: 400), side: 40)
+
+            let canvas = drawPage(of: presentation)
+            let ink = try #require(canvas.inkBounds)
+            let sign = presentation.turnSignRect
+
+            #expect(box(sign, holds: ink))
+            #expect(ink.size.width > sign.size.width * 0.9)
+            #expect(ink.size.height > sign.size.height * 0.9)
+
+            // The rings cross at the upper left, and the space inside them is white.
+            func color(_ x: Double, _ y: Double) -> [UInt8] {
+                canvas.color(Int(sign.origin.x + sign.size.width * x), Int(sign.origin.y + sign.size.height * y))
+            }
+            #expect(color(0.36, 0.34)[0] < 100)
+            #expect(color(0.50, 0.44) == [255, 255, 255, 255])
         }
     }
 }

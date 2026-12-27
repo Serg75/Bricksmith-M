@@ -26,6 +26,7 @@
 #import <LDrawStepRendering/LDrawStepCalloutPictureStore.h>
 
 #import "LDrawStepDrawing.h"
+#import "LDrawStepTurnSign.h"
 
 
 /// An arrow's shaft is as thick as the frame's border, but no thinner than
@@ -406,6 +407,7 @@ typedef struct TurnedViewStripLayout {
 	[self drawGhostInContext:context];
 	[self drawPageNumberInContext:context];
 	[self drawStepNumberInContext:context];
+	[self drawTurnSignInContext:context];
 	[self drawListFrameInContext:context];
 
 	CGContextRestoreGState(context);
@@ -522,6 +524,22 @@ typedef struct TurnedViewStripLayout {
 				   presentation.stepNumberText, presentation.pointsPerPageInch);
 
 }//end drawStepNumberInContext:
+
+
+//========== drawTurnSignInContext: ============================================
+///
+/// @abstract	Draws the sign of a turned step, when the host shows turn signs.
+///
+//==============================================================================
+- (void) drawTurnSignInContext:(CGContextRef)context
+{
+	LDrawStepPartListPresentation *presentation = self.presentation;
+
+	if (presentation.hasTurnSign) {
+		LDrawStepDrawTurnSign(context, LDrawStepRectFromBox(presentation.turnSignRect));
+	}
+
+}//end drawTurnSignInContext:
 
 
 //========== drawListFrameInContext: ===========================================
@@ -1087,6 +1105,7 @@ typedef struct TurnedViewStripLayout {
 
 		[self drawAssemblyOfCell:cell inContext:context];
 		[self drawStepNumberInContext:context];
+		[self drawTurnSignInContext:context];
 		[self drawListOfCell:cell inContext:context];
 		[self drawCalloutBoxesInContext:context];
 	}

@@ -74,6 +74,7 @@ static BOOL		StepPartList_placesUnplacedCallouts	= NO;
 static BOOL		StepPartList_pageFollowsHostShape	= NO;
 static BOOL		StepPartList_showsPageNumber		= NO;
 static BOOL		StepPartList_showsStepNumbers		= NO;
+static BOOL		StepPartList_showsTurnSigns			= NO;
 static BOOL		StepPartList_drawsBoldOutlines		= NO;
 static LDrawPartListOrientations *StepPartList_partOrientations = nil;
 
@@ -911,6 +912,17 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 + (void) setShowsStepNumbers:(BOOL)flag
 {
 	StepPartList_showsStepNumbers = flag;
+}
+
+
++ (BOOL) showsTurnSigns
+{
+	return StepPartList_showsTurnSigns;
+}
+
++ (void) setShowsTurnSigns:(BOOL)flag
+{
+	StepPartList_showsTurnSigns = flag;
 }
 
 

@@ -286,6 +286,13 @@ static Box2 BoxAroundPoints(NSData *points)
 	/// as the file has it. Kept until it or an earlier step changes.
 	NSMapTable<LDrawStep *, LDrawStepKeptPage *>	*pageOutlines;
 
+	/// Where the sign of a turned step was put, from the middle of the page, and
+	/// its size, in page inches, and the step. The sign stays there while the
+	/// model turns.
+	__weak LDrawStep					*turnSignStep;
+	Point2								 turnSignOffset;
+	double								 turnSignInches;
+
 	/// While arranging: the points the parts of the earlier steps reach
 	/// furthest out to, read once.
 	NSData								*earlierOutline;
@@ -419,6 +426,7 @@ static Box2 BoxAroundPoints(NSData *points)
 	}];
 
 	[self updateCalloutArrows];
+	[self placeTurnSign];
 
 	self->isReloading = NO;
 
@@ -2000,6 +2008,49 @@ static Box2 BoxAroundPoints(NSData *points)
 	self.calloutArrows = arrowsByBox;
 
 }//end updateCalloutArrows
+
+
+// MARK: - THE SIGN OF A TURNED STEP -
+
+
+//========== placeTurnSign =====================================================
+///
+/// @abstract	Puts the sign beside the assembly as the camera draws it. In a
+///				turned view the sign keeps its place on the page.
+///
+//==============================================================================
+- (void) placeTurnSign
+{
+	LDrawStepPartListPresentation	*presentation	= self.presentation;
+	LDrawStep						*step			= [self.model visibleStep];
+	Point2							 middle			= V2BoxMid(presentation.pageRect);
+	double							 scale			= presentation.pointsPerPageInch;
+
+	if (presentation.hasTurnSign == NO || self.camera == nil || scale <= 0.0) {
+		return;
+	}
+
+	if (self.isArranging == NO && self->_isTurnedFromStepAngle && self->turnSignStep == step) {
+		[presentation placeTurnSignAt:V2Make(middle.x + self->turnSignOffset.x * scale,
+											 middle.y + self->turnSignOffset.y * scale)
+								 side:self->turnSignInches * scale];
+		return;
+	}
+
+	// assemblyRect loads the points the outline is made from, so it comes first.
+	Box2	 assembly	= [self assemblyRect];
+	NSData	*outline	= (self->assemblyOutline.length > 0)
+						? [self.camera viewPointsForModelPoints:self->assemblyOutline] : nil;
+
+	[presentation placeTurnSignBesideAssembly:assembly outline:outline arrows:self.calloutArrows inRoom:ZeroBox2];
+
+	Point2 sign = V2BoxMid(presentation.turnSignRect);
+
+	self->turnSignStep		= step;
+	self->turnSignOffset	= V2Make((sign.x - middle.x) / scale, (sign.y - middle.y) / scale);
+	self->turnSignInches	= V2BoxWidth(presentation.turnSignRect) / scale;
+
+}//end placeTurnSign
 
 
 // MARK: - WHAT THE VIEW MEASURES -
