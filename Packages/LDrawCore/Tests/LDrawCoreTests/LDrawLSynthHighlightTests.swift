@@ -2,15 +2,15 @@
 //  LDrawLSynthHighlightTests.swift
 //  UnitTests
 //
-//  A hose or band draws all it has inside its own band, and a copy starts
-//  without one.
+//  A hose or band draws all it has inside its own band, and faint when it is
+//  faded. A copy starts without either.
 //
 
 import Testing
 import Foundation
 import LDrawCore
 
-/// Writes down what is drawn, and the bands it is drawn in.
+/// Writes down what is drawn, the bands it is drawn in and how faint.
 private final class RecordingRenderer: NSObject, LDrawCoreRenderer {
 
     var events: [String] = []
@@ -28,8 +28,10 @@ private final class RecordingRenderer: NSObject, LDrawCoreRenderer {
     func popColor() {}
     func pushWireFrame() {}
     func popWireFrame() {}
-    func pushAlphaModulation(_ factor: Float) {}
-    func popAlphaModulation() {}
+    func pushAlphaModulation(_ factor: Float) {
+        events.append(factor == LDrawModel.ghostAlpha() ? "faint" : "alpha \(factor)")
+    }
+    func popAlphaModulation() { events.append("solid") }
     func pushMark(_ mark: UnsafePointer<Float>) {}
     func popMark() {}
     func pushTexture(_ texSpec: UnsafeMutablePointer<LDrawTextureSpec>) {}
@@ -62,7 +64,7 @@ private final class FixedBender: NSObject, LDrawLSynthBender {
 // runs its tests one at a time.
 extension LDrawLSynthPartsTests {
 
-    @Suite("The band around a hose")
+    @Suite("The band around a hose, and a hose drawn faint")
     final class HighlightTests {
 
         deinit {
@@ -135,6 +137,42 @@ extension LDrawLSynthPartsTests {
             let copied = try #require(hose.copy() as? LDrawLSynth)
 
             #expect(copied.highlight == .none)
+        }
+
+        @Test("A faded hose draws its pieces faint")
+        func fadedHosesDrawFaint() {
+            let hose = hose(.hose)
+            hose.isFaded = true
+            #expect(eventsDrawing(hose) == ["faint", "piece", "solid"])
+
+            hose.isFaded = false
+            #expect(eventsDrawing(hose) == ["piece"])
+        }
+
+        @Test("The wheels of a faded band are faint too")
+        func fadedBandsDrawFaint() {
+            let band = hose(.band)
+            band.isFaded = true
+
+            #expect(eventsDrawing(band) == ["faint", "control", "piece", "solid"])
+        }
+
+        @Test("A faded hose of a removed group is faint once, not twice")
+        func fadedGhostsAreFaintOnce() {
+            let hose = hose(.hose)
+            hose.isFaded = true
+            hose.groupVisibility = .ghosted
+
+            #expect(eventsDrawing(hose) == ["faint", "piece", "solid"])
+        }
+
+        @Test("A faded hose is still there, and a copy of it is not faded")
+        func fadedHosesAreNotOmitted() throws {
+            let hose = hose(.hose)
+            hose.isFaded = true
+
+            #expect(hose.isOmitted == false)
+            #expect(try #require(hose.copy() as? LDrawLSynth).isFaded == false)
         }
     }
 }

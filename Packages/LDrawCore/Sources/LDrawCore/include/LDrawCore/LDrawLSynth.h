@@ -10,6 +10,7 @@
 #import <LDrawCore/LDrawColorLibrary.h>
 #import <LDrawCore/LDrawContainer.h>
 #import <LDrawCore/LDrawDrawableElement.h>
+#import <LDrawCore/LDrawFadable.h>
 #import <LDrawCore/LDrawGroupable.h>
 #import <LDrawCore/LDrawHighlightable.h>
 #import <LDrawCore/LDrawLSynthConfigSource.h>
@@ -94,7 +95,8 @@ NS_ASSUME_NONNULL_BEGIN
 ///             synthesized geometry, and the SYNTH BEGIN/END parser.
 ///
 //------------------------------------------------------------------------------
-@interface LDrawLSynth : LDrawContainer <LDrawColorable, LDrawMovableDirective, LDrawGroupable, LDrawHighlightable>
+@interface LDrawLSynth : LDrawContainer <LDrawColorable, LDrawMovableDirective, LDrawGroupable, LDrawHighlightable,
+										 LDrawFadable>
 {
 	NSMutableArray  *synthesizedParts;
 	LDrawPartRow	*synthesizedRow;		// draws the synthesized parts
@@ -111,6 +113,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong, nullable) NSString * group;		// MLCAD group name or nil
 @property (nonatomic) LDrawGroupVisibilityT groupVisibility;	// see LDrawGroupable
 @property (nonatomic) LDrawRenderHighlight highlight;			// one band around all it draws; see LDrawHighlightable
+@property (nonatomic, getter=isFaded) BOOL faded;				// see LDrawFadable
 
 // Accessors
 - (void)setLsynthClass:(LDrawLSynthClass)lsynthClass;

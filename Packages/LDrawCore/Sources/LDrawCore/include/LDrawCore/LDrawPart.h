@@ -16,6 +16,7 @@
 #import <LDrawCore/LDrawCoreRenderer.h>
 #import <LDrawCore/LDrawDirective.h>
 #import <LDrawCore/LDrawDrawableElement.h>
+#import <LDrawCore/LDrawFadable.h>
 #import <LDrawCore/LDrawGroupable.h>
 #import <LDrawCore/LDrawHighlightable.h>
 #import <LDrawCore/LDrawPartLimitStatus.h>
@@ -45,7 +46,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// @abstract   Part command. Inserts a part defined in another LDraw file.
 ///
 //------------------------------------------------------------------------------
-@interface LDrawPart : LDrawDrawableElement <NSCoding, LDrawObserver, LDrawGroupable, LDrawHighlightable>
+@interface LDrawPart : LDrawDrawableElement <NSCoding, LDrawObserver, LDrawGroupable, LDrawHighlightable, LDrawFadable>
 {
 @private
 	NSString		*displayName;
@@ -86,10 +87,8 @@ NS_ASSUME_NONNULL_BEGIN
 /// highlight's, to show something is wrong with it. Neither saved nor copied.
 @property (nonatomic) BOOL highlightAlert;
 
-/// Whether the part draws faint, at the ghost alpha, as the host chooses: for
-/// example to set back what lies outside the part of a model being worked on.
-/// A submodel fades with all its parts. The model never changes it, and the
-/// part's bounds and picking stay as they are. Neither saved nor copied.
+/// Whether the part draws faint. A submodel fades with all its parts. See
+/// LDrawFadable.
 @property (nonatomic, getter=isFaded) BOOL faded;
 
 /// The style of the parts limit's marks. The host sets it from its settings,

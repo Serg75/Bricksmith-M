@@ -586,7 +586,7 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 
 	if ([self isOmitted] == NO)
 	{
-		BOOL drawAsGhost = (self->_groupVisibility == LDrawGroupVisibilityGhosted);
+		BOOL drawAsGhost = (self->_groupVisibility == LDrawGroupVisibilityGhosted || self->_faded);
 
 		// A renderer-level alpha scale reaches the constraints and synthesized
 		// parts even though each pushes its own color; see -[LDrawPart drawSelf:].
@@ -1031,6 +1031,23 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 	}
 
 } // end setGroupVisibility:
+
+
+//========== setFaded: =========================================================
+///
+/// @abstract	Sets whether the hose or band draws faint. Only how it draws
+///				changes.
+///
+//==============================================================================
+- (void)setFaded:(BOOL)faded
+{
+	if (self->_faded != faded)
+	{
+		self->_faded = faded;
+		[self invalCache:DisplayList];
+	}
+
+} // end setFaded:
 
 
 //========== isOmitted =========================================================
