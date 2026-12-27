@@ -12,6 +12,7 @@
 #import <LDrawCore/LDrawLSynth.h>
 
 #import "ComputationalGeometry.h"
+#import "LDrawPartRow.h"
 #import <LDrawCore/LDrawKeywords.h>
 #import <LDrawCore/LDrawLSynthDirective.h>
 #import <LDrawCore/LDrawModel.h>
@@ -611,10 +612,10 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 		[self synthesizeIfNeeded];
 
 		// Draw any synthesized parts as well
-		for (currentDirective in synthesizedParts)
-		{
-			[currentDirective drawSelf:renderer];
-		}
+		if (synthesizedRow == nil)
+			synthesizedRow = [[LDrawPartRow alloc] init];
+
+		[synthesizedRow drawParts:synthesizedParts withRenderer:renderer];
 
 		if (drawAsGhost)
 			[renderer popAlphaModulation];
@@ -1730,6 +1731,8 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 	LDrawModel	*model		= [[LDrawModel alloc] init];
 	LDrawStep	*step		= [model addStep];
 	LDrawColorT	 ownCode	= [color colorCode];
+
+	step.drawsPartsAsRow = YES;
 
 	for (LDrawPart *part in synthesizedParts) {
 		if ([part isKindOfClass:[LDrawPart class]] == NO) {

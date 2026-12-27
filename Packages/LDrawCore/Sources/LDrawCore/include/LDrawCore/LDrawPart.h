@@ -106,6 +106,15 @@ NS_ASSUME_NONNULL_BEGIN
 
 //Directives
 - (void) drawBoundsWithColor:(LDrawColor *)drawingColor;
+
+/// Calls the block that draws a mesh, with this part's color, band, mark and
+/// faintness pushed. The block places the mesh. Not called when the part is
+/// not drawn.
+- (void) drawMesh:(void (NS_NOESCAPE ^)(void))mesh withRenderer:(id<LDrawCoreRenderer>)renderer;
+
+/// Whether `drawMesh:withRenderer:` does the same for another part.
+- (BOOL) drawsLikePart:(LDrawPart *)other;
+
 - (NSString *) write;
 
 //Accessors
@@ -114,6 +123,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSString *) referenceName;
 - (nullable LDrawModel *) referencedMPDSubmodel;
 - (nullable LDrawModel *) referencedPeerFile;
+- (nullable LDrawModel *) libraryModel;
 - (TransformComponents) transformComponents;
 - (Matrix4) transformationMatrix;
 - (void) setDisplayName:(NSString *)newPartName;

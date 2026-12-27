@@ -25,5 +25,6 @@
 #import <LDrawRenderCore/LDrawShaderRenderer.h>
 #import <LDrawRenderCore/LDrawShaderRendererDraw.h>
 #import <LDrawRenderCore/MeshSmooth.h>
+#import <LDrawRenderCore/LDrawRowMesh.h>
 #import <LDrawRenderCore/LDrawCamera.h>
 #import <LDrawRenderCore/LDrawRenderer.h>

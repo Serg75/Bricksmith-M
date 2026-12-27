@@ -117,6 +117,20 @@ static inline bool LDrawRenderColorIsTranslucent(float packedAlpha)
 typedef void * _Nullable LDrawMeshHandle;							// Opaque handle; NULL if the display list is empty.
 typedef void (* _Nullable LDrawMeshCleanup_f)(LDrawMeshHandle who);	// Cleanup function associated with a given DL.
 
+// Where one end of a piece in a row goes: the place of the mesh's origin line there, and its x and z axes.
+struct LDrawRowEnd {
+	float	place[3];
+	float	x[3];
+	float	z[3];
+	bool	joined;			// Another piece goes on from here, so the faces that close this end are left out.
+};
+
+// One piece of a row: a mesh whose vertices all lie at y = 0 or y = 1, and where those two ends go.
+struct LDrawRowPiece {
+	LDrawMeshHandle		mesh;
+	struct LDrawRowEnd	ends[2];
+};
+
 NS_ASSUME_NONNULL_BEGIN
 
 //------------------------------------------------------------------------------
@@ -193,7 +207,7 @@ typedef NS_ENUM(NSInteger, LDrawRenderHighlight)
 ///             LDrawCollector that actually receives the mesh.
 ///
 //------------------------------------------------------------------------------
-@protocol LDrawCoreRenderer
+@protocol LDrawCoreRenderer <NSObject>
 @required
 
 // Matrix stack.  The new matrix is accumulated onto the existing transform.
@@ -258,6 +272,15 @@ typedef NS_ENUM(NSInteger, LDrawRenderHighlight)
 - (void)endDL:(LDrawMeshHandle * _Nonnull)outHandle cleanupFunc:(LDrawMeshCleanup_f * _Nonnull)func;
 
 - (void)drawDL:(LDrawMeshHandle)dl;
+
+@optional
+
+// Makes one display list of a row of pieces, each stretched between its two ends, so pieces that share an end meet
+// without a step. *outHandle is NULL if the renderer cannot do it or a mesh has vertices between the ends.
+- (void)makeRowOfPieces:(const struct LDrawRowPiece *)pieces
+				  count:(NSUInteger)count
+				   mesh:(LDrawMeshHandle * _Nonnull)outHandle
+			cleanupFunc:(LDrawMeshCleanup_f * _Nonnull)func;
 
 @end
 

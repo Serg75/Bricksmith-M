@@ -389,6 +389,68 @@ int floatNearGrid(double v, double grid, double epsi)
 //================================================================================
 - (void) drawSelf:(id<LDrawCoreRenderer>)renderer
 {
+	[self drawMesh:^{
+
+		// The renderer works in float; narrow only here, at the boundary.
+		float	glTransformation[16];
+		Matrix4GetFloats([self transformationMatrix], glTransformation);
+
+	#if SHRINK_SEAMS
+
+		Box3 bbox = [cacheModel boundingBox3];
+		int i;
+		float dim[3] = {	bbox.max.x - bbox.min.x,
+							bbox.max.y - bbox.min.y,
+							bbox.max.z - bbox.min.z };
+
+		float ctr[3] = {	(bbox.max.x + bbox.min.x) * 0.5f,
+							(bbox.max.y + bbox.min.y) * 0.5f,
+							(bbox.max.z + bbox.min.z) * 0.5f };
+
+		float	shrinkMatrix[16] = { 0 };
+		shrinkMatrix[15] = 1.0f;
+
+		for(i = 0; i < 3; ++i)
+		{
+			if(dim[i] > SHRINK_AMOUNT)
+			{
+				shrinkMatrix[i*4+i] = 1.0f - SHRINK_AMOUNT / dim[i];
+				shrinkMatrix[12 + i] = SHRINK_AMOUNT / dim[i] * ctr[i];
+			}
+			else
+			{
+				shrinkMatrix[i*4+i] = 1.0f;
+			}
+		}
+
+		[renderer pushMatrix:glTransformation];
+		[renderer pushMatrix:shrinkMatrix];
+
+	#else
+
+		[renderer pushMatrix:glTransformation];
+	#endif
+
+		[cacheModel drawSelf:renderer];
+
+		[renderer popMatrix];
+	#if SHRINK_SEAMS
+		[renderer popMatrix];
+	#endif
+
+	} withRenderer:renderer];
+
+}//end drawSelf:
+
+
+//========== drawMesh:withRenderer: ==============================================
+//
+// Purpose:		Calls the block that draws a mesh, with this part's color, band,
+//				mark and faintness pushed. Not called when the part is not drawn.
+//
+//================================================================================
+- (void) drawMesh:(void (NS_NOESCAPE ^)(void))mesh withRenderer:(id<LDrawCoreRenderer>)renderer
+{
 	if([self isOmitted] == NO)
 	{
 		BOOL	drawAsGhost		= (self->_groupVisibility == LDrawGroupVisibilityGhosted || self->_faded);
@@ -451,52 +513,8 @@ int floatNearGrid(double v, double grid, double epsi)
 			if([self isSelected])
 				[renderer pushWireFrame];
 
-			// The renderer works in float; narrow only here, at the boundary.
-			float	glTransformation[16];
-			Matrix4GetFloats([self transformationMatrix], glTransformation);
+			mesh();
 
-			#if SHRINK_SEAMS
-
-			Box3 bbox = [cacheModel boundingBox3];
-			int i;
-			float dim[3] = {	bbox.max.x - bbox.min.x,
-								bbox.max.y - bbox.min.y,
-								bbox.max.z - bbox.min.z };
-
-			float ctr[3] = {	(bbox.max.x + bbox.min.x) * 0.5f,
-								(bbox.max.y + bbox.min.y) * 0.5f,
-								(bbox.max.z + bbox.min.z) * 0.5f };
-
-			float	shrinkMatrix[16] = { 0 };
-			shrinkMatrix[15] = 1.0f;
-
-			for(i = 0; i < 3; ++i)
-			{
-				if(dim[i] > SHRINK_AMOUNT)
-				{
-					shrinkMatrix[i*4+i] = 1.0f - SHRINK_AMOUNT / dim[i];
-					shrinkMatrix[12 + i] = SHRINK_AMOUNT / dim[i] * ctr[i];
-				}
-				else
-				{
-					shrinkMatrix[i*4+i] = 1.0f;
-				}
-			}
-
-			[renderer pushMatrix:glTransformation];
-			[renderer pushMatrix:shrinkMatrix];
-
-			#else
-
-			[renderer pushMatrix:glTransformation];
-			#endif
-
-			[cacheModel drawSelf:renderer];
-
-			[renderer popMatrix];
-			#if SHRINK_SEAMS
-			[renderer popMatrix];
-			#endif
 			if([self->color colorCode] != LDrawCurrentColor)
 				[renderer popColor];
 
@@ -515,7 +533,57 @@ int floatNearGrid(double v, double grid, double epsi)
 
 		}
 	}
-}//end drawSelf:
+}//end drawMesh:withRenderer:
+
+
+//========== drawsLikePart: ======================================================
+//
+// Purpose:		Whether -drawMesh:withRenderer: does the same for another part.
+//
+//================================================================================
+- (BOOL) drawsLikePart:(LDrawPart *)other
+{
+	float	mark[4]			= { 0.0f };
+	float	otherMark[4]	= { 0.0f };
+
+	// Each part in a color written as RGB has a color object of its own.
+	if(self->color != other->color)
+	{
+		float	rgba[4]			= { 0.0f };
+		float	otherRGBA[4]	= { 0.0f };
+
+		[self->color getRenderColorRGBA:rgba];
+		[other->color getRenderColorRGBA:otherRGBA];
+
+		if(		[self->color colorCode] != [other->color colorCode]
+		   ||	memcmp(rgba, otherRGBA, sizeof(rgba)) != 0)
+			return NO;
+	}
+
+	return		[self isOmitted] == [other isOmitted]
+			&&	[self isSelected] == [other isSelected]
+			&&	self->_groupVisibility == other->_groupVisibility
+			&&	self->_faded == other->_faded
+			&&	self->_highlight == other->_highlight
+			&&	self->_highlightAlert == other->_highlightAlert
+			&&	self->_isLimitChecked == other->_isLimitChecked
+			&&	[self getLimitMark:mark] == [other getLimitMark:otherMark]
+			&&	memcmp(mark, otherMark, sizeof(mark)) == 0;
+
+}//end drawsLikePart:
+
+
+//========== libraryModel ========================================================
+//
+// Purpose:		The model of a part from the library, or nil for any other.
+//
+//================================================================================
+- (nullable LDrawModel *) libraryModel
+{
+	[self resolvePart];
+	return (cacheType == LDrawPartTypeLibrary) ? cacheModel : nil;
+
+}//end libraryModel
 
 
 //========== drawBoundsWithColor: ==============================================

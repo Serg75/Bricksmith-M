@@ -30,6 +30,7 @@
 
 #import <LDrawCore/LDrawStep.h>
 
+#import "LDrawPartRow.h"
 #import <LDrawCore/LDrawKeywords.h>
 #import <LDrawCore/LDrawLocalization.h>
 #import <LDrawCore/LDrawLSynthDirective.h>
@@ -352,6 +353,15 @@
 {
 	NSArray         *commandsInStep     = [self subdirectives];
 	LDrawDirective  *currentDirective   = nil;
+
+	if (self.drawsPartsAsRow)
+	{
+		if (partRow == nil)
+			partRow = [[LDrawPartRow alloc] init];
+
+		[partRow drawParts:commandsInStep withRenderer:renderer];
+		return;
+	}
 
 	// Draw each element in the step.
 	for (currentDirective in commandsInStep)

@@ -12,6 +12,7 @@
 #import <simd/simd.h>
 
 #import <LDrawRenderCore/LDrawDisplayList.h>
+#import <LDrawCore/LDrawCoreRenderer.h>
 #import <LDrawRenderCore/LDrawShaderRenderer.h>
 #include <LDrawRenderMetal/MetalCommonDefinitions.h>
 
@@ -36,6 +37,10 @@ struct LDrawDLWideLines {
 	// Nonzero: no lines are drawn but a wireframe's. Set with no line pipeline.
 	int															hidden;
 };
+
+/// Makes one display list of a row of pieces, each stretched between its two ends. NULL when a piece cannot be part
+/// of a row.
+struct LDrawDL * _Nullable LDrawDLCreateRow(const struct LDrawRowPiece *pieces, NSUInteger count);
 
 void LDrawDLSessionSetWideLines(id<MTLRenderCommandEncoder> renderEncoder,
 								struct LDrawDLSession *session,

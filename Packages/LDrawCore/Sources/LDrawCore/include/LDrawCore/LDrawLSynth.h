@@ -82,6 +82,9 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 
+@class LDrawPartRow;
+
+
 //------------------------------------------------------------------------------
 ///
 /// @class      LDrawLSynth
@@ -93,6 +96,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface LDrawLSynth : LDrawContainer <LDrawColorable, LDrawMovableDirective, LDrawGroupable>
 {
 	NSMutableArray  *synthesizedParts;
+	LDrawPartRow	*synthesizedRow;		// draws the synthesized parts
 	NSString        *synthType;
 	LDrawLSynthClass lsynthClass;
 	LDrawColor      *color;

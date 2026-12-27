@@ -433,6 +433,43 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 #pragma mark DIRECTIVES
 #pragma mark -
 
+//========== meshWithRenderer: =================================================
+//
+// Purpose:		The display list of the model's own primitives, made now if
+//				there is none or it is out of date. NULL if it has none.
+//
+//==============================================================================
+- (LDrawMeshHandle) meshWithRenderer:(id<LDrawCoreRenderer>)renderer
+{
+	// DL cache control: we may have to throw out our old DL if it has gone
+	// stale. EITHER WAY we mark our DL bit as validated per the rules of
+	// the observable protocol.
+	if(dl)
+	{
+		if([self revalCache:DisplayList] == DisplayList)
+		{
+			dl_dtor(dl);
+			dl_dtor = NULL;
+			dl = NULL;
+		}
+	} else
+		[self revalCache:DisplayList];
+
+	// Now: if we do not have a DL (no DL or we threw it out because it
+	// was invalid) build one now: get a collector and call "collect" on
+	// ourselves, which will walk our tree picking up primitives.
+	if(!dl)
+	{
+		id<LDrawCollector> collector = [renderer beginDL];
+		[self collectSelf:collector];
+		[renderer endDL:&dl cleanupFunc:&dl_dtor];
+	}
+
+	return dl;
+
+}//end meshWithRenderer:
+
+
 //========== drawSelf: ===========================================================
 //
 // Purpose:		Draw this directive and its subdirectives by calling APIs on
@@ -480,29 +517,7 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 
 	#endif
 
-	// DL cache control: we may have to throw out our old DL if it has gone
-	// stale. EITHER WAY we mark our DL bit as validated per the rules of
-	// the observable protocol.
-	if(dl)
-	{
-		if([self revalCache:DisplayList] == DisplayList)
-		{
-			dl_dtor(dl);
-			dl_dtor = NULL;
-			dl = NULL;
-		}
-	} else
-		[self revalCache:DisplayList];
-
-	// Now: if we do not have a DL (no DL or we threw it out because it
-	// was invalid) build one now: get a collector and call "collect" on
-	// ourselves, which will walk our tree picking up primitives.
-	if(!dl)
-	{
-		id<LDrawCollector> collector = [renderer beginDL];
-		[self collectSelf:collector];
-		[renderer endDL:&dl cleanupFunc:&dl_dtor];
-	}
+	[self meshWithRenderer:renderer];
 
 	// Finally: if we have a DL (cached or brand new, draw it!!)
 	if(dl)

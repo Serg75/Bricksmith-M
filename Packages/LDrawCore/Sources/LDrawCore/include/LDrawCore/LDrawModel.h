@@ -111,6 +111,10 @@ typedef NS_ENUM(NSInteger, LDrawStepGhosting) {
 - (float) stepGhostAlpha;
 - (void) setStepGhostAlpha:(float)alpha;
 
+/// The display list of the model's own primitives, made now if there is none
+/// or it is out of date. NULL if it has none. The model keeps it.
+- (LDrawMeshHandle) meshWithRenderer:(id<LDrawCoreRenderer>)renderer;
+
 //Accessors
 - (NSString *) category;
 

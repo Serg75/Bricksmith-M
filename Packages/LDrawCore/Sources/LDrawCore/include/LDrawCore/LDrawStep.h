@@ -23,6 +23,7 @@
 #define LDrawStepDidChangeNotification				@"LDrawStepDidChangeNotification"
 
 @class LDrawModel;
+@class LDrawPartRow;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -71,11 +72,16 @@ typedef NS_ENUM(NSInteger, LDrawStepFlavorT)
 	//Optimization variables
 	LDrawStepFlavorT	stepFlavor; //defaults to LDrawStepAnyDirectives
 	LDrawColorT			colorOfAllDirectives;
+	LDrawPartRow		*partRow;			// draws the parts when they are the pieces of a hose
 
 	//Inherited from the superclasses:
 	//NSMutableArray	*containedObjects; //the commands that make up the step.
 	//LDrawContainer	*enclosingDirective; //weak link to enclosing model.
 }
+
+/// Whether the parts are the pieces of one hose or band, in order. They then
+/// draw as one mesh, without steps between them. Neither saved nor copied.
+@property (nonatomic) BOOL drawsPartsAsRow;
 
 //Initialization
 + (id) emptyStep;

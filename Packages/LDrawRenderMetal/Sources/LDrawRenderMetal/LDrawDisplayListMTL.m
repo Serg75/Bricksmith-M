@@ -18,6 +18,7 @@
 #import <LDrawCore/LDrawCoreRenderer.h>
 #import <LDrawRenderCore/LDrawPoolAllocator.h>
 #import <LDrawRenderCore/LDrawShaderRenderer.h>
+#import <LDrawRenderCore/LDrawRowMesh.h>
 #import <LDrawRenderCore/MeshSmooth.h>
 #import <LDrawRenderMetal/MetalGPU.h>
 #import "LDrawDisplayListMTL.h"
@@ -151,6 +152,8 @@ struct LDrawDL {
 #if WANT_SMOOTH
 	id<MTLBuffer> 			indexBuffer;		// Single buffer containing all mesh indices.
 	id<MTLBuffer>			condIndexBuffer;	// Conditional lines with their two control points, or nil.
+	id<MTLBuffer>			rowBuffers[3];		// The same three buffers for the CPU to read, kept only for a piece
+												// that can be part of a row. Otherwise nil.
 #endif
 	float					bounds[6];			// Least and greatest x, y and z of its vertices; unknown when the
 												// least x is above the greatest.
@@ -2116,7 +2119,14 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 	[copyCommandBuffer commit];
 	[copyCommandBuffer waitUntilCompleted];
 
-	// Staging buffers will be released when they go out of scope
+	if (total_texes == 1 && (dl->flags & dl_has_tex) == 0 && LDrawRowMeshFits(vertices, total_vertices))
+	{
+		dl->rowBuffers[0] = stagingVertexBuffer;
+		dl->rowBuffers[1] = stagingIndexBuffer;
+		dl->rowBuffers[2] = stagingCondIndexBuffer;
+	}
+
+	// Other staging buffers will be released when they go out of scope
 
 	ti = 0;
 
@@ -2315,6 +2325,135 @@ struct LDrawDL * LDrawDLBuilderFinish(struct LDrawDLBuilder * ctx)
 
 
 
+//========== LDrawDLCreateRow ====================================================
+//
+// Purpose:	Makes one DL of a row of pieces, each stretched between its two ends.
+//			NULL when a piece cannot be part of a row.
+//
+// Notes:	The buffers stay in shared memory: a hose being bent makes a new row
+//			for each frame, and must not wait for a copy.
+//
+//================================================================================
+struct LDrawDL * LDrawDLCreateRow(const struct LDrawRowPiece * pieces, NSUInteger count)
+{
+#if WANT_SMOOTH
+	NSUInteger	vertex_count	= 0;
+	NSUInteger	index_count		= 0;
+	NSUInteger	cond_count		= 0;
+
+	for (NSUInteger i = 0; i < count; ++i)
+	{
+		const struct LDrawDL * piece = (const struct LDrawDL *)pieces[i].mesh;
+
+		if (piece == NULL || piece->rowBuffers[0] == nil || piece->solid != NULL)
+			return NULL;
+
+		vertex_count	+= piece->rowBuffers[0].length / (sizeof(float) * VERT_STRIDE);
+		index_count		+= piece->rowBuffers[1].length / sizeof(uint32_t);
+		cond_count		+= piece->rowBuffers[2].length / sizeof(uint32_t);
+	}
+	if (vertex_count == 0 || index_count == 0 || vertex_count > UINT32_MAX)
+		return NULL;
+
+	id<MTLDevice>			device	= MetalGPU.device;
+	MTLResourceOptions		shared	= MTLResourceStorageModeShared;
+	size_t					size	= sizeof(struct LDrawDL) + sizeof(struct LDrawDLPerTex);
+	struct LDrawDL *		dl		= (struct LDrawDL *) calloc(1, size);
+	struct LDrawDLPerTex *	tex		= dl->texes;
+
+	dl->tex_count			= 1;
+	dl->vertexBuffer		= [device newBufferWithLength:vertex_count * VERT_STRIDE * sizeof(float) options:shared];
+	dl->vertexBuffer.label	= @"Row vertex buffer";
+	dl->indexBuffer			= [device newBufferWithLength:index_count * sizeof(uint32_t) options:shared];
+	dl->indexBuffer.label	= @"Row index buffer";
+
+	if (cond_count > 0)
+	{
+		dl->condIndexBuffer			= [device newBufferWithLength:cond_count * sizeof(uint32_t) options:shared];
+		dl->condIndexBuffer.label	= @"Row conditional line index buffer";
+	}
+	memcpy((void *)&tex->spec, (const void *)&((const struct LDrawDL *)pieces[0].mesh)->texes[0].spec,
+		   sizeof(struct LDrawTextureSpec));
+
+	// The vertices, and the box around them.
+	float *		vertices	= (float *)dl->vertexBuffer.contents;
+	uint32_t *	indices		= (uint32_t *)dl->indexBuffer.contents;
+	uint32_t	base		= 0;
+
+	for (NSUInteger i = 0; i < count; ++i)
+	{
+		const struct LDrawDL *	piece		= (const struct LDrawDL *)pieces[i].mesh;
+		int						piece_count	= (int)(piece->rowBuffers[0].length / (sizeof(float) * VERT_STRIDE));
+
+		dl->flags |= piece->flags & ~dl_needs_destroy;
+		LDrawRowMeshPlaceVertices((const float *)piece->rowBuffers[0].contents, piece_count, pieces[i].ends,
+								  vertices + base * VERT_STRIDE);
+		base += piece_count;
+	}
+
+	dl->bounds[0] = dl->bounds[1] = dl->bounds[2] = FLT_MAX;
+	dl->bounds[3] = dl->bounds[4] = dl->bounds[5] = -FLT_MAX;
+
+	for (uint32_t vi = 0; vi < base; ++vi)
+	{
+		for (int axis = 0; axis < 3; ++axis)
+		{
+			float value = vertices[vi * VERT_STRIDE + axis];
+
+			dl->bounds[axis]		= MIN(dl->bounds[axis], value);
+			dl->bounds[axis + 3]	= MAX(dl->bounds[axis + 3], value);
+		}
+	}
+
+	// Triangles, lines and the ends of conditional lines follow one another in one buffer. The last kind, with the
+	// control points, has a buffer of its own.
+	uint32_t made = 0;
+
+	for (int kind = 0; kind < 4; ++kind)
+	{
+		uint32_t *	to		= (kind == 3) ? (uint32_t *)dl->condIndexBuffer.contents : indices;
+		uint32_t	start	= (kind == 3) ? 0 : made;
+
+		made	= start;
+		base	= 0;
+
+		for (NSUInteger i = 0; i < count && to != NULL; ++i)
+		{
+			const struct LDrawDL *		piece	= (const struct LDrawDL *)pieces[i].mesh;
+			const struct LDrawDLPerTex * from	= piece->texes;
+			const float *				places	= (const float *)piece->rowBuffers[0].contents;
+			const uint32_t *			lists	= (const uint32_t *)piece->rowBuffers[(kind == 3) ? 2 : 1].contents;
+			uint32_t					offs[4]	= { from->tri_off, from->line_off, from->cond_line_off,
+													from->cond_quad_off };
+			uint32_t					nums[4]	= { from->tri_count, from->line_count, from->cond_line_count,
+													from->cond_quad_count };
+			static const int			corners[4] = { 3, 2, 2, 4 };
+
+			if (nums[kind] > 0)
+				made += LDrawRowMeshCopyIndices(places, lists + offs[kind], (int)nums[kind], corners[kind],
+												pieces[i].ends, base, to + made);
+
+			base += (uint32_t)(piece->rowBuffers[0].length / (sizeof(float) * VERT_STRIDE));
+		}
+
+		uint32_t kind_count = made - start;
+
+		switch (kind)
+		{
+			case 0:	tex->tri_off		= start;	tex->tri_count			= kind_count;	break;
+			case 1:	tex->line_off		= start;	tex->line_count			= kind_count;	break;
+			case 2:	tex->cond_line_off	= start;	tex->cond_line_count	= kind_count;	break;
+			case 3:	tex->cond_quad_off	= start;	tex->cond_quad_count	= kind_count;	break;
+		}
+	}
+	return dl;
+#else
+	return NULL;
+#endif
+
+} // end LDrawDLCreateRow
+
+
 //========== LDrawDLDestroy ======================================================
 //
 // Purpose: free a display list - release GL and system memory.
@@ -2350,6 +2489,7 @@ void LDrawDLDestroy(struct LDrawDL * dl)
 #if WANT_SMOOTH
 	dl->indexBuffer = nil;
 	dl->condIndexBuffer = nil;
+	dl->rowBuffers[0] = dl->rowBuffers[1] = dl->rowBuffers[2] = nil;
 #endif
 
 	free(dl);

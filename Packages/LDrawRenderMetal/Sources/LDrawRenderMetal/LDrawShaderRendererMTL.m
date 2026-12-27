@@ -315,6 +315,21 @@ static NSUInteger					_dragHandleVertexCount		= 0;
 }
 
 
+//========== makeRowOfPieces:count:mesh:cleanupFunc: ===========================
+//
+// Purpose:		Make one display list of a row of pieces.
+//
+//==============================================================================
+- (void)makeRowOfPieces:(const struct LDrawRowPiece *)pieces
+				  count:(NSUInteger)count
+				   mesh:(LDrawMeshHandle *)outHandle
+			cleanupFunc:(LDrawMeshCleanup_f *)func
+{
+	*outHandle	= (LDrawMeshHandle)LDrawDLCreateRow(pieces, count);
+	*func		= (LDrawMeshCleanup_f)LDrawDLDestroy;
+}
+
+
 //========== finishDraw: =========================================================
 //
 // Purpose: "Triggers" the draw from our display list session that has stored up
