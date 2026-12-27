@@ -14,6 +14,7 @@
 
 #import <Foundation/Foundation.h>
 
+#import <LDrawInventory/LDrawCatalogNames.h>
 #import <LDrawInventory/LDrawCombinedInventory.h>
 #import <LDrawInventory/LDrawExportNumbers.h>
 #import <LDrawInventory/LDrawInventoryItem.h>

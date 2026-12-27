@@ -70,6 +70,13 @@ NS_ASSUME_NONNULL_BEGIN
 								 completion:(void (^)(BOOL changed, NSError * _Nullable error))completion
 	NS_SWIFT_NAME(updateExportNumbers(forcing:completion:));
 
+/// Brings the store's names of parts and colors up to date with the downloads
+/// already here, and has the store read them. Downloads nothing: without the
+/// files it needs, it only has the store read what it has. `changed` says
+/// whether the names were saved.
+- (void) updateCatalogNamesWithCompletion:(void (^)(BOOL changed, NSError * _Nullable error))completion
+	NS_SWIFT_NAME(updateCatalogNames(completion:));
+
 /// Brings the store's Rebrickable data up to date: the shipped color links,
 /// and the rubber parts from the downloads when the data has none. A store
 /// with no Rebrickable data is left alone.

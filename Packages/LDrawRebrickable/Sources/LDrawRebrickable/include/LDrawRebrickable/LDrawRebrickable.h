@@ -22,6 +22,7 @@
 #import <LDrawRebrickable/LDrawRebrickableCSVReader.h>
 #import <LDrawRebrickable/LDrawRebrickableDownloads.h>
 #import <LDrawRebrickable/LDrawRebrickableMappings.h>
+#import <LDrawRebrickable/LDrawRebrickableNames.h>
 #import <LDrawRebrickable/LDrawRebrickableSetImporter.h>
 #import <LDrawRebrickable/LDrawRebrickableSetList.h>
 #import <LDrawRebrickable/LDrawRebrickableUpdater.h>

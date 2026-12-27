@@ -12,6 +12,7 @@
 
 #import <LDrawRebrickable/LDrawRebrickableUpdater.h>
 
+#import <LDrawInventory/LDrawCatalogNames.h>
 #import <LDrawInventory/LDrawInventoryStore.h>
 #import <LDrawInventory/LDrawPartIdentity.h>
 #import <LDrawInventory/LDrawSetInventory.h>
@@ -19,6 +20,7 @@
 #import <LDrawRebrickable/LDrawRebrickableColors.h>
 #import <LDrawRebrickable/LDrawRebrickableDownloads.h>
 #import <LDrawRebrickable/LDrawRebrickableMappings.h>
+#import <LDrawRebrickable/LDrawRebrickableNames.h>
 #import <LDrawRebrickable/LDrawRebrickableSetImporter.h>
 #import <LDrawRebrickable/LDrawRebrickableSetList.h>
 
@@ -196,6 +198,45 @@
 	}];
 
 }//end updateExportNumbersForcing:completion:
+
+
+// MARK: - NAMES -
+
+
+//========== updateCatalogNamesWithCompletion: =================================
+///
+/// @abstract	Reads the names again when the files are not the ones the saved
+/// 			names were read from.
+///
+//==============================================================================
+- (void) updateCatalogNamesWithCompletion:(void (^)(BOOL changed, NSError *error))completion
+{
+	[self.store loadNamesWithCompletion:^{
+		NSString *stamp = [LDrawRebrickableNames stampOfDownloads:self.downloads];
+
+		if (	[self.downloads hasFilesNamed:[LDrawRebrickableNames fileNames]] == NO
+			||	[[[self.store catalogNames] stamp] isEqualToString:stamp] )
+		{
+			completion(NO, nil);
+			return;
+		}
+
+		dispatch_async(self->workQueue, ^{
+			NSError				*readError	= nil;
+			LDrawCatalogNames	*names		= [LDrawRebrickableNames catalogNamesFromDownloads:self.downloads
+																						 error:&readError];
+			dispatch_async(dispatch_get_main_queue(), ^{
+				NSError	*saveError	= nil;
+				BOOL	 saved		= NO;
+
+				if (names != nil)
+					saved = [self.store saveCatalogNames:names error:&saveError];
+				completion(saved, readError ?: saveError);
+			});
+		});
+	}];
+
+}//end updateCatalogNamesWithCompletion:
 
 
 // MARK: - IDENTITY -

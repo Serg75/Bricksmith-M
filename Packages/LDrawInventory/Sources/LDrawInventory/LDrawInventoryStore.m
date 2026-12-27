@@ -12,6 +12,7 @@
 
 #import <LDrawInventory/LDrawInventoryStore.h>
 
+#import <LDrawInventory/LDrawCatalogNames.h>
 #import <LDrawInventory/LDrawCombinedInventory.h>
 #import <LDrawInventory/LDrawExportNumbers.h>
 #import <LDrawInventory/LDrawInventoryItem.h>
@@ -33,6 +34,7 @@ static NSString * const CatalogFileName			= @"catalog.json";
 static NSString * const IdentityFileName		= @"identity.json";
 static NSString * const OverridesFileName		= @"identity-overrides.json";
 static NSString * const ExportNumbersFileName	= @"export-numbers.json";
+static NSString * const CatalogNamesFileName	= @"catalog-names.json";
 static NSString * const BrickLinkFileName		= @"bricklink-overrides.json";
 static NSString * const ShortcutsFileName		= @"shortcuts.json";
 
@@ -53,6 +55,8 @@ static NSString * const LibraryStampKey			= @"library";
 	NSDictionary<NSString *, NSString *>					*handMatches;	// nil until read
 	LDrawExportNumbers										*exportNumbers;	// nil until read or when there are none
 	BOOL													 exportNumbersWereRead;
+	LDrawCatalogNames										*catalogNames;	// nil until read or when there are none
+	BOOL													 catalogNamesWereRead;
 	NSDictionary<NSString *, NSString *>					*bricklinkMatches;	// nil until read
 	NSMutableSet<NSString *>								*lockedFiles;	// unreadable and still in place
 	NSUInteger												 batchDepth;	// -performChanges: calls now running
@@ -509,6 +513,94 @@ static NSString * const LibraryStampKey			= @"library";
 	return YES;
 
 }//end saveExportNumbers:error:
+
+
+//========== catalogNames ======================================================
+///
+/// @abstract	Read once, when something first asks.
+///
+//==============================================================================
+- (LDrawCatalogNames *) catalogNames
+{
+	if (self->catalogNamesWereRead == NO)
+	{
+		NSDictionary *file = LDrawJSONReadFile([self urlForFile:CatalogNamesFileName]);
+
+		self->catalogNames			= [LDrawCatalogNames catalogNamesWithDictionary:file];
+		self->catalogNamesWereRead	= YES;
+	}
+	return self->catalogNames;
+}
+
+
+//========== hasCatalogNames ===================================================
+//==============================================================================
+- (BOOL) hasCatalogNames
+{
+	if (self->catalogNamesWereRead)
+		return self->catalogNames != nil;
+	return [[NSFileManager defaultManager] fileExistsAtPath:[[self urlForFile:CatalogNamesFileName] path]];
+}
+
+
+//========== saveCatalogNames:error: ===========================================
+//==============================================================================
+- (BOOL) saveCatalogNames:(LDrawCatalogNames *)names error:(NSError **)error
+{
+	NSURL *url = [self urlForFile:CatalogNamesFileName];
+
+	if (LDrawJSONWriteFile([names dictionaryRepresentation], url, NO, error) == NO)
+		return NO;
+
+	self->catalogNames			= names;
+	self->catalogNamesWereRead	= YES;
+	[self postChange];
+	return YES;
+
+}//end saveCatalogNames:error:
+
+
+//========== loadNamesWithCompletion: ==========================================
+///
+/// @abstract	What is saved while the files are read is kept.
+///
+//==============================================================================
+- (void) loadNamesWithCompletion:(void (^)(void))completion
+{
+	NSURL	*numbersURL		= self->exportNumbersWereRead ? nil : [self urlForFile:ExportNumbersFileName];
+	NSURL	*namesURL		= self->catalogNamesWereRead ? nil : [self urlForFile:CatalogNamesFileName];
+
+	if (numbersURL == nil && namesURL == nil)
+	{
+		completion();
+		return;
+	}
+
+	dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+		LDrawExportNumbers	*numbers	= nil;
+		LDrawCatalogNames	*names		= nil;
+
+		if (numbersURL != nil)
+			numbers = [LDrawExportNumbers exportNumbersWithDictionary:LDrawJSONReadFile(numbersURL)];
+		if (namesURL != nil)
+			names = [LDrawCatalogNames catalogNamesWithDictionary:LDrawJSONReadFile(namesURL)];
+
+		dispatch_async(dispatch_get_main_queue(), ^{
+			if (numbersURL != nil && self->exportNumbersWereRead == NO)
+			{
+				self->exportNumbers			= numbers;
+				self->exportNumbersWereRead	= YES;
+			}
+			if (namesURL != nil && self->catalogNamesWereRead == NO)
+			{
+				self->catalogNames			= names;
+				self->catalogNamesWereRead	= YES;
+			}
+			completion();
+		});
+	});
+
+}//end loadNamesWithCompletion:
 
 
 //========== bricklinkOverrides ================================================

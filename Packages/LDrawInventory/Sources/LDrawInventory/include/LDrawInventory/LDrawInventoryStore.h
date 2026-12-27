@@ -9,6 +9,7 @@
 
 #import <Foundation/Foundation.h>
 
+@class LDrawCatalogNames;
 @class LDrawCombinedInventory;
 @class LDrawExportNumbers;
 @class LDrawInventoryItem;
@@ -194,6 +195,24 @@ extern NSString * const LDrawInventoryStoreDidChangeNotification;
 /// Replaces every BrickLink number typed by hand.
 - (BOOL) saveBrickLinkOverrides:(NSDictionary<NSString *, NSString *> *)overrides error:(NSError **)error
 	NS_SWIFT_NAME(saveBrickLinkOverrides(_:));
+
+
+// MARK: - Names of other catalogs
+
+/// Nil until catalog names are saved, or when they cannot be read.
+- (nullable LDrawCatalogNames *) catalogNames;
+
+/// Whether catalog names are saved. Cheap, since it does not read them.
+- (BOOL) hasCatalogNames;
+
+/// Replaces the catalog names.
+- (BOOL) saveCatalogNames:(LDrawCatalogNames *)names error:(NSError **)error
+	NS_SWIFT_NAME(saveCatalogNames(_:));
+
+/// Reads the export numbers and the catalog names on a background queue, when
+/// they are not read yet, so asking for them later does not wait. Call it on
+/// the main queue, where the completion runs too.
+- (void) loadNamesWithCompletion:(void (^)(void))completion NS_SWIFT_NAME(loadNames(completion:));
 
 
 // MARK: - Changes

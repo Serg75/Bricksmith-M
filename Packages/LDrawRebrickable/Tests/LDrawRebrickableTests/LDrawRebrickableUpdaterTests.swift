@@ -134,6 +134,52 @@ extension LDrawRebrickableNetworkTests {
         #expect(built)
     }
 
+    @Test("Names come from the files already here, with no download, and are read again only after a file changed")
+    func updateCatalogNames() async throws {
+        serveFixtures()
+        let updater = updater()
+        let update = { () async -> (Bool, Error?) in
+            await withCheckedContinuation { continuation in
+                updater.updateCatalogNames { continuation.resume(returning: ($0, $1)) }
+            }
+        }
+
+        // Without the files there is nothing to read, and that is no error.
+        var (changed, error) = await update()
+        #expect(changed == false)
+        #expect(error == nil)
+        #expect(updater.store.hasCatalogNames() == false)
+
+        _ = await withCheckedContinuation { continuation in
+            _ = updater.updateCatalog(forcing: false) { _, _ in continuation.resume() }
+        }
+        _ = await withCheckedContinuation { continuation in
+            _ = updater.updateExportNumbers(forcing: false) { _, _ in continuation.resume() }
+        }
+        stub.answer { _ in .init(status: 500) }
+        (changed, error) = await update()
+        #expect(error == nil)
+        #expect(changed)
+        #expect(LDrawInventoryStore(folderURL: updater.store.folderURL).catalogNames()?
+            .partName(forPartNumber: "3001") == "Brick 2 x 4")
+        (changed, _) = await update()
+        #expect(changed == false)
+
+        // A file with a new date.
+        stub.answer { _ in
+            .init(status: 200, headers: ["Last-Modified": "Sat, 26 Dec 2026 10:00:00 GMT"],
+                  body: try! RebrickableFixtures.data(ofDownload: "parts"))
+        }
+        _ = await withCheckedContinuation { continuation in
+            _ = updater.downloads.updateFiles(named: ["parts"], force: true, completionQueue: nil) { _, _ in
+                continuation.resume()
+            }
+        }
+        (changed, error) = await update()
+        #expect(error == nil)
+        #expect(changed)
+    }
+
     @Test("A set is imported from the downloads and saved in the store")
     func importFromDownloads() async throws {
         serveFixtures()
