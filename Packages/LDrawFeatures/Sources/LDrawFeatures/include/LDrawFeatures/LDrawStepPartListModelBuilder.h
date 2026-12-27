@@ -64,7 +64,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// A model of what `model` has built up to and including one of its steps,
 /// turned by `viewTransform` for a camera that is not rotated. Its parts in the
-/// main color take `color`. `model` itself is not changed.
+/// main color take `color`. A hose or band is one part, which draws its pieces.
+/// `model` itself is not changed.
 ///
 /// With `ghostsEarlierSteps`, what the earlier steps built goes in a step of
 /// its own before the last one, and the model is in step display. So it draws

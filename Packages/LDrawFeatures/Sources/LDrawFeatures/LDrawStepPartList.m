@@ -1489,8 +1489,7 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 
 //---------- appendOutlinePointsOfStep:transform:library:path:intoData: --[static]-
 ///
-/// @abstract	Adds the points every part of one step reaches furthest out to.
-/// 			A part that places a submodel adds that submodel's instead.
+/// @abstract	Adds the points all that one step draws reaches furthest out to.
 ///
 //------------------------------------------------------------------------------
 + (void) appendOutlinePointsOfStep:(LDrawStep *)step
@@ -1499,45 +1498,157 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 							  path:(NSHashTable *)path
 						  intoData:(NSMutableData *)points
 {
-	[step applyToAllParts:^(LDrawPart *part) {
-
-		if ([part isOmitted]) {
-			return;
-		}
-
-		// The part's own placement first, then wherever its parent put
-		// the model it sits in.
-		Matrix4		 placed	= Matrix4Multiply([part transformationMatrix], transform);
-		LDrawModel	*nested	= [self submodelForPart:part library:library];
-
-		if (nested != nil) {
-			[self appendOutlinePointsOfModel:nested
-								   transform:placed
-									 library:library
-										path:path
-									intoData:points];
-			return;
-		}
-
-		// Checked first: a part the catalog does not have has no shape.
-		LDrawModel *piece = [library modelForName:[part referenceName]];
-
-		if (piece == nil) {
-			return;
-		}
-
-		NSData			*shape		= [self outlinePointsOfPiece:piece library:library];
-		const Point3	*corners	= shape.bytes;
-		NSUInteger		 count		= shape.length / sizeof(Point3);
-
-		for (NSUInteger index = 0; index < count; index++) {
-			Point3 point = V3MulPointByProjMatrix(corners[index], placed);
-
-			[points appendBytes:&point length:sizeof(Point3)];
-		}
-	}];
+	[self appendOutlinePointsOfDirectives:[step subdirectives]
+								transform:transform
+								  library:library
+									 path:path
+								 intoData:points];
 
 }//end appendOutlinePointsOfStep:transform:library:path:intoData:
+
+
+//---------- appendOutlinePointsOfDirectives:transform:library:path:intoData: --[static]-
+///
+/// @abstract	Adds the points everything in the list reaches furthest out to. A
+/// 			hose or band is measured by its pieces, because it can bend out
+/// 			past the constraints it runs through.
+///
+//------------------------------------------------------------------------------
++ (void) appendOutlinePointsOfDirectives:(NSArray<LDrawDirective *> *)directives
+							   transform:(Matrix4)transform
+								 library:(LDrawPartLibrary *)library
+									path:(NSHashTable *)path
+								intoData:(NSMutableData *)points
+{
+	for (LDrawDirective *directive in directives) {
+
+		if ([directive isKindOfClass:[LDrawPart class]]) {
+			[self appendOutlinePointsOfPart:(LDrawPart *)directive
+								  transform:transform
+									library:library
+									   path:path
+								   intoData:points];
+			continue;
+		}
+
+		if ([directive isKindOfClass:[LDrawLSynth class]]) {
+			LDrawLSynth *synthesized = (LDrawLSynth *)directive;
+
+			if ([synthesized isOmitted]) {
+				continue;
+			}
+
+			[synthesized synthesizeIfNeeded];
+			[self appendCornersOfPieces:[synthesized synthesizedParts]
+							  transform:transform
+								library:library
+							   intoData:points];
+
+			// With no pieces, the constraints say where it is.
+			if ([synthesized synthesizedPartsCount] > 0 && [synthesized alwaysDrawsConstraints] == NO) {
+				continue;
+			}
+		}
+
+		if ([directive isKindOfClass:[LDrawContainer class]]) {
+			[self appendOutlinePointsOfDirectives:[(LDrawContainer *)directive subdirectives]
+										transform:transform
+										  library:library
+											 path:path
+										 intoData:points];
+		}
+	}
+
+}//end appendOutlinePointsOfDirectives:transform:library:path:intoData:
+
+
+//---------- appendOutlinePointsOfPart:transform:library:path:intoData: --[static]-
+///
+/// @abstract	Adds the points one part reaches furthest out to, or those of the
+/// 			submodel it places.
+///
+//------------------------------------------------------------------------------
++ (void) appendOutlinePointsOfPart:(LDrawPart *)part
+						 transform:(Matrix4)transform
+						   library:(LDrawPartLibrary *)library
+							  path:(NSHashTable *)path
+						  intoData:(NSMutableData *)points
+{
+	if ([part isOmitted]) {
+		return;
+	}
+
+	// The part's own placement first, then wherever its parent put
+	// the model it sits in.
+	Matrix4		 placed	= Matrix4Multiply([part transformationMatrix], transform);
+	LDrawModel	*nested	= [self submodelForPart:part library:library];
+
+	if (nested != nil) {
+		[self appendOutlinePointsOfModel:nested
+							   transform:placed
+								 library:library
+									path:path
+								intoData:points];
+		return;
+	}
+
+	// Checked first: a part the catalog does not have has no shape.
+	LDrawModel *piece = [library modelForName:[part referenceName]];
+
+	if (piece == nil) {
+		return;
+	}
+
+	NSData			*shape		= [self outlinePointsOfPiece:piece library:library];
+	const Point3	*corners	= shape.bytes;
+	NSUInteger		 count		= shape.length / sizeof(Point3);
+
+	for (NSUInteger index = 0; index < count; index++) {
+		Point3 point = V3MulPointByProjMatrix(corners[index], placed);
+
+		[points appendBytes:&point length:sizeof(Point3)];
+	}
+
+}//end appendOutlinePointsOfPart:transform:library:path:intoData:
+
+
+//---------- appendCornersOfPieces:transform:library:intoData: -------[static]--
+///
+/// @abstract	Adds the corners of the box around each piece of a hose or band,
+/// 			turned as the piece is. A hose can have a thousand short pieces,
+/// 			so their boxes stand in for their shapes.
+///
+//------------------------------------------------------------------------------
++ (void) appendCornersOfPieces:(NSArray<LDrawDirective *> *)pieces
+					 transform:(Matrix4)transform
+					   library:(LDrawPartLibrary *)library
+					  intoData:(NSMutableData *)points
+{
+	for (LDrawPart *piece in pieces) {
+
+		if ([piece isKindOfClass:[LDrawPart class]] == NO) {
+			continue;
+		}
+
+		LDrawModel	*shape	= [library modelForName:[piece referenceName]];
+		Box3		 box	= (shape != nil) ? [shape boundingBox3] : InvalidBox;
+		Matrix4		 placed	= Matrix4Multiply([piece transformationMatrix], transform);
+
+		if (V3EqualBoxes(box, InvalidBox)) {
+			continue;
+		}
+
+		for (NSUInteger corner = 0; corner < 8; corner++) {
+			Point3 point = V3Make((corner & 1) ? box.max.x : box.min.x,
+								  (corner & 2) ? box.max.y : box.min.y,
+								  (corner & 4) ? box.max.z : box.min.z);
+
+			point = V3MulPointByProjMatrix(point, placed);
+			[points appendBytes:&point length:sizeof(Point3)];
+		}
+	}
+
+}//end appendCornersOfPieces:transform:library:intoData:
 
 
 //---------- outlinePointsOfPiece:library: ---------------------------[static]--

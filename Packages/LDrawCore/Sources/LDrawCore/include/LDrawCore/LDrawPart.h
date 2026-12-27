@@ -17,6 +17,7 @@
 #import <LDrawCore/LDrawDirective.h>
 #import <LDrawCore/LDrawDrawableElement.h>
 #import <LDrawCore/LDrawGroupable.h>
+#import <LDrawCore/LDrawHighlightable.h>
 #import <LDrawCore/LDrawPartLimitStatus.h>
 #import <LDrawCore/MatrixMath.h>
 
@@ -44,7 +45,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// @abstract   Part command. Inserts a part defined in another LDraw file.
 ///
 //------------------------------------------------------------------------------
-@interface LDrawPart : LDrawDrawableElement <NSCoding, LDrawObserver, LDrawGroupable>
+@interface LDrawPart : LDrawDrawableElement <NSCoding, LDrawObserver, LDrawGroupable, LDrawHighlightable>
 {
 @private
 	NSString		*displayName;

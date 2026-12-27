@@ -212,6 +212,71 @@ struct LDrawStepPartListModelBuilderTests {
         #expect(key(hose()) != key(hose(pieceAt: 5)))
     }
 
+    // MARK: - Hoses in a step's picture
+
+    /// A hose or band read from its lines, with two control parts and one piece.
+    private func synthesized(_ type: String) throws -> LDrawLSynth {
+        let lines = ["0 SYNTH BEGIN \(type) 4", "0 SYNTH SHOW",
+                     "1 4 0 0 0 1 0 0 0 1 0 0 0 1 3713.dat", "1 4 60 0 0 1 0 0 0 1 0 0 0 1 3713.dat",
+                     "0 SYNTH SYNTHESIZED BEGIN", "1 4 10 0 0 0 60 0 1 0 0 0 0 1 LS21.dat",
+                     "0 SYNTH SYNTHESIZED END", "0 SYNTH END"]
+
+        return try #require(LDrawLSynth(lines: lines, in: NSRange(location: 0, length: lines.count),
+                                        parentGroup: nil))
+    }
+
+    /// What a step's picture draws of a model with these directives.
+    private func picture(of directives: [LDrawDirective], turnedBy view: Matrix4 = IdentityMatrix4) -> LDrawModel {
+        let model = LDrawModel()
+        let step = model.addStep()
+        directives.forEach { step.add($0) }
+
+        return LDrawStepPartListModelBuilder.model(for: model, throughStep: 0, viewTransform: view, color: nil,
+                                                   ghostsEarlierSteps: true)
+    }
+
+    @Test("A step's picture draws a hose by its pieces, not its control parts")
+    func picturesDrawHosesByTheirPieces() throws {
+        var moved = IdentityMatrix4
+        moved.element.3.1 = 50
+
+        let red = LDrawColor()
+        red.setColorCode(.red)
+
+        let hose = try synthesized("PNEUMATIC_HOSE")
+        hose.setLsynthClass(.hose)
+        hose.setLDrawColor(red)
+
+        let drawn = parts(of: picture(of: [hose], turnedBy: moved))
+        let part = try #require(drawn.first)
+        let pieces = try #require(part.referencedMPDSubmodel())
+
+        #expect(drawn.count == 1)
+        #expect(part.lDrawColor().colorCode() == .red)
+        #expect(part.position().y == 50)
+        #expect(parts(of: pieces).map { $0.referenceName() } == ["ls21.dat"])
+        #expect(parts(of: pieces).first?.position().x == 10)
+    }
+
+    @Test("A step's picture keeps the wheels of a band beside its pieces")
+    func picturesKeepTheWheelsOfABand() throws {
+        let band = try synthesized("RUBBER_BAND")
+        band.setLsynthClass(.band)
+
+        let drawn = parts(of: picture(of: [band]))
+
+        #expect(drawn.compactMap { $0.referencedMPDSubmodel() }.count == 1)
+        #expect(drawn.filter { $0.referenceName() == "3713.dat" }.count == 2)
+    }
+
+    @Test("A step's picture leaves out a hidden hose")
+    func picturesLeaveOutHiddenHoses() throws {
+        let hose = try synthesized("PNEUMATIC_HOSE")
+        hose.setHidden(true)
+
+        #expect(parts(of: picture(of: [hose])).isEmpty)
+    }
+
     // MARK: - Positioning
 
     /// An LDraw part's origin sits wherever its author put it, often at a stud,

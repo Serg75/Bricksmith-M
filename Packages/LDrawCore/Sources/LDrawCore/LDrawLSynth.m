@@ -593,13 +593,13 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 		if (drawAsGhost)
 			[renderer pushAlphaModulation:[LDrawModel ghostAlpha]];
 
+		if (self.highlight != LDrawRenderHighlightNone)
+			[renderer pushHighlight:self.highlight alert:NO];
+
 		// Draw each constraint, if:
 		if ([self isSelected] ||                                // We're selected
 				self->subdirectiveSelected != NO ||             // A subdirective (constraint) is selected
-				self->lsynthClass == LDrawLSynthClassBand ||    // We're a Band, so show constraints regardless
-				(self->lsynthClass == LDrawLSynthClassPart &&   // We're a Band PART
-				 [self partClass] == LDrawLSynthClassBand)
-				) {
+				[self alwaysDrawsConstraints]) {
 			for (currentDirective in constraints)
 			{
 				[currentDirective drawSelf:renderer];
@@ -616,6 +616,9 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 			synthesizedRow = [[LDrawPartRow alloc] init];
 
 		[synthesizedRow drawParts:synthesizedParts withRenderer:renderer];
+
+		if (self.highlight != LDrawRenderHighlightNone)
+			[renderer popHighlight];
 
 		if (drawAsGhost)
 			[renderer popAlphaModulation];
@@ -1716,6 +1719,18 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 		[self synthesize];
 		[self colorSelectedSynthesizedParts:([self isSelected] || self->subdirectiveSelected)];
 	}
+}
+
+
+//========== alwaysDrawsConstraints ============================================
+//
+// Purpose:		Whether the constraints are drawn with nothing selected: those of
+//				a band, or of a part that is one.
+//
+//==============================================================================
+- (BOOL)alwaysDrawsConstraints
+{
+	return ([self partClass] == LDrawLSynthClassBand);
 }
 
 

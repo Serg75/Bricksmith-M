@@ -12,7 +12,9 @@
 #import <LDrawFeatures/LDrawStepPartListModelBuilder.h>
 
 #import <LDrawCore/LDrawColor.h>
+#import <LDrawCore/LDrawContainer.h>
 #import <LDrawCore/LDrawFile.h>
+#import <LDrawCore/LDrawLSynth.h>
 #import <LDrawCore/LDrawModel.h>
 #import <LDrawCore/LDrawModelManager.h>
 #import <LDrawCore/LDrawMPDModel.h>
@@ -57,6 +59,13 @@
 }//end referencedMPDSubmodel
 
 @end
+
+
+/// A part's own color, or `mainColor` for a part in the main color, if given.
+static LDrawColor * _Nullable ColorWithMainColor(LDrawColor * _Nullable own, LDrawColor * _Nullable mainColor)
+{
+	return (mainColor != nil && [own colorCode] == LDrawCurrentColor) ? mainColor : own;
+}
 
 
 @implementation LDrawStepPartListModelBuilder
@@ -183,42 +192,10 @@
 			step = [built addStep];
 		}
 
-		[(LDrawStep *)steps[index] applyToAllParts:^(LDrawPart *part) {
-
-			if ([part isOmitted]) {
-				return;
-			}
-
-			LDrawModel	*placed	= [part referencedMPDSubmodel];
-			LDrawPart	*copy	= nil;
-
-			if (placed != nil) {
-				LDrawStepPartListSubmodelReference *reference = [LDrawStepPartListSubmodelReference new];
-
-				reference.submodel	= placed;
-				copy				= reference;
-			}
-			else {
-				copy = [LDrawPart new];
-			}
-
-			// parse:NO, because the draw path resolves the name on demand.
-			[copy setDisplayName:[part referenceName] parse:NO inGroup:NULL];
-
-			LDrawColor *partColor = [part LDrawColor];
-
-			if (color != nil && [partColor colorCode] == LDrawCurrentColor) {
-				partColor = color;
-			}
-			if (partColor != nil) {
-				[copy setLDrawColor:partColor];
-			}
-
-			Matrix4 transformation = Matrix4Multiply([part transformationMatrix], viewTransform);
-
-			[copy setTransformationMatrix:&transformation];
-			[step addDirective:copy];
-		}];
+		[self addCopiesOfDirectives:[(LDrawStep *)steps[index] subdirectives]
+							 toStep:step
+					  viewTransform:viewTransform
+							  color:color];
 	}
 
 	// Step display draws the last step solid, and the one before it as a
@@ -231,6 +208,127 @@
 	return built;
 
 }//end modelForModel:throughStep:viewTransform:color:...
+
+
+//---------- addCopiesOfDirectives:toStep:viewTransform:color: -------[static]--
+///
+/// @abstract	Adds a copy of all the directives draw to a step. A hose or band
+/// 			becomes one part that draws its pieces.
+///
+//------------------------------------------------------------------------------
++ (void) addCopiesOfDirectives:(NSArray<LDrawDirective *> *)directives
+						toStep:(LDrawStep *)step
+				 viewTransform:(Matrix4)viewTransform
+						 color:(nullable LDrawColor *)color
+{
+	for (LDrawDirective *directive in directives) {
+
+		if ([directive isKindOfClass:[LDrawPart class]]) {
+			LDrawPart *part = (LDrawPart *)directive;
+
+			if ([part isOmitted] == NO) {
+				[step addDirective:[self copyOfPart:part viewTransform:viewTransform color:color]];
+			}
+			continue;
+		}
+
+		if ([directive isKindOfClass:[LDrawLSynth class]]) {
+			LDrawLSynth	*synthesized	= (LDrawLSynth *)directive;
+			LDrawPart	*pieces			= nil;
+
+			if ([synthesized isOmitted]) {
+				continue;
+			}
+
+			pieces = [self partForLSynth:synthesized viewTransform:viewTransform color:color];
+
+			if (pieces != nil) {
+				[step addDirective:pieces];
+			}
+			if ([synthesized alwaysDrawsConstraints] == NO) {
+				continue;
+			}
+		}
+
+		if ([directive isKindOfClass:[LDrawContainer class]]) {
+			[self addCopiesOfDirectives:[(LDrawContainer *)directive subdirectives]
+								 toStep:step
+						  viewTransform:viewTransform
+								  color:color];
+		}
+	}
+
+}//end addCopiesOfDirectives:toStep:viewTransform:color:
+
+
+//---------- copyOfPart:viewTransform:color: -------------------------[static]--
+///
+/// @abstract	A part that draws what another one does, turned. One that places
+/// 			a submodel is handed that submodel.
+///
+//------------------------------------------------------------------------------
++ (LDrawPart *) copyOfPart:(LDrawPart *)part
+			 viewTransform:(Matrix4)viewTransform
+					 color:(nullable LDrawColor *)color
+{
+	LDrawModel	*placed		= [part referencedMPDSubmodel];
+	LDrawColor	*partColor	= ColorWithMainColor([part LDrawColor], color);
+	Matrix4		 turned		= Matrix4Multiply([part transformationMatrix], viewTransform);
+	LDrawPart	*copy		= nil;
+
+	if (placed != nil) {
+		LDrawStepPartListSubmodelReference *reference = [LDrawStepPartListSubmodelReference new];
+
+		reference.submodel	= placed;
+		copy				= reference;
+	}
+	else {
+		copy = [LDrawPart new];
+	}
+
+	// parse:NO, because the draw path resolves the name on demand.
+	[copy setDisplayName:[part referenceName] parse:NO inGroup:NULL];
+
+	if (partColor != nil) {
+		[copy setLDrawColor:partColor];
+	}
+	[copy setTransformationMatrix:&turned];
+
+	return copy;
+
+}//end copyOfPart:viewTransform:color:
+
+
+//---------- partForLSynth:viewTransform:color: ----------------------[static]--
+///
+/// @abstract	A part that draws the pieces of a hose or band, turned. Nil when
+/// 			it has no pieces.
+///
+//------------------------------------------------------------------------------
++ (nullable LDrawPart *) partForLSynth:(LDrawLSynth *)synthesized
+						 viewTransform:(Matrix4)viewTransform
+								 color:(nullable LDrawColor *)color
+{
+	LDrawModel	*pieces		= [synthesized modelOfSynthesizedParts];
+	LDrawColor	*partColor	= ColorWithMainColor([synthesized LDrawColor], color);
+
+	if (pieces == nil) {
+		return nil;
+	}
+
+	LDrawStepPartListSubmodelReference *reference = [LDrawStepPartListSubmodelReference new];
+
+	reference.synthesizedModel = pieces;
+	[reference setDisplayName:[synthesized lsynthType] parse:NO inGroup:NULL];
+
+	if (partColor != nil) {
+		[reference setLDrawColor:partColor];
+	}
+	[reference setTransformationMatrix:&viewTransform];
+
+	return reference;
+
+}//end partForLSynth:viewTransform:color:
 
 
 //---------- partForEntry:submodelsFromFile: -------------------------[static]--

@@ -335,6 +335,22 @@ extension StepPartListStaticSettings {
             #expect(second.addedParts.allSatisfy { added in drawn.contains { $0 === added } })
         }
 
+        @Test("A hose is one of the parts a step adds")
+        func hosesAreAdded() throws {
+            let lines = ["0 SYNTH BEGIN PNEUMATIC_HOSE 4", "0 SYNTH SHOW",
+                         "1 4 0 0 0 1 0 0 0 1 0 0 0 1 LS01.dat", "0 SYNTH SYNTHESIZED BEGIN",
+                         "1 4 0 0 0 0 60 0 1 0 0 0 0 1 LS21.dat", "0 SYNTH SYNTHESIZED END", "0 SYNTH END"]
+            let hose = try #require(LDrawLSynth(lines: lines, in: NSRange(location: 0, length: lines.count),
+                                                parentGroup: nil))
+            hose.setLsynthClass(.hose)
+
+            let box = try onPage(calloutFixture(before: [handedOver()], steps: [[part("3003.dat")], [hose]]))
+            let added = try #require(box.pictures.last).addedParts
+
+            #expect(added.count == 1)
+            #expect(added.first?.referencedMPDSubmodel() != nil)
+        }
+
         @Test("A picture that shows no step of its own adds no parts")
         func otherPicturesAddNothing() throws {
             let finished = try #require(boxes(calloutFixture(before: [handedOver()])).first?.pictures.first)

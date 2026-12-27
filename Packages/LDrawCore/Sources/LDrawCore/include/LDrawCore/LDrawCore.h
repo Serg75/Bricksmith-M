@@ -40,6 +40,7 @@
 #import <LDrawCore/LDrawMovableDirective.h>
 #import <LDrawCore/LDrawGroupedObject.h>
 #import <LDrawCore/LDrawGroupable.h>
+#import <LDrawCore/LDrawHighlightable.h>
 
 // Color
 #import <LDrawCore/LDrawColorLibrary.h>

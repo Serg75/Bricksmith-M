@@ -11,6 +11,7 @@
 #import <LDrawCore/LDrawContainer.h>
 #import <LDrawCore/LDrawDrawableElement.h>
 #import <LDrawCore/LDrawGroupable.h>
+#import <LDrawCore/LDrawHighlightable.h>
 #import <LDrawCore/LDrawLSynthConfigSource.h>
 #import <LDrawCore/LDrawLSynthRuntimeSource.h>
 #import <LDrawCore/LDrawMovableDirective.h>
@@ -93,7 +94,7 @@ NS_ASSUME_NONNULL_BEGIN
 ///             synthesized geometry, and the SYNTH BEGIN/END parser.
 ///
 //------------------------------------------------------------------------------
-@interface LDrawLSynth : LDrawContainer <LDrawColorable, LDrawMovableDirective, LDrawGroupable>
+@interface LDrawLSynth : LDrawContainer <LDrawColorable, LDrawMovableDirective, LDrawGroupable, LDrawHighlightable>
 {
 	NSMutableArray  *synthesizedParts;
 	LDrawPartRow	*synthesizedRow;		// draws the synthesized parts
@@ -109,6 +110,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic, strong, nullable) NSString * group;		// MLCAD group name or nil
 @property (nonatomic) LDrawGroupVisibilityT groupVisibility;	// see LDrawGroupable
+@property (nonatomic) LDrawRenderHighlight highlight;			// one band around all it draws; see LDrawHighlightable
 
 // Accessors
 - (void)setLsynthClass:(LDrawLSynthClass)lsynthClass;
@@ -124,11 +126,16 @@ NS_ASSUME_NONNULL_BEGIN
 
 // Utilities
 - (void)synthesize;
+- (void)synthesizeIfNeeded;		// only when a constraint has changed since, or none were made
 - (void)colorSelectedSynthesizedParts:(BOOL)yesNo;
 - (NSString *)determineIconName:(LDrawDirective *)directive;
 - (NSMutableArray *)prepareAutoHullData;
 - (int)synthesizedPartsCount;
 - (NSArray<LDrawDirective *> *)synthesizedParts;
+
+// Whether the constraints are drawn even when nothing is selected. A band's
+// are the wheels it runs around.
+- (BOOL)alwaysDrawsConstraints;
 
 // Copies of the synthesized parts in a model of their own, for a picture of
 // the hose or band alone. Those in its color are in the main color. Makes the

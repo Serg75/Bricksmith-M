@@ -127,9 +127,9 @@ typedef struct LDrawStepCalloutArrow
 @property (nonatomic, readonly) Point3		center;
 
 /// The parts of `model` that the picture's step adds to what the steps before
-/// it built, for a host that marks a step's new parts. Empty for a finished
-/// submodel, for a packed layout, and for a picture made with one of the
-/// class methods above.
+/// it built, for a host that marks a step's new parts. A hose or band is one of
+/// them. Empty for a finished submodel, for a packed layout, and for a picture
+/// made with one of the class methods above.
 @property (nonatomic, readonly) NSArray<LDrawPart *> *addedParts;
 
 /// The perspective camera, for a picture in perspective. `cameraBounds` is
