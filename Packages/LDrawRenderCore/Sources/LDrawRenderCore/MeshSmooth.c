@@ -197,6 +197,9 @@ struct RTree_leaf {
 #define EPSI 0.005
 #define EPSI2 (EPSI*EPSI)
 
+// The least a corner counts in smoothing, in radians.
+#define MIN_CORNER_WEIGHT 1e-6
+
 // Turn this on to do a whole bunch of expensive validation of the algorithm.  Good for one-time tests but almost
 // unusable even for a debug test session.
 #define SLOW_CHECKING 0
@@ -1518,21 +1521,26 @@ void				finish_creases_and_join(struct Mesh * mesh)
 // This ensures subdivision of triangles produces weights that sum to be
 // equal to the original face, and thus subdivision doesn't change our
 // normals (which is what we would hope for).
-static float weight_for_vertex(struct Vertex * v)
+static double weight_for_vertex(const struct Vertex * v)
 {
-	return 1.0f;
-	struct Vertex * prev = v->face->vertex[CCW(v->face,v->index)];
-	struct Vertex * next = v->face->vertex[CW (v->face,v->index)];
-	float v1[3],v2[3], d;
-	vec3f_diff(v1,v->location,prev->location);
-	vec3f_diff(v2,v->location,next->location);
-	vec3f_normalize(v1);
-	vec3f_normalize(v2);
+	const float *	at   = v->location;
+	const float *	prev = v->face->vertex[CCW(v->face,v->index)]->location;
+	const float *	next = v->face->vertex[CW (v->face,v->index)]->location;
+	double			a[3], b[3], cross[3];
+	int				k;
 
-	d=vec3f_dot(v1,v2);
-	if (d > 1.0f) d = 1.0f;
-	if (d < -1.0f) d = -1.0f;
-	return acos(d);
+	for (k = 0; k < 3; ++k)
+	{
+		a[k] = (double) prev[k] - at[k];
+		b[k] = (double) next[k] - at[k];
+	}
+	cross[0] = a[1]*b[2]-a[2]*b[1];
+	cross[1] = a[2]*b[0]-a[0]*b[2];
+	cross[2] = a[0]*b[1]-a[1]*b[0];
+
+	// Never zero, so a corner with only slivers around it still gets a normal.
+	return MIN_CORNER_WEIGHT + atan2(sqrt(cross[0]*cross[0]+cross[1]*cross[1]+cross[2]*cross[2]),
+									 a[0]*b[0]+a[1]*b[1]+a[2]*b[2]);
 }
 
 // Once all neighbors have been found, this routine calculates the
@@ -1566,10 +1574,11 @@ void				smooth_vertices(struct Mesh * mesh)
 		// circuite - the center vert on a stud top is like this) or we run out of vertices.
 
 		struct Vertex * c = v;
-		float N[3] = { 0 };
+		// Summed in doubles, so vertices that share a normal get the very same one and can be merged.
+		double N[3] = { 0 };
 		int ctr = 0;
 		int circ_dir = -1;
-		float w;
+		double w;
 		do {
 			++ctr;
 			//printf("\tAdd: %f,%f,%f\n",c->normal[0],c->normal[1],c->normal[2]);
@@ -1627,7 +1636,13 @@ void				smooth_vertices(struct Mesh * mesh)
 			}
 		}
 
-		vec3f_normalize(N);
+		double len = sqrt(N[0]*N[0]+N[1]*N[1]+N[2]*N[2]);
+		if (len > 0.0)
+		{
+			N[0] /= len;
+			N[1] /= len;
+			N[2] /= len;
+		}
 		//printf("Final: %f %f %f\t%f %f %f (%d)\n",v->location[0],v->location[1], v->location[2], N[0],N[1],N[2], ctr);
 		v->normal[0] = N[0];
 		v->normal[1] = N[1];
