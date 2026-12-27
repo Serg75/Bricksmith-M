@@ -14,6 +14,8 @@
 @class LDrawColor;
 @class LDrawFile;
 @class LDrawModel;
+@class LDrawPart;
+@class LDrawStepPartListEntry;
 @class LDrawStepPartListLayout;
 @class LDrawStepPartListPlacement;
 
@@ -49,6 +51,11 @@ NS_ASSUME_NONNULL_BEGIN
 				  viewTransform:(Matrix4)viewTransform
 			  submodelsFromFile:(nullable LDrawFile *)file
 	NS_SWIFT_NAME(model(forLayout:viewTransform:submodelsFrom:));
+
+/// A part that draws one entry in its color: a submodel of `file`, the pieces
+/// of a hose or band, or the catalog part of that name. It is not placed.
++ (LDrawPart *) partForEntry:(LDrawStepPartListEntry *)entry submodelsFromFile:(nullable LDrawFile *)file
+	NS_SWIFT_NAME(part(for:submodelsFrom:));
 
 /// What that model draws, and the camera it needs, as bytes. Two layouts with
 /// the same key draw the same icons, so a host may keep the model it has.

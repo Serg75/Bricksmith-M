@@ -97,8 +97,9 @@
 																			   isMissing:self.isMissing
 																			  isSubmodel:self.isSubmodel];
 
-	duplicate->_outlinePoints	= self->_outlinePoints;
-	duplicate->_listOrientation	= self->_listOrientation;
+	duplicate->_outlinePoints		= self->_outlinePoints;
+	duplicate->_listOrientation		= self->_listOrientation;
+	duplicate->_synthesizedModel	= self->_synthesizedModel;
 
 	return duplicate;
 
@@ -163,6 +164,24 @@
 	return turned;
 
 }//end entryWithListOrientation:
+
+
+//========== entryWithSynthesizedModel:modelBounds: ============================
+///
+/// @abstract	A copy of this entry drawn as this model.
+///
+//==============================================================================
+- (LDrawStepPartListEntry *) entryWithSynthesizedModel:(LDrawModel *)synthesizedModel
+										   modelBounds:(Box3)modelBounds
+{
+	LDrawStepPartListEntry *drawn = [self duplicateWithQuantity:self.quantity];
+
+	drawn->_synthesizedModel	= synthesizedModel;
+	drawn->_modelBounds			= modelBounds;
+
+	return drawn;
+
+}//end entryWithSynthesizedModel:modelBounds:
 
 
 //========== description =======================================================

@@ -17,6 +17,7 @@
 #import <LDrawCore/LDrawModel.h>
 #import <LDrawCore/LDrawPart.h>
 #import <LDrawCore/LDrawRegex.h>
+#import <LDrawCore/LDrawStep.h>
 #import <LDrawCore/LDrawUtilities.h>
 #import <LDrawCore/LDrawKeys.h>
 #import <LDrawCore/MatrixMath.h>
@@ -605,12 +606,9 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 		}
 
 		// Resynthesize if we've been invalidated (by e.g. any of our constraints moving)
-		// This is the only place we invoke synthesis.  While it may incur a small delay in drawing
-		// it's lazy (in a good way), and means resynthesis only occurs when we actually need it.
-		if ([self revalCache:ContainerInvalid] == ContainerInvalid) {
-			[self synthesize];
-			[self colorSelectedSynthesizedParts:([self isSelected] || self->subdirectiveSelected)];
-		}
+		// While it may incur a small delay in drawing it's lazy (in a good way), and means
+		// resynthesis only occurs when we actually need it.
+		[self synthesizeIfNeeded];
 
 		// Draw any synthesized parts as well
 		for (currentDirective in synthesizedParts)
@@ -1703,6 +1701,62 @@ static id<LDrawLSynthBender> lsynth_bender = nil;
 {
 	return (int)[synthesizedParts count];
 }
+
+
+//========== synthesizeIfNeeded ================================================
+//
+// Purpose:		Makes the synthesized parts again if a constraint has changed
+//				since they were made, or they were never made.
+//
+//==============================================================================
+- (void)synthesizeIfNeeded
+{
+	if ([self revalCache:ContainerInvalid] == ContainerInvalid) {
+		[self synthesize];
+		[self colorSelectedSynthesizedParts:([self isSelected] || self->subdirectiveSelected)];
+	}
+}
+
+
+//========== modelOfSynthesizedParts ===========================================
+//
+// Purpose:		Returns copies of the synthesized parts in a model of their own.
+//
+//==============================================================================
+- (LDrawModel *)modelOfSynthesizedParts
+{
+	[self synthesizeIfNeeded];
+
+	LDrawModel	*model		= [[LDrawModel alloc] init];
+	LDrawStep	*step		= [model addStep];
+	LDrawColorT	 ownCode	= [color colorCode];
+
+	for (LDrawPart *part in synthesizedParts) {
+		if ([part isKindOfClass:[LDrawPart class]] == NO) {
+			continue;
+		}
+
+		LDrawPart	*copy		= [[LDrawPart alloc] init];
+		LDrawColor	*partColor	= [part LDrawColor];
+		Matrix4		 transform	= [part transformationMatrix];
+
+		// The tint of a selected hose has no code.
+		if ([partColor colorCode] == ownCode || [partColor colorCode] == LDrawColorBogus) {
+			partColor = [[LDrawColorLibrary sharedColorLibrary] colorForCode:LDrawCurrentColor];
+		}
+		if (partColor != nil) {
+			[copy setLDrawColor:partColor];
+		}
+
+		// parse:NO, because the draw path resolves the name on demand.
+		[copy setDisplayName:[part displayName] parse:NO inGroup:NULL];
+		[copy setTransformationMatrix:&transform];
+		[step addDirective:copy];
+	}
+
+	return ([[step subdirectives] count] > 0) ? model : nil;
+
+} // end modelOfSynthesizedParts
 
 
 //========== synthesizedParts ==================================================

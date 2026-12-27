@@ -160,7 +160,7 @@ typedef struct LDrawStepPartListMetrics
 @property (nonatomic, readonly) BOOL showsCount;
 
 /// Points per LDU for this entry. Same as the layout's scale unless this
-/// entry was too wide and got capped.
+/// entry was too wide and got capped, or is a long hose or band.
 @property (nonatomic, readonly) double scale;
 
 /// This entry alone was scaled down to fit. The cell marks it, so a part

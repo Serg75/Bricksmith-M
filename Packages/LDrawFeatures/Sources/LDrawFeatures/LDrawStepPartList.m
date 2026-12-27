@@ -436,7 +436,10 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 		}
 
 		// Measured once per row, not once per instance.
-		if (shouldMeasure && entriesByKey[entry.groupKey] == nil && [directive isKindOfClass:[LDrawPart class]]) {
+		if (shouldMeasure && entriesByKey[entry.groupKey] == nil && [directive isKindOfClass:[LDrawLSynth class]]) {
+			entry = [self entry:entry drawnAsLSynth:(LDrawLSynth *)directive];
+		}
+		else if (shouldMeasure && entriesByKey[entry.groupKey] == nil && [directive isKindOfClass:[LDrawPart class]]) {
 			LDrawPart			*part		= (LDrawPart *)directive;
 			LDrawPartLibrary	*library	= [LDrawPartLibrary sharedPartLibraryIfRegistered];
 
@@ -1722,8 +1725,8 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 /// @discussion	One row for the band or hose itself. The pieces it is made of
 /// 			are inside it and are not counted separately.
 ///
-/// 			It has no library model, so it reports no bounds. Whoever draws
-/// 			the icon handles that like a missing reference.
+/// 			It has no library model, so it has no bounds until
+/// 			+entry:drawnAsLSynth: gives it something to draw.
 ///
 //------------------------------------------------------------------------------
 + (nullable LDrawStepPartListEntry *) entryForLSynth:(LDrawLSynth *)synthesized
@@ -1743,6 +1746,33 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 												 isSubmodel:NO];
 
 }//end entryForLSynth:
+
+
+//---------- entry:drawnAsLSynth: ------------------------------------[static]--
+///
+/// @abstract	The entry with the pieces of a hose or band to draw, measured.
+/// 			The entry as it is when there are no pieces.
+///
+/// @discussion	A row with several hoses shows the first one.
+///
+//------------------------------------------------------------------------------
++ (LDrawStepPartListEntry *) entry:(LDrawStepPartListEntry *)entry
+					 drawnAsLSynth:(LDrawLSynth *)synthesized
+{
+	LDrawModel *pieces = [synthesized modelOfSynthesizedParts];
+
+	if (pieces == nil) {
+		return entry;
+	}
+
+	// Measuring resolves the pieces, which needs the catalog.
+	BOOL hasCatalog = ([LDrawPartLibrary sharedPartLibraryIfRegistered] != nil);
+	Box3 bounds		= hasCatalog ? [pieces boundingBox3] : InvalidBox;
+
+	return [[entry entryWithSynthesizedModel:pieces modelBounds:bounds]
+			entryWithOutlinePoints:[self outlinePointsOfModel:pieces]];
+
+}//end entry:drawnAsLSynth:
 
 
 //---------- sortedEntries: ------------------------------------------[static]--

@@ -27,8 +27,7 @@
 ///
 /// @class		LDrawStepPartListSubmodelReference
 ///
-/// @abstract	A part that draws a submodel it is handed, not one found by
-/// 			name.
+/// @abstract	A part that draws a model it is handed, not one found by name.
 ///
 /// @discussion	The icon model has no file to look a name up in.
 ///
@@ -36,6 +35,9 @@
 @interface LDrawStepPartListSubmodelReference : LDrawPart
 
 @property (nonatomic, weak, nullable) LDrawModel *submodel;
+
+/// The pieces of a hose or band. Strong, because no file holds them.
+@property (nonatomic, strong, nullable) LDrawModel *synthesizedModel;
 
 @end
 
@@ -50,7 +52,7 @@
 //==============================================================================
 - (LDrawModel *) referencedMPDSubmodel
 {
-	return self.submodel;
+	return self.synthesizedModel ?: self.submodel;
 
 }//end referencedMPDSubmodel
 
@@ -83,13 +85,6 @@
 		}
 
 		LDrawPart *part = [self partForEntry:placement.entry submodelsFromFile:file];
-
-		// parse:NO, because the draw path resolves the name on demand.
-		[part setDisplayName:placement.entry.partName parse:NO inGroup:NULL];
-
-		if (placement.entry.color != nil) {
-			[part setLDrawColor:placement.entry.color];
-		}
 
 		Matrix4 transformation = [self transformForPlacement:placement
 													  layout:layout
@@ -132,6 +127,16 @@
 		[key appendBytes:&isSubmodel length:sizeof(isSubmodel)];
 		[key appendBytes:&colorCode length:sizeof(colorCode)];
 		[key appendBytes:&transform length:sizeof(transform)];
+
+		// Two hoses of one type and color can be bent another way.
+		[entry.synthesizedModel applyToAllParts:^(LDrawPart *piece) {
+			LDrawColorT	pieceCode	= [[piece LDrawColor] colorCode];
+			Matrix4		placed		= [piece transformationMatrix];
+
+			[key appendData:[[piece referenceName] dataUsingEncoding:NSUTF8StringEncoding] ?: [NSData data]];
+			[key appendBytes:&pieceCode length:sizeof(pieceCode)];
+			[key appendBytes:&placed length:sizeof(placed)];
+		}];
 	}
 
 	double	zoom	= [self zoomPercentageForLayout:layout];
@@ -231,29 +236,40 @@
 //---------- partForEntry:submodelsFromFile: -------------------------[static]--
 ///
 /// @abstract	A fresh part for one entry. A submodel reference when the entry
-/// 			names a submodel of the file or a peer file beside it, an
-/// 			ordinary part otherwise.
+/// 			names a submodel of the file or a peer file beside it, or has
+/// 			the pieces of a hose, an ordinary part otherwise.
 ///
 //------------------------------------------------------------------------------
 + (LDrawPart *) partForEntry:(LDrawStepPartListEntry *)entry
 		   submodelsFromFile:(nullable LDrawFile *)file
 {
-	LDrawModel *submodel = nil;
+	LDrawModel	*submodel	= nil;
+	LDrawPart	*part		= nil;
 
 	if (entry.isSubmodel && file != nil) {
 		submodel = [file modelWithName:entry.partName]
 				?: [[LDrawModelManager sharedModelManager] requestModel:entry.partName withDocument:file];
 	}
 
-	if (submodel == nil) {
-		return [LDrawPart new];
+	if (submodel == nil && entry.synthesizedModel == nil) {
+		part = [LDrawPart new];
+	}
+	else {
+		LDrawStepPartListSubmodelReference *reference = [LDrawStepPartListSubmodelReference new];
+
+		reference.submodel			= submodel;
+		reference.synthesizedModel	= entry.synthesizedModel;
+		part						= reference;
 	}
 
-	LDrawStepPartListSubmodelReference *reference = [LDrawStepPartListSubmodelReference new];
+	// parse:NO, because the draw path resolves the name on demand.
+	[part setDisplayName:entry.partName parse:NO inGroup:NULL];
 
-	reference.submodel = submodel;
+	if (entry.color != nil) {
+		[part setLDrawColor:entry.color];
+	}
 
-	return reference;
+	return part;
 
 }//end partForEntry:submodelsFromFile:
 

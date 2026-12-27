@@ -12,6 +12,7 @@
 #import <LDrawCore/MatrixMath.h>
 
 @class LDrawColor;
+@class LDrawModel;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -47,8 +48,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) NSUInteger quantity;
 
 /// Bounds of the referenced model, untransformed: the part as the library
-/// defines it, not as this step places it. `InvalidBox3` when the reference
-/// does not resolve.
+/// defines it, not as this step places it. A hose or band is measured where
+/// the step has it. `InvalidBox3` when the reference does not resolve.
 @property (nonatomic, readonly) Box3 modelBounds;
 
 /// The reference does not resolve to anything. Listed anyway, so a broken
@@ -66,6 +67,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// LPub3D's PLI control file, or identity. Applied before the list's own
 /// view, so it turns the part, not the camera.
 @property (nonatomic, readonly) Matrix4 listOrientation;
+
+/// What is drawn for a hose or band, which no file holds: the parts it is
+/// made of, where the step has them. Nil for any other entry.
+@property (nonatomic, readonly, nullable) LDrawModel *synthesizedModel;
 
 - (instancetype) initWithPartName:(NSString *)partName
 					 displayTitle:(NSString *)displayTitle
@@ -86,6 +91,11 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// A copy of this entry turned by this matrix. See `listOrientation`.
 - (LDrawStepPartListEntry *) entryWithListOrientation:(Matrix4)listOrientation;
+
+/// A copy of this entry drawn as this model, with its bounds. See
+/// `synthesizedModel`.
+- (LDrawStepPartListEntry *) entryWithSynthesizedModel:(LDrawModel *)synthesizedModel
+										   modelBounds:(Box3)modelBounds;
 
 /// A copy of this entry with one more instance counted.
 - (LDrawStepPartListEntry *) entryByAddingInstance;

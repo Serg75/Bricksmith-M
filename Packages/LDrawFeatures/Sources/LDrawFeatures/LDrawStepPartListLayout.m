@@ -23,7 +23,7 @@
 static const double LDU_PER_STUD = 20.0;
 
 /// Size used for an entry with no bounds: a broken reference, a synthesized
-/// part, or anything when no part catalog is loaded.
+/// part with no pieces, or anything when no part catalog is loaded.
 static const double FALLBACK_EXTENT_LDU = LDU_PER_STUD;
 
 /// Smallest size an icon may have. A part seen edge-on would otherwise measure
@@ -35,6 +35,10 @@ static const double MINIMUM_EXTENT_LDU = 1.0;
 static const long STUDS_WORTH_ANNOTATING = 4;
 /// A tile is smooth, so it needs a badge sooner: anything longer than this.
 static const long TILE_STUDS_WORTH_ANNOTATING = 2;
+
+/// The longest side a hose or band may have in the list. A longer one is drawn
+/// smaller, since a long cable would make a box that hides the model.
+static const double MAXIMUM_HOSE_EXTENT_LDU = 16.0 * LDU_PER_STUD;
 
 /// How much the scale drops each time the list is shrunk to fit, and the most
 /// rounds allowed. The scale floor ends the loop; the count is a backstop.
@@ -541,6 +545,9 @@ static double ContentPointsForInches(double inches, LDrawStepPartListMetrics met
 @interface LDrawStepPartListCell : NSObject
 @property (nonatomic) LDrawStepPartListEntry	*entry;
 @property (nonatomic) Size2						 iconLDU;
+/// How much smaller than the other parts the entry is drawn, whatever the
+/// scale. `iconLDU` and `outline` are at that size already. 1 but for a long hose.
+@property (nonatomic) double					 reduction;
 @property (nonatomic, copy, nullable) NSString	*studText;
 @property (nonatomic) BOOL						 needsSizeBadge;
 /// The icon's outline as a convex polygon: packed `Point2`s in LDU, measured
@@ -1475,7 +1482,7 @@ typedef NSMapTable<LDrawStepPartListRow *, NSArray<NSNumber *> *> LDrawStepPartL
 																 metrics:metrics];
 
 	placement.entry				= cell.entry;
-	placement.scale				= placedCell.scale;
+	placement.scale				= placedCell.scale * cell.reduction;
 	placement.isScaledDown		= placedCell.isScaledDown;
 	placement.rowIndex			= rowIndex;
 	placement.annotationText	= placedCell.showsAnnotation ? cell.studText : nil;
@@ -3307,10 +3314,18 @@ typedef NSMapTable<LDrawStepPartListRow *, NSArray<NSNumber *> *> LDrawStepPartL
 											   outline:&outline];
 		cell.outline	= outline;
 		cell.weight		= [self weightOfBounds:bounds];
+		cell.reduction	= 1.0;
+
+		if (entry.synthesizedModel != nil) {
+			cell.reduction	= MIN(1.0, MAXIMUM_HOSE_EXTENT_LDU / MAX(cell.iconLDU.width, cell.iconLDU.height));
+			cell.iconLDU	= V2MakeSize(cell.iconLDU.width * cell.reduction, cell.iconLDU.height * cell.reduction);
+			cell.outline	= ScaledOutlineOfCell(cell, cell.reduction, V2Make(0.0, 0.0));
+		}
 
 		// A stud count names a part. A submodel is not one, and "4×6" on it
-		// would describe a part that is not there.
-		if (entry.isSubmodel == NO && [self getStudsAcross:&studsAcross deep:&studsDeep forBounds:bounds]) {
+		// would describe a part that is not there. Studs do not measure a hose.
+		if (entry.isSubmodel == NO && entry.synthesizedModel == nil
+			&& [self getStudsAcross:&studsAcross deep:&studsDeep forBounds:bounds]) {
 			long limit = [self isTileTitle:entry.displayTitle] ? TILE_STUDS_WORTH_ANNOTATING : STUDS_WORTH_ANNOTATING;
 
 			// Short side first, the way part names read.

@@ -131,6 +131,87 @@ struct LDrawStepPartListModelBuilderTests {
         #expect(part.referencedMPDSubmodel() == nil)
     }
 
+    // MARK: - Hoses
+
+    /// A row for a hose of one piece, 20 x 20 LDU across, whose piece is this
+    /// far along.
+    private func hose(pieceAt x: Double = 0, length: Double = 100) -> LDrawStepPartListEntry {
+        let piece = LDrawPart()
+        piece.setDisplayName("LS50.dat", parse: false, in: nil)
+        var transform = IdentityMatrix4
+        transform.element.3.0 = x
+        piece.setTransformationMatrix(&transform)
+
+        let pieces = LDrawModel()
+        pieces.addStep().add(piece as LDrawDirective)
+        return LDrawStepPartListEntry(partName: "FLEX_SYSTEM_HOSE", displayTitle: "FLEX_SYSTEM_HOSE", color: nil,
+                                      quantity: 1, modelBounds: InvalidBox, isMissing: false, isSubmodel: false)
+            .withSynthesizedModel(pieces, modelBounds: Box3(min: Point3(x: 0, y: 0, z: 0),
+                                                            max: Point3(x: length, y: 20, z: 20)))
+    }
+
+    /// The part is all that keeps the pieces, as an icon model outlives the
+    /// entries it was built from.
+    @Test("A hose draws its own pieces, and keeps them")
+    func hosesDrawTheirPieces() throws {
+        var model: LDrawModel?
+
+        autoreleasepool {
+            model = LDrawStepPartListModelBuilder.model(forLayout: layout([hose()]), viewTransform: IdentityMatrix4,
+                                                        submodelsFrom: nil)
+        }
+        let drawn = try #require(model)
+        let part = try #require(parts(of: drawn).first)
+        let pieces = try #require(part.referencedMPDSubmodel())
+
+        #expect(parts(of: pieces).map { $0.referenceName() } == ["ls50.dat"])
+    }
+
+    @Test("A hose gets a cell its own size, with no size in studs")
+    func hosesAreMeasured() throws {
+        let packed = layout([hose()])
+        let placement = try #require(packed.placements.first)
+
+        #expect(abs(placement.iconFrame.size.width / placement.scale - 100) < 0.001)
+        #expect(abs(placement.iconFrame.size.height / placement.scale - 20) < 0.001)
+        #expect(placement.annotationText == nil)
+    }
+
+    /// It is made smaller on its own, so the parts beside it stay their size.
+    @Test("A long hose is drawn smaller, down to 16 studs")
+    func longHosesAreDrawnSmaller() throws {
+        // With no width asked for, so nothing else makes it smaller.
+        let packed = LDrawStepPartListLayout.layout(forEntries: [hose(length: 1280),
+                                                                 entry("3001.dat", width: 40, height: 24)],
+                                                    constraint: LDrawStepPartListLayout.defaultConstraint(),
+                                                    viewTransform: IdentityMatrix4,
+                                                    metrics: LDrawStepPartListLayout.defaultMetrics())
+        let long = try #require(packed.placements.first { $0.entry.synthesizedModel != nil })
+        let brick = try #require(packed.placements.first { $0.entry.synthesizedModel == nil })
+
+        #expect(brick.scale == packed.scale)
+        #expect(abs(long.scale - packed.scale / 4) < 0.001)
+        #expect(abs(long.iconFrame.size.width - 320 * packed.scale) < 0.001)
+        #expect(abs(long.iconFrame.size.height - 5 * packed.scale) < 0.001)
+
+        // The picture is as small as its cell.
+        let model = LDrawStepPartListModelBuilder.model(forLayout: packed, viewTransform: IdentityMatrix4,
+                                                        submodelsFrom: nil)
+        let part = try #require(parts(of: model).first { $0.referencedMPDSubmodel() != nil })
+
+        #expect(abs(part.transformationMatrix().element.0.0 - 0.25) < 0.001)
+    }
+
+    @Test("A hose bent another way is another icon")
+    func bentHosesChangeTheKey() {
+        func key(_ entry: LDrawStepPartListEntry) -> Data {
+            LDrawStepPartListModelBuilder.iconKey(forLayout: layout([entry]), viewTransform: IdentityMatrix4)
+        }
+
+        #expect(key(hose()) == key(hose()))
+        #expect(key(hose()) != key(hose(pieceAt: 5)))
+    }
+
     // MARK: - Positioning
 
     /// An LDraw part's origin sits wherever its author put it, often at a stud,

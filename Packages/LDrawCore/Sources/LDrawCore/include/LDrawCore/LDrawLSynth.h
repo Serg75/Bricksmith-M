@@ -62,6 +62,7 @@ typedef NS_ENUM(NSInteger, LDrawLSynthParserState)
 NS_ASSUME_NONNULL_BEGIN
 
 @class LDrawLSynth;
+@class LDrawModel;
 @class LDrawPart;
 
 //------------------------------------------------------------------------------
@@ -124,6 +125,11 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSMutableArray *)prepareAutoHullData;
 - (int)synthesizedPartsCount;
 - (NSArray<LDrawDirective *> *)synthesizedParts;
+
+// Copies of the synthesized parts in a model of their own, for a picture of
+// the hose or band alone. Those in its color are in the main color. Makes the
+// parts first when they are out of date. Nil when there are none.
+- (nullable LDrawModel *)modelOfSynthesizedParts;
 
 + (BOOL)lineIsLSynthBeginning:(NSString*)line;
 + (BOOL)lineIsLSynthTerminator:(NSString*)line;

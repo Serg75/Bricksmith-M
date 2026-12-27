@@ -535,6 +535,51 @@ extension StepPartListStaticSettings {
             }
         }
 
+        /// Two hoses that differ only in where they run.
+        private func hose(at x: Double) -> LDrawLSynth {
+            let lines = ["0 SYNTH BEGIN PNEUMATIC_HOSE 4",
+                         "0 SYNTH SHOW",
+                         "1 4 \(x) 0 0 1 0 0 0 1 0 0 0 1 LS01.dat",
+                         "0 SYNTH SYNTHESIZED BEGIN",
+                         "1 4 \(x) 0 0 1 0 0 0 1 0 0 0 1 LS21.dat",
+                         "1 4 \(x) 10 0 1 0 0 0 1 0 0 0 1 LS21.dat",
+                         "0 SYNTH SYNTHESIZED END",
+                         "0 SYNTH END"]
+            let hose = LDrawLSynth(lines: lines, in: NSRange(location: 0, length: lines.count), parentGroup: nil)
+            // The color library may not be loaded.
+            hose!.setLDrawColor(color(Self.red))
+            return hose!
+        }
+
+        @Test("A hose is one row that has its pieces to draw")
+        func hoseHasItsPiecesToDraw() throws {
+            let result = entries([part("3001.dat"), hose(at: 0), hose(at: 50)])
+            let row = try #require(result.first { $0.partName == "PNEUMATIC_HOSE" })
+            let step = try #require(row.synthesizedModel?.steps().first as? LDrawStep)
+            let pieces = step.subdirectives().compactMap { $0 as? LDrawPart }
+
+            #expect(result.count == 2)
+            #expect(row.quantity == 2)
+            #expect(row.isMissing == false)
+            // The first hose's pieces.
+            #expect(pieces.map { $0.position().y } == [0, 10])
+            #expect(pieces.allSatisfy { $0.position().x == 0 })
+            #expect(result.first { $0.partName == "3001.dat" }?.synthesizedModel == nil)
+        }
+
+        @Test("What a model uses says which hose each copy is")
+        func usageNamesTheHose() throws {
+            let model = LDrawModel()
+            let hose = hose(at: 0)
+
+            addStep(to: model, [part("3001.dat"), hose])
+            let copies = LDrawPartUsage(model: model).copies
+
+            #expect(copies.count == 2)
+            #expect(copies.first?.synthesized == nil)
+            #expect(copies.last?.synthesized === hose)
+        }
+
         @Test("A part bent along a path is listed as the catalog part it names")
         func bentPartIsListedAsItsCatalogPart() throws {
             let file = LDrawFile()

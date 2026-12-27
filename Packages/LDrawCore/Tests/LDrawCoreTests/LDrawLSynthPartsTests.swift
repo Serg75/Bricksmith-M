@@ -99,6 +99,55 @@ final class LDrawLSynthPartsTests {
         #expect(namesOfParts(hose) == ["LS50.dat", "LS51.dat"])
     }
 
+    // MARK: - A model of the parts
+
+    private func color(_ code: LDrawColorT) -> LDrawColor {
+        let color = LDrawColor()
+        color.setColorCode(code)
+        return color
+    }
+
+    private func partsOfModel(_ hose: LDrawLSynth) -> [LDrawPart] {
+        (hose.modelOfSynthesizedParts()?.steps() ?? []).compactMap { $0 as? LDrawStep }
+            .flatMap { $0.subdirectives() }
+            .compactMap { $0 as? LDrawPart }
+    }
+
+    @Test("The model has a copy of each synthesized part, where the hose has it")
+    func modelHasTheParts() {
+        let hose = hose()
+        let parts = partsOfModel(hose)
+
+        #expect(parts.map { $0.displayName() } == ["LS50.dat", "LS51.dat"])
+        #expect(parts.map { $0.position().x } == [0, 25])
+        #expect(parts.allSatisfy { copy in hose.synthesizedParts().contains { $0 === copy } == false })
+        #expect(namesOfParts(hose) == ["LS50.dat", "LS51.dat"])
+    }
+
+    @Test("A hose with no parts yet makes them for the model")
+    func modelMakesTheParts() {
+        let hose = LDrawLSynth()
+        hose.setLsynthType("FLEX_SYSTEM_HOSE")
+        hose.insert(part("LS01.dat", x: 0), at: 0)
+
+        let bender = FixedBender()
+        bender.parts = [part("LS50.dat", x: 0)]
+        LDrawLSynth.setBender(bender)
+
+        #expect(partsOfModel(hose).map { $0.displayName() } == ["LS50.dat"])
+        // Made once, and not again while the hose stays as it is.
+        #expect(partsOfModel(hose).count == 1)
+        #expect(bender.asked == 1)
+    }
+
+    @Test("A hose nothing can make parts for has no model")
+    func noPartsNoModel() {
+        let hose = LDrawLSynth()
+
+        hose.insert(part("LS01.dat", x: 0), at: 0)
+        #expect(hose.modelOfSynthesizedParts() == nil)
+    }
+
     // MARK: - Copies
 
     @Test("A copy has the type, the group, the constraints in order and the parts")

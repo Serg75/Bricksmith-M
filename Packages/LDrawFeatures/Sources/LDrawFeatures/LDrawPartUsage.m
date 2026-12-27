@@ -26,6 +26,8 @@
 
 @interface LDrawPartUsageCopy ()
 
+@property (nonatomic, readwrite, nullable) LDrawLSynth *synthesized;
+
 - (instancetype) initWithPartName:(NSString *)partName
 						colorCode:(LDrawColorT)colorCode
 							 kind:(LDrawPartUsageKind)kind
@@ -251,6 +253,7 @@
 						  kind:LDrawPartUsageKindSynthesized
 						 parts:@[]
 					   counted:counted];
+			self->collected.lastObject.synthesized = synthesized;
 		}
 		else if (part != nil)
 		{

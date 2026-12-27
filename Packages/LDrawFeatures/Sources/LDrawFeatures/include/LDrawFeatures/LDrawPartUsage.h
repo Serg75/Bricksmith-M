@@ -12,6 +12,7 @@
 #import <LDrawCore/LDrawColor.h>
 
 @class LDrawFile;
+@class LDrawLSynth;
 @class LDrawModel;
 @class LDrawPart;
 
@@ -67,6 +68,9 @@ typedef NS_ENUM(NSInteger, LDrawPartUsageKind)
 /// inside a SUB range. Empty for LSynth. A part inside a submodel placed more
 /// than once stands for a copy each time.
 @property (nonatomic, readonly, copy) NSArray<LDrawPart *> *parts;
+
+/// The hose or band of an LSynth copy. Nil for any other kind.
+@property (nonatomic, readonly, nullable) LDrawLSynth *synthesized;
 
 /// NO for a part in a submodel nothing places: it is checked, but does not
 /// count toward what the model uses.
