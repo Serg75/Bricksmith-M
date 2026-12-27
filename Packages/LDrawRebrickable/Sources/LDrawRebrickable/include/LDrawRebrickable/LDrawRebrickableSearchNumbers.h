@@ -18,9 +18,9 @@ NS_ASSUME_NONNULL_BEGIN
 ///
 /// @class      LDrawRebrickableSearchNumbers
 ///
-/// @abstract   Reads every BrickLink and LEGO number of parts, and LEGO's of
-///             colors, from Rebrickable's `part_mappings`, `color_mappings`
-///             and `elements` downloads.
+/// @abstract   Reads every BrickLink and LEGO number of parts and colors from
+///             Rebrickable's `part_mappings`, `color_mappings` and `elements`
+///             downloads.
 ///
 /// @discussion LEGO's design numbers are in both `part_mappings` and
 ///             `elements`, and neither has them all. A number Rebrickable

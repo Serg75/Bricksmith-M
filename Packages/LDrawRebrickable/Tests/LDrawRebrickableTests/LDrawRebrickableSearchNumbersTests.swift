@@ -34,6 +34,11 @@ struct LDrawRebrickableSearchNumbersTests {
             6141,BL,6141,False,True
             6141,BL,4073,True,True
             6141,BO,771344,True,True
+            6141b,BL,4073,True,False
+            61332,BL,2780,True,False
+            2780,BL,2780,True,True
+            970c22,BL,970c00,True,False
+            970c03,BL,970c00,True,False
             6141,LE,30057,False,True
             4585st,BL,709stk02,True,False
             4585st,BL,,True,False
@@ -44,6 +49,8 @@ struct LDrawRebrickableSearchNumbersTests {
             0,LE,342,"[""CONDUCT. BLACK""]",False,True
             0,LE,26,"[""Black""]",True,True
             0,BL,11,"[""Black""]",True,True
+            148,BL,77,"[""Pearl Dark Gray""]",True,False
+            1103,BL,77,"[""Pearl Dark Gray""]",True,True
 
             """,
         "elements": """
@@ -64,6 +71,19 @@ struct LDrawRebrickableSearchNumbersTests {
         #expect(numbers.designNumbers(forPartNumber: "6141") == ["30057", "6141"])
         #expect(numbers.designNumbers(forPartNumber: "3001") == ["3001"])
         #expect(numbers.legoColorNumbers(forColorID: 0) == ["26", "342"])
+    }
+
+    @Test("A BrickLink number leads to its parts and colors, the one Rebrickable reads it as first")
+    func fromBrickLink() throws {
+        let numbers = try read(files)
+        #expect(numbers.partNumbers(forBrickLinkNumber: "4073") == ["6141", "6141b"])
+        #expect(numbers.partNumbers(forBrickLinkNumber: "2780") == ["2780", "61332"])
+        #expect(numbers.partNumbers(forBrickLinkNumber: "709STK02") == ["4585st"])
+        #expect(numbers.partNumbers(forBrickLinkNumber: "771344") == [])
+        #expect(numbers.colorDecidesPart(forBrickLinkNumber: "970c00"))
+        #expect(["2780", "4073", "709stk02"].allSatisfy { !numbers.colorDecidesPart(forBrickLinkNumber: $0) })
+        #expect(numbers.colorIDs(forBrickLinkColorID: 11) == [0])
+        #expect(numbers.colorIDs(forBrickLinkColorID: 77) == [1103, 148])
     }
 
     @Test("Older elements of a part and color are kept too, and one with no color is left out")

@@ -15,9 +15,8 @@ NS_ASSUME_NONNULL_BEGIN
 ///
 /// @class      LDrawSearchNumbers
 ///
-/// @abstract   Every number BrickLink and LEGO have for Rebrickable's parts,
-///             and LEGO's for its colors, to find a part or color by any of
-///             them.
+/// @abstract   Every number BrickLink and LEGO have for Rebrickable's parts
+///             and colors, to find a part or color by any of them.
 ///
 /// @discussion Immutable, and keyed by Rebrickable's part numbers and color
 ///             ids. LDrawExportNumbers and LDrawCatalogNames have the one
@@ -38,17 +37,42 @@ NS_ASSUME_NONNULL_BEGIN
 /// `legoColorNumbers`: Rebrickable color id → LEGO's numbers for the color.
 /// `elements`: LEGO element id → Rebrickable part, a space, and the
 /// Rebrickable color id, as in "3001 4".
+/// `sharedBrickLinkNumbers`: a BrickLink number that several Rebrickable parts
+/// have → those parts, the one Rebrickable reads it as first.
+/// `numbersDecidedByColor`: those of them that Rebrickable reads as no one
+/// part. Plain legs are such, being a part for each color.
+/// `bricklinkColors`: BrickLink color id → the Rebrickable colors that have it,
+/// the one Rebrickable reads it as first.
 - (instancetype) initWithBrickLinkNumbers:(NSDictionary<NSString *, NSArray<NSString *> *> *)bricklinkNumbers
 							designNumbers:(NSDictionary<NSString *, NSArray<NSString *> *> *)designNumbers
 						 legoColorNumbers:(NSDictionary<NSNumber *, NSArray<NSString *> *> *)legoColorNumbers
 								 elements:(NSDictionary<NSString *, NSString *> *)elements
+				   sharedBrickLinkNumbers:(NSDictionary<NSString *, NSArray<NSString *> *> *)sharedBrickLinkNumbers
+					numbersDecidedByColor:(NSSet<NSString *> *)numbersDecidedByColor
+						  bricklinkColors:(NSDictionary<NSNumber *, NSArray<NSNumber *> *> *)bricklinkColors
 									stamp:(nullable NSString *)stamp
-	NS_SWIFT_NAME(init(bricklinkNumbers:designNumbers:legoColorNumbers:elements:stamp:)) NS_DESIGNATED_INITIALIZER;
+	NS_DESIGNATED_INITIALIZER;
 - (instancetype) init NS_UNAVAILABLE;
 
 /// BrickLink's numbers for a Rebrickable part.
 - (NSArray<NSString *> *) bricklinkNumbersForPartNumber:(NSString *)partNumber
 	NS_SWIFT_NAME(bricklinkNumbers(forPartNumber:));
+
+/// The Rebrickable parts that have a BrickLink number, the one Rebrickable
+/// reads it as first. Small and capital letters are the same. Empty when none
+/// has it. The first call takes a while, and can be made on any thread.
+- (NSArray<NSString *> *) partNumbersForBrickLinkNumber:(NSString *)bricklinkNumber
+	NS_SWIFT_NAME(partNumbers(forBrickLinkNumber:));
+
+/// Whether the color tells which of the parts a BrickLink number is, as
+/// Rebrickable reads it as no one part. Their order says nothing then.
+- (BOOL) colorDecidesPartForBrickLinkNumber:(NSString *)bricklinkNumber
+	NS_SWIFT_NAME(colorDecidesPart(forBrickLinkNumber:));
+
+/// The Rebrickable colors that have a BrickLink color id, the one Rebrickable
+/// reads it as first. Empty when none has it.
+- (NSArray<NSNumber *> *) colorIDsForBrickLinkColorID:(NSInteger)bricklinkColorID
+	NS_SWIFT_NAME(colorIDs(forBrickLinkColorID:));
 
 /// LEGO's design numbers for a Rebrickable part.
 - (NSArray<NSString *> *) designNumbersForPartNumber:(NSString *)partNumber

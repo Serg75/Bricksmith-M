@@ -31,9 +31,12 @@ final class LDrawSearchNumbersTests {
     }
 
     private func numbers(stamp: String? = "one") -> LDrawSearchNumbers {
-        LDrawSearchNumbers(bricklinkNumbers: ["6141": ["4073", "6141"], "3001": []],
+        LDrawSearchNumbers(brickLinkNumbers: ["6141": ["4073", "6141"], "3001": []],
                            designNumbers: ["6141": ["6141", "30057"]], legoColorNumbers: [0: ["26", "342"]],
-                           elements: ["614126": "6141 0", "300121": "3001 4"], stamp: stamp)
+                           elements: ["614126": "6141 0", "300121": "3001 4"],
+                           sharedBrickLinkNumbers: ["6141": ["6141x", "6141"], "970C00": ["970c03", "970c22"]],
+                           numbersDecidedByColor: ["970C00"],
+                           bricklinkColors: [11: [0], 77: [1103, 148]], stamp: stamp)
     }
 
     private func check(_ numbers: LDrawSearchNumbers) {
@@ -43,6 +46,15 @@ final class LDrawSearchNumbersTests {
         #expect(numbers.designNumbers(forPartNumber: "9999") == [])
         #expect(numbers.legoColorNumbers(forColorID: 0) == ["26", "342"])
         #expect(numbers.legoColorNumbers(forColorID: 4) == [])
+        #expect(numbers.partNumbers(forBrickLinkNumber: "4073") == ["6141"])
+        #expect(numbers.partNumbers(forBrickLinkNumber: "6141") == ["6141x", "6141"])
+        #expect(numbers.partNumbers(forBrickLinkNumber: "9999") == [])
+        #expect(numbers.partNumbers(forBrickLinkNumber: "970c00") == ["970c03", "970c22"])
+        #expect(numbers.colorDecidesPart(forBrickLinkNumber: "970c00"))
+        #expect(numbers.colorDecidesPart(forBrickLinkNumber: "6141") == false)
+        #expect(numbers.colorIDs(forBrickLinkColorID: 11) == [0])
+        #expect(numbers.colorIDs(forBrickLinkColorID: 77) == [1103, 148])
+        #expect(numbers.colorIDs(forBrickLinkColorID: 5) == [])
         #expect(numbers.elementCount == 2)
         #expect(numbers.stamp == "one")
         var color = -1

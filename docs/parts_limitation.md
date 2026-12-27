@@ -485,7 +485,7 @@ typedef NS_ENUM(NSInteger, LDrawPartLimitStatus)
 - *View → Parts Limit and Window → Inventories* are added in code at launch. **Mark Limit Problems** waits for the marks in Phase 6.
 - *Settings → Parts* does not choose the limit: that is done in a model window's Parts menu or View → Parts Limit, which also hold **Limit Options…**. Its footer says so. It has **Manage Inventories…**, then Rebrickable: when the data was last checked with **Update Now** (or **Download**), and the update interval (never, weekly, monthly). The Part Browser and Marks sections come with Phases 4 and 6.
 - *The Inventories window* lists the sets and the inventories. A set shows its year, theme, parts and spares, and where and when it was imported, with **Use as Limit** and **Refresh**. An inventory has an editable name, its sets with a count each (**Add Set**, **Remove Set**), its loose parts (**Add Parts from File…**, **Remove Loose Parts**) and **Use as Limit**. The picture, minifigures and the Unmatched list are left for Phase 7.
-- *`LDrawInventoryPartsFile`* (LDrawInventory) reads loose parts from Bricksmith's piece count export and from a Rebrickable parts list in CSV. BrickLink XML needs BrickLink's color numbers, so it stays in Phase 8.
+- *`LDrawInventoryPartsFile`* (LDrawInventory) reads loose parts from Bricksmith's piece count export and from a Rebrickable parts list in CSV. `LDrawBrickLinkPartsFile` reads BrickLink's XML; the Inventories window does not use it yet (Phase 8).
 - *Strings use the English text as the key*, as the Settings panes do, except the pane name, which `Localizable.strings` gets.
 
 ### Phase 4 — `limit_browser`: the Part Browser
@@ -574,7 +574,7 @@ typedef NS_ENUM(NSInteger, LDrawPartLimitStatus)
 ### Phase 8 — `limit_polish` (optional)
 
 - **Export Missing Parts…** from the Piece Count window, as a BrickLink wanted list (XML) or a Rebrickable CSV.
-- Import a BrickLink inventory XML as loose parts.
+- Import a BrickLink inventory XML as loose parts. `LDrawBrickLinkPartsFile` reads it; the window is left.
 - Rebrickable "My Parts" as an inventory, with the user's token.
 - Mark the parts of Insert Related and the Minifigure Generator's lists.
 - Brickset's *on sale now* dates for a stricter *Available now*, for those who have a Brickset key.
