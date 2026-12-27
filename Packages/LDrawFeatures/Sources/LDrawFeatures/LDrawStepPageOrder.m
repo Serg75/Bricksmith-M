@@ -25,13 +25,14 @@
 
 @implementation LDrawStepPage
 
-//========== initWithModel:step:stepIndex:buildCount:placingStep: ==============
+//========== initWithModel:step:stepIndex:buildCount:placingStep:placedColor: ==
 //==============================================================================
 - (instancetype) initWithModel:(LDrawModel *)model
 						  step:(LDrawStep *)step
 					 stepIndex:(NSUInteger)stepIndex
 					buildCount:(NSUInteger)buildCount
 				   placingStep:(nullable LDrawStep *)placingStep
+				   placedColor:(nullable LDrawColor *)placedColor
 {
 	self = [super init];
 	if (self) {
@@ -42,23 +43,26 @@
 		self->_lastStepIndex	= stepIndex;
 		self->_buildCount		= buildCount;
 		self->_placingStep		= placingStep;
+		self->_placedColor		= placedColor;
 	}
 	return self;
 }
 
 
-//========== initWithModel:group:buildCount:placingStep: =======================
+//========== initWithModel:group:buildCount:placingStep:placedColor: ===========
 //==============================================================================
 - (instancetype) initWithModel:(LDrawModel *)model
 						 group:(LDrawStepGroup *)group
 					buildCount:(NSUInteger)buildCount
 				   placingStep:(nullable LDrawStep *)placingStep
+				   placedColor:(nullable LDrawColor *)placedColor
 {
 	self = [self initWithModel:model
 						  step:group.steps.firstObject
 					 stepIndex:group.firstStepIndex
 					buildCount:buildCount
-				   placingStep:placingStep];
+				   placingStep:placingStep
+				   placedColor:placedColor];
 	if (self) {
 		self->_steps			= group.steps;
 		self->_lastStepIndex	= group.lastStepIndex;
@@ -135,8 +139,9 @@
 //==============================================================================
 - (void) addPagesOfModel:(LDrawModel *)model placingStep:(nullable LDrawStep *)placingStep
 {
-	NSUInteger buildCount	= [self->usage buildCountOfModel:model];
-	NSUInteger stepIndex	= 0;
+	NSUInteger	 buildCount		= [self->usage buildCountOfModel:model];
+	LDrawColor	*placedColor	= [self->usage colorFirstBuiltInOfModel:model];
+	NSUInteger	 stepIndex		= 0;
 
 	NSMapTable<LDrawStep *, LDrawStepGroup *> *groupsOfSteps
 		= [NSMapTable mapTableWithKeyOptions:NSPointerFunctionsObjectPointerPersonality
@@ -163,7 +168,8 @@
 				LDrawStepPage *page = [[LDrawStepPage alloc] initWithModel:model
 																	 group:group
 																buildCount:buildCount
-															   placingStep:placingStep];
+															   placingStep:placingStep
+															   placedColor:placedColor];
 
 				for (LDrawStep *printed in group.steps) {
 					[self->indexesOfSteps setObject:@(self->collected.count) forKey:printed];
@@ -176,7 +182,8 @@
 																  step:step
 															 stepIndex:stepIndex
 															buildCount:buildCount
-														   placingStep:placingStep];
+														   placingStep:placingStep
+														   placedColor:placedColor];
 
 			[self->indexesOfSteps setObject:@(self->collected.count) forKey:step];
 			[self->collected addObject:page];

@@ -12,6 +12,7 @@
 
 #import <LDrawFeatures/LDrawPartUsage.h>
 
+@class LDrawColor;
 @class LDrawStep;
 
 NS_ASSUME_NONNULL_BEGIN
@@ -27,6 +28,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// models that are built: none that is really a part, and none placed inside a
 /// `PART BEGIN IGN` range.
 - (NSArray<LDrawModel *> *) modelsFirstBuiltInStep:(LDrawStep *)step;
+
+/// The color a model is first placed in, taken from the models around it when
+/// the part that places it is in the main color. Nil when nothing gives one.
+- (nullable LDrawColor *) colorFirstBuiltInOfModel:(LDrawModel *)model;
 
 @end
 

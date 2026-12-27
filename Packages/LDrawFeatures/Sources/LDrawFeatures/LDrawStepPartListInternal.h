@@ -66,6 +66,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// main color.
 + (nullable LDrawColor *) colorOfPart:(id<LDrawColorable>)part inheriting:(nullable LDrawColor *)inheritedColor;
 
+/// The color of a part in its model's own list: its own, or the model's placed
+/// color when it is in the main color.
++ (nullable LDrawColor *) colorOfPlacement:(LDrawPart *)part;
+
 /// A one-instance row that shows a whole submodel as one part, with its
 /// outline. Listed whatever the submodel preference says.
 + (LDrawStepPartListEntry *) entryForSubmodel:(LDrawModel *)submodel

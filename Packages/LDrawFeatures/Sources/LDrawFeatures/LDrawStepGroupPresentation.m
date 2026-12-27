@@ -15,6 +15,7 @@
 
 #import <LDrawCore/LDrawModel.h>
 #import <LDrawCore/LDrawStep.h>
+#import <LDrawCore/LDrawUtilities.h>
 #import <LDrawCore/LPubCalloutMargins.h>
 #import <LDrawCore/LPubCalloutSeparator.h>
 #import <LDrawCore/LPubModelScale.h>
@@ -718,8 +719,13 @@ static const double CALLOUT_ROOM_INCHES = 1.0;
 //==============================================================================
 - (void) makePicturesOfCell:(LDrawStepGroupCell *)cell inModel:(LDrawModel *)model
 {
-	NSMutableString *key = [NSMutableString stringWithFormat:@"group|%p|%lu",
-							model, (unsigned long)cell.stepIndex];
+	LDrawColor		*color	= [model placedColor];
+	NSMutableString	*key	= [NSMutableString stringWithFormat:@"group|%p|%lu",
+							   model, (unsigned long)cell.stepIndex];
+
+	if (color != nil) {
+		[key appendFormat:@"|%@", [LDrawUtilities outputStringForColor:color]];
+	}
 
 	LDrawStepCalloutAppendRotation(key, cell->view);
 
@@ -728,7 +734,7 @@ static const double CALLOUT_ROOM_INCHES = 1.0;
 															 throughStep:cell.stepIndex
 													  ghostsEarlierSteps:YES
 														   viewTransform:cell->view
-																   color:nil
+																   color:color
 														  zoomPercentage:cell->pointsPerLDU * 100.0
 																  center:cell->pictureCenter
 															  subjectKey:key];

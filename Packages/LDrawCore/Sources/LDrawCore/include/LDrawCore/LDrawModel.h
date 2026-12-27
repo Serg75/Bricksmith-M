@@ -14,6 +14,7 @@
 
 #import <LDrawCore/LDrawContainer.h>
 #import <LDrawCore/LDrawCoreRenderer.h>
+@class LDrawColor;
 @class LDrawColorLibrary;
 @class LDrawFile;
 @class LDrawStep;
@@ -55,6 +56,7 @@ typedef NS_ENUM(NSInteger, LDrawStepGhosting) {
 	NSUInteger				 currentStepDisplayed;	// display up to and including this step index
 	LDrawStepGhosting		 stepGhosting;			// this model's own answer to +ghostsPreviousSteps
 	float					 stepGhostAlpha;		// and to +ghostAlpha; 0 follows it
+	LDrawColor				*placedColor;			// the main color's hue when the model is shown on its own
 
 	BOOL					 anyGroupSuppressed;	// YES if any subdirective is currently dropped or ghosted
 													// by an !LPUB REMOVE GROUP, so a clearing pass is owed
@@ -110,6 +112,14 @@ typedef NS_ENUM(NSInteger, LDrawStepGhosting) {
 - (void) setStepGhosting:(LDrawStepGhosting)ghosting;
 - (float) stepGhostAlpha;
 - (void) setStepGhostAlpha:(float)alpha;
+
+// The color this model is placed in, for a host that shows it on its own, such
+// as on its own pages of a printed book. When it is the file's active model,
+// its parts in the main color are drawn in it. A part that places the model
+// still gives it its own color. Not saved or copied with the model. Nil, the
+// default, leaves the main color as it is.
+- (nullable LDrawColor *) placedColor;
+- (void) setPlacedColor:(nullable LDrawColor *)color;
 
 /// The display list of the model's own primitives, made now if there is none
 /// or it is out of date. NULL if it has none. The model keeps it.

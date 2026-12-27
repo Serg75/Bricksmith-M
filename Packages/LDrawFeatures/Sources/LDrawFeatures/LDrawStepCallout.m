@@ -416,7 +416,7 @@ static BOOL IsDividerPointer(LDrawDirective *directive)
 	if (index == NSNotFound) {
 		[self->_entries addObject:[LDrawStepPartList entryForSubmodel:submodel
 																named:[part referenceName]
-																color:[part LDrawColor]]];
+																color:[LDrawStepPartList colorOfPlacement:part]]];
 		[self->_submodels addObject:submodel];
 	}
 	else {

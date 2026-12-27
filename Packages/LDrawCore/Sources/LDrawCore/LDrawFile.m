@@ -17,6 +17,7 @@
 
 #import <LDrawCore/LDrawFile.h>
 
+#import <LDrawCore/LDrawColor.h>
 #import <LDrawCore/LDrawKeys.h>
 #import <LDrawCore/LDrawMPDModel.h>
 #import <LDrawCore/LDrawPart.h>
@@ -306,10 +307,27 @@
 // Purpose:		Draw this directive and its subdirectives by calling APIs on
 //				the passed in renderer, then calling drawSelf on children.
 //
+// Notes:		The active model is drawn in the color it is placed in, if a
+//				host gave it one.
+//
 //================================================================================
 - (void) drawSelf:(id<LDrawCoreRenderer>)renderer
 {
+	LDrawColor	*placedColor	= [activeModel placedColor];
+
+	if(placedColor != nil)
+	{
+		float	rgba[4]	= { 0.0f };
+
+		[placedColor getRenderColorRGBA:rgba];
+		[renderer pushColor:rgba];
+	}
+
 	[activeModel drawSelf:renderer];
+
+	if(placedColor != nil)
+		[renderer popColor];
+
 }//end drawSelf:
 
 

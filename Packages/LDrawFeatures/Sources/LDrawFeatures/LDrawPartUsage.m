@@ -96,6 +96,7 @@
 	NSMapTable<LDrawModel *, NSNumber *>	*buildCounts;	// how many times each model is built
 	NSMapTable<LDrawStep *, NSMutableArray<LDrawModel *> *>
 											*firstBuilt;	// the models each step is the first to place
+	NSMapTable<LDrawModel *, LDrawColor *>	*firstColors;	// the color each model is first placed in
 	LDrawStep								*walkedStep;	// the step being walked, or nil
 }
 
@@ -116,6 +117,8 @@
 	usage->buildCounts	= [NSMapTable mapTableWithKeyOptions:NSPointerFunctionsObjectPointerPersonality
 												valueOptions:NSPointerFunctionsStrongMemory];
 	usage->firstBuilt	= [NSMapTable mapTableWithKeyOptions:NSPointerFunctionsObjectPointerPersonality
+												valueOptions:NSPointerFunctionsStrongMemory];
+	usage->firstColors	= [NSMapTable mapTableWithKeyOptions:NSPointerFunctionsObjectPointerPersonality
 												valueOptions:NSPointerFunctionsStrongMemory];
 	return usage;
 
@@ -192,7 +195,7 @@
 	[self->walkPath addObject:model];
 	[self->walked addObject:model];
 	if (counted)
-		[self noteBuildOfModel:model];
+		[self noteBuildOfModel:model inColor:inheritedColor];
 
 	for (LDrawStep *step in [model steps])
 		[self walkStep:step inheritingColor:inheritedColor counted:counted];
@@ -269,17 +272,21 @@
 }//end walkStep:inheritingColor:counted:
 
 
-//========== noteBuildOfModel: =================================================
+//========== noteBuildOfModel:inColor: =========================================
 ///
 /// @abstract	Counts one more build of a model. The first time, the step
-/// 			being walked is noted as the one that first places it.
+/// 			being walked is noted as the one that first places it, and the
+/// 			color as the one it is first placed in.
 ///
 //==============================================================================
-- (void) noteBuildOfModel:(LDrawModel *)model
+- (void) noteBuildOfModel:(LDrawModel *)model inColor:(nullable LDrawColor *)color
 {
 	NSUInteger count = [[self->buildCounts objectForKey:model] unsignedIntegerValue];
 
 	[self->buildCounts setObject:@(count + 1) forKey:model];
+
+	if (count == 0 && color != nil && [color colorCode] != LDrawCurrentColor)
+		[self->firstColors setObject:color forKey:model];
 
 	if (count == 0 && self->walkedStep != nil)
 	{
@@ -293,7 +300,7 @@
 		[models addObject:model];
 	}
 
-}//end noteBuildOfModel:
+}//end noteBuildOfModel:inColor:
 
 
 //========== walkPart:inheritingColor:counted: =================================
@@ -479,6 +486,14 @@
 - (NSArray<LDrawModel *> *) modelsFirstBuiltInStep:(LDrawStep *)step
 {
 	return [[self->firstBuilt objectForKey:step] copy] ?: @[];
+}
+
+
+//========== colorFirstBuiltInOfModel: =========================================
+//==============================================================================
+- (nullable LDrawColor *) colorFirstBuiltInOfModel:(LDrawModel *)model
+{
+	return [self->firstColors objectForKey:model];
 }
 
 

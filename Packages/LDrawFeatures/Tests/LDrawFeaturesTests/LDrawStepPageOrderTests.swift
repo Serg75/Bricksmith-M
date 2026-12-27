@@ -36,6 +36,15 @@ private func brick() -> LDrawPart {
     placing("3001.dat")
 }
 
+private func placing(_ name: String, in code: Int32) -> LDrawPart {
+    let color = LDrawColor()
+    color.setColorCode(LDrawColorT(rawValue: code)!)
+
+    let part = placing(name)
+    part.setLDrawColor(color)
+    return part
+}
+
 /// Adds a model with these steps to the file. The first model added is the one
 /// the instructions build.
 @discardableResult
@@ -202,6 +211,27 @@ struct LDrawStepPageOrderTests {
         #expect(pages(file) == ["b 1 for a 1", "a 1 for main 1", "main 1"])
     }
 
+    @Test("A page knows the color its model is first placed in, also through the models around it")
+    func placedColors() {
+        let file = LDrawFile()
+        model("main.ldr", in: file, [
+            [placing("bumper.ldr", in: 14), placing("plain.ldr", in: 16)],
+            [placing("bumper.ldr", in: 4)],
+        ])
+        model("bumper.ldr", in: file, [[brick()], [placing("inner.ldr", in: 16), placing("light.ldr", in: 1)]])
+        model("inner.ldr", in: file, [[brick()]])
+        model("light.ldr", in: file, [[brick()]])
+        model("plain.ldr", in: file, [[brick()]])
+
+        let colors = LDrawStepPageOrder(file: file).pages.map { page in
+            "\(name(page.model)) \(page.placedColor.map { "\($0.colorCode().rawValue)" } ?? "none")"
+        }
+
+        #expect(colors == [
+            "bumper 14", "inner 14", "light 1", "bumper 14", "plain none", "main none", "main none",
+        ])
+    }
+
     @Test("No file and an empty file have no pages")
     func nothingToShow() {
         #expect(LDrawStepPageOrder(file: nil).pages.isEmpty)
@@ -257,6 +287,58 @@ extension StepPartListStaticSettings {
 
             #expect(partsUsed(file) == 23)
             #expect(partsOnPages(file) == 23)
+        }
+
+        @Test("A submodel's own list has its parts in the color the submodel is placed in")
+        func listsTakeThePlacedColor() {
+            LDrawStepPartList.setIncludesSubmodels(true)
+
+            let file = LDrawFile()
+            model("main.ldr", in: file, [[placing("bumper.ldr", in: 14)]])
+            let steps = model("bumper.ldr", in: file, [
+                [placing("2431.dat", in: 16), placing("3024.dat", in: 0), placing("inner.ldr", in: 16)],
+            ])
+            model("inner.ldr", in: file, [[brick()]])
+
+            func colors() -> [String] {
+                LDrawStepPartList.entries(forStep: steps[0])
+                    .map { "\($0.partName) \($0.color?.colorCode().rawValue ?? -1)" }.sorted()
+            }
+
+            #expect(colors() == ["2431.dat 16", "3024.dat 0", "inner.ldr 16"])
+
+            for page in LDrawStepPageOrder(file: file).pages {
+                page.model.setPlacedColor(page.placedColor)
+            }
+
+            #expect(colors() == ["2431.dat 14", "3024.dat 0", "inner.ldr 14"])
+        }
+
+        @Test("A callout on a submodel's page shows what it calls out in the color the submodel is placed in")
+        func calloutsTakeThePlacedColor() throws {
+            LDrawStepPartList.setIncludesSubmodels(true)
+
+            let file = LDrawFile()
+            let steps = model("bumper.ldr", in: file, [
+                [
+                    lpub("CALLOUT BEGIN"),
+                    placing("inner.ldr", in: 16),
+                    placing("inner.ldr", in: 14),
+                    lpub("CALLOUT END"),
+                ],
+            ])
+            model("inner.ldr", in: file, [[brick()]])
+
+            let yellow = placing("any.dat", in: 14).lDrawColor()
+            let bumper = try #require(steps[0].enclosingModel())
+
+            bumper.setPlacedColor(yellow)
+
+            let callout = try #require(LDrawStepCallout.callouts(forStep: steps[0]).first)
+
+            // The two are the same color there, so they share a row.
+            #expect(callout.entries.map { $0.color?.colorCode().rawValue } == [14])
+            #expect(callout.entries.first?.quantity == 2)
         }
 
         @Test("A called-out submodel is a row of the step that places it, and its parts are on its own pages")

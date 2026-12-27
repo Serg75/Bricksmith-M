@@ -9,6 +9,7 @@
 
 #import <Foundation/Foundation.h>
 
+@class LDrawColor;
 @class LDrawFile;
 @class LDrawModel;
 @class LDrawStep;
@@ -54,6 +55,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// The step the model is built for: the one that first places it. Nil for the
 /// first model.
 @property (nonatomic, readonly, nullable) LDrawStep *placingStep;
+
+/// The color the model is first placed in, which its parts in the main color
+/// have there. Nil for the first model, and when nothing gives a color. A host
+/// that shows the model on its own gives it this as its `placedColor`.
+@property (nonatomic, readonly, nullable) LDrawColor *placedColor;
 
 @end
 

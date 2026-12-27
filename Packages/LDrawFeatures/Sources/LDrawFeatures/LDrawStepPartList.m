@@ -176,15 +176,7 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 		return @[];
 	}
 
-	NSHashTable *path = [NSHashTable hashTableWithOptions:NSHashTableObjectPointerPersonality];
-
-	// The model being listed counts as open, so a submodel placing it back is
-	// not walked into again.
-	if (model != nil) {
-		[path addObject:model];
-	}
-
-	return [self entriesForStep:step path:path shouldMeasure:YES];
+	return [self entriesForStep:step inheritingColor:[model placedColor]];
 
 }//end entriesForStep:
 
@@ -238,6 +230,8 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 	NSHashTable	*path	= [NSHashTable hashTableWithOptions:NSHashTableObjectPointerPersonality];
 	LDrawModel	*model	= [step enclosingModel];
 
+	// The model being listed counts as open, so a submodel placing it back is
+	// not walked into again.
 	if (model != nil) {
 		[path addObject:model];
 	}
@@ -285,7 +279,7 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 					   intoGroups:entriesByKey
 							order:keyOrder
 							 path:path
-				   inheritedColor:nil
+				   inheritedColor:[model placedColor]
 					shouldMeasure:YES];
 		}
 	}
@@ -530,7 +524,7 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 {
 	LDrawStepPartListEntry *row = [[LDrawStepPartListEntry alloc] initWithPartName:[part referenceName]
 																	  displayTitle:[part referenceName]
-																			 color:[part LDrawColor]
+																			 color:[self colorOfPlacement:part]
 																		  quantity:1
 																	   modelBounds:InvalidBox
 																		 isMissing:NO
@@ -557,6 +551,19 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 	return color;
 
 }//end colorOfPart:inheriting:
+
+
+//---------- colorOfPlacement: ---------------------------------------[static]--
+///
+/// @abstract	The color of a part in its model's own list: its own, or the
+/// 			model's placed color when it is in the main color.
+///
+//------------------------------------------------------------------------------
++ (nullable LDrawColor *) colorOfPlacement:(LDrawPart *)part
+{
+	return [self colorOfPart:part inheriting:[[part enclosingModel] placedColor]];
+
+}//end colorOfPlacement:
 
 
 //---------- addSubstituteOfRange:toGroups:order: --------------------[static]--

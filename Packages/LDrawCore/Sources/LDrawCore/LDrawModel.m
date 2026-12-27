@@ -1500,6 +1500,37 @@ static float GhostAlpha = LDRAW_DEFAULT_GHOST_ALPHA;
 }//end setStepGhostAlpha:
 
 
+//========== placedColor =======================================================
+///
+/// @abstract	The color the model is placed in, or nil when it has none.
+///
+//==============================================================================
+- (LDrawColor *) placedColor
+{
+	return self->placedColor;
+
+}//end placedColor
+
+
+//========== setPlacedColor: ===================================================
+///
+/// @abstract	Sets the color the model's parts in the main color take when the
+///				model is shown on its own. The main color itself counts as none.
+///
+//==============================================================================
+- (void) setPlacedColor:(LDrawColor *)color
+{
+	LDrawColor	*placed	= ([color colorCode] != LDrawCurrentColor) ? color : nil;
+
+	if(self->placedColor != placed)
+	{
+		self->placedColor = placed;
+		[self noteNeedsDisplay];
+	}
+
+}//end setPlacedColor:
+
+
 //========== setStepDisplay ====================================================
 //
 // Purpose:		Sets whether the receiver only displays the steps through
