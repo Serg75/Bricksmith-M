@@ -49,8 +49,9 @@ NS_ASSUME_NONNULL_BEGIN
 ///
 /// @discussion A shortcut is a part file marked "!LDRAW_ORG Shortcut", such as
 ///             a hinge made of its two halves, or minifigure hips and legs. A
-///             part file "~Moved to" another is followed. Shortcuts inside a
-///             shortcut are opened too, so the pieces are never shortcuts.
+///             part file "~Moved to" another, or a "Part Alias" of another, is
+///             followed. Shortcuts inside a shortcut are opened too, so the
+///             pieces are never shortcuts.
 ///
 ///             The map reads part files through the host's reader, each once,
 ///             and only up to the end of the header of a part that is not a

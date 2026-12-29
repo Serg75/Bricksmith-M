@@ -34,6 +34,21 @@ struct LDrawShortcutMapTests {
 
             1 16 0 0 0 1 0 0 0 1 0 0 0 1 73983.dat
             """,
+        "1927.dat": """
+            0 =Hinge Plate  1 x  4 (Complete)
+            0 Name: 1927.dat
+            0 !LDRAW_ORG Part Alias UPDATE 2024-04
+
+            0 // Alias of 73983
+            1 16 0 0 0 1 0 0 0 1 0 0 0 1 73983.dat
+            """,
+        "35480.dat": """
+            0 =Brick  1 x  1 Round with Hollow Stud
+            0 Name: 35480.dat
+            0 !LDRAW_ORG Part Alias UPDATE 2024-04
+
+            1 16 0 0 0 1 0 0 0 1 0 0 0 1 3062b.dat
+            """,
         "973c01.dat": """
             0 Minifig Torso with Arms and Yellow Hands
             0 Name: 973c01.dat
@@ -160,6 +175,14 @@ struct LDrawShortcutMapTests {
         #expect(pieces(map, "2429c01.dat") == ["2429.dat/16", "2430.dat/16"])
         #expect(pieces(map, "970c00.dat") == ["3815.dat/16", "3816.dat/16", "3817.dat/16"])
         #expect(map.pieces(ofPartNamed: "3062a.dat") == nil)
+    }
+
+    @Test("An alias has the pieces of the part it stands for when that is a shortcut")
+    func alias() {
+        let (map, _) = map()
+        #expect(pieces(map, "1927.dat") == ["2429.dat/16", "2430.dat/16"])
+        #expect(map.pieces(ofPartNamed: "35480.dat") == nil)
+        #expect(map.hasPart(named: "35480.dat"))
     }
 
     @Test("A part that is not a shortcut has no pieces, and its references are not read")

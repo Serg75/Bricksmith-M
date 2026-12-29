@@ -64,7 +64,7 @@ struct LDrawPartLimitAssemblyTests {
             [PART_NUMBER_KEY: "3001d01.dat", PART_NAME_KEY: "Brick  2 x  4 with Sticker",
              PART_KEYWORDS_KEY: ["Rebrickable 3001pr9999"]],
         ]
-        let known: Set<String> = ["2429", "2430", "73983", "973c04h01pr3045", "3818", "3819", "3820", "3001",
+        let known: Set<String> = ["2429", "2430", "73983", "1927", "973c04h01pr3045", "3818", "3819", "3820", "3001",
                                   "3001pr9999", "3815", "3816", "3817", "970c00"]
         let data = LDrawPartIdentity.rebrickableData(withPartLinks: nil,
                                                      colorLinks: [0: 0, 4: 4, 14: 14, 15: 15],
@@ -108,6 +108,24 @@ struct LDrawPartLimitAssemblyTests {
         #expect(table.status(forPartNamed: "73983.dat", colorCode: color(Self.black)) == .notInColor)
         #expect(table.allowsPartNamed("73983.dat"))
         #expect(table.colorCodes(forPartNamed: "73983.dat") == [4])
+    }
+
+    @Test("A hinge listed under the number of an alias counts for the halves too")
+    func aliasOfHingeInSet() {
+        let table = inventoryTable([item("1927", 15, 15)])
+        #expect(table.ownedCount(forPartNamed: "2429.dat", colorCode: color(Self.white)) == 15)
+        #expect(table.status(forPartNamed: "2430.dat", colorCode: color(Self.white)) == .allowed)
+        #expect(table.ownedCount(forPartNamed: "73983.dat", colorCode: color(Self.white)) == 15)
+        #expect(table.countedPieces(ofPartNamed: "1927.dat")?.map { $0.partName } == ["2429.dat", "2430.dat"])
+
+        let listed = table.listedItems()
+        #expect(listed.map { $0.ldrawPartName } == ["1927.dat"])
+        #expect(listed.map { $0.quantity } == [15])
+
+        // The two numbers of one hinge share a row and a count.
+        let both = inventoryTable([item("1927", 15, 15), item("73983", 15, 2)])
+        #expect(both.listedItems().map { $0.quantity } == [17])
+        #expect(both.ownedCount(forPartNamed: "2429.dat", colorCode: color(Self.white)) == 17)
     }
 
     @Test("An inventory lists an assembly whole, the same one once")

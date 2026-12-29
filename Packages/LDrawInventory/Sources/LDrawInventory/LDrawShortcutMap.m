@@ -26,7 +26,7 @@
 static const NSUInteger LibraryReadLength = 4096;
 
 // Raise it when files are read in another way, so saved maps are not used.
-static const NSInteger ReadingVersion = 1;
+static const NSInteger ReadingVersion = 2;
 
 static NSString * const PartsKey		= @"parts";
 static NSString * const ShortcutsKey	= @"shortcuts";
@@ -93,8 +93,9 @@ static NSData *FileStart(NSString *path, NSUInteger length)
 
 //========== MayHavePieces =====================================================
 ///
-/// @abstract	Whether the text can be a shortcut or a moved part. Most parts
-/// 			are neither, so their files are not read whole or line by line.
+/// @abstract	Whether the text can be a shortcut, a moved part or an alias.
+/// 			Most parts are none of these, so their files are not read whole
+/// 			or line by line.
 ///
 //==============================================================================
 static BOOL MayHavePieces(NSString *text)
@@ -103,7 +104,9 @@ static BOOL MayHavePieces(NSString *text)
 
 	// Searched as bytes, which is many times faster than an NSString search.
 	return		bytes != NULL
-			&&	(strstr(bytes, "~Moved") != NULL || strcasestr(bytes, "shortcut") != NULL);
+			&&	(	strstr(bytes, "~Moved") != NULL
+				||	strcasestr(bytes, "shortcut") != NULL
+				||	strcasestr(bytes, "alias") != NULL );
 }
 
 
@@ -257,9 +260,9 @@ static Matrix4 PlacementInFields(NSArray<NSString *> *fields)
 
 //---------- libraryMapWithPartNames:paths: --------------------------[static]--
 ///
-/// @abstract	Reads the start of each part. A shortcut or a moved part is read
-/// 			whole; any other part only needs its header. The files of all
-/// 			the parts are found at the first read.
+/// @abstract	Reads the start of each part. A shortcut, a moved part or an
+/// 			alias is read whole; any other part only needs its header. The
+/// 			files of all the parts are found at the first read.
 ///
 //------------------------------------------------------------------------------
 + (instancetype) libraryMapWithPartNames:(NSSet<NSString *> *)partNames
@@ -460,13 +463,13 @@ static Matrix4 PlacementInFields(NSArray<NSString *> *fields)
 //========== piecesInText: =====================================================
 ///
 /// @abstract	The pieces of a shortcut file, or of the shortcut a moved file
-/// 			points at. Nil for any other file.
+/// 			or an alias points at. Nil for any other file.
 ///
 //==============================================================================
 - (NSArray<LDrawShortcutPiece *> *) piecesInText:(NSString *)text
 {
 	__block BOOL		 isFirst		= YES;
-	__block BOOL		 isMoved		= NO;
+	__block BOOL		 isOtherName	= NO;		// moved, or an alias
 	__block BOOL		 isShortcut		= NO;
 	NSMutableArray		*references		= [NSMutableArray array];
 	NSMutableArray		*pieces			= [NSMutableArray array];
@@ -483,11 +486,15 @@ static Matrix4 PlacementInFields(NSArray<NSString *> *fields)
 			NSString *next	= ([fields count] >= 3) ? fields[2] : nil;
 
 			if (isFirst)
-				isMoved = ([word isEqualToString:@"~Moved"] && [next isEqualToString:@"to"]);
+				isOtherName = ([word isEqualToString:@"~Moved"] && [next isEqualToString:@"to"]);
 			else if ([word isEqualToString:@"!LDRAW_ORG"])
+			{
 				isShortcut = ([next rangeOfString:@"Shortcut" options:NSCaseInsensitiveSearch].location != NSNotFound);
+				if ([fields count] >= 4 && [fields[3] caseInsensitiveCompare:@"Alias"] == NSOrderedSame)
+					isOtherName = YES;
+			}
 		}
-		else if (isMoved == NO && isShortcut == NO)
+		else if (isOtherName == NO && isShortcut == NO)
 		{
 			// The header is over without naming a shortcut.
 			*stop = YES;
@@ -508,11 +515,11 @@ static Matrix4 PlacementInFields(NSArray<NSString *> *fields)
 		isFirst = NO;
 	}];
 
-	if (isMoved == NO && isShortcut == NO)
+	if (isOtherName == NO && isShortcut == NO)
 		return nil;
 
-	// A moved file places its new name, which may or may not be a shortcut.
-	if (isMoved && isShortcut == NO && [references count] != 1)
+	// Such a file places the other part, which may or may not be a shortcut.
+	if (isOtherName && isShortcut == NO && [references count] != 1)
 		return nil;
 
 	for (LDrawShortcutPiece *reference in references)
@@ -522,7 +529,7 @@ static Matrix4 PlacementInFields(NSArray<NSString *> *fields)
 
 		if (inner == nil)
 		{
-			if (isMoved && isShortcut == NO)
+			if (isOtherName && isShortcut == NO)
 				return nil;
 			[pieces addObject:[[LDrawShortcutPiece alloc] initWithPartName:name
 																 colorCode:reference.colorCode
