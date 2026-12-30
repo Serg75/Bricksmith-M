@@ -147,6 +147,8 @@
 // The frame's depth, kept by its render pass for the band's pass. Made once a
 // frame has a highlight, so a view that never has one does not hold it.
 @property (nonatomic, strong) id<MTLTexture>			highlightFrameDepth;
+
+// Whether the last frame had a highlight, with the band's pipelines made.
 @property (nonatomic, assign) BOOL						highlightsDrawn;
 
 // Flat pictures drawn with the model, under or over the parts.
@@ -1074,8 +1076,8 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 //========== highlightFrameDepthForSize: =======================================
 //
 // Purpose:		The texture the frame's render pass keeps its depth in, for the
-//				band's pass, this many pixels wide and high. Nil until a frame
-//				has had a highlight.
+//				band's pass, this many pixels wide and high. Nil unless the
+//				last frame had a highlight.
 //
 //==============================================================================
 - (id<MTLTexture>)highlightFrameDepthForSize:(CGSize)size
@@ -1452,10 +1454,11 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	renderPassDescriptor.depthAttachment.storeAction = MTLStoreActionDontCare;
 	renderPassDescriptor.depthAttachment.clearDepth = 1.0;
 
-	// Whether the depth is kept is known once the parts are drawn.
+	// Whether this frame has a highlight is known only once the parts are drawn,
+	// too late to leave the texture out, and with it the depth must be resolved.
 	if (frameDepth != nil) {
 		renderPassDescriptor.depthAttachment.resolveTexture = frameDepth;
-		renderPassDescriptor.depthAttachment.storeAction = MTLStoreActionUnknown;
+		renderPassDescriptor.depthAttachment.storeAction = MTLStoreActionMultisampleResolve;
 	}
 
 	renderPassDescriptor.stencilAttachment.texture = depthTexture;
@@ -1533,15 +1536,19 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	[self drawReferencePicturesInLayer:LDrawReferenceLayerOver encoder:renderEncoder];
 	[self drawMarqueeWithEncoder:renderEncoder];
 
-	if (frameDepth != nil) {
-		[renderEncoder setDepthStoreAction:(highlightList != NULL) ? MTLStoreActionMultisampleResolve
-																   : MTLStoreActionDontCare];
-	}
 	[renderEncoder endEncoding];
 
-	// The first frame with a highlight starts making the band's pipelines if
-	// they are not made yet, and has no depth kept for its band, so the band
-	// starts with a later frame.
+	// The first frame with a highlight has no depth kept for its band, so it asks
+	// for another frame, which draws the band. The very first one also starts
+	// making the band's pipelines, and those ask for a frame once they are made.
+	if (banded) {
+		BOOL drawn = highlightList != NULL && _highlightBandPipelineState != nil;
+
+		if (drawn && metalDrawState(self).highlightsDrawn == NO) {
+			[self requestRedisplayLater];
+		}
+		metalDrawState(self).highlightsDrawn = drawn;
+	}
 	if (highlightList != NULL)
 	{
 		if (frameDepth != nil) {
@@ -1552,10 +1559,6 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 		}
 		else {
 			[self setupHighlights];
-			if (_highlightBandPipelineState != nil) {
-				metalDrawState(self).highlightsDrawn = YES;
-				[self requestRedisplayLater];
-			}
 		}
 		LDrawDLHighlightListDestroy(highlightList);
 	}
