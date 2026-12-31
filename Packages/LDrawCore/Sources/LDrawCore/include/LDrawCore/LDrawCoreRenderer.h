@@ -193,7 +193,11 @@ typedef NS_ENUM(NSInteger, LDrawRenderHighlight)
 	LDrawRenderHighlightSecondary	= 2,
 
 	/// A narrow band in a color of its own, for what belongs with it.
-	LDrawRenderHighlightTertiary	= 3
+	LDrawRenderHighlightTertiary	= 3,
+
+	/// The primary band, on a part that also belongs with the secondary ones.
+	/// Where it touches one of those, no secondary band is drawn between them.
+	LDrawRenderHighlightPrimaryAmongSecondary	= 4
 };
 
 

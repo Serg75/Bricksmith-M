@@ -200,6 +200,7 @@ typedef struct HighlightUniform {
 	int				reach;				// pixels looked at each way for the nearest part
 	int				level;				// the highlight a draw is for, 0 to 2
 	int				shown;				// 1 for the band in front, 0 for the one behind
+	int				crosses;			// 1 when the secondary band is drawn across primary parts
 } HighlightUniform;
 
 

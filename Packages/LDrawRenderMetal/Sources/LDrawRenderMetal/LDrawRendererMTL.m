@@ -122,6 +122,11 @@
 @property (nonatomic, assign) vector_float3			highlightColor;
 @property (nonatomic, assign) vector_float3			secondaryHighlightColor;
 @property (nonatomic, assign) BOOL					hasSecondaryHighlightColor;
+// The secondary band's alpha where something hides the part, when it has one
+// of its own.
+@property (nonatomic, assign) float					secondaryHighlightHiddenAlpha;
+@property (nonatomic, assign) BOOL					hasSecondaryHighlightHiddenAlpha;
+@property (nonatomic, assign) BOOL					secondaryHighlightCrossesPrimary;
 @property (nonatomic, assign) vector_float3			tertiaryHighlightColor;
 @property (nonatomic, assign) vector_float3			alertHighlightColor;
 
@@ -1614,13 +1619,14 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 		has[index]					= LDrawDLHighlightListHas(highlights, LDrawRenderHighlightPrimary + index);
 		uniform.radius[index]		= MIN(HighlightWidths[index] * pixelSize.width / surfaceSize.width,
 										  HighlightReachMost - 1);
-		uniform.hidden_alpha[index]	= HighlightHiddenAlphas[index];
+		uniform.hidden_alpha[index]	= [self hiddenAlphaOfHighlight:LDrawRenderHighlightPrimary + index];
 		uniform.depth_offset[index]	= [self depthOfFaceAt45DegreesAcross:uniform.radius[index]
 															  pixelWidth:pixelSize.width];
 		uniform.color[index]		= simd_make_float4(colors[index], 1.0f);
 		uniform.has[index]			= has[index];
 	}
 	uniform.alert_color	= simd_make_float4(state.alertHighlightColor, 1.0f);
+	uniform.crosses		= state.secondaryHighlightCrossesPrimary;
 	uniform.reach		= (int)ceilf(MAX(uniform.radius[0], MAX(uniform.radius[1], uniform.radius[2]))) + 1;
 
 	// The parts and the band around them, on the surface.
@@ -1774,6 +1780,26 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	[renderEncoder endEncoding];
 
 } // end drawHighlightBands:commandBuffer:colorTexture:depthTexture:
+
+
+//========== hiddenAlphaOfHighlight: ============================================
+//
+// Purpose:		The alpha of a highlight's band where something hides the part.
+//
+//==============================================================================
+- (float)hiddenAlphaOfHighlight:(LDrawRenderHighlight)highlight
+{
+	LDrawRendererMetalDrawState *state = metalDrawState(self);
+
+	if (highlight == LDrawRenderHighlightNone) {
+		return 0.0f;
+	}
+	if (highlight == LDrawRenderHighlightSecondary && state.hasSecondaryHighlightHiddenAlpha) {
+		return state.secondaryHighlightHiddenAlpha;
+	}
+	return HighlightHiddenAlphas[highlight - LDrawRenderHighlightPrimary];
+
+} // end hiddenAlphaOfHighlight:
 
 
 //========== applyHighlightTintsToShaderRenderer:tinted: ========================
@@ -2437,6 +2463,54 @@ static id<MTLTexture> newMaskDepthTexture(NSUInteger width, NSUInteger height, M
 	[self->delegate LDrawRendererNeedsRedisplay:self];
 
 } // end clearSecondaryHighlightColor
+
+
+//========== setSecondaryHighlightHiddenAlpha: =================================
+//
+// Purpose:		Gives the secondary band an alpha of its own where something
+//				hides the part.
+//
+//==============================================================================
+- (void)setSecondaryHighlightHiddenAlpha:(float)alpha
+{
+	LDrawRendererMetalDrawState *state = metalDrawState(self);
+
+	state.secondaryHighlightHiddenAlpha		= MIN(MAX(alpha, 0.0f), 1.0f);
+	state.hasSecondaryHighlightHiddenAlpha	= YES;
+
+	[self->delegate LDrawRendererNeedsRedisplay:self];
+
+} // end setSecondaryHighlightHiddenAlpha:
+
+
+//========== clearSecondaryHighlightHiddenAlpha ================================
+//
+// Purpose:		Draws the hidden part of the secondary band as faint as usual
+//				again.
+//
+//==============================================================================
+- (void)clearSecondaryHighlightHiddenAlpha
+{
+	metalDrawState(self).hasSecondaryHighlightHiddenAlpha = NO;
+
+	[self->delegate LDrawRendererNeedsRedisplay:self];
+
+} // end clearSecondaryHighlightHiddenAlpha
+
+
+//========== setSecondaryHighlightCrossesPrimary: ==============================
+//
+// Purpose:		Draws the secondary band across parts with the primary
+//				highlight, or keeps it off them again.
+//
+//==============================================================================
+- (void)setSecondaryHighlightCrossesPrimary:(BOOL)crosses
+{
+	metalDrawState(self).secondaryHighlightCrossesPrimary = crosses;
+
+	[self->delegate LDrawRendererNeedsRedisplay:self];
+
+} // end setSecondaryHighlightCrossesPrimary:
 
 
 //========== setTertiaryHighlightColorRed:green:blue: ==========================

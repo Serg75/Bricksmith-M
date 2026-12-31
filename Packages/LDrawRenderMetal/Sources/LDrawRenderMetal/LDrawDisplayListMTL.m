@@ -3132,7 +3132,7 @@ void LDrawDLHighlight(struct LDrawDLSession *	session,
 					  BOOL						alert)
 {
 	if (	session->highlight_list == NULL
-		||	highlight < LDrawRenderHighlightPrimary || highlight > LDrawRenderHighlightTertiary)
+		||	highlight < LDrawRenderHighlightPrimary || highlight > LDrawRenderHighlightPrimaryAmongSecondary)
 		return;
 
 	struct LDrawDLHighlightLink * link = LDrawPoolAllocate(session->alloc, sizeof(struct LDrawDLHighlightLink));
@@ -3152,14 +3152,19 @@ void LDrawDLHighlight(struct LDrawDLSession *	session,
 
 //========== LDrawDLHighlightListHas =============================================
 //
-// Purpose:	Whether any DL in the list has this highlight.
+// Purpose:	Whether any DL in the list has this highlight's band.
 //
 //================================================================================
 BOOL LDrawDLHighlightListHas(const struct LDrawDLHighlightList * list, int highlight)
 {
 	for (int i = 0; i < list->count; ++i)
-		if (list->items[i].highlight == highlight)
+	{
+		int has = list->items[i].highlight;
+
+		if (	has == highlight
+			||	(has == LDrawRenderHighlightPrimaryAmongSecondary && highlight == LDrawRenderHighlightPrimary))
 			return YES;
+	}
 
 	return NO;
 
@@ -3216,6 +3221,9 @@ CGRect LDrawDLHighlightListBounds(const struct LDrawDLHighlightList *	list,
 //			was drawn, and tells the fragments whether its band is an alert.
 //			The caller sets the pipeline and the uniforms.
 //
+// Notes:	A primary DL among the secondary ones is drawn for both. Its alert
+//			is for its own band only.
+//
 //================================================================================
 void LDrawDLHighlightListDrawTriangles(id<MTLRenderCommandEncoder>			renderEncoder,
 									   const struct LDrawDLHighlightList *	list,
@@ -3227,8 +3235,13 @@ void LDrawDLHighlightListDrawTriangles(id<MTLRenderCommandEncoder>			renderEncod
 		struct LDrawDL *					dl		= item->dl;
 		struct LDrawDLPerTex *				tptr	= dl->texes;
 		struct InstanceInput				instData;
+		BOOL								among	= (item->highlight == LDrawRenderHighlightPrimaryAmongSecondary);
+		int									alert	= (among && highlight == LDrawRenderHighlightSecondary)
+													? 0 : item->alert;
 
-		if (item->highlight != highlight)
+		if (	item->highlight != highlight
+			&&	(	among == NO
+				 ||	(highlight != LDrawRenderHighlightPrimary && highlight != LDrawRenderHighlightSecondary)))
 			continue;
 
 		memset(&instData, 0, sizeof(instData));
@@ -3236,7 +3249,7 @@ void LDrawDLHighlightListDrawTriangles(id<MTLRenderCommandEncoder>			renderEncod
 
 		[renderEncoder setVertexBytes:&instData length:sizeof(instData) atIndex:BufferIndexPerInstanceData];
 		[renderEncoder setVertexBuffer:dl->vertexBuffer offset:0 atIndex:BufferIndexInstanceInvariantData];
-		[renderEncoder setFragmentBytes:&item->alert length:sizeof(int) atIndex:BufferIndexHighlightAlert];
+		[renderEncoder setFragmentBytes:&alert length:sizeof(alert) atIndex:BufferIndexHighlightAlert];
 
 		for (int ti = 0; ti < dl->tex_count; ++ti, ++tptr)
 		{

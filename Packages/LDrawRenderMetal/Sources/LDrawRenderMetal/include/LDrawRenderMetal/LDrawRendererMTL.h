@@ -79,6 +79,16 @@ typedef struct LDrawFrameGPUTimes {
 - (void) setSecondaryHighlightColorRed:(float)red green:(float)green blue:(float)blue;
 - (void) clearSecondaryHighlightColor;
 
+/// How opaque the band around parts with the secondary highlight is where
+/// something hides the part, from 0 to 1. 0.25 until it is set, and after it
+/// is cleared.
+- (void) setSecondaryHighlightHiddenAlpha:(float)alpha;
+- (void) clearSecondaryHighlightHiddenAlpha;
+
+/// Whether the band around parts with the secondary highlight is also drawn
+/// where it crosses a part with the primary one. NO until it is set.
+- (void) setSecondaryHighlightCrossesPrimary:(BOOL)crosses;
+
 /// The color of the band around parts with the tertiary highlight. Teal until
 /// it is set.
 - (void) setTertiaryHighlightColorRed:(float)red green:(float)green blue:(float)blue;

@@ -1562,6 +1562,9 @@ constant float HIGHLIGHT_NONE	= 2.0;
 // The distance used past the reach.
 constant float HIGHLIGHT_FAR	= 1000.0;
 
+// Depths no farther apart than this are of one surface, in two masks.
+constant float HIGHLIGHT_SAME_DEPTH	= 1e-6;
+
 struct HighlightMaskOutput {
 	float4	position [[position]];
 };
@@ -1676,7 +1679,8 @@ constant uint HIGHLIGHT_LOOK_TERTIARY	= 4;
 // Lists the tiles where a band can be, each with the bands it can have, so
 // only those are searched. A tile can have a part's band when it has pixels
 // outside the part, and it or a tile next to it has pixels of the part. The
-// reach is less than a tile, so no other tile can hold the nearest pixel.
+// reach is less than a tile, so no other tile can hold the nearest pixel. A
+// tile inside a primary part has the secondary band only when that crosses it.
 kernel void highlightSelectKernel(
 	constant HighlightUniform&	uni			[[buffer(BufferIndexHighlightUniforms)]],
 	device const uint			*classes	[[buffer(BufferIndexHighlightClasses)]],
@@ -1702,7 +1706,8 @@ kernel void highlightSelectKernel(
 	if ((own & HIGHLIGHT_PRIMARY_OUT) && (around & HIGHLIGHT_PRIMARY_IN)) {
 		look |= HIGHLIGHT_LOOK_PRIMARY;
 	}
-	if ((own & HIGHLIGHT_PRIMARY_OUT) && (own & HIGHLIGHT_SECONDARY_OUT) && (around & HIGHLIGHT_SECONDARY_IN)) {
+	if ((uni.crosses || (own & HIGHLIGHT_PRIMARY_OUT)) && (own & HIGHLIGHT_SECONDARY_OUT)
+		&& (around & HIGHLIGHT_SECONDARY_IN)) {
 		look |= HIGHLIGHT_LOOK_SECONDARY;
 	}
 	if ((own & HIGHLIGHT_PRIMARY_OUT) && (own & HIGHLIGHT_SECONDARY_OUT) && (own & HIGHLIGHT_TERTIARY_OUT)
@@ -1847,7 +1852,7 @@ kernel void highlightNearestKernel(
 
 		// Any band at all, whatever hides it.
 		if ((away.x > 0.5 && away.x <= uni.radius[0] + 0.5)
-			|| (away.y > 0.5 && away.y <= uni.radius[1] + 0.5 && away.x > 0.5)
+			|| (away.y > 0.5 && away.y <= uni.radius[1] + 0.5 && (uni.crosses || away.x > 0.5))
 			|| (away.z > 0.5 && away.z <= uni.radius[2] + 0.5 && away.x > 0.5 && away.y > 0.5)) {
 			banded = true;
 		}
@@ -1898,8 +1903,16 @@ fragment HighlightBandOutput highlightBandFragmentShader(
 	float				radius	= uni.radius[uni.level];
 
 	// Inside the part, or past the band. Each band stays off the parts of the
-	// bands above it.
-	if (away < 0.5 || away > radius + 0.5 || (uni.level >= 1 && near.x < 0.5) || (uni.level == 2 && near.z < 0.5)) {
+	// bands above it, unless the secondary one crosses them.
+	bool crosses = uni.level == 1 && uni.crosses;
+
+	if (away < 0.5 || away > radius + 0.5 || (uni.level >= 1 && near.x < 0.5 && !crosses)
+		|| (uni.level == 2 && near.z < 0.5)) {
+		discard_fragment();
+	}
+	// The nearest pixel is of a part with both highlights, whose band here is
+	// the primary one.
+	if (crosses && near.x == near.z && abs((near.y < 0.0 ? -1.0 - near.y : near.y) - near.w) < HIGHLIGHT_SAME_DEPTH) {
 		discard_fragment();
 	}
 	float alpha = saturate(radius + 0.5 - away) * (uni.shown ? 1.0 : uni.hidden_alpha[uni.level]);

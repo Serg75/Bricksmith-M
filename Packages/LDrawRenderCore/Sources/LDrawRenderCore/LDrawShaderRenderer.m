@@ -739,7 +739,10 @@ static void set_line_color4fv(float * c, float storage[4])
 
 	// A tint stands in for the band, and over the part's own mark.
 	if (tinted) {
-		mark = highlight_tints + ([self highlightAlertNow] ? 3 : highlight - LDrawRenderHighlightPrimary) * 4;
+		int tint = (highlight == LDrawRenderHighlightPrimaryAmongSecondary)
+				 ? 0 : (int)(highlight - LDrawRenderHighlightPrimary);
+
+		mark = highlight_tints + ([self highlightAlertNow] ? 3 : tint) * 4;
 	}
 
 	LDrawDLDraw(

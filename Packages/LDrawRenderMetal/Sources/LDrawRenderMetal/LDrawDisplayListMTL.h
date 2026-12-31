@@ -120,7 +120,7 @@ struct LDrawDLHighlightList;
 void LDrawDLSessionSetHighlightList(struct LDrawDLSession *session,
 									struct LDrawDLHighlightList * _Nullable * _Nullable list);
 
-// Whether any DL has this LDrawRenderHighlight.
+// Whether any DL has the band of this LDrawRenderHighlight.
 BOOL LDrawDLHighlightListHas(const struct LDrawDLHighlightList *list, int highlight);
 
 // The pixel rectangle, from the top left, that the DLs cover under
