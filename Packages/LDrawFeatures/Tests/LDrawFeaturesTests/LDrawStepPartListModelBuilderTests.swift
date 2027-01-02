@@ -24,13 +24,14 @@ struct LDrawStepPartListModelBuilderTests {
                        width: Double = 20,
                        height: Double = 20,
                        missing: Bool = false,
-                       submodel: Bool = false) -> LDrawStepPartListEntry {
+                       submodel: Bool = false,
+                       bounds: Box3? = nil) -> LDrawStepPartListEntry {
         LDrawStepPartListEntry(partName: name,
                                displayTitle: name,
                                color: nil,
                                quantity: 1,
-                               modelBounds: Box3(min: Point3(x: 0, y: 0, z: 0),
-                                                 max: Point3(x: width, y: height, z: 20)),
+                               modelBounds: bounds ?? Box3(min: Point3(x: 0, y: 0, z: 0),
+                                                           max: Point3(x: width, y: height, z: 20)),
                                isMissing: missing,
                                isSubmodel: submodel)
     }
@@ -54,23 +55,24 @@ struct LDrawStepPartListModelBuilderTests {
 
     // MARK: - Membership
 
-    /// A broken reference has nothing to draw, so it gets no part. A submodel
-    /// gets a part like any other entry.
+    /// A broken reference has nothing to draw, so it gets no part, unless it has
+    /// the bounds of a stand-in. A submodel gets a part like any other entry.
     @Test("Every entry but a broken reference gets exactly one part")
     func onlyBrokenReferencesAreSkipped() {
         let packed = layout([entry("3001.dat"),
-                             entry("gone.dat", missing: true),
+                             entry("gone.dat", missing: true, bounds: InvalidBox),
+                             entry("rough.dat", missing: true),
                              entry("wheel.ldr", submodel: true)])
 
         let model = LDrawStepPartListModelBuilder.model(forLayout: packed, viewTransform: IdentityMatrix4,
                                                         submodelsFrom: nil)
         let drawable = packed.placements.filter { LDrawStepPartListModelBuilder.isDrawablePlacement($0) }
 
-        #expect(parts(of: model).count == 2)
-        #expect(Set(parts(of: model).map { $0.referenceName() }) == ["3001.dat", "wheel.ldr"])
+        #expect(parts(of: model).count == 3)
+        #expect(Set(parts(of: model).map { $0.referenceName() }) == ["3001.dat", "rough.dat", "wheel.ldr"])
         #expect(drawable.count == parts(of: model).count)
-        // The layout still keeps room for all three.
-        #expect(packed.placements.count == 3)
+        // The layout still keeps room for all of them.
+        #expect(packed.placements.count == 4)
     }
 
     @Test("An empty layout gives an empty model, not nil")

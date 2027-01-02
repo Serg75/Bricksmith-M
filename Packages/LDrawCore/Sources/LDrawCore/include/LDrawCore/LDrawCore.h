@@ -66,6 +66,7 @@
 #import <LDrawCore/LDrawMetaCommand.h>
 #import <LDrawCore/LDrawPart.h>
 #import <LDrawCore/LDrawQuadrilateral.h>
+#import <LDrawCore/LDrawStandIn.h>
 #import <LDrawCore/LDrawTexture.h>
 #import <LDrawCore/LDrawTriangle.h>
 #import <LDrawCore/LDrawHighResPrimitives.h>

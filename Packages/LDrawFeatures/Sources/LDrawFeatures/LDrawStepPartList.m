@@ -443,8 +443,8 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 
 				entry = [entry entryWithOutlinePoints:[self outlinePointsOfModel:submodel]];
 			}
-			else if (entry.isMissing == NO) {
-				LDrawModel *piece = [library modelForName:[part referenceName]];
+			else {
+				LDrawModel *piece = [self pieceNamed:[part referenceName] library:library];
 
 				if (piece != nil) {
 					entry = [entry entryWithOutlinePoints:[self outlinePointsOfPiece:piece library:library]];
@@ -1082,7 +1082,7 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 	// A part bent along a path is listed as the catalog part it was made
 	// from, so it shares a row with the straight ones.
 	if (bentFrom != nil) {
-		LDrawModel	*straight	= [library modelForName:bentFrom];
+		LDrawModel	*straight	= [self pieceNamed:bentFrom library:library];
 		NSString	*described	= [library descriptionForPartName:bentFrom];
 
 		return [[LDrawStepPartListEntry alloc] initWithPartName:bentFrom
@@ -1096,7 +1096,7 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 
 	if (isSubmodel == NO && library != nil) {
 		isMissing	= [part partIsMissing];
-		referenced	= [library modelForName:partName];
+		referenced	= [self pieceNamed:partName library:library];
 	}
 
 	// A submodel that is really a part is listed as one whatever the submodel
@@ -1611,8 +1611,7 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 		return;
 	}
 
-	// Checked first: a part the catalog does not have has no shape.
-	LDrawModel *piece = [library modelForName:[part referenceName]];
+	LDrawModel *piece = [self pieceNamed:[part referenceName] library:library];
 
 	if (piece == nil) {
 		return;
@@ -1668,6 +1667,19 @@ typedef NS_ENUM(NSInteger, LDrawStepPartListPartness) {
 	}
 
 }//end appendCornersOfPieces:transform:library:intoData:
+
+
+//---------- pieceNamed:library: -------------------------------------[static]--
+///
+/// @abstract	What a part is measured by: the catalog's model of it, or how far
+/// 			the stand-in of a missing one reaches. Nil when there is neither.
+///
+//------------------------------------------------------------------------------
++ (nullable LDrawModel *) pieceNamed:(nullable NSString *)partName library:(nullable LDrawPartLibrary *)library
+{
+	return [library modelForName:partName] ?: [LDrawPart standInForPartName:partName].extent;
+
+}//end pieceNamed:library:
 
 
 //---------- outlinePointsOfPiece:library: ---------------------------[static]--

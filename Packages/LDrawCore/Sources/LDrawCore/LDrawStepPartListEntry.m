@@ -79,6 +79,19 @@
 }//end groupKey
 
 
+//========== isDrawable ========================================================
+///
+/// @abstract	Whether there is something to draw. Only a missing part with no
+/// 			stand-in has nothing.
+///
+//==============================================================================
+- (BOOL) isDrawable
+{
+	return self.isMissing == NO || V3EqualBoxes(self.modelBounds, InvalidBox) == NO;
+
+}//end isDrawable
+
+
 // MARK: - UTILITIES -
 
 

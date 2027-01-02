@@ -248,6 +248,10 @@ typedef NS_ENUM(NSInteger, LDrawRenderHighlight)
 - (void)pushAlphaModulation:(float)factor;
 - (void)popAlphaModulation;
 
+// The same, but for a shape that is always see-through, so it stays so when the renderer draws parts plain. The pop is
+// popAlphaModulation.
+- (void)pushSeeThrough:(float)factor;
+
 // Mark stack. A mark draws the parts below it in its style and color, even their edges and the colors their meshes
 // carry, to show parts that break the parts limit. A mark is red, green, blue and an LDrawRenderMarkStyle; the
 // innermost wins. It goes with each draw call and is never kept in a display list.

@@ -32,6 +32,7 @@ private final class RecordingRenderer: NSObject, LDrawCoreRenderer {
         events.append(factor == LDrawModel.ghostAlpha() ? "faint" : "alpha \(factor)")
     }
     func popAlphaModulation() { events.append("solid") }
+    func pushSeeThrough(_ factor: Float) { events.append("see-through") }
     func pushMark(_ mark: UnsafePointer<Float>) {}
     func popMark() {}
     func pushTexture(_ texSpec: UnsafeMutablePointer<LDrawTextureSpec>) {}

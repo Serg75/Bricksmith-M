@@ -49,12 +49,17 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Bounds of the referenced model, untransformed: the part as the library
 /// defines it, not as this step places it. A hose or band is measured where
-/// the step has it. `InvalidBox3` when the reference does not resolve.
+/// the step has it. A missing part has the bounds of its stand-in, or
+/// `InvalidBox` when it has none.
 @property (nonatomic, readonly) Box3 modelBounds;
 
 /// The reference does not resolve to anything. Listed anyway, so a broken
 /// reference is visible instead of silently dropped.
 @property (nonatomic, readonly) BOOL isMissing;
+
+/// There is something to draw: what the reference resolves to, or the stand-in
+/// of a missing part.
+@property (nonatomic, readonly) BOOL isDrawable;
 
 /// The reference is to a submodel or a peer file rather than a catalog part.
 @property (nonatomic, readonly) BOOL isSubmodel;

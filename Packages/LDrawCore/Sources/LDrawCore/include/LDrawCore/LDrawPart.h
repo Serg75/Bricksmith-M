@@ -24,8 +24,12 @@
 
 @class LDrawFile;
 @class LDrawModel;
+@class LDrawStandIn;
 @class LDrawStep;
 @class LDrawPartReport;
+
+/// Gives what to draw for a part no library has, by its lowercase name.
+typedef LDrawStandIn * _Nullable (^LDrawStandInSource)(NSString * _Nonnull partName);
 
 typedef NS_ENUM(NSInteger, LDrawPartType) {
 	LDrawPartTypeUnresolved = 0,// We have not yet tried to figure out what we have.
@@ -61,6 +65,7 @@ NS_ASSUME_NONNULL_BEGIN
 	LDrawDirective	*cacheDrawable;			// The drawable is the model we link to OR a VBO that represents it from the
 											// part library -- a drawable proxy.
 	LDrawModel		*cacheModel;			// The model is the real model we link to.
+	LDrawStandIn	*standIn;				// Drawn for a missing part, whose cacheModel is then the stand-in's solid.
 	LDrawPartType	cacheType;
 	NSLock			*drawLock;
 
@@ -103,6 +108,14 @@ NS_ASSUME_NONNULL_BEGIN
 /// Whether the checked parts without a mark draw as ghosts, so the marked ones
 /// stand out in a big model.
 + (void) setDimsAllowedParts:(BOOL)dims;
+
+/// Where missing parts get their stand-ins. Without a source they are not
+/// drawn. Parts looked up before keep what they have. The source is called on
+/// any thread that looks up parts.
++ (void) setStandInSource:(nullable LDrawStandInSource)source;
+
+/// The stand-in a missing part of this name would have.
++ (nullable LDrawStandIn *) standInForPartName:(nullable NSString *)partName;
 
 //Directives
 - (void) drawBoundsWithColor:(LDrawColor *)drawingColor;

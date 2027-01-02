@@ -32,6 +32,7 @@
 #import <LDrawCore/LDrawFile.h>
 #import <LDrawCore/LDrawModel.h>
 #import <LDrawCore/LDrawPaths.h>
+#import <LDrawCore/LDrawStandIn.h>
 #import <LDrawCore/LDrawStep.h>
 #import <LDrawCore/LDrawUtilities.h>
 #import <LDrawCore/LDrawModelManager.h>
@@ -58,6 +59,8 @@ static LDrawRenderMarkStyle	sLimitMarkStyle			= LDrawRenderMarkStripes;
 static float				sNotAvailableMark[3]	= { 0.90f, 0.10f, 0.10f };
 static float				sTooManyMark[3]			= { 1.00f, 0.55f, 0.00f };
 static BOOL					sDimsAllowedParts		= NO;
+
+static LDrawStandInSource	sStandInSource			= nil;
 
 
 @implementation LDrawPart
@@ -341,6 +344,31 @@ int floatNearGrid(double v, double grid, double epsi)
 }
 
 
+//---------- setStandInSource: ---------------------------------------[static]--
+//------------------------------------------------------------------------------
++ (void) setStandInSource:(nullable LDrawStandInSource)source
+{
+	sStandInSource = [source copy];
+}
+
+
+//---------- standInForPartName: -------------------------------------[static]--
+//
+// Purpose:		The stand-in a missing part of this name would have, or nil
+//				with no source.
+//
+//------------------------------------------------------------------------------
++ (nullable LDrawStandIn *) standInForPartName:(nullable NSString *)partName
+{
+	if(sStandInSource == nil || partName.length == 0)
+	{
+		return nil;
+	}
+	return sStandInSource([partName lowercaseString]);
+
+}//end standInForPartName:
+
+
 //========== getLimitMark: =====================================================
 //
 // Purpose:		The mark the part's status calls for, as the renderer takes it.
@@ -431,7 +459,10 @@ int floatNearGrid(double v, double grid, double epsi)
 		[renderer pushMatrix:glTransformation];
 	#endif
 
-		[cacheModel drawSelf:renderer];
+		if(standIn != nil)
+			[standIn drawSelf:renderer];
+		else
+			[cacheModel drawSelf:renderer];
 
 		[renderer popMatrix];
 	#if SHRINK_SEAMS
@@ -1893,7 +1924,8 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 				{
 					cacheType = LDrawPartTypeNotFound;
 					cacheDrawable = nil;
-					cacheModel = nil;
+					standIn = (sStandInSource != nil) ? sStandInSource(referenceName) : nil;
+					cacheModel = standIn.solid;
 					[self invalCache:CacheFlagBounds];
 					// If we are not found, listen to the "sub-model-added" notification; ideally this would be on our
 					// enclosing LDrawFile but for now listen to all instances.
@@ -1937,6 +1969,7 @@ To work, this needs to multiply the modelViewGLMatrix by the part transform.
 		cacheType = LDrawPartTypeUnresolved;
 		cacheDrawable = nil;
 		cacheModel = nil;
+		standIn = nil;
 	}
 }//end unresolvePart
 

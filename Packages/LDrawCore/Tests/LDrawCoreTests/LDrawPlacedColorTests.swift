@@ -30,6 +30,7 @@ private final class ColorRenderer: NSObject, LDrawCoreRenderer {
     func pushWireFrame() {}
     func popWireFrame() {}
     func pushAlphaModulation(_ factor: Float) {}
+    func pushSeeThrough(_ factor: Float) {}
     func popAlphaModulation() {}
     func pushMark(_ mark: UnsafePointer<Float>) {}
     func popMark() {}

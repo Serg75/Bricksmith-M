@@ -127,6 +127,7 @@ static LDrawColor * _Nullable ColorWithMainColor(LDrawColor * _Nullable own, LDr
 		NSData					*name		= [entry.partName dataUsingEncoding:NSUTF8StringEncoding] ?: [NSData data];
 		LDrawColorT				 colorCode	= (entry.color != nil) ? [entry.color colorCode] : LDrawColorBogus;
 		BOOL					 isSubmodel	= entry.isSubmodel;
+		BOOL					 isMissing	= entry.isMissing;
 		Matrix4					 transform	= [self transformForPlacement:placement
 																   layout:layout
 															viewTransform:viewTransform];
@@ -134,6 +135,7 @@ static LDrawColor * _Nullable ColorWithMainColor(LDrawColor * _Nullable own, LDr
 		[key appendData:name];
 		[key appendBytes:"" length:1];
 		[key appendBytes:&isSubmodel length:sizeof(isSubmodel)];
+		[key appendBytes:&isMissing length:sizeof(isMissing)];
 		[key appendBytes:&colorCode length:sizeof(colorCode)];
 		[key appendBytes:&transform length:sizeof(transform)];
 
@@ -417,12 +419,12 @@ static LDrawColor * _Nullable ColorWithMainColor(LDrawColor * _Nullable own, LDr
 //---------- isDrawablePlacement: ------------------------------------[static]--
 ///
 /// @abstract	Whether this placement gets a part in the model. Everything
-/// 			but a broken reference does.
+/// 			but a broken reference with no stand-in does.
 ///
 //------------------------------------------------------------------------------
 + (BOOL) isDrawablePlacement:(LDrawStepPartListPlacement *)placement
 {
-	return placement.entry.isMissing == NO;
+	return placement.entry.isDrawable;
 
 }//end isDrawablePlacement:
 

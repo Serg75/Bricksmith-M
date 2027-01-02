@@ -393,16 +393,41 @@ static void set_line_color4fv(float * c, float storage[4])
 //================================================================================
 - (void)pushAlphaModulation:(float)factor
 {
+	[self pushGhostOfAlpha:(partsPlain ? 1.0f : factor) plain:partsPlain];
+
+} // end pushAlphaModulation:
+
+
+//========== pushSeeThrough: =====================================================
+//
+// Purpose: the same for a shape that is see-through even when parts draw plain.
+//
+//================================================================================
+- (void)pushSeeThrough:(float)factor
+{
+	[self pushGhostOfAlpha:factor plain:NO];
+
+} // end pushSeeThrough:
+
+
+//========== pushGhostOfAlpha:plain: =============================================
+//
+// Purpose: pushes an alpha factor, and starts a ghost if none is outstanding. A
+//			plain one starts none.
+//
+//================================================================================
+- (void)pushGhostOfAlpha:(float)factor plain:(BOOL)plain
+{
 	assert(ghost_stack_top < COLOR_STACK_DEPTH);
 
-	float	alpha		= [self alphaModulationNow] * (partsPlain ? 1.0f : factor);
-	int		ghost_id	= (ghost_stack_top == 0 && partsPlain == NO) ? ++ghost_serial : [self ghostIdNow];
+	float	alpha		= [self alphaModulationNow] * factor;
+	int		ghost_id	= ([self ghostIdNow] == 0 && plain == NO) ? ++ghost_serial : [self ghostIdNow];
 
 	ghost_stack[ghost_stack_top].alpha = alpha;
 	ghost_stack[ghost_stack_top].ghost_id = ghost_id;
 	++ghost_stack_top;
 
-} // end pushAlphaModulation:
+} // end pushGhostOfAlpha:plain:
 
 
 //========== popAlphaModulation ==================================================
